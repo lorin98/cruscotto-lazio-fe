@@ -211,6 +211,12 @@ html:has(.ui-filtri) { scroll-padding-top: calc(var(--ui-altezza-barra-filtri, 3
 .ui-kpi__righe li { color: var(--ui-attenuato); font-weight: 600; }
 .ui-kpi__righe strong { margin-right: .15rem; font-size: clamp(1.05rem, 8cqi, 1.35rem); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; color: var(--ui-testo); }
 .ui-kpi__nota { margin: .25rem 0 0; font-size: .82rem; color: var(--ui-attenuato); }
+/* voci a punti elenco della tessera (note di revisione del 17/11/2026: panoramica delle domande): il numero in grassetto, le voci
+   vanno a capo nella tessera, mai tagliate */
+.ui-kpi__elenco { margin: .5rem 0 0; }
+.ui-kpi__intestazione { margin: 0; font-size: .82rem; font-weight: 600; color: var(--ui-attenuato); }
+.ui-kpi__punti { margin: .2rem 0 0; padding-left: 1.1rem; list-style: disc; font-size: .9rem; line-height: 1.35; color: var(--ui-testo); }
+.ui-kpi__punti strong { font-weight: 700; white-space: nowrap; }
 .ui-kpi__azione { margin: .6rem 0 0; }
 /* lo slot resta vuoto quando l'azione non si rende (es. il link senza il grant della destinazione) */
 .ui-kpi__azione:empty { display: none; }

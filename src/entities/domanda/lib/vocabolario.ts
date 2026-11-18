@@ -11,13 +11,19 @@ export const ETICHETTE_ANNUALITA: Readonly<Record<Annualita, string>> = {
   NON_CLASSIFICATE: 'Non classificate',
 };
 
-/** Esito del pagamento della domanda (TX-0012, parametro pagamento dell'elenco). */
-export type EsitoPagamentoDomanda = 'PAGATA' | 'DA_PAGARE' | 'SENZA_IMPORTI';
+/**
+ * Esito del pagamento della domanda (TX-0012, parametro pagamento dell'elenco): cinque voci esclusive che coprono tutte le
+ * domande (D-09 Rev. 4 del backend, note di revisione del 17/11/2026). Pagata = per intero; da pagare = ammessa e non pagata.
+ */
+export type EsitoPagamentoDomanda = 'PAGATA' | 'PAGATA_IN_PARTE' | 'DA_PAGARE' | 'SENZA_IMPORTI' | 'AMMESSO_E_PAGATO_ZERO';
 
+/** Le etichette nell'ordine dello stato di pagamento (filtro, grafici e riepilogo dell'elenco operativo). */
 export const ETICHETTE_ESITO_PAGAMENTO: Readonly<Record<EsitoPagamentoDomanda, string>> = {
   PAGATA: 'Pagate',
+  PAGATA_IN_PARTE: 'Pagate parzialmente',
   DA_PAGARE: 'Da pagare',
   SENZA_IMPORTI: 'Senza importi',
+  AMMESSO_E_PAGATO_ZERO: 'Ammesso e pagato a zero',
 };
 
 /** Valore del parametro anno per le domande senza anno di raccolta. */

@@ -188,11 +188,20 @@ export interface Parte {
   assenza: string;
 }
 
-function motivoDueParti(parti: readonly [Parte, Parte]): string | null {
+/**
+ * Il motivo per cui una parte e' negativa, per nome della parte (es. il residuo e' negativo perche' l'impegnato supera la
+ * dotazione): lo dice il grafico al posto del testo generico. Iniziale minuscola: segue "Grafico non disponibile: ".
+ */
+export type MotiviNegativi = Readonly<Record<string, string>>;
+
+const NEGATIVA = 'una delle due parti è negativa: le proporzioni non avrebbero senso';
+
+function motivoDueParti(parti: readonly [Parte, Parte], negativi: MotiviNegativi): string | null {
   const assenti = parti.filter((p) => p.valore == null);
   if (assenti.length > 0) return `manca una delle due parti (${assenti.map((p) => `${p.nome}: ${p.assenza}`).join('; ')})`;
+  const negative = parti.filter((p) => (p.valore as number) < 0);
+  if (negative.length > 0) return negative.map((p) => negativi[p.nome]).find((m) => m != null) ?? NEGATIVA;
   const [a, b] = parti.map((p) => p.valore as number);
-  if (a < 0 || b < 0) return 'una delle due parti è negativa: le proporzioni non avrebbero senso';
   return a + b <= 0 ? 'il totale è zero' : null;
 }
 
@@ -200,10 +209,11 @@ function motivoDueParti(parti: readonly [Parte, Parte]): string | null {
  * Ciambella di due parti di un totale: si disegna solo se entrambe sono valorizzate e non negative e la somma e'
  * positiva (altrimenti le percentuali sarebbero false). La tabella la compone il chiamante (di norma il totale e le
  * parti, con le assenze del dominio). Le etichette dicono l'importo e la percentuale, il totale sta al centro (R05, R06,
- * revisioni del 31/10/2026).
+ * revisioni del 31/10/2026). Una parte negativa con un motivo in `negativi` dice quel motivo (note di revisione del
+ * 17/11/2026: stanziato o impegnato oltre la dotazione).
  */
-export function graficoDueParti(titolo: string, parti: readonly [Parte, Parte], tabella: TabellaEquivalente): DatiGrafico {
-  const motivo = motivoDueParti(parti);
+export function graficoDueParti(titolo: string, parti: readonly [Parte, Parte], tabella: TabellaEquivalente, negativi: MotiviNegativi = {}): DatiGrafico {
+  const motivo = motivoDueParti(parti, negativi);
   if (motivo) return nonDisegnabile(motivo, tabella, []);
   const totale = (parti[0].valore as number) + (parti[1].valore as number);
   const quota = (v: number) => formatPercentuale(percentuale(v, totale));

@@ -6,8 +6,9 @@
 // testo (role=status), Intervento propone i codici delle righe della risposta del report senza descrizione, obiettivi e
 // azione portante non hanno voci, e il report resta leggibile. La pagina aggiunge i suoi gruppi dopo quelli del programma
 // (es. la campagna del fisico) e la sua nota. La scelta e' una bozza (useBozzaFiltri): "Applica i filtri" la porta
-// nell'indirizzo, senza l'azione portante se il legame con gli interventi non c'e'; "Azzera" la svuota. PannelloLaterale
-// (react-aria) da' focus trap, Esc e ritorno del focus; i controlli sono quelli del kit, bootstrap-italia nativi.
+// nell'indirizzo, senza l'azione portante se il legame con gli interventi non c'e'; "Azzera" toglie subito tutti i filtri
+// (i criteri `nessuno`), senza passare da "Applica" (note di revisione del 17/11/2026, punto 1, uguale in tutti gli ambiti).
+// PannelloLaterale (react-aria) da' focus trap, Esc e ritorno del focus; i controlli sono quelli del kit, bootstrap-italia nativi.
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { Caricamento, PannelloLaterale } from '../../../shared/ui';
 import type { StatoQuery } from '../../../shared/ui';
@@ -91,7 +92,17 @@ export function PannelloFiltriProgramma<C extends Filtri>({ aperto, titolo, crit
       onChiudi={onChiudi}
       titolo={titolo}
       descrizione="Restano nell'indirizzo della pagina."
-      azioni={<Azioni bozza={bozza} valori={valori?.data} onAzzera={() => setBozza(nessuno)} onApplica={onApplica} />}
+      azioni={
+        <Azioni
+          bozza={bozza}
+          valori={valori?.data}
+          onAzzera={() => {
+            setBozza(nessuno);
+            onApplica(nessuno);
+          }}
+          onApplica={onApplica}
+        />
+      }
     >
       <GruppiDelPannello valori={valori} codiciRisposta={codiciRisposta} bozza={bozza} imposta={imposta} senzaAzione={senzaAzione} />
       {altriGruppi?.(bozza, setBozza)}

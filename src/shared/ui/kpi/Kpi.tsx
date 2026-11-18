@@ -11,6 +11,12 @@ export type TonoKpi = 'blu' | 'verde' | 'ambra' | 'scuro';
 /** Una riga di una tessera con piu' numeri: il numero gia' formattato e la sua voce ("36.846", "pagate"). */
 export type RigaKpi = { valore: string; voce: string };
 
+/**
+ * Le voci a punti elenco sotto il valore, con un'intestazione facoltativa ("Di cui:"): note di revisione del 17/11/2026,
+ * card della panoramica delle domande. Ogni voce ha una chiave stabile e il suo contenuto (testo o testo col valore pieno).
+ */
+export type ElencoKpi = { intestazione?: string; voci: readonly { chiave: string; contenuto: ReactNode }[] };
+
 export function Kpi({
   etichetta,
   valore,
@@ -25,8 +31,11 @@ export function Kpi({
   nomeAccessibile,
   badge,
   valorePieno,
+  elenco,
 }: {
   etichetta: string;
+  /** Voci a punti elenco sotto il valore; senza valore la tessera e' il solo elenco (es. lo stato di pagamento delle domande). */
+  elenco?: ElencoKpi;
   /**
    * Il valore pieno quando quello mostrato e' in forma compatta (R09: "1,2 M€" su una riga): lo leggono i lettori di
    * schermo e il suggerimento al passaggio del mouse.
@@ -62,7 +71,7 @@ export function Kpi({
   return (
     <section className={np ? 'ui-card ui-kpi ui-kpi--non-pertinente ui-dissolvenza' : 'ui-card ui-kpi ui-dissolvenza'} aria-label={np ? `${nome}, non pertinente al filtro ${np.filtro}` : nome}>
       <EtichettaKpi etichetta={etichetta} icona={icona} tono={tono} badge={badge} />
-      <CorpoKpi valore={valore} righe={righe} unita={unita} assente={assente} pieno={valorePieno} />
+      <ValoreEdElenco valore={valore} righe={righe} unita={unita} assente={assente} pieno={valorePieno} elenco={elenco} />
       {nota && <p className="ui-kpi__nota">{nota}</p>}
       {!assente && <BarraQuota quota={quota} />}
       <MotivoSeDovuto />
@@ -135,6 +144,35 @@ function RigheKpi({ righe }: { righe: readonly RigaKpi[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Il corpo della tessera: il valore (o le righe, o l'assenza) e sotto le voci a punti elenco. Con l'elenco e senza valore, righe
+ * o assenza la tessera e' il solo elenco: niente valore vuoto sopra; con l'assenza l'elenco non si mostra.
+ */
+function ValoreEdElenco({ elenco, ...corpo }: { elenco?: ElencoKpi; righe?: readonly RigaKpi[]; valore?: string; unita?: string; assente?: string; pieno?: string }) {
+  const conElenco = elenco !== undefined && elenco.voci.length > 0;
+  const soloElenco = conElenco && corpo.valore === undefined && !corpo.righe?.length && !corpo.assente;
+  return (
+    <>
+      {!soloElenco && <CorpoKpi {...corpo} />}
+      {conElenco && !corpo.assente && <PuntiKpi elenco={elenco} />}
+    </>
+  );
+}
+
+/** Le voci a punti elenco della tessera, con l'intestazione se c'e' (un elenco vero: i lettori di schermo dicono quante voci). */
+function PuntiKpi({ elenco }: { elenco: ElencoKpi }) {
+  return (
+    <div className="ui-kpi__elenco">
+      {elenco.intestazione && <p className="ui-kpi__intestazione">{elenco.intestazione}</p>}
+      <ul className="ui-kpi__punti">
+        {elenco.voci.map((v) => (
+          <li key={v.chiave}>{v.contenuto}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
