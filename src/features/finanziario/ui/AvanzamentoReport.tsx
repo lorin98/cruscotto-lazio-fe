@@ -9,16 +9,20 @@
 // pagamenti effettuati" (R15), rettifiche al posto del recuperato e residuo sui pagamenti per intervento (R08). Revisione
 // del 04/11/2026: il quarto box e' la dotazione spesa pubblica (il residuo resta nella ciambella e nella tabella di RF007)
 // e nel flusso l'impegnato torna un solo nodo. Note di Leonardo del 10/11/2026: titoli e sottotitoli dei sei grafici (i codici
-// RF restano per riferimento), nel flusso il pagato sopra il da pagare, gauge con la dotazione al centro.
+// RF restano per riferimento), nel flusso il pagato sopra il da pagare, gauge con la dotazione al centro. Note di revisione
+// del 17/11/2026: il gauge esce (resta nel dettaglio dell'intervento) e il flusso prende tutta la larghezza; titoli e
+// sottotitoli nuovi delle quattro ciambelle; con lo stanziato o l'impegnato oltre la dotazione RF004, RF006 e il flusso dicono
+// la causa al posto del testo generico.
 import type { ReactNode } from 'react';
 import type { ImportoLike } from '../../../entities/importo';
+import type { MotiviNegativi } from '../../../shared/lib';
 import { Caricamento, CardGrafico, Griglia, VistaQuery } from '../../../shared/ui';
 import type { Scaricamento, StatoQuery } from '../../../shared/ui';
 import { hasGrant, useAuthStatus } from '../../../shared/api/auth/use-auth-status';
 import { usePagamentiSuImpegnato, useResiduoImpegni, useResiduoPagamenti, useStanziato } from '../api';
 import { datiDelReport } from './esportazioni';
 import type { Filtri } from '../lib/filtri';
-import { PAGAMENTI_LORDI, SOTTOTITOLO_GAUGE_PAGAMENTI, TITOLO_GAUGE_PAGAMENTI, graficoPagatoNetto, graficoPartiImporto, graficoSankey, sottotitoloFlusso } from '../lib/grafici';
+import { MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE, MOTIVO_STANZIATO_OLTRE_DOTAZIONE, PAGAMENTI_LORDI, graficoPartiImporto, graficoSankey, sottotitoloFlusso } from '../lib/grafici';
 import { PERIMETRO_ADA, perimetroCombinato } from '../lib/perimetro';
 import type { Perimetro } from '../lib/perimetro';
 import { GRANT } from '../lib/report';
@@ -110,32 +114,13 @@ function FlussoDotazione({ filtri }: { filtri: Filtri }) {
   );
 }
 
-function PagatoSullaDotazione({ filtri }: { filtri: Filtri }) {
-  return (
-    <VistaQuery stato={useResiduoPagamenti(filtri)} errorePersonalizzato={silenzioso}>
-      {(d) => (
-        <CardGrafico
-          titolo={TITOLO_GAUGE_PAGAMENTI}
-          sottotitolo={SOTTOTITOLO_GAUGE_PAGAMENTI}
-          dati={graficoPagatoNetto(d.pagamentiNettoRettifiche, d.dotazioneSpesaPubblica, d.perimetro)}
-          fonte={`Fonte: TX-0007, pagamenti al netto delle rettifiche · Perimetro ${d.perimetro ?? 'non indicato'}`}
-          altezza="alto"
-          scaricamenti={datiDelReport(TITOLO_GAUGE_PAGAMENTI, 'residuoPagamenti', filtri)}
-        />
-      )}
-    </VistaQuery>
-  );
-}
-
+/** Il flusso della dotazione a tutta larghezza (note di revisione del 17/11/2026: il gauge accanto non c'e' piu'). */
 function Flussi({ filtri }: { filtri: Filtri }) {
   return (
-    <Griglia>
+    <Griglia colonne={1}>
       {/* il flusso combina impegni (TX-0006), pagamenti sull'impegnato (TX-0005) e residuo sui pagamenti (TX-0007) */}
       <ConGrant grant={[GRANT.residuoImpegni, GRANT.pagamentiSuImpegnato, GRANT.residuoPagamenti]} titolo={FLUSSO}>
         <FlussoDotazione filtri={filtri} />
-      </ConGrant>
-      <ConGrant grant={GRANT.residuoPagamenti} titolo={TITOLO_GAUGE_PAGAMENTI}>
-        <PagatoSullaDotazione filtri={filtri} />
       </ConGrant>
     </Griglia>
   );
@@ -186,15 +171,17 @@ function Parti<T extends { perimetro?: Perimetro }>(props: {
   /** CSV e XLSX della TX della sezione. */
   scaricamenti: Scaricamento[];
   misto?: boolean;
+  /** Il motivo di una parte negativa, per nome (stanziato o impegnato oltre la dotazione). */
+  negativi?: MotiviNegativi;
 }) {
-  const { titolo, grafico, stato, segnale, parti, voci, fonte, scaricamenti, misto = false } = props;
+  const { titolo, grafico, stato, segnale, parti, voci, fonte, scaricamenti, misto = false, negativi } = props;
   return (
     <VistaQuery stato={stato} inAttesa={segnale === 'in-attesa'} eVuoto={() => segnale === 'vuota'} vuoto={VUOTO}>
       {(d) => (
         <CardGrafico
           titolo={titolo}
           sottotitolo={misto && d.perimetro === PERIMETRO_ADA ? `${grafico}. La dotazione è regionale, i pagamenti sono della tua area: non confrontabili.` : grafico}
-          dati={graficoPartiImporto(`${titolo}, ${grafico.charAt(0).toLowerCase()}${grafico.slice(1)}`, parti(d), voci(d))}
+          dati={graficoPartiImporto(`${titolo}, ${grafico.charAt(0).toLowerCase()}${grafico.slice(1)}`, parti(d), voci(d), true, negativi)}
           fonte={`${fonte} · Perimetro ${d.perimetro ?? 'non indicato'}`}
           scaricamenti={scaricamenti}
         />
@@ -207,12 +194,15 @@ type PropsSezione = { filtri: Filtri; titolo: string };
 
 function Stanziato({ filtri, titolo }: PropsSezione) {
   const parti = (d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): [Voce, Voce] => [['Importo stanziato', d.importoStanziato], ['Importo da stanziare', d.importoDaStanziare]];
-  return <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo stanziato e da stanziare" stato={useStanziato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} parti={parti} voci={parti} fonte="Fonte: TX-0004" scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} />;
+  return (
+    <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo stanziato e da stanziare" stato={useStanziato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} parti={parti} voci={parti} fonte="Fonte: TX-0004"
+      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ 'Importo da stanziare': MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} />
+  );
 }
 
 function PagamentiSuImpegnato({ filtri, titolo }: PropsSezione) {
   return (
-    <Parti titolo={titolo} grafico="Avanzamento dei pagamenti rispetto all'importo impegnato" stato={usePagamentiSuImpegnato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0005"
+    <Parti titolo={titolo} grafico="Suddivisione dell'importo impegnato fra pagamenti totali e ancora da pagare" stato={usePagamentiSuImpegnato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0005"
       scaricamenti={datiDelReport(titolo, 'pagamentiSuImpegnato', filtri)}
       parti={(d) => [[PAGAMENTI_LORDI, d.pagamentiTotali], ['Impegnato ancora da pagare', d.impegnatoDaPagare]]}
       voci={(d) => [['Totale impegnato', d.totaleImpegnato], [PAGAMENTI_LORDI, d.pagamentiTotali], ['Impegnato ancora da pagare', d.impegnatoDaPagare]]} />
@@ -221,8 +211,8 @@ function PagamentiSuImpegnato({ filtri, titolo }: PropsSezione) {
 
 function ResiduoImpegni({ filtri, titolo }: PropsSezione) {
   return (
-    <Parti titolo={titolo} grafico="Avanzamento dell'importo impegnato rispetto alla dotazione" stato={useResiduoImpegni(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0006"
-      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)}
+    <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo impegnato e dotazione residua" stato={useResiduoImpegni(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0006"
+      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ 'Dotazione residua': MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }}
       parti={(d) => [['Importo impegnato', d.importoImpegnato], ['Dotazione residua', d.dotazioneResidua]]}
       voci={(d) => [['Dotazione spesa pubblica', d.dotazioneSpesaPubblica], ['Importo impegnato', d.importoImpegnato], ['Dotazione residua', d.dotazioneResidua]]} />
   );
@@ -230,7 +220,7 @@ function ResiduoImpegni({ filtri, titolo }: PropsSezione) {
 
 function ResiduoPagamenti({ filtri, titolo }: PropsSezione) {
   return (
-    <Parti titolo={titolo} grafico="Avanzamento dei pagamenti rispetto alla dotazione" stato={useResiduoPagamenti(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} misto fonte="Fonte: TX-0007"
+    <Parti titolo={titolo} grafico="Suddivisione della dotazione fra pagamenti al netto delle rettifiche e dotazione residua" stato={useResiduoPagamenti(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} misto fonte="Fonte: TX-0007"
       scaricamenti={datiDelReport(titolo, 'residuoPagamenti', filtri)}
       parti={(d) => [['Pagamenti al netto delle rettifiche', d.pagamentiNettoRettifiche], ['Dotazione residua', d.dotazioneResidua]]}
       voci={(d) => [
@@ -241,10 +231,11 @@ function ResiduoPagamenti({ filtri, titolo }: PropsSezione) {
 }
 
 const SEZIONI: { titolo: string; grant: string; Componente: (p: PropsSezione) => ReactNode }[] = [
-  { titolo: 'Importo stanziato e da stanziare (RF004)', grant: GRANT.stanziato, Componente: Stanziato },
-  { titolo: "Pagamenti sull'importo impegnato (RF005)", grant: GRANT.pagamentiSuImpegnato, Componente: PagamentiSuImpegnato },
-  { titolo: 'Dotazione residua sugli impegni (RF006)', grant: GRANT.residuoImpegni, Componente: ResiduoImpegni },
-  { titolo: 'Dotazione residua sui pagamenti (RF007)', grant: GRANT.residuoPagamenti, Componente: ResiduoPagamenti },
+  // titoli delle note di revisione del 17/11/2026, coi codici RF in coda (scelta dell'utente dell'11/11/2026)
+  { titolo: 'Importo stanziato rispetto alla dotazione (RF004)', grant: GRANT.stanziato, Componente: Stanziato },
+  { titolo: "Pagamenti rispetto all'importo impegnato (RF005)", grant: GRANT.pagamentiSuImpegnato, Componente: PagamentiSuImpegnato },
+  { titolo: 'Importo impegnato rispetto alla dotazione (RF006)', grant: GRANT.residuoImpegni, Componente: ResiduoImpegni },
+  { titolo: 'Pagamenti rispetto alla dotazione (RF007)', grant: GRANT.residuoPagamenti, Componente: ResiduoPagamenti },
 ];
 
 /** Il residuo sui pagamenti per intervento (RF007, R08), dalla stessa lettura di TX-0007 della sezione. */

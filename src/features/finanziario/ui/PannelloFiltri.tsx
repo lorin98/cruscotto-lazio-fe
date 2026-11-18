@@ -1,8 +1,9 @@
 // PannelloFiltri — pannello laterale dei filtri di RF001 (UI v2, wireframe panoramica): interventi con ricerca e caselle
 // (codice e descrizione dal backend), OS, OG e OP come chip, azione portante disabilitata con la spiegazione finche' manca
 // il legame (OP-002): i gruppi e la bozza sono quelli comuni col fisico (entities/filtri: GruppiProgramma, useBozzaFiltri).
-// La scelta e' una bozza: "Applica" la porta nell'indirizzo, "Azzera" la svuota. Valori ammessi solo quelli di TX-0001; stesso filtro = valori in
-// alternativa, filtri diversi = insieme.
+// La scelta e' una bozza: "Applica" la porta nell'indirizzo; "Azzera" toglie subito tutti i filtri dall'indirizzo, senza passare da
+// "Applica" (note di revisione del 17/11/2026, punto 1: come nell'elenco operativo). Valori ammessi solo quelli di TX-0001; stesso
+// filtro = valori in alternativa, filtri diversi = insieme.
 import { GruppiProgramma, useBozzaFiltri } from '../../../entities/filtri';
 import { ErroreVista, PannelloLaterale, VistaQuery } from '../../../shared/ui';
 import { useFiltri } from '../api';
@@ -14,6 +15,10 @@ export function PannelloFiltri({ aperto, valori, onApplica, onChiudi }: { aperto
   const legame = stato.data?.legameAzioniDisponibile === true;
   // all'apertura la bozza riparte dai filtri applicati
   const { bozza, setBozza, imposta } = useBozzaFiltri(aperto, valori);
+  const azzera = () => {
+    setBozza({});
+    onApplica({});
+  };
   return (
     <PannelloLaterale
       aperto={aperto}
@@ -22,7 +27,7 @@ export function PannelloFiltri({ aperto, valori, onApplica, onChiudi }: { aperto
       descrizione="Valgono per tutti i report del finanziario e restano nell'indirizzo della pagina."
       azioni={
         <>
-          <button type="button" className="btn btn-outline-primary" onClick={() => setBozza({})}>
+          <button type="button" className="btn btn-outline-primary" onClick={() => azzera()}>
             Azzera
           </button>
           <button type="button" className="btn btn-primary" onClick={() => onApplica(senzaAzioneSeNonDisponibile(bozza, legame))}>

@@ -1,5 +1,6 @@
-// sigc.ts — grafici SIGC (dall'11/11/2026 le barre impilate generiche sono in barre-impilate.ts): barre delle domande (TX-0012: presentate, pagate, da pagare e senza importi, insiemi che si
-// sovrappongono), importi in due barre impilate (TX-0013, R13 forma B scelta dall'utente il 01/11/2026 al posto della
+// sigc.ts — grafici SIGC (dall'11/11/2026 le barre impilate generiche sono in barre-impilate.ts): barre delle domande (TX-0012:
+// presentate e le cinque voci esclusive dello stato di pagamento, D-09 Rev. 4 del backend, note di revisione del 17/11/2026),
+// importi in due barre impilate (TX-0013, R13 forma B scelta dall'utente il 01/11/2026 al posto della
 // cascata: richiesto = ammesso + non ammesso, ammesso = pagato + ancora da pagare, con i valori del contratto e le domande
 // senza uno degli importi dichiarate: le somme sono parziali). La verifica SMP SIGC (TX-0015) e' dell'istituzionale
 // dal riallineamento degli ambiti del 29/10/2026.
@@ -37,18 +38,19 @@ import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 // ---------------------------------------------------------------- 1. domande SIGC
 
 /**
- * Le voci di TX-0012 (D-09 del backend), con l'etichetta delle tabelle: pagate e da pagare vengono dagli importi della
- * domanda, come l'importo pagato di TX-0013. Pagata = ammesso e pagato valorizzati e pagato maggiore di
- * zero (D-09 Rev. 2: una domanda senza ammesso e' tra le senza importi, mai tra le pagate). Una domanda pagata in parte e'
- * sia pagata sia da pagare; quelle senza importi non sono ne' l'una ne' l'altra; le presentate fuori da tutte e tre non
- * sono ammesse ne' pagate.
+ * Le voci di TX-0012 (D-09 Rev. 4 del backend), con l'etichetta delle tabelle: vengono dagli importi della domanda, come
+ * l'importo pagato di TX-0013, e sono esclusive: con le presentate le cinque voci sommano alle presentate. Pagata = pagato
+ * almeno pari all'ammesso; pagata parzialmente = pagato maggiore di zero e minore dell'ammesso; da pagare = ammessa e non
+ * pagata; senza importi = ammesso o pagato non valorizzati; ammesso e pagato a zero = non ammessa e non pagata.
  */
 // `codice`: la voce nel contratto dei link verso l'elenco operativo (lib/link-elenco), nel dato di ogni barra.
 export const VOCI_DOMANDE_SIGC = [
   { codice: 'PRESENTATE', nome: 'Presentate', campo: 'presentate', etichetta: 'Presentate', colore: COLORI.scuro },
-  { codice: 'PAGATA', nome: ETICHETTE_ESITO_PAGAMENTO.PAGATA, campo: 'pagate', etichetta: 'Pagate (ammesso e pagato valorizzati, pagato maggiore di zero)', colore: COLORI.positivo },
-  { codice: 'DA_PAGARE', nome: ETICHETTE_ESITO_PAGAMENTO.DA_PAGARE, campo: 'daPagare', etichetta: 'Da pagare (ammesse con importo ancora da pagare, anche se pagate in parte)', colore: COLORI.attenzione },
+  { codice: 'PAGATA', nome: ETICHETTE_ESITO_PAGAMENTO.PAGATA, campo: 'pagate', etichetta: "Pagate (pagato almeno pari all'ammesso)", colore: COLORI.positivo },
+  { codice: 'PAGATA_IN_PARTE', nome: ETICHETTE_ESITO_PAGAMENTO.PAGATA_IN_PARTE, campo: 'pagateInParte', etichetta: "Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)", colore: COLORI.primario },
+  { codice: 'DA_PAGARE', nome: ETICHETTE_ESITO_PAGAMENTO.DA_PAGARE, campo: 'daPagare', etichetta: 'Da pagare (ammesse e non pagate)', colore: COLORI.attenzione },
   { codice: 'SENZA_IMPORTI', nome: ETICHETTE_ESITO_PAGAMENTO.SENZA_IMPORTI, campo: 'senzaImporti', etichetta: 'Senza importi (non classificabili)', colore: COLORI.attenuato },
+  { codice: 'AMMESSO_E_PAGATO_ZERO', nome: ETICHETTE_ESITO_PAGAMENTO.AMMESSO_E_PAGATO_ZERO, campo: 'ammessoEPagatoZero', etichetta: 'Ammesso e pagato a zero (non ammesse e non pagate)', colore: COLORI.neutro },
   // i codici sono quelli del vocabolario della domanda (esiti del pagamento) piu' le presentate: il tipo lo verifica (review v4 H-06)
 ] as const satisfies readonly { codice: EsitoPagamentoDomanda | 'PRESENTATE'; nome: string; campo: string; etichetta: string; colore: string }[];
 
@@ -63,15 +65,15 @@ function datoDomande(codice: string, nome: string, valore: number, colore: strin
 }
 
 /**
- * Barre orizzontali delle domande SIGC, ognuna con la quota sulle presentate. Non e' un imbuto ne' una partizione delle
- * presentate: pagate e da pagare si sovrappongono (domande pagate in parte) e la descrizione lo dice.
+ * Barre orizzontali delle domande SIGC, ognuna con la quota sulle presentate: le cinque voci dopo le presentate sono una
+ * partizione delle presentate (D-09 Rev. 4), quindi le quote sommano a 100 %.
  */
 export function graficoDomandeSigc(d: DomandeSigcLike): DatiGrafico {
   const presentate = numeroDi(d.presentate);
   const voci = VOCI_DOMANDE_SIGC.map((v) => ({ ...v, valore: numeroDi(d[v.campo]) }));
   const quota = quotaSulle(presentate);
   const tabella = {
-    caption: 'Domande SIGC: presentate, pagate, da pagare e senza importi',
+    caption: 'Domande SIGC: presentate e stato di pagamento',
     colonne: ['Voce', 'Domande', 'Quota sulle presentate'],
     righe: voci.map((v) => [v.etichetta, numeroOpzionale(v.valore), v.valore == null ? NON_CALCOLABILE : quota(v.valore)]),
   };
@@ -81,7 +83,7 @@ export function graficoDomandeSigc(d: DomandeSigcLike): DatiGrafico {
   const dati = voci.flatMap((v): DatoSerie[] => (v.valore == null ? [] : [datoDomande(v.codice, v.nome, v.valore, v.colore, quota)]));
   const descrizione =
     `Barre delle domande SIGC: ${dati.map((x) => `${x.name.toLowerCase()} ${x.etichetta ?? formatNumber(x.value)}`).join(', ')}. ` +
-    `Pagate e da pagare si sovrappongono (domande pagate in parte): le voci non sommano alle presentate.${notaOmessi(omessi)}`;
+    `Le voci dopo le presentate non si sovrappongono e sommano alle presentate.${notaOmessi(omessi)}`;
   const opzioni: EChartsOption = {
     aria: aria(descrizione),
     tooltip: { trigger: 'item', formatter: tooltipDettaglio },

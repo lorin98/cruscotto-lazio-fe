@@ -7,7 +7,8 @@
 // "Con rettifiche", le rettifiche nell'anteprima, l'impegnato con la parte stimata e la nota di lettura; l'Assistenza tecnica
 // non prende il filtro SIGC. Revisione del 04/11/2026 (secondo feedback di Leonardo/Deloitte): tutto RF011 in pagina senza
 // interruttore, prima la tabella e poi il grafico (dotazione, impegnato, pagamenti netti); stimato, lordi, rettifiche e "Con
-// rettifiche" nascoste all'apertura (selettore Colonne); avviso degli impegnati diversi.
+// rettifiche" nascoste all'apertura (selettore Colonne). Note di revisione del 17/11/2026 (punti 5 e 11): niente avviso degli
+// impegnati diversi e niente etichetta "(alla dotazione)": il cofinanziato FEASR resta riportato alla dotazione (backend, D-27).
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router';
 import { ApriNellElenco } from '../../../entities/domanda';
@@ -22,14 +23,12 @@ import { cellaTotale, sommaSeCompleta } from '../lib/aggregati';
 import { ricercaDaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import { graficoDotazionePagamenti } from '../lib/grafici';
-import { impegnatiDiversi } from '../lib/impegnati';
 import type { Perimetro } from '../lib/perimetro';
 import { conFiltri, percorsoIntervento } from '../lib/report';
 import { NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, diProgramma, vuotoConPerimetro } from './comuni';
 import { TabellaRettifiche } from './rettifiche';
 import { testoRettificato } from '../lib/rettifiche';
 import { NOTA_RICERCA_FILE, datiDelReport } from './esportazioni';
-import { AvvisoImpegnati } from './AvvisoImpegnati';
 import { useApriIntervento } from './useApriIntervento';
 import { useStatoNellaHistory } from './useStatoNellaHistory';
 import { STATO_RIEPILOGO, useStatoDelRiepilogo } from './ritornoAlRiepilogo';
@@ -62,13 +61,6 @@ const CAMPI_DOPO_LE_DOMANDE = CAMPI.filter((c) => !c.programma);
 
 /** Le voci in piu' di RF011 (stima e R08): nascoste all'apertura (selettore Colonne), sempre nell'anteprima e nei file. */
 const IN_PIU: ReadonlySet<string> = new Set(['impegnatoStimato', 'pagamentiLordi', 'importoRettifiche']);
-
-/** Accanto all'impegnato cofinanziato FEASR riportato alla dotazione (wireframe riepilogo, stessa regola dell'avviso). */
-const ALLA_DOTAZIONE = ' (alla dotazione)';
-
-function riportatoAllaDotazione(r: Riga): boolean {
-  return impegnatiDiversi([r]).length > 0;
-}
 
 const TITOLO_TABELLA = 'Tabella di riepilogo per intervento (RF011)';
 const TITOLO_GRAFICO = 'Dotazione, impegnato e pagamenti per intervento';
@@ -111,9 +103,6 @@ function colonne(perimetro: Perimetro | undefined, link: LinkDelReport): Colonna
   };
   const dopoLeDomande = colonneImporti(CAMPI_DOPO_LE_DOMANDE, perimetro).flatMap((c): ColonnaTabella<Riga>[] => {
     const nascosta = IN_PIU.has(c.chiave);
-    if (c.chiave === 'impegnatoCofinanziatoFeasr') {
-      return [{ ...c, resa: (r: Riga) => <>{c.resa?.(r)}{riportatoAllaDotazione(r) && ALLA_DOTAZIONE}</> }];
-    }
     // il link all'elenco dei pagamenti sta sulla cella dei lordi: stesso importo dell'elenco (scelta dell'utente del 01/11/2026)
     if (c.chiave === 'pagamentiLordi') {
       const resa = (r: Riga) => (
@@ -176,7 +165,6 @@ function VoceImporto({ riga, campo, perimetro }: { riga: Riga; campo: CampoImpor
       <dt>{campo.programma ? diProgramma(campo.titolo, perimetro) : campo.titolo}</dt>
       <dd>
         <ValoreImporto importo={riga[campo.chiave] as Riga['dotazioneSpesaPubblica']} />
-        {campo.chiave === 'impegnatoCofinanziatoFeasr' && riportatoAllaDotazione(riga) && ALLA_DOTAZIONE}
       </dd>
     </div>
   );
@@ -239,7 +227,6 @@ function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
       <Sezione titolo={TITOLO_TABELLA}>
         <PerimetroSezione perimetro={d.perimetro} />
         <NotaPerimetroMisto perimetro={d.perimetro} />
-        <AvvisoImpegnati righe={righe} />
         <NotaStima stima={d.stimaImpegni} />
         <TabellaInterattiva
           caption={TITOLO_TABELLA}

@@ -2,8 +2,9 @@
 // domande SIGC presentate, pagate, da pagare e senza importi; importi SIGC richiesto, ammesso, pagato, pagato oltre
 // l'ammesso e ancora da pagare con i conteggi delle domande senza importo. Ogni sezione ha il suo grant e il suo
 // perimetro. Lo stato vuoto viene dal conteggio delle domande presentate (RF012), mai da importi a zero. Domande pagate e
-// importo pagato hanno la stessa fonte, gli importi della domanda del flusso ASR2-20 (D-09 del backend); pagate e da
-// pagare si sovrappongono (domande pagate in parte): la nota lo dice accanto ai dati.
+// importo pagato hanno la stessa fonte, gli importi della domanda del flusso ASR2-20 (D-09 del backend). Note di revisione
+// del 17/11/2026 (punti 9 e 10): le voci delle domande sono esclusive (D-09 Rev. 4: pagate, pagate parzialmente, da pagare,
+// senza importi, ammesso e pagato a zero) e le spiegazioni sotto le due tabelle e nel sottotitolo delle domande sono uscite.
 // UI v2 (wireframe sigc v2): barre delle domande e importi in due barre impilate (R13 forma B, revisioni del 31/10/2026),
 // con le voci in tabella sotto ogni grafico. Pagina di soli interventi SIGC: col filtro NO SIGC le card sono non pertinenti
 // (F3) e mostrano il dato letto senza filtro, in grigio, leggibili e non attivabili.
@@ -26,28 +27,6 @@ import { MOTIVO_SOLO_SIGC } from '../lib/natura';
 const TITOLO_DOMANDE = 'Domande SIGC (RF012)';
 const TITOLO_IMPORTI = 'Importi SIGC (RF013)';
 const VUOTO = vuotoConPerimetro('Nessuna domanda SIGC per i filtri scelti.');
-/** Il motivo delle card col filtro NO SIGC (F3). */
-
-function NotaDomande() {
-  return (
-    <p className="small mb-0">
-      {
-        "Pagate e da pagare vengono dagli importi della domanda, come l'importo pagato. Una domanda pagata in parte è sia pagata sia da pagare: le voci non sommano alle presentate. Le domande senza importi non si possono classificare; le presentate che non sono in nessuna delle tre voci non sono state ammesse né pagate."
-      }
-    </p>
-  );
-}
-
-function NotaImporti() {
-  return (
-    <p className="small mb-0">
-      {
-        "Importi della domanda. Ancora da pagare e pagato oltre l'ammesso sono somme per domanda: sulle domande con entrambi gli importi l'ammesso è il pagato più l'ancora da pagare meno il pagato oltre l'ammesso."
-      }
-    </p>
-  );
-}
-
 function DomandeSigc({ filtri }: { filtri: Filtri }) {
   const stato = useSigcDomande(filtri);
   const link = useLinkElenco(filtri);
@@ -59,7 +38,7 @@ function DomandeSigc({ filtri }: { filtri: Filtri }) {
         <div>
           <CardGrafico
             titolo={TITOLO_DOMANDE}
-            sottotitolo={'Presentate, pagate, da pagare e senza importi: pagate e da pagare si sovrappongono.' + (conLink ? " Clic su una barra: le domande nell'elenco operativo" : '')}
+            sottotitolo={conLink ? "Clic su una barra: le domande nell'elenco operativo" : undefined}
             dati={graficoDomandeSigc(d)}
             fonte="Fonte: TX-0012, importi della domanda"
             onClic={(p) => apri('elenco-sigc', criteriVoceSigc(codiceDalClic(p)))}
@@ -81,7 +60,6 @@ function DomandeSigc({ filtri }: { filtri: Filtri }) {
                 }))}
               />
             </InerteSeNonPertinente>
-            <NotaDomande />
           </section>
         </div>
       )}
@@ -137,7 +115,6 @@ function ContenutoImportiSigc({ d, filtri, indirizzo, onClic }: { d: ImportiSigc
             ]}
           />
         </InerteSeNonPertinente>
-        <NotaImporti />
         <InerteSeNonPertinente>
           <ApriNellElenco variante="testo" indirizzo={indirizzo} testo="Le domande SIGC nell'elenco operativo" descrizione="(sinottico con richiesto, ammesso, pagato e ancora da pagare)" />
         </InerteSeNonPertinente>

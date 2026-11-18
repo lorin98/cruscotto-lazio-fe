@@ -136,15 +136,25 @@
         "type": "object"
       },
       "DomandeSigc": {
-        "description": "TX-0012: pagate e da pagare dagli importi della domanda (flusso ASR2-20), come l'importo pagato di TX-0013",
+        "description": "TX-0012: domande SIGC per stato di pagamento dagli importi della domanda (flusso ASR2-20), come l'importo pagato di TX-0013; pagate, pagateInParte, daPagare, senzaImporti e ammessoEPagatoZero sono esclusive e sommano alle presentate (D-09 Rev. 4)",
         "properties": {
+          "ammessoEPagatoZero": {
+            "description": "Domande con ammesso e pagato valorizzati, pagato non maggiore di zero e ammesso non maggiore del pagato (nei dati ammesso e pagato 0,00: non ammesse e non pagate)",
+            "format": "int64",
+            "type": "integer"
+          },
           "daPagare": {
-            "description": "Domande con importo ammesso maggiore del pagato (comprese quelle gia' pagate in parte)",
+            "description": "Domande ammesse e non pagate: pagato non maggiore di zero e ammesso maggiore del pagato",
             "format": "int64",
             "type": "integer"
           },
           "pagate": {
-            "description": "Domande con importo ammesso e pagato valorizzati e pagato maggiore di zero; una domanda senza ammesso e' tra le senzaImporti, mai tra le pagate (D-09 Rev. 2)",
+            "description": "Domande pagate per intero: importo ammesso e pagato valorizzati, pagato maggiore di zero e almeno pari all'ammesso (D-09 Rev. 4)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "pagateInParte": {
+            "description": "Domande pagate in parte: pagato maggiore di zero e minore dell'ammesso",
             "format": "int64",
             "type": "integer"
           },
@@ -3954,7 +3964,7 @@
             ]
           }
         ],
-        "summary": "TX-0012: domande SIGC presentate, pagate e da pagare",
+        "summary": "TX-0012: domande SIGC per stato di pagamento (presentate, pagate, pagate in parte, da pagare, senza importi, ammesso e pagato a zero)",
         "tags": [
           "Finanziario"
         ]

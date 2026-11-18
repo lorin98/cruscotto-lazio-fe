@@ -3,7 +3,9 @@
 // pagato netto sulla dotazione (dall'11/11/2026 con la dotazione al centro e l'importo netto alla fine dell'arco),
 // ciambelle di due parti di un totale (quote FEASR, sezioni RF004-RF007). Ogni valore
 // viene dal contratto: nessun residuo ricalcolato nel browser. Col perimetro ADA la dotazione (regionale) non si
-// confronta con impegni e pagamenti (dell'area): i grafici che li mettono in rapporto non si disegnano.
+// confronta con impegni e pagamenti (dell'area): i grafici che li mettono in rapporto non si disegnano. Note di revisione
+// del 17/11/2026: con l'impegnato o lo stanziato oltre la dotazione il grafico non disegnato dice la causa (accade,
+// e si compensa fra interventi).
 import type { EChartsOption, GaugeSeriesOption, SankeySeriesOption } from 'echarts';
 import type { ImportoLike } from '../../../../entities/importo';
 import {
@@ -22,7 +24,7 @@ import {
   percentuale,
   tooltipDettaglio,
 } from '../../../../shared/lib';
-import type { DatiGrafico, TabellaEquivalente } from '../../../../shared/lib';
+import type { DatiGrafico, MotiviNegativi, TabellaEquivalente } from '../../../../shared/lib';
 import type { AvanzamentoPagamentiLike, DistribuzioneDotazioneLike, ResiduoSuImpegniLike, ResiduoSuPagamentiLike } from '../dto';
 import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 import { PERIMETRO_ADA } from '../perimetro';
@@ -67,6 +69,7 @@ function tabellaFlusso(i: ResiduoSuImpegniLike, p: AvanzamentoPagamentiLike, r: 
 type Ramo = [string, string, ImportoLike | null | undefined];
 
 const IMPEGNATO = 'Impegnato';
+const DA_IMPEGNARE = 'Da impegnare';
 
 /**
  * I rami del flusso: con gli impegni dalla dotazione all'impegnato e al pagato; senza, dalla dotazione al pagato (TX-0007).
@@ -77,7 +80,7 @@ function ramiFlusso(i: ResiduoSuImpegniLike, p: AvanzamentoPagamentiLike, r: Res
   if (valoreDi(i.importoImpegnato) != null) {
     const rami: Ramo[] = [
       ['Dotazione', IMPEGNATO, i.importoImpegnato],
-      ['Dotazione', 'Da impegnare', i.dotazioneResidua],
+      ['Dotazione', DA_IMPEGNARE, i.dotazioneResidua],
       // il pagato dei pagamenti sull'impegnato e' lordo (elenchi di liquidazione): lo dice (J-06, scelta dell'utente dell'11/11/2026)
       [IMPEGNATO, 'Pagato (lordo)', p.pagamentiTotali],
       [IMPEGNATO, 'Da pagare', p.impegnatoDaPagare],
@@ -97,11 +100,19 @@ export function sottotitoloFlusso(impegni: ResiduoSuImpegniLike): string {
   return `Dalla dotazione ai pagamenti netti e al residuo; impegnato: ${assenzaImporto(impegni.importoImpegnato, true)}`;
 }
 
+/** Impegnato oltre la dotazione: il da impegnare (dotazione residua sugli impegni) e' negativo (note di revisione del 17/11/2026). */
+export const MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE = "sono presenti valori negativi in quanto l'importo impegnato risulta superiore alla dotazione spesa pubblica";
+/** Stanziato oltre la dotazione: il da stanziare e' negativo (note di revisione del 17/11/2026, es. SRG06). */
+export const MOTIVO_STANZIATO_OLTRE_DOTAZIONE = "sono presenti valori negativi in quanto l'importo stanziato risulta superiore alla dotazione spesa pubblica";
+
 function motivoFlusso(rami: readonly Ramo[]): string | null {
   // i rami che escono dalla dotazione verso l'impegnato (o i pagamenti netti) e il residuo
   const assenti = rami.filter(([s]) => s === 'Dotazione').slice(0, 2).filter(([, , x]) => valoreDi(x) == null);
   if (assenti.length > 0) return `il flusso richiede ${assenti.map(([, t, x]) => `${t.toLowerCase()}: ${assenzaImporto(x, true)}`).join('; ')}`;
-  return rami.some(([, , x]) => (valoreDi(x) ?? 0) < 0) ? 'valori negativi: il flusso non si può disegnare' : null;
+  const negativi = rami.filter(([, , x]) => (valoreDi(x) ?? 0) < 0);
+  if (negativi.length === 0) return null;
+  // il da impegnare negativo vuol dire l'impegnato oltre la dotazione; gli altri negativi (es. pagato oltre l'impegnato) no
+  return negativi.some(([, t]) => t === DA_IMPEGNARE) ? MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE : 'valori negativi: il flusso non si può disegnare';
 }
 
 /**
@@ -251,11 +262,14 @@ export function graficoPagatoNetto(pagato: ImportoLike | null | undefined, dotaz
 
 // ---------------------------------------------------------------- 3. due parti di un totale
 
-/** Ciambella di due parti di un Importo aggregato; `voci` sono le righe della tabella (di norma il totale e le parti). */
-export function graficoPartiImporto(titolo: string, parti: [Voce, Voce], voci: Voce[], aggregato = true): DatiGrafico {
+/**
+ * Ciambella di due parti di un Importo aggregato; `voci` sono le righe della tabella (di norma il totale e le parti);
+ * `negativi` il motivo di una parte negativa, per nome (es. il da stanziare quando lo stanziato supera la dotazione).
+ */
+export function graficoPartiImporto(titolo: string, parti: [Voce, Voce], voci: Voce[], aggregato = true, negativi: MotiviNegativi = {}): DatiGrafico {
   const tabella = { caption: titolo, colonne: ['Voce', 'Importo'], righe: voci.map(([n, x]) => [n, cellaImporto(x, aggregato)]) };
   const [a, b] = parti.map(([nome, x]) => ({ nome, valore: valoreDi(x), assenza: assenzaImporto(x, aggregato) }));
-  return graficoDueParti(titolo, [a, b], tabella);
+  return graficoDueParti(titolo, [a, b], tabella, negativi);
 }
 
 function quotaSullaDotazione(v: number | null, dotazione: number | null): string {

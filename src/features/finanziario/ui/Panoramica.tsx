@@ -154,7 +154,7 @@ function GraficiSpesa({ filtri, clic }: { filtri: Filtri; clic: (p: ClicGrafico)
             />
             <CardGrafico
               titolo="Dotazione per famiglia di intervento"
-              sottotitolo="Clic su una famiglia per entrare, su un intervento per il dettaglio. Per obiettivo quando il backend esporrà la gerarchia (OP-FE-07)."
+              sottotitolo="Clic su una famiglia per entrare, su un intervento per il dettaglio."
               dati={graficoFamiglie(d.righe ?? [], forma)}
               fonte="Fonte: TX-0002 · famiglia = prefisso del codice dell'intervento"
               altezza="alto"
@@ -186,7 +186,7 @@ function DomandeSigc({ filtri, onSigc }: { filtri: Filtri; onSigc: () => void })
       {(d) => (
         <CardGrafico
           titolo="Domande SIGC: presentate, pagate e da pagare"
-          sottotitolo="Pagate e da pagare si sovrappongono (domande pagate in parte). Clic su una barra: pagina SIGC"
+          sottotitolo="Clic su una barra: pagina SIGC"
           dati={graficoDomandeSigc(d)}
           fonte="Fonte: TX-0012 · pagate e da pagare dagli importi della domanda, come l'importo pagato"
           onClic={onSigc}

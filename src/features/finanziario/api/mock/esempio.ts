@@ -51,13 +51,18 @@ const INTERVENTI = BASE.map(([codice, descrizione, og, os, op, milioni], n) => {
   // una domanda senza campagna ne' anno di rilascio della domanda di sostegno: la riga "senza anno di raccolta" (D-09)
   const senzaAnno = 1;
   const presentate = domande.reduce((a, b) => a + b, 0) + senzaAnno;
-  const pagate = Math.round(presentate * (0.3 + caso() * 0.4));
-  // TX-0012 come il backend (D-09): senza importi = campagne senza ASR2-20, ne' pagate ne' da pagare; da pagare = le
-  // pagate in parte piu' le ammesse non ancora pagate (pagate e da pagare si sovrappongono)
+  // le domande con un pagato: per intero o in parte (una sola estrazione, come prima: la sequenza del generatore non cambia)
+  const conPagato = Math.round(presentate * (0.3 + caso() * 0.4));
+  // TX-0012 come il backend (D-09 Rev. 4): voci esclusive che sommano alle presentate; senza importi = campagne senza
+  // ASR2-20; da pagare = ammesse e non pagate; il resto ha ammesso e pagato a zero
   const senzaImporti = Math.round(presentate * 0.08);
-  const daPagare = Math.round(pagate * 0.2) + Math.round((presentate - senzaImporti - pagate) * 0.6);
+  const pagateInParte = Math.round(conPagato * 0.2);
+  const pagate = conPagato - pagateInParte;
+  const daPagare = Math.round((presentate - senzaImporti - conPagato) * 0.6);
+  const ammessoEPagatoZero = presentate - senzaImporti - conPagato - daPagare;
   return {
-    codice, descrizione, og, os, op, dotazione, pagato, domande, prime, ammesso, senzaAnno, presentate, pagate, senzaImporti, daPagare,
+    codice, descrizione, og, os, op, dotazione, pagato, domande, prime, ammesso, senzaAnno, presentate, pagate, pagateInParte, senzaImporti, daPagare,
+    ammessoEPagatoZero,
     // il seme della quota stimata dell'impegnato (R04; prima 'contributo', del contributo ambientale tolto: review V1-16)
     semeStima: Math.round(caso() * 100),
     // come nei dati reali: qualche intervento senza pagamenti netti valorizzati
@@ -243,8 +248,10 @@ export const handlersEsempio: RequestHandler[] = [
       perimetro: PERIMETRO,
       presentate: somma(s, (i) => i.presentate),
       pagate: somma(s, (i) => i.pagate),
+      pagateInParte: somma(s, (i) => i.pagateInParte),
       daPagare: somma(s, (i) => i.daPagare),
       senzaImporti: somma(s, (i) => i.senzaImporti),
+      ammessoEPagatoZero: somma(s, (i) => i.ammessoEPagatoZero),
     });
   }),
   http.get(`${B}/sigc/importi`, ({ request }) => {

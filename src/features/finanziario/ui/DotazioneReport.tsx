@@ -4,8 +4,8 @@
 // ambientale, le quote Stato e Regione e il vincolo LEADER, R14, R21, X3; impegnato con la parte stimata). Ogni sezione ha il suo grant e il suo perimetro; con il
 // perimetro ADA la dotazione regionale non sta sullo stesso grafico dei pagamenti dell'area. Lo stato vuoto di RF003 si
 // ricava dalle righe di RF002. Tutte le colonne si vedono, con il motivo di ogni assenza (wireframe dotazione). Clic su
-// un intervento: il suo dettaglio. Revisione del 04/11/2026: barra dell'impegnato nel grafico per intervento e avviso degli
-// impegnati diversi (da TX-0011, col suo grant) sopra il grafico.
+// un intervento: il suo dettaglio. Revisione del 04/11/2026: barra dell'impegnato nel grafico per intervento (l'avviso degli
+// impegnati diversi sopra il grafico e' uscito con le note di revisione del 17/11/2026, punto 11).
 import { CardGrafico, PulsantiScarica, Sezione, TabellaInterattiva, VistaQuery } from '../../../shared/ui';
 import type { ColonnaTabella } from '../../../shared/ui';
 import { useDistribuzioneDotazione, useSpesaPerIntervento } from '../api';
@@ -19,7 +19,6 @@ import { GRANT } from '../lib/report';
 import { ConGrant, NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, vuotoConPerimetro } from './comuni';
 import type { CampoImporto } from './comuni';
 import { useSelezioneSenzaInterventi } from './selezione';
-import { AvvisoImpegnatiDellaSelezione } from './AvvisoImpegnati';
 import { useApriIntervento } from './useApriIntervento';
 
 type Riga = SpesaPerInterventoRiga;
@@ -115,7 +114,6 @@ function Distribuzione({ filtri }: { filtri: Filtri }) {
 export function DotazioneReport({ filtri }: { filtri: Filtri }) {
   return (
     <>
-      <AvvisoImpegnatiDellaSelezione filtri={filtri} />
       <ConGrant grant={GRANT.spesaPerIntervento} titolo={TITOLO_GRAFICO}>
         <CardDotazione filtri={filtri} />
       </ConGrant>

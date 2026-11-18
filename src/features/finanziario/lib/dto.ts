@@ -52,12 +52,17 @@ export interface RigaImportiAnno {
   domandeSenzaAmmesso?: number | null;
 }
 
-/** DomandeSigc (TX-0012): pagate e da pagare dagli importi della domanda (ASR2-20), si sovrappongono (pagate in parte). */
+/**
+ * DomandeSigc (TX-0012): lo stato di pagamento dagli importi della domanda (ASR2-20) in cinque voci esclusive che sommano
+ * alle presentate (D-09 Rev. 4).
+ */
 export interface DomandeSigcLike {
   presentate?: number | null;
   pagate?: number | null;
+  pagateInParte?: number | null;
   daPagare?: number | null;
   senzaImporti?: number | null;
+  ammessoEPagatoZero?: number | null;
 }
 
 /**

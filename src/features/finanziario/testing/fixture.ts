@@ -129,9 +129,9 @@ export const IMPORTI_PER_ANNO = {
     { annoRaccolta: null, importoStanziato: nd('QUADRO_SINOTTICO'), importoAmmesso: euro(10000), importoDecretato: euro(0), domandeSenzaAmmesso: 40 },
   ],
 };
-// TX-0012 come la definisce il backend (D-09): 60 senza importi; delle altre 740, 500 pagate e 320 da pagare, che si
-// sovrappongono (120 pagate in parte); le 40 restanti non sono ammesse ne' pagate
-export const SIGC_DOMANDE = { perimetro: 'REGIONALE', presentate: 800, pagate: 500, daPagare: 320, senzaImporti: 60 };
+// TX-0012 come la definisce il backend (D-09 Rev. 4): cinque voci esclusive che sommano alle 800 presentate: 380 pagate per
+// intero, 120 in parte, 200 da pagare (ammesse e non pagate), 60 senza importi, 40 con ammesso e pagato a zero
+export const SIGC_DOMANDE = { perimetro: 'REGIONALE', presentate: 800, pagate: 380, pagateInParte: 120, daPagare: 200, senzaImporti: 60, ammessoEPagatoZero: 40 };
 // TX-0013, somme per domanda: ammesso = pagato + ancora da pagare - pagato oltre l'ammesso; le domande senza importi
 // sono le stesse per i tre importi (campagne senza ASR2-20)
 export const SIGC_IMPORTI = {

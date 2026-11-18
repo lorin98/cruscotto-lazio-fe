@@ -64,8 +64,8 @@ function useLinkSigc(da: Provenienza) {
   };
 }
 
-const SOTTOTITOLO_DOMANDE_SIGC = 'Pagate e da pagare si sovrappongono (domande pagate in parte); senza importi: non classificabili.';
-const CLIC_BARRA = " Clic su una barra: le domande nell'elenco operativo";
+// note di revisione del 17/11/2026: le voci delle domande SIGC sono esclusive (D-09 Rev. 4), niente nota sulla sovrapposizione
+const CLIC_BARRA = "Clic su una barra: le domande nell'elenco operativo";
 const conIntervento = (criteri: CriteriLink | null, codice: string): CriteriLink | null => (criteri === null ? null : { ...criteri, intervento: codice });
 
 // titolo del wireframe intervento (scheda Domande)
@@ -260,7 +260,7 @@ function CardDomandeSigc({ d, filtri, conLink, onClic }: { d: Parameters<typeof 
   return (
     <CardGrafico
       titolo="Domande SIGC"
-      sottotitolo={SOTTOTITOLO_DOMANDE_SIGC + (conLink && dati.opzioni !== null ? CLIC_BARRA : '')}
+      sottotitolo={conLink && dati.opzioni !== null ? CLIC_BARRA : undefined}
       dati={dati}
       fonte="Fonte: TX-0012 · pagate e da pagare dagli importi della domanda, come l'importo pagato"
       onClic={onClic}
