@@ -29,7 +29,7 @@
       "ownership": "finanziario",
       "path": "./datamodel/finanziario-decisions.json",
       "role": "migration",
-      "sha256": "sha256:ce502177b3ca6866b9e7364a0da7a46362fedd3ea9d0abd2c0675588c59b3a53",
+      "sha256": "sha256:4b219d821b1189b89a6ef9b9f5e4e2fc229ee15501957d87eedbfe5cde17ada2",
       "step": "step2-datamodel"
     },
     {
@@ -45,7 +45,7 @@
       "ownership": "finanziario",
       "path": "./acceptance/finanziario-scenarios.json",
       "role": "application",
-      "sha256": "sha256:5a1bf3ba8bd43142788c44077c2e2341f24863450a4e5d91453428c19dd61438",
+      "sha256": "sha256:0961e0c92e595f15f372ea665c498d6d80b51db8a69bb3cc7c5b313cee94c35b",
       "step": "step5-service"
     },
     {
@@ -53,7 +53,7 @@
       "ownership": "finanziario",
       "path": "./openapi/openapi-finanziario.json",
       "role": "adapter-in-rest",
-      "sha256": "sha256:1851c53b001ad90db6f5a8825d644660489a83a0f2d3e62a3d7cd8c5d161f821",
+      "sha256": "sha256:b9289a70b011bc1c83111465491a40c213308600b7abb542bda1906e7e3f1ee1",
       "step": "step8-rest"
     }
   ],
@@ -84,26 +84,27 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-11-02T11:11:28Z",
-      "approved_hash": "sha256:ce502177b3ca6866b9e7364a0da7a46362fedd3ea9d0abd2c0675588c59b3a53",
+      "approved_at": "2026-11-18T08:23:49Z",
+      "approved_hash": "sha256:4b219d821b1189b89a6ef9b9f5e4e2fc229ee15501957d87eedbfe5cde17ada2",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "D-13 Rev. 2 (decisione dell utente del 02/11/2026): con la fonte QUADRO_SINOTTICO attiva un intervento senza bandi correnti ha lo stanziato 0.00 (TX-0004, TX-0011) e un anno senza bandi aperti 0.00 (TX-0010); restano NON_VALORIZZATO il bando senza importo e la riga senza anno"
+        "D-09 Rev. 4 (decisione dell utente del 18/11/2026, note di revisione del 17/11/2026): voci esclusive di TX-0012 (pagate per intero, pagate in parte, da pagare, ammesso e pagato a zero, senza importi) che sommano alle presentate; DomandeSigc con pagateInParte e ammessoEPagatoZero"
       ],
-      "time_to_approve_s": 45
+      "time_to_approve_s": 86
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-11-02T11:11:28Z",
-      "approved_hash": "sha256:5a1bf3ba8bd43142788c44077c2e2341f24863450a4e5d91453428c19dd61438",
+      "approved_at": "2026-11-18T08:23:49Z",
+      "approved_hash": "sha256:0961e0c92e595f15f372ea665c498d6d80b51db8a69bb3cc7c5b313cee94c35b",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-FI_RESIDUO_PAGAMENTI e SC-FI_RIEPILOGO: per un P4 anche il netto e FUORI_PERIMETRO",
-        "SC-FI_STANZIATO_PER_ANNO e SC-FI_FONTI_DI_PROGRAMMA (D-13 Rev. 2, 02/11/2026): anno e intervento senza bandi con stanziato 0.00, /stanziato di due interventi 700.00"
+        "SC-FI_STANZIATO_PER_ANNO e SC-FI_FONTI_DI_PROGRAMMA (D-13 Rev. 2, 02/11/2026): anno e intervento senza bandi con stanziato 0.00, /stanziato di due interventi 700.00",
+        "SC-FI_SIGC_DOMANDE (D-09 Rev. 4, 18/11/2026): presentate 6, pagate 2, pagate in parte 1, da pagare 1, ammesso e pagato a zero 1, senza importi 1"
       ],
-      "time_to_approve_s": 45
+      "time_to_approve_s": 86
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -113,7 +114,7 @@
     "step9-functions.functions": "pass"
   },
   "openapi": {
-    "hash": "sha256:1851c53b001ad90db6f5a8825d644660489a83a0f2d3e62a3d7cd8c5d161f821",
+    "hash": "sha256:b9289a70b011bc1c83111465491a40c213308600b7abb542bda1906e7e3f1ee1",
     "path": "openapi/openapi-finanziario.json"
   },
   "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
