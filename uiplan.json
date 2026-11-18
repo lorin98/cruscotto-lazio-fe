@@ -121,7 +121,7 @@
         },
         {
           "id": "elenco-sigc-intervento",
-          "trigger": "Clic su un passo di Domande SIGC o di Importi SIGC: sigc=true, intervento=:codice e, per pagate, da pagare e senza importi, pagamento=PAGATA, DA_PAGARE, SENZA_IMPORTI Solo per un intervento classificato SIGC (VoceFiltro.perimetro dei valori dei filtri): sigc dell'elenco vale per intervento, TX-0012/TX-0013 contano per presenza SIGC della domanda; per un intervento non SIGC l'elenco sarebbe vuoto (review step9 X-02, OP-FE-11).",
+          "trigger": "Clic su un passo di Domande SIGC o di Importi SIGC: sigc=true, intervento=:codice e, per pagate, pagate parzialmente, da pagare, senza importi e ammesso e pagato a zero, pagamento=PAGATA, PAGATA_IN_PARTE, DA_PAGARE, SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO Solo per un intervento classificato SIGC (VoceFiltro.perimetro dei valori dei filtri): sigc dell'elenco vale per intervento, TX-0012/TX-0013 contano per presenza SIGC della domanda; per un intervento non SIGC l'elenco sarebbe vuoto (review step9 X-02, OP-FE-11).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -341,7 +341,7 @@
       "links": [
         {
           "id": "elenco-sigc",
-          "trigger": "Clic su un passo di Domande SIGC: sigc=true e, per pagate, da pagare e senza importi, pagamento=PAGATA, DA_PAGARE, SENZA_IMPORTI, con i filtri correnti",
+          "trigger": "Clic su un passo di Domande SIGC: sigc=true e, per pagate, pagate parzialmente, da pagare, senza importi e ammesso e pagato a zero, pagamento=PAGATA, PAGATA_IN_PARTE, DA_PAGARE, SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO, con i filtri correnti",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -1539,10 +1539,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:6ae48e67cbac87576472616457cb0ef025fcfe5336fa7aa3cf72d6cba75c78bc",
+        "approved_hash": "sha256:959ffb24a0080152f4f1d0a811d9bfc1bf3a1f42bbc061ee4018cd878bfbe3ad",
         "baseline_ref": "./wireframes/panoramica",
-        "approved_at": "2026-11-18T08:23:49Z",
-        "time_to_approve_s": 86,
+        "approved_at": "2026-11-18T10:09:55Z",
+        "time_to_approve_s": 74,
         "rework_rounds": 0
       }
     },
@@ -1655,7 +1655,7 @@
     {
       "id": "OP-FE-05",
       "kind": "altro",
-      "detail": "Fonti del pagato (riscritto il 13/10/2026 dopo l'allineamento ai dati reali a3e9579, D-09 del backend): RF012 (pagate, da pagare) e RF013 (importo pagato) hanno la stessa fonte, gli importi della domanda del flusso ASR2-20; i pagamenti totali di RF005/TX-0002 sono lordi (elenchi di liquidazione) e il pagato netto di TX-0011 ne toglie le rettifiche; l'importo decretato di RF010 viene dagli elenchi di liquidazione. La UI dichiara la fonte accanto ai dati; resta da confermare con ARSIAL quale fonte fa fede per il pagato a regime."
+      "detail": "Fonti del pagato (riscritto il 13/10/2026 dopo l'allineamento ai dati reali a3e9579, D-09 del backend): RF012 (stato di pagamento, voci esclusive di D-09 Rev. 4) e RF013 (importo pagato) hanno la stessa fonte, gli importi della domanda del flusso ASR2-20; i pagamenti totali di RF005/TX-0002 sono lordi (elenchi di liquidazione) e il pagato netto di TX-0011 ne toglie le rettifiche; l'importo decretato di RF010 viene dagli elenchi di liquidazione. La UI dichiara la fonte accanto ai dati; resta da confermare con ARSIAL quale fonte fa fede per il pagato a regime."
     },
     {
       "id": "OP-FE-09",

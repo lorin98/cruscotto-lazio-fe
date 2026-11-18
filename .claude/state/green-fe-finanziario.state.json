@@ -23,17 +23,18 @@
       "status": "done",
       "gates": {
         "wireframe_panoramica": {
-          "approved_hash": "sha256:6ae48e67cbac87576472616457cb0ef025fcfe5336fa7aa3cf72d6cba75c78bc",
+          "approved_hash": "sha256:959ffb24a0080152f4f1d0a811d9bfc1bf3a1f42bbc061ee4018cd878bfbe3ad",
           "baseline_ref": "./wireframes/panoramica",
-          "approved_at": "2026-11-18T08:23:49Z",
-          "time_to_approve_s": 86,
+          "approved_at": "2026-11-18T10:09:55Z",
+          "time_to_approve_s": 74,
           "deviations_reviewed": [
             "V-22 (review step9 v2, scelta dell utente del 09/10/2026): il pulsante del pannello dei filtri resta Applica i filtri e non Mostra n interventi; il conteggio richiede il legame intervento-OS-OG-OP (OP-FE-07), che TX-0001 non espone",
             "V-07 (review step9 v3, download per formato chiesto dall utente il 09/10/2026, deviazione confermata il 12/10/2026): al posto del solo Scarica per card e di Esporta CSV per le tabelle, un pulsante per formato con la sigla visibile; PNG del grafico come si vede con l intestazione di NFR-50 (V-01), CSV e XLSX scritti dal backend (D-08). Il PNG non e registrato in AUDIT_ESPORTAZIONE: punto aperto OP-FE-08, scelta dell utente del 12/10/2026",
             "Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte), approvate dall'utente sulle bozze di analisi-2026-11-04/wireframe-bozze (LEGGIMI.md); stessa resa del tema dei wireframe precedenti",
             "Note di Leonardo del 10/11/2026 (titoli e sottotitoli di Avanzamento, gauge con la dotazione al centro, Sankey col pagato sopra, tabelle di Domande compatte e a tutta larghezza, barre impilate al posto della cascata del dettaglio, avviso sulla provenienza dell'impegnato), approvate dall'utente l'11/11/2026 sulle bozze di analisi-2026-11-11/wireframe-bozze",
             "Riapprovazione dell'11/11/2026 dopo la review step9 passata 1 (J-04 fonte del gauge, J-06 Pagato (lordo), J-08 avviso dell'impegnato esatto, J-09 non valorizzato, J-10 tabelle compatte nel dettaglio, centro del gauge), bozze di analisi-2026-11-11/wireframe-bozze",
-            "Note di revisione del 17/11/2026 (Azzera che applica subito, gauge tolto da Avanzamento e Sankey a tutta larghezza, titoli RF004-RF007, grafici non disponibili con la causa, niente avviso sull impegnato e niente (alla dotazione), pagate parzialmente e ammesso e pagato a zero nelle voci SIGC e nel filtro, Panoramica domande a punti elenco), approvate dall utente il 18/11/2026 sulle bozze di analisi-2026-11-18/wireframe-bozze"
+            "Note di revisione del 17/11/2026 (Azzera che applica subito, gauge tolto da Avanzamento e Sankey a tutta larghezza, titoli RF004-RF007, grafici non disponibili con la causa, niente avviso sull impegnato e niente (alla dotazione), pagate parzialmente e ammesso e pagato a zero nelle voci SIGC e nel filtro, Panoramica domande a punti elenco), approvate dall utente il 18/11/2026 sulle bozze di analisi-2026-11-18/wireframe-bozze",
+            "Review step9 del 18/11/2026, J-02: titolo del grafico Domande SIGC: presentate e stato di pagamento e fonte importi della domanda, riapprovato dall utente il 18/11/2026 10:09:55Z sulla bozza di analisi-2026-11-18/wireframe-bozze/panoramica"
           ]
         },
         "wireframe_riepilogo": {
@@ -85,7 +86,7 @@
           ]
         }
       },
-      "completed_at": "2026-11-18T08:26:07Z",
+      "completed_at": "2026-11-18T10:10:16Z",
       "artifacts": [
         "./uiplan.json"
       ]

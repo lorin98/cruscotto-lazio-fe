@@ -152,3 +152,5 @@ parte il drill-down.
   importi, ammesso e pagato a zero; sommano alle presentate. Il sottotitolo non dice piu' che pagate e da pagare si
   sovrappongono. Lo stesso nella scheda SIGC del dettaglio dell'intervento.
 - Punto 8, Dotazione per famiglia di intervento: esce "Per obiettivo quando il backend esporra' la gerarchia (OP-FE-07)".
+- Review step9 del 18/11/2026 (J-02): il titolo del grafico e' "Domande SIGC: presentate e stato di pagamento" (prima
+  "presentate, pagate e da pagare", che nominava tre voci su sei); la fonte dice "importi della domanda" come la pagina SIGC.
