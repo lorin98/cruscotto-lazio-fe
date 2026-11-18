@@ -1,0 +1,52 @@
+[
+  {
+    "id": "X-1",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Azzera dallo stato vuoto del finanziario: il pannello si chiude, il contenuto cambia e il focus resta sul body (negli altri ambiti va sull'h1)",
+    "file": "src/widgets/report-finanziario/ui/PaginaFinanziario.tsx",
+    "riga": 96,
+    "evidenza": "onApplica del pannello fa solo `pannello.chiudi(); pannello.applica(f);`. Il bottone \"Modifica i filtri\" (finanziario/ui/comuni.tsx:44) apre il pannello dallo stato vuoto: con Azzera i filtri spariscono, il report si riempie e quel bottone si smonta, quindi react-aria non ha a cosa restituire il focus. Fisico, istituzionale e procedurale passano da usePannelloConFocus (entities/filtri/ui/usePannelloConFocus.ts:24-27), che in quel caso sposta il focus sull'h1 (applicaConFocus); il finanziario non usa useFocusDopoIlCambio. Con Azzera immediato lo scenario \"nessun dato per i filtri -> Azzera\" e' diventato il percorso naturale (WCAG 2.4.3). Il comportamento di chiusura e' uguale fra gli ambiti, quello del focus no; nessun test lo copre (page.test.tsx del finanziario non verifica document.activeElement).",
+    "fix": "In PaginaFinanziario/useBarraFiltri usare la stessa regola del kit: un ref sull'h1 della Testata (TestaPagina accetta gia' il ref, Testata.tsx:49) e useFocusDopoIlCambio, chiamando sposta() in onApplica quando il pannello era aperto dallo stato vuoto e la ricerca cambia (o sempre dopo Azzera). Aggiungere un test: stato vuoto -> Modifica i filtri -> Azzera -> document.activeElement e' l'h1."
+  },
+  {
+    "id": "X-2",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "uiplan.json: i trigger di clic sulle barre SIGC elencano ancora tre sole voci del pagamento (PAGATA, DA_PAGARE, SENZA_IMPORTI)",
+    "file": "uiplan.json",
+    "riga": 124,
+    "evidenza": "Righe 124 e 344: \"per pagate, da pagare e senza importi, pagamento=PAGATA, DA_PAGARE, SENZA_IMPORTI\". Dopo d12bcc6/be6aa88 le voci sono cinque (VOCI_DOMANDE_SIGC e EsitoPagamentoDomanda con PAGATA_IN_PARTE e AMMESSO_E_PAGATO_ZERO), e i wireframe (sigc.md, panoramica.md) le promettono in clic e righe. Il diff di uiplan.json dal 7c8e696 cambia solo hash e approved_at delle approvazioni (12 righe): il testo dei trigger non e' stato aggiornato, cosi' l'artefatto sigillato descrive un contratto di link piu' stretto del codice. Anche la riga 1658 (\"RF012 (pagate, da pagare)\") e' del vecchio significato.",
+    "fix": "Aggiornare i due trigger (e il detail alla riga 1658) con le cinque voci e PAGATA_IN_PARTE / AMMESSO_E_PAGATO_ZERO, poi ri-registrare lo step1 (hash di approvazione) e rigenerare i manifest dipendenti."
+  },
+  {
+    "id": "X-3",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "La riga Fonte delle card Domande SIGC di Panoramica e dettaglio dice ancora \"pagate e da pagare\" come unica coppia derivata dagli importi",
+    "file": "src/features/finanziario/ui/Panoramica.tsx",
+    "riga": 191,
+    "evidenza": "fonte=\"Fonte: TX-0012 · pagate e da pagare dagli importi della domanda, come l'importo pagato\" (identico in DettaglioIntervento.tsx:265). La pagina SIGC l'ha gia' riscritta in \"Fonte: TX-0012, importi della domanda\" (SigcReport.tsx:41). Ora tutte e cinque le voci vengono dagli importi della domanda: la frase e' un residuo del vecchio significato, accanto al titolo di Panoramica (V-02) che nomina solo pagate e da pagare.",
+    "fix": "Usare in entrambe le card la stessa dicitura della pagina SIGC (\"Fonte: TX-0012, importi della domanda\")."
+  },
+  {
+    "id": "X-4",
+    "severity": "COSMETICO",
+    "feature": "elenco-operativo",
+    "titolo": "Nota \"senza importo richiesto 12, ammesso 40...\" ambigua: si legge come \"senza importo richiesto\" (la richiesta) invece di \"richiesto: 12 domande senza importo\"",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 88,
+    "evidenza": "`Somme delle domande con l'importo: senza importo ${voci.join(', ')}` con voci del tipo \"richiesto 12\": \"senza importo richiesto 12, ammesso 40, pagato 60\" e' ambiguo (\"importo richiesto\" e' anche l'etichetta della riga sopra). Il testo e' identico al wireframe approvato (domande.html:172), quindi e' una scelta di testo da riconfermare, non una difformita'.",
+    "fix": "Se l'utente e' d'accordo, riformulare in \"Domande senza importo: richiesto 12, ammesso 40, pagato 60\" (e allineare wireframe e test); altrimenti lasciare."
+  },
+  {
+    "id": "X-5",
+    "severity": "COSMETICO",
+    "feature": "kit",
+    "titolo": "Kpi con elenco: \"Di cui:\" e' un paragrafo staccato dalla lista, i lettori di schermo annunciano \"elenco di 5 voci\" senza l'intestazione",
+    "file": "src/shared/ui/kpi/Kpi.tsx",
+    "riga": 170,
+    "evidenza": "PuntiKpi rende `<p className=\"ui-kpi__intestazione\">Di cui:</p>` e poi `<ul className=\"ui-kpi__punti\">` senza legame programmatico (nessun id/aria-labelledby). Il valore pieno e il nome della tessera sono curati, ma la lista non e' introdotta da \"Di cui\" per chi la naviga per elementi; nel test del kit (note-revisione-20261117.test.tsx:64) si verifica solo il testo.",
+    "fix": "Dare un id (useId) al <p> e aria-labelledby alla <ul> quando c'e' l'intestazione; estendere il test con getByRole('list', { name: 'Di cui:' })."
+  }
+]

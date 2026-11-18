@@ -1,0 +1,42 @@
+[
+  {
+    "id": "H-01",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Motivo delle parti negative agganciato all'etichetta visibile: un rename lo perde in silenzio",
+    "file": "src/shared/lib/grafici/forme.ts",
+    "riga": 203,
+    "evidenza": "MotiviNegativi e' un Record<string,string> cercato con negativi[p.nome], cioe' col testo visibile della parte. In AvanzamentoReport.tsx righe 199 e 215 le stesse stringhe ('Importo da stanziare', 'Dotazione residua') sono scritte due volte, una nelle parti e una in negativi. Se un'etichetta cambia (titoli e voci sono cambiati a ogni giro di note) il motivo non si trova, scatta il testo generico NEGATIVA e nessun controllo di tipo o test dedicato lo segnala se non per quella pagina.",
+    "fix": "Legare il motivo alla parte, non al nome: o un campo opzionale `motivoNegativa` nella Parte/Voce, oppure chiavi 0|1 (indice della parte). Almeno ricavare le due stringhe da costanti condivise fra parti() e negativi."
+  },
+  {
+    "id": "H-02",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Le cinque voci dello stato di pagamento sono descritte in tre posti con testi che divergono",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 114,
+    "evidenza": "L'ordine e le etichette stanno in entities/domanda/lib/vocabolario.ts (ETICHETTE_ESITO_PAGAMENTO), l'ordine con campo DTO e colore in finanziario/lib/grafici/sigc.ts (VOCI_DOMANDE_SIGC), e di nuovo a mano in esitiPagamento (righe 114-128) con singolare e plurale scritti a testo ('pagata parzialmente', 'con ammesso e pagato a zero' contro 'Ammesso e pagato a zero' del vocabolario). Aggiungere o rinominare una voce richiede tre modifiche coordinate; il tipo non segnala se il Kpi dimentica una voce del vocabolario.",
+    "fix": "Mettere in entities/domanda la tabella (codice, campo del DTO, singolare, plurale) e farla consumare sia da VOCI_DOMANDE_SIGC sia da esitiPagamento (map sulla tabella invece delle cinque chiamate a voceNumero)."
+  },
+  {
+    "id": "H-03",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Testo della nota e markup del valore pieno nella ui, duplicati rispetto a lib/formato e al Kpi",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 53,
+    "evidenza": "notaSenzaImporto (riga 79) costruisce la frase di business dal sinottico dentro il componente invece che in lib/formato.ts, dove stanno gia' testoSommaCompatta e testoConteggio; e' verificata solo da un test di render. voceImporto (riga 53) riscrive a mano la coppia aria-hidden/visually-hidden/title che ValoreKpi in shared/ui/kpi/Kpi.tsx (righe 103-117) implementa gia' per il valore pieno: due copie della stessa regola R09 da tenere allineate.",
+    "fix": "Spostare notaSenzaImporto in lib/formato.ts con un test unitario puro; esporre dal kit un piccolo componente (es. ValoreCompatto) usato da ValoreKpi e da voceImporto."
+  },
+  {
+    "id": "H-04",
+    "severity": "MINORE",
+    "feature": "kit",
+    "titolo": "API `righe` di Kpi, RigaKpi, RigheKpi e CSS .ui-kpi__righe senza piu' chiamanti in produzione",
+    "file": "src/shared/ui/kpi/Kpi.tsx",
+    "riga": 52,
+    "evidenza": "L'unico uso di `righe` era la tessera esitiPagamento, ora riscritta con `elenco`. Restano la prop (riga 52), RigaKpi esportato da shared/ui/index.ts riga 32, CorpoKpi/RigheKpi (righe 130-147), le regole tema.css 210-212 e 516, e un solo test (tests/shared-ui-kit.test.tsx:476). Il kit ha ora due API quasi equivalenti (righe con numero grande, elenco a punti) e il codice morto e' coperto solo da quel test.",
+    "fix": "Rimuovere `righe`, RigaKpi, RigheKpi, le regole CSS e il test, oppure dichiarare in un commento che resta per uso futuro (meglio rimuoverlo)."
+  }
+]

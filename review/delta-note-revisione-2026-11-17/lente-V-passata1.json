@@ -1,0 +1,42 @@
+[
+  {
+    "id": "V-01",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Le voci nuove del riepilogo per stato di pagamento rendono 0 quando il campo del contratto manca",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 38,
+    "evidenza": "`const n = (v) => formatNumber(v ?? 0)` e `voceNumero` (righe 41-50) rendono \"0 pagate parzialmente\" e \"0 con ammesso e pagato a zero\" (righe 121 e 124) se `pagateInParte` o `ammessoEPagatoZero` sono assenti. Il DTO le dichiara opzionali (lib/dto.ts, `pagateInParte?: number`, `ammessoEPagatoZero?: number`), e l'header dello stesso file e il kit dicono che un valore assente non diventa mai zero. Il grafico SIGC (grafici/sigc.ts, `numeroDi`/omessi) invece omette la barra e dichiara il dato non disponibile: stesso campo, due comportamenti diversi.",
+    "fix": "Per le cinque voci dello stato di pagamento rendere \"non disponibile\" quando il campo e' undefined/null (o ometterle dichiarandolo), e usare `n()` col default 0 solo dove l'assenza e' davvero zero. Aggiungere un test con il sinottico senza i due campi nuovi."
+  },
+  {
+    "id": "V-02",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Titolo della card Domande SIGC in Panoramica e sottotitolo della pagina SIGC citano tre/quattro voci su sei",
+    "file": "src/features/finanziario/ui/Panoramica.tsx",
+    "riga": 188,
+    "evidenza": "Il titolo (anche nome accessibile della card, del PNG e dei CSV/XLSX) resta \"Domande SIGC: presentate, pagate e da pagare\", mentre il grafico ha sei barre (anche pagate parzialmente, senza importi, ammesso e pagato a zero). In src/features/finanziario/lib/report.ts:113 il sottotitolo della pagina SIGC dice ancora \"Domande presentate, pagate, da pagare e senza importi\", senza le due voci nuove. La fonte (Panoramica.tsx e DettaglioIntervento.tsx:~266) dice \"pagate e da pagare dagli importi della domanda\". Il wireframe panoramica.html:125 ha lo stesso titolo, quindi e' fedelta' al wireframe ma la nota 7 chiedeva di aggiungere le parzialmente pagate al grafico: il nome non e' coerente con il contenuto.",
+    "fix": "Allineare titolo (es. \"Domande SIGC: presentate e stato di pagamento\", gia' usato come caption della tabella equivalente in sigc.ts), sottotitolo della pagina SIGC e fonte; aggiornare wireframe panoramica.html, i test (8 occorrenze della stringa vecchia in tests/ e page.test.tsx) e le chiavi dei file di esportazione."
+  },
+  {
+    "id": "V-03",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "I test di pagina di Azzera cliccano ancora \"Applica i filtri\" dopo Azzera: passo morto, il comportamento immediato non e' provato a livello di pagina",
+    "file": "src/pages/finanziario/panoramica/page.test.tsx",
+    "riga": 45,
+    "evidenza": "Dopo la modifica Azzera applica subito e chiude il pannello (PaginaFinanziario.tsx:96-99 chiude e applica; usePannelloConFocus), ma i test restano nella forma vecchia: page.test.tsx:45-53 (titolo \"Azzera svuota la bozza e Applica toglie tutti i filtri\"), page.test.tsx:216-221, fisico/unit-amount/page.test.tsx:128-138, fisico/output-regionale/page.test.tsx:209-211, fisico/superfici/page.test.tsx:324, istituzionale/verifica-smp-non-sigc/page.test.tsx:340, procedurale/panoramica/page.test.tsx:194-196, sottofasi/page.test.tsx:90, stati-sostegno/page.test.tsx:236. Il clic su Applica avviene su un dialog gia' chiuso (nodo staccato) e le asserzioni sull'indirizzo passano grazie al solo Azzera: titoli e passaggi dichiarano un flusso che non esiste piu'. I due test nuovi in tests/note-revisione-20261117.test.tsx provano solo che `onApplica` e' chiamato con `{}` su un mock, non la navigazione, la chiusura del pannello ne' il ritorno del focus.",
+    "fix": "Togliere il clic su Applica dopo Azzera nei test di pagina, asserire che dopo il solo Azzera l'indirizzo perde i filtri (restando `?sigc=...`), che il dialog non c'e' piu' (`queryByRole('dialog')` null) e dove gia' presente il focus; rinominare i test. Il test del Programma in tests/note-revisione-20261117.test.tsx puo' restare come test di unita'."
+  },
+  {
+    "id": "V-04",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Titolo di test e commenti ancora sul vecchio significato (gauge in Avanzamento, voci sovrapposte)",
+    "file": "src/pages/finanziario/avanzamento/page.test.tsx",
+    "riga": 62,
+    "evidenza": "Il test si intitola ancora \"ciambella e voci del residuo sui pagamenti, gauge del pagato netto (come il residuo)\" ma la pagina non ha piu' il gauge (riga 73 asserisce che non c'e'). In wireframes/riepilogo/riepilogo.md:114 e wireframes/elenco-operativo/domande/domande.md:44-48 restano le frasi vecchie (avviso degli impegnati, \"i due insiemi si sovrappongono\"); la seconda e' marcata \"Superato\" ma solo in testa al paragrafo, la prima senza alcuna indicazione nella riga stessa.",
+    "fix": "Rinominare il test (\"ciambella e voci del residuo sui pagamenti; il gauge non e' in pagina\"); in riepilogo.md:114 aggiungere \"(superato il 18/11/2026)\" come fatto per domande.md."
+  }
+]

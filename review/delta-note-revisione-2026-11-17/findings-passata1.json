@@ -1,0 +1,132 @@
+[
+  {
+    "id": "J-01",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Le voci dello stato di pagamento mostrano 0 quando il campo manca nel sinottico",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 38,
+    "evidenza": "Origine: V-01 e A-02 (uniti, stessa causa e stesso fix). `n = (v) => formatNumber(v ?? 0)` e `voceNumero` (righe 41-50) rendono '0 pagate parzialmente' e '0 con ammesso e pagato a zero' (righe 121 e 124) se i due campi mancano. Nel contratto sono opzionali (SinotticoElenco non li mette fra i required; dto.ts:95 e :98 `?: number`). Il kit dice 'un valore assente non diventa mai zero' (Kpi.tsx:1-2), e il grafico SIGC dello stesso dato li omette e lo dichiara (sigc.ts:80-86). Il default a 0 c'era gia' per le tre voci vecchie, ma ora la card si presenta come partizione delle domande totali.",
+    "fix": "In `voceNumero` rendere 'non disponibile' (in grassetto, con la voce al plurale) quando `v == null`, e tenere `n()` solo per il valore del server. Aggiungere un test della pagina Domande con SINOTTICO senza `pagateInParte` e `ammessoEPagatoZero`: la card dice 'non disponibile' e non '0 pagate parzialmente'."
+  },
+  {
+    "id": "J-02",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Titolo, sottotitolo e fonte delle Domande SIGC nominano ancora tre o quattro voci su sei",
+    "file": "src/features/finanziario/ui/Panoramica.tsx",
+    "riga": 188,
+    "evidenza": "Origine: V-02 e X-3 (uniti: residui dello stesso vecchio significato, stesso giro di correzione). Il titolo della card in Panoramica (riga 188, anche nome del PNG e dei file) e' 'Domande SIGC: presentate, pagate e da pagare'. Il sottotitolo della pagina SIGC (lib/report.ts:113) dice 'Domande presentate, pagate, da pagare e senza importi'. La fonte in Panoramica.tsx:191 e DettaglioIntervento.tsx:265 dice 'pagate e da pagare dagli importi della domanda'. Invece la caption della tabella e' gia' 'Domande SIGC: presentate e stato di pagamento' (sigc.ts:76) e la fonte della pagina SIGC e' gia' 'Fonte: TX-0012, importi della domanda' (SigcReport.tsx:43). Il titolo e' quello del wireframe panoramica.html:125, rimasto com'era nella riapprovazione del 18/11.",
+    "fix": "Titolo in Panoramica.tsx:188 come la caption ('Domande SIGC: presentate e stato di pagamento'). Sottotitolo in report.ts:113 con le cinque voci (o 'Domande presentate e stato di pagamento; importi dal richiesto all'ancora da pagare.'). Fonte in Panoramica.tsx:191 e DettaglioIntervento.tsx:265 come SigcReport.tsx:43. Allineare panoramica.html:125-126 (riapprovazione) e le cinque occorrenze nei test (page.test.tsx:129, finanziario-casi-limite:153 e :169, finanziario-esportazioni:168, finanziario-ui:410 e :460)."
+  },
+  {
+    "id": "J-03",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "I test di pagina di Azzera cliccano ancora 'Applica i filtri': Azzera immediato non e' provato a livello di pagina",
+    "file": "src/pages/finanziario/panoramica/page.test.tsx",
+    "riga": 45,
+    "evidenza": "Origine: V-03. A page.test.tsx:45-55 e :216-222 (e in fisico/unit-amount:136, fisico/output-regionale:209, fisico/superfici:324, istituzionale/verifica-smp-non-sigc:340, procedurale/panoramica:194, procedurale/sottofasi:90 e procedurale/stati-sostegno:236) dopo Azzera si clicca 'Applica i filtri' su un dialogo che Azzera ha gia' chiuso. Con una regressione ad 'Azzera svuota solo la bozza' l'Applica applicherebbe la bozza vuota e i test passerebbero lo stesso. I test nuovi (tests/finanziario-ui.test.tsx:222 e note-revisione-20261117.test.tsx:26-51) provano solo `onApplica({})` su un mock, non l'indirizzo ne' la chiusura del pannello.",
+    "fix": "Nei test di pagina elencati togliere il clic su 'Applica i filtri' dopo Azzera. Asserire che col solo Azzera l'indirizzo perde i filtri (resta `?sigc=...` o `?anno=...`) e che `queryByRole('dialog')` e' null. Rinominare il test di riga 45 ('Azzera toglie subito tutti i filtri')."
+  },
+  {
+    "id": "J-04",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Finanziario: Azzera dallo stato vuoto chiude il pannello e lascia il focus sul body (gli altri ambiti lo portano sull'h1)",
+    "file": "src/widgets/report-finanziario/ui/PaginaFinanziario.tsx",
+    "riga": 96,
+    "evidenza": "Origine: X-1. `onApplica` fa solo `pannello.chiudi(); pannello.applica(f)` (righe 96-99). Aperto da 'Modifica i filtri' (comuni.tsx:44), con Azzera il report cambia e quel bottone si smonta. TestaPagina mette il focus sull'h1 solo al montaggio (focus.ts:13-16, useFocusTitolo) e il ripristino di react-aria non trova il bottone. Gli altri ambiti usano usePannelloConFocus.ts:24-27 (applicaConFocus sull'h1), e i loro test lo provano (procedurale/sottofasi:93, stati-sostegno:239). Il difetto c'era gia' con Applica, ma ora Azzera e' la via d'uscita naturale da 'nessun dato per i filtri' (WCAG 2.4.3, punto del brief).",
+    "fix": "In useBarraFiltri/PaginaFinanziario: tenere un ref sull'h1 (TestaPagina accetta `refTitolo`, Testata.tsx:50) e `useFocusDopoIlCambio`, poi chiamare `sposta()` in onApplica quando il pannello era aperto dallo stato vuoto e i criteri cambiano (come usePannelloConFocus). Test: stato vuoto, 'Modifica i filtri', Azzera, poi `document.activeElement` e' l'h1."
+  },
+  {
+    "id": "J-05",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "uiplan.json: i trigger del clic sulle barre SIGC elencano ancora tre voci del pagamento",
+    "file": "uiplan.json",
+    "riga": 124,
+    "evidenza": "Origine: X-2. Righe 124 e 344: 'per pagate, da pagare e senza importi, pagamento=PAGATA, DA_PAGARE, SENZA_IMPORTI'. Il codice e i wireframe riapprovati (panoramica.md:54, sigc.md:52) hanno cinque voci, con PAGATA_IN_PARTE e AMMESSO_E_PAGATO_ZERO, e tests/finanziario-link-elenco.test.ts:149-156 le prova. Il diff di uiplan.json da 7c8e696 cambia solo hash e date delle approvazioni (step1 registrato in 3855824), quindi il piano sigillato descrive un contratto dei link piu' stretto del codice. Alla riga 1658, 'RF012 (pagate, da pagare)' e' dello stesso vecchio significato.",
+    "fix": "Aggiornare i due trigger (righe 124 e 344) con le cinque voci e i cinque codici, come panoramica.md:54 e sigc.md:52, e il detail di riga 1658 ('RF012, stato di pagamento'). Poi ri-registrare lo step1 del finanziario e rigenerare i derivati prima dello step8."
+  },
+  {
+    "id": "J-06",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Le cinque voci dello stato di pagamento riscritte a mano nella tessera, fuori dal vocabolario della domanda",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 114,
+    "evidenza": "Origine: H-02. Il vocabolario (entities/domanda/lib/vocabolario.ts:1-3 e :20) si dichiara 'una sola fonte' e indica l'ordine per 'filtro, grafici e riepilogo dell'elenco operativo'. VOCI_DOMANDE_SIGC (sigc.ts:47-54) lo usa. La tessera esitiPagamento (righe 114-128) riscrive invece ordine, campi e testi a mano, con forme diverse ('con ammesso e pagato a zero' contro 'Ammesso e pagato a zero'), e nessun tipo segnala una voce dimenticata. Per aggiungere o rinominare una voce servono tre modifiche coordinate.",
+    "fix": "In entities/domanda mettere una tabella `Record<EsitoPagamentoDomanda, {campo, singolare, plurale}>` (campo del DTO, forme della tessera). esitiPagamento la mappa invece delle cinque chiamate a voceNumero, e VOCI_DOMANDE_SIGC ne prende il campo. Conviene farlo insieme a J-01, che tocca le stesse righe."
+  },
+  {
+    "id": "J-07",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Valore pieno delle somme compatte riscritto nella feature e nota delle somme parziali composta nella ui",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 53,
+    "evidenza": "Origine: H-03. voceImporto (righe 53-73) copia la coppia `title`/`aria-hidden`/`visually-hidden` che ValoreKpi implementa gia' nel kit (Kpi.tsx:105-116, R09): sono due copie della stessa regola di accessibilita' da tenere allineate. notaSenzaImporto (righe 79-89) compone una frase di business dentro il componente. I testi gemelli (testoSommaCompatta, testoAggregato) stanno in lib/formato.ts con test unitari puri, mentre questa nota e' provata solo dal render della pagina (note-revisione-20261117.test.tsx:118).",
+    "fix": "Esportare dal kit un piccolo `ValoreCompatto({valore, pieno})`, usato da ValoreKpi e da voceImporto. Spostare notaSenzaImporto in lib/formato.ts (testoSenzaImporto) con un test unitario che copra: nessuna, alcune e tutte le somme con senzaValore."
+  },
+  {
+    "id": "J-08",
+    "severity": "MINORE",
+    "feature": "kit",
+    "titolo": "API `righe` di Kpi (RigaKpi, RigheKpi, .ui-kpi__righe) senza piu' chiamanti in produzione",
+    "file": "src/shared/ui/kpi/Kpi.tsx",
+    "riga": 52,
+    "evidenza": "Origine: H-04. L'unico uso di `righe` era la tessera esitiPagamento, riscritta con `elenco` in 550fe16. Un grep su src trova `righe=` solo dentro Kpi.tsx. Restano: la prop (riga 52), RigaKpi esportato (shared/ui/index.ts:32), CorpoKpi/RigheKpi (righe 130-148), le regole di tema.css:210-212 e :516 e i test tests/shared-ui-kit.test.tsx:475-500. Il kit ha cosi' due API quasi uguali per piu' numeri in una tessera, e quella morta e' coperta solo dai suoi test.",
+    "fix": "Rimuovere la prop `righe`, RigaKpi (anche da index.ts), RigheKpi e il ramo in CorpoKpi, le regole `.ui-kpi__righe` di tema.css (210-212 e il selettore a 516) e i tre test di shared-ui-kit.test.tsx:475-500."
+  },
+  {
+    "id": "J-09",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Motivo delle parti negative cercato per etichetta visibile, con le etichette scritte due volte",
+    "file": "src/shared/lib/grafici/forme.ts",
+    "riga": 203,
+    "evidenza": "Origine: H-01, declassato da MINORE. `negativi[p.nome]` cerca per testo visibile, e in AvanzamentoReport.tsx le chiavi 'Importo da stanziare' (righe 196 e 199) e 'Dotazione residua' (righe 214 e 215) sono letterali duplicati. Un rename non e' pero' silenzioso: gli unici due chiamanti sono provati da note-revisione-20261117.test.tsx:98-99, che fallirebbe tornando al testo generico. Resta la duplicazione dei letterali (stesso metro di J-15 dell'11/11).",
+    "fix": "In AvanzamentoReport.tsx definire due costanti (DA_STANZIARE = 'Importo da stanziare', DOTAZIONE_RESIDUA = 'Dotazione residua') e usarle sia in `parti` sia in `negativi`."
+  },
+  {
+    "id": "J-10",
+    "severity": "COSMETICO",
+    "feature": "elenco-operativo",
+    "titolo": "Il mock dell'elenco ignora il filtro `pagamento`",
+    "file": "src/features/elenco-operativo/api/mock/esempio.ts",
+    "riga": 80,
+    "evidenza": "Origine: A-01, declassato da MINORE. filtrate() (righe 80-93) applica intervento, tipo, anno, stato, provincia, sigc e testo ma non `pagamento`. Con PAGATA_IN_PARTE o AMMESSO_E_PAGATO_ZERO il mock rende tutte le domande, mentre esito() (riga 109) calcola gia' le cinque voci. Riguarda solo il dev server con i mock: il valore del parametro e' provato sull'URL (finanziario-link-elenco.test.ts:149-156, sigc/page.test.tsx:75-79), il filtro lo fa il server, e la lacuna c'era gia' prima del delta (filtrate non cambia da 7c8e696).",
+    "fix": "In filtrate() aggiungere `tra('pagamento', CODICE_ESITO[esito(d)])`, con CODICE_ESITO = {pagata: 'PAGATA', inParte: 'PAGATA_IN_PARTE', daPagare: 'DA_PAGARE', senza: 'SENZA_IMPORTI', zero: 'AMMESSO_E_PAGATO_ZERO'}."
+  },
+  {
+    "id": "J-11",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Flusso con piu' rami negativi: il motivo dell'impegnato oltre la dotazione copre anche gli altri negativi",
+    "file": "src/features/finanziario/lib/grafici/avanzamento.ts",
+    "riga": 115,
+    "evidenza": "Origine: A-03. `negativi.some(([, t]) => t === DA_IMPEGNARE)` da' il motivo specifico anche quando e' negativo un altro ramo (es. 'Da pagare' con il pagato oltre l'impegnato). La scelta approvata vuole il testo specifico solo quando il negativo e' quello dovuto all'impegnato oltre la dotazione, e il generico per gli altri. Il caso e' raro e la tabella equivalente tiene tutti i valori.",
+    "fix": "Usare `negativi.every(([, t]) => t === DA_IMPEGNARE)` per il motivo specifico, altrimenti il testo generico. Aggiungere un caso a tests/finanziario-grafici.test.ts con dotazioneResidua e impegnatoDaPagare negativi."
+  },
+  {
+    "id": "J-12",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Titolo del test di RF007 ancora sul gauge del pagato netto, che non e' piu' in pagina",
+    "file": "src/pages/finanziario/avanzamento/page.test.tsx",
+    "riga": 62,
+    "evidenza": "Origine: V-04, ristretto. Il titolo e' 'ciambella e voci del residuo sui pagamenti, gauge del pagato netto (come il residuo)', mentre la riga 72 asserisce che il gauge non c'e'. La parte su wireframes/riepilogo/riepilogo.md:114 non e' accolta: e' una voce datata della sezione 'Revisioni del 04/11/2026', e la sezione del 18/11 in fondo allo stesso file la supera esplicitamente.",
+    "fix": "Rinominare il test di riga 62 in 'ciambella e voci del residuo sui pagamenti; il gauge non e' in pagina'."
+  },
+  {
+    "id": "J-13",
+    "severity": "COSMETICO",
+    "feature": "kit",
+    "titolo": "Kpi con elenco: l'intestazione 'Di cui:' non e' legata alla lista",
+    "file": "src/shared/ui/kpi/Kpi.tsx",
+    "riga": 170,
+    "evidenza": "Origine: X-5. PuntiKpi rende `<p className=\"ui-kpi__intestazione\">` e poi `<ul className=\"ui-kpi__punti\">` senza legame programmatico. Chi naviga per elenchi sente 'elenco, 5 elementi' senza 'Di cui:'. Il test note-revisione-20261117.test.tsx:64 verifica solo il testo. Nella lettura lineare l'ordine e' corretto, per questo resta cosmetico.",
+    "fix": "In PuntiKpi: `const id = useId()`, `id` sul `<p>` e `aria-labelledby={id}` sulla `<ul>` quando c'e' l'intestazione. Estendere il test con `getByRole('list', { name: 'Di cui:' })`."
+  }
+]

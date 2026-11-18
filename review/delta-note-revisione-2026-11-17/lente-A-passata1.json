@@ -1,0 +1,32 @@
+[
+  {
+    "id": "A-01",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Il mock dell'elenco ignora il filtro `pagamento`: il drill-down dalle barre SIGC con i valori nuovi non e' verificabile",
+    "file": "src/features/elenco-operativo/api/mock/esempio.ts",
+    "riga": 80,
+    "evidenza": "filtrate() applica intervento, tipo, anno, stato, provincia, sigc e testo ma non `pagamento`. Con PAGATA_IN_PARTE o AMMESSO_E_PAGATO_ZERO (link 'Apri nell'elenco' e clic sulle barre di SIGC/dettaglio) il mock restituisce comunque tutte le domande e il sinottico non cambia, quindi un errore nel parametro o nel valore del filtro non emerge in dev/demo (il solo controllo e' sull'URL in tests/finanziario-link-elenco.test.ts). Lo stesso mock calcola pero' gia' i cinque esiti (esito(), riga 109): il filtro e' un passo.",
+    "fix": "Aggiungere in filtrate() `tra('pagamento', esito(d) mappato al codice)` (pagata->PAGATA, inParte->PAGATA_IN_PARTE, daPagare->DA_PAGARE, senza->SENZA_IMPORTI, zero->AMMESSO_E_PAGATO_ZERO) e un test che, dalla barra, verifichi il conteggio dell'elenco uguale alla barra."
+  },
+  {
+    "id": "A-02",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Le voci a punti elenco mostrano 0 quando il campo nuovo manca nel sinottico: la partizione 'Di cui' puo' essere falsa senza che si veda",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 38,
+    "evidenza": "`n = formatNumber(v ?? 0)` e voceNumero() rendono '0 pagate parzialmente' / '0 con ammesso e pagato a zero' se `pagateInParte` o `ammessoEPagatoZero` sono assenti (campi opzionali nel DTO e non required nel contratto: dto.ts riga 93-98). Con un backend non ancora allineato a D-05 Rev. 3 la card 'Riepilogo domande per stato di pagamento' presenta cinque voci che non sommano alle domande totali come se fossero dati veri, anche per i lettori di schermo (elenco 'Di cui:'). Lo stesso vale per i tre campi gia' esistenti, ma qui la card e' dichiarata esclusiva e completa.",
+    "fix": "Nelle voci dell'elenco distinguere assente da zero: se `v === undefined` mostrare 'non disponibile' (o omettere la voce e dirlo), tenendo lo 0 solo per il valore 0 del server; un test con sinottico privo dei due campi nuovi."
+  },
+  {
+    "id": "A-03",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Flusso con piu' rami negativi: il motivo specifico dell'impegnato nasconde gli altri negativi",
+    "file": "src/features/finanziario/lib/grafici/avanzamento.ts",
+    "riga": 115,
+    "evidenza": "`negativi.some(t === DA_IMPEGNARE) ? MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE : generico`: se oltre al da impegnare e' negativo anche un altro ramo (es. pagato oltre l'impegnato), il grafico dice solo 'impegnato superiore alla dotazione', contro la scelta approvata che gli altri negativi tengano il testo generico. Caso raro; la tabella equivalente resta con tutti i valori.",
+    "fix": "Usare il motivo specifico solo se i negativi sono tutti DA_IMPEGNARE (`negativi.every(...)`), altrimenti il testo generico."
+  }
+]
