@@ -470,7 +470,7 @@ describe('graficoDomandeSigc', () => {
     expect(g.tabella.colonne).toEqual(['Voce', 'Domande', 'Quota sulle presentate']);
     expect(righeN(g)).toEqual([
       ['Presentate', '10.000', '100 %'],
-      ["Pagate (pagato almeno pari all'ammesso)", '4.000', '40 %'],
+      ["Pagate (pagato maggiore di zero e almeno pari all'ammesso)", '4.000', '40 %'],
       ["Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)", '2.000', '20 %'],
       ['Da pagare (ammesse e non pagate)', '2.500', '25 %'],
       ['Senza importi (non classificabili)', '500', '5 %'],

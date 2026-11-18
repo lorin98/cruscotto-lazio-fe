@@ -1630,7 +1630,7 @@ describe('SigcReport (TX-0012, TX-0013)', () => {
     conRouter(<SigcReport filtri={{}} />);
     const domande = await screen.findByRole('table', { name: 'Domande SIGC' });
     expect(valoreDi(domande, 'Presentate')).toBe('800');
-    expect(valoreDi(domande, "Pagate (pagato almeno pari all'ammesso)")).toBe('380');
+    expect(valoreDi(domande, "Pagate (pagato maggiore di zero e almeno pari all'ammesso)")).toBe('380');
     expect(valoreDi(domande, "Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)")).toBe('120');
     expect(valoreDi(domande, 'Da pagare (ammesse e non pagate)')).toBe('200');
     expect(valoreDi(domande, 'Senza importi (non classificabili)')).toBe('60');

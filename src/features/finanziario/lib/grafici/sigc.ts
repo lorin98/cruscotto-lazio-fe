@@ -46,7 +46,7 @@ import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 // `codice`: la voce nel contratto dei link verso l'elenco operativo (lib/link-elenco), nel dato di ogni barra.
 export const VOCI_DOMANDE_SIGC = [
   { codice: 'PRESENTATE', nome: 'Presentate', campo: 'presentate', etichetta: 'Presentate', colore: COLORI.scuro },
-  { codice: 'PAGATA', nome: ETICHETTE_ESITO_PAGAMENTO.PAGATA, campo: 'pagate', etichetta: "Pagate (pagato almeno pari all'ammesso)", colore: COLORI.positivo },
+  { codice: 'PAGATA', nome: ETICHETTE_ESITO_PAGAMENTO.PAGATA, campo: 'pagate', etichetta: "Pagate (pagato maggiore di zero e almeno pari all'ammesso)", colore: COLORI.positivo },
   { codice: 'PAGATA_IN_PARTE', nome: ETICHETTE_ESITO_PAGAMENTO.PAGATA_IN_PARTE, campo: 'pagateInParte', etichetta: "Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)", colore: COLORI.primario },
   { codice: 'DA_PAGARE', nome: ETICHETTE_ESITO_PAGAMENTO.DA_PAGARE, campo: 'daPagare', etichetta: 'Da pagare (ammesse e non pagate)', colore: COLORI.attenzione },
   { codice: 'SENZA_IMPORTI', nome: ETICHETTE_ESITO_PAGAMENTO.SENZA_IMPORTI, campo: 'senzaImporti', etichetta: 'Senza importi (non classificabili)', colore: COLORI.attenuato },

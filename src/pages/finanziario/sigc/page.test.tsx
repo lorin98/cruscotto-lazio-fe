@@ -21,7 +21,7 @@ describe('RF012: domande SIGC presentate e stato di pagamento (D-09 Rev. 4)', ()
     renderPagina(Pagina, '/finanziario/sigc');
     const t = (await screen.findByRole('table', { name: 'Domande SIGC' })).textContent ?? '';
     expect(t).toContain('Presentate800');
-    expect(t).toContain("Pagate (pagato almeno pari all'ammesso)380");
+    expect(t).toContain("Pagate (pagato maggiore di zero e almeno pari all'ammesso)380");
     expect(t).toContain("Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)120");
     expect(t).toContain('Da pagare (ammesse e non pagate)200');
     expect(t).toContain('Senza importi (non classificabili)60');
