@@ -1,0 +1,12 @@
+[
+  {
+    "id": "J-06",
+    "severity": "COSMETICO",
+    "feature": "elenco-operativo",
+    "titolo": "Tabella dello stato di pagamento senza controllo di completezza e con il campo ripetuto nei grafici SIGC",
+    "file": "src/entities/domanda/lib/vocabolario.ts",
+    "riga": 36,
+    "evidenza": "Residuo di J-06 della passata 1 (MINORE, chiuso in parte in 7f17d44). La tessera ora mappa VOCI_STATO_PAGAMENTO (SinotticoDomande.tsx:107): niente piu' testi e ordine a mano nell'elenco operativo. Restano due punti del fix chiesto: la tabella e' un array tipato per riga (vocabolario.ts:36-42), non un Record<EsitoPagamentoDomanda, ...>, quindi una voce dimenticata non e' segnalata dal tipo ne' da un test; e VOCI_DOMANDE_SIGC (sigc.ts:49-53) riscrive la coppia codice-campo invece di prenderla dalla tabella. Declassato a COSMETICO: i campi sono verificati da tsc (s[v.campo] e d[v.campo] sono chiavi dei DTO), resta solo la duplicazione dei letterali, stesso metro di J-09 della passata 1.",
+    "fix": "Tipare la tabella come Readonly<Record<EsitoPagamentoDomanda, {campo, singolare, plurale}>> (l'ordine da Object.keys di ETICHETTE_ESITO_PAGAMENTO), oppure aggiungere un test che confronti gli esiti di VOCI_STATO_PAGAMENTO con le chiavi di ETICHETTE_ESITO_PAGAMENTO. In sigc.ts:49-53 prendere `campo` dalla tabella per codice invece di riscriverlo."
+  }
+]
