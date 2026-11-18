@@ -29,7 +29,7 @@ Vocabolario del kit UI v2 (ADR 0027 di green-fe), resa approvata nel prototipo `
 
 | pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
 |---|---|---|---|---|---|
-| /finanziario/sigc | Domande SIGC | barre orizzontali (pagate e da pagare si sovrappongono) | TX-0012 | link:elenco-sigc (elenco-operativo: /elenco-operativo/domande) | nessuno (conteggi) |
+| /finanziario/sigc | Domande SIGC | barre orizzontali (presentate, pagate, pagate parzialmente, da pagare, senza importi, ammesso e pagato a zero: voci esclusive) | TX-0012 | link:elenco-sigc (elenco-operativo: /elenco-operativo/domande) | nessuno (conteggi) |
 | /finanziario/sigc | Importi SIGC | due barre impilate (R13 B) | TX-0013 | link:elenco-sigc-importi (elenco-operativo: /elenco-operativo/domande) | importo assente: passo omesso |
 | /finanziario/sigc/riserva | Montante e riserve 5% e 2% | montante e due riquadri con la natura (R17 A) | TX-0014 | nessuno | natura PREVISIONE / CONSUNTIVO sempre dichiarata |
 | /finanziario/sigc/riserva | Utilizzo progressivo cumulato | linea a gradini con fasi annotate e soglia della riserva (R18 A) | TX-0014 | nessuno | punti assenti omessi e dichiarati |
@@ -40,7 +40,7 @@ La riserva e' un dato regionale: i filtri non si applicano (OP-FE-03).
 
 Drill-down verso l'elenco operativo (decisione D-2 dell'utente del 12/10/2026): dal livello minimo di un report si apre
 l'elenco gia' filtrato, con i filtri correnti del finanziario (intervento, os, og, op, azione), e il numero di domande
-coincide con quello del report (D-02 e SC-EO_DRILLDOWN dell'elenco operativo: sigc=true&pagamento=PAGATA riproduce le pagate
+coincide con quello del report (D-02 e SC-EO_DRILLDOWN dell'elenco operativo: sigc=true&pagamento=PAGATA riproduce le pagate, PAGATA_IN_PARTE le pagate parzialmente
 di TX-0012).
 
 Limite noto (OP-FE-09): per un utente P4 che ha anche un profilo regionale (P3 di un'altra area, P6 o P7) il report e'
@@ -49,7 +49,7 @@ questi profili misti esistono; se si', un parametro del backend restringera' l'e
 
 | pagina | link (id) | innesco | arrivo (feature: route) | parametri di path | query |
 |---|---|---|---|---|---|
-| /finanziario/sigc | elenco-sigc | passo di Domande SIGC | elenco-operativo: /elenco-operativo/domande | - | sigc=true e, per pagate, da pagare e senza importi, pagamento=PAGATA, DA_PAGARE, SENZA_IMPORTI + filtri correnti |
+| /finanziario/sigc | elenco-sigc | passo di Domande SIGC | elenco-operativo: /elenco-operativo/domande | - | sigc=true e, per pagate, pagate parzialmente, da pagare, senza importi e ammesso e pagato a zero, pagamento=PAGATA, PAGATA_IN_PARTE, DA_PAGARE, SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO + filtri correnti |
 | /finanziario/sigc | elenco-sigc-importi | Importi SIGC | elenco-operativo: /elenco-operativo/domande | - | sigc=true + filtri correnti (il sinottico dell'elenco riporta richiesto, ammesso, pagato e ancora da pagare) |
 
 Non collegato: Utilizzo progressivo della riserva (TX-0014, dato regionale, non e' un insieme di domande). Nessun link
@@ -121,3 +121,13 @@ verso altri ambiti: la verifica SMP SIGC (TX-0015) e' dell'istituzionale (OP-FE-
 ## Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte, decisioni dell'utente)
 
 - Importi SIGC: un'etichetta che non entra nel suo segmento esce accanto, a destra della barra se il segmento e' l'ultimo, sopra il segmento negli altri casi.
+
+## Revisioni del 18/11/2026 (note di revisione del 17/11/2026, scelte dell'utente del 18/11/2026)
+
+- Punto 9, Domande SIGC (RF012): grafico e tabella con le voci esclusive di D-09 Rev. 4 del backend: presentate, pagate
+  (pagato almeno pari all'ammesso), pagate parzialmente (pagato maggiore di zero e minore dell'ammesso), da pagare (ammesse e
+  non pagate), senza importi, ammesso e pagato a zero. Ogni riga della tabella ha "Apri nell'elenco" col suo valore del filtro
+  pagamento. Escono la spiegazione nel sottotitolo (resta "Clic su una barra: le domande nell'elenco operativo") e il
+  paragrafo sotto la tabella.
+- Punto 10, Importi SIGC: esce il paragrafo sotto la tabella ("Importi della domanda. Ancora da pagare e pagato oltre
+  l'ammesso..."); resta il link "Le domande SIGC nell'elenco operativo".

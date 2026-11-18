@@ -24,7 +24,7 @@ Vocabolario del kit UI v2 (ADR 0027 di green-fe), resa approvata nel prototipo `
 |---|---|---|---|---|---|
 | /finanziario | Avanzamento per intervento | barre | TX-0002 | dettaglio dell'intervento | interventi senza dotazione fuori dal grafico, dichiarati |
 | /finanziario | Dotazione per famiglia di intervento | treemap | TX-0002 | famiglia: entra; intervento: dettaglio | dotazione assente: intervento omesso e dichiarato |
-| /finanziario | Domande SIGC | barre orizzontali (presentate, pagate, da pagare, senza importi: pagate e da pagare si sovrappongono) | TX-0012 | pagina SIGC | nessuno (conteggi) |
+| /finanziario | Domande SIGC | barre orizzontali (presentate, pagate, pagate parzialmente, da pagare, senza importi, ammesso e pagato a zero: voci esclusive) | TX-0012 | pagina SIGC | nessuno (conteggi) |
 | /finanziario | Importi SIGC | due barre impilate (R13 B: richiesto = ammesso + non ammesso; ammesso = pagato + ancora da pagare) | TX-0013 | nessuno | importo assente: passo omesso e dichiarato |
 | /finanziario/interventi/:codice | Avanzamento dei pagamenti rispetto alla dotazione | gauge (dotazione al centro, percentuale e importo netto accanto all'arco) | TX-0011 (pagamenti al netto delle rettifiche) | nessuno | non disegnato se manca un termine |
 | /finanziario/interventi/:codice | Dalla dotazione al residuo | due barre orizzontali impilate (Dotazione = netti + residuo; Pagamenti lordi = netti + rettifiche) | TX-0011 | nessuno | rettifiche non caricate: barre intere, netto e residuo fra le voci non nel grafico; importo negativo: non disegnato col motivo |
@@ -51,7 +51,7 @@ questi profili misti esistono; se si', un parametro del backend restringera' l'e
 | /finanziario | elenco-presentate-panoramica | KPI Domande presentate | elenco-operativo: /elenco-operativo/domande | - | presentata=true + filtri correnti |
 | /finanziario/interventi/:codice | elenco-presentate-intervento | KPI Domande presentate | elenco-operativo: /elenco-operativo/domande | - | presentata=true, intervento=:codice + filtri correnti |
 | /finanziario/interventi/:codice | elenco-anno-intervento | barra di Domande per anno | elenco-operativo: /elenco-operativo/domande | - | presentata=true, intervento=:codice, anno (SENZA per la barra senza anno), annualita del segmento (PRIMA, ALTRE, NON_CLASSIFICATE) + filtri correnti |
-| /finanziario/interventi/:codice | elenco-sigc-intervento | passo di Domande SIGC o di Importi SIGC | elenco-operativo: /elenco-operativo/domande | - | sigc=true, intervento=:codice e, per pagate, da pagare e senza importi, pagamento=PAGATA, DA_PAGARE, SENZA_IMPORTI + filtri correnti |
+| /finanziario/interventi/:codice | elenco-sigc-intervento | passo di Domande SIGC o di Importi SIGC | elenco-operativo: /elenco-operativo/domande | - | sigc=true, intervento=:codice e, per pagate, pagate parzialmente, da pagare, senza importi e ammesso e pagato a zero, pagamento=PAGATA, PAGATA_IN_PARTE, DA_PAGARE, SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO + filtri correnti |
 
 Non collegati, perche' l'insieme non e' di domande: Avanzamento per intervento e Dotazione per famiglia (TX-0002, dotazione e
 pagamenti per intervento), Avanzamento dei pagamenti rispetto alla dotazione e Dalla dotazione al residuo (TX-0011), Importi ammessi e decretati
@@ -142,3 +142,13 @@ parte il drill-down.
   la dotazione con la parola "dotazione"; il sottotitolo di "Dalla dotazione al residuo" dice come sono fatte le barre disegnate
   ("Dotazione; pagamenti lordi" se intere, nessuno se il grafico non si disegna); le barre intere non hanno la quota "(100 %)";
   la scheda Domande del dettaglio ha le tabelle compatte come la pagina Domande e importi.
+
+## Revisioni del 18/11/2026 (note di revisione del 17/11/2026, scelte dell'utente del 18/11/2026)
+
+- Punto 1, pannello dei filtri: "Azzera" toglie subito tutti i filtri (come nell'elenco operativo), senza nota accanto ai
+  bottoni; per scegliere filtri nuovi resta il bottone di applicazione. Vale per tutti gli ambiti (pannello comune).
+- Punto 7, Domande SIGC: voci esclusive dagli importi della domanda (D-09 Rev. 4 del backend): pagate (pagato almeno pari
+  all'ammesso), pagate parzialmente (pagato maggiore di zero e minore dell'ammesso), da pagare (ammesse e non pagate), senza
+  importi, ammesso e pagato a zero; sommano alle presentate. Il sottotitolo non dice piu' che pagate e da pagare si
+  sovrappongono. Lo stesso nella scheda SIGC del dettaglio dell'intervento.
+- Punto 8, Dotazione per famiglia di intervento: esce "Per obiettivo quando il backend esporra' la gerarchia (OP-FE-07)".

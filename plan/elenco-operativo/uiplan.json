@@ -1625,10 +1625,10 @@
         "Grafici del sinottico con la tabella equivalente; il clic su una barra aggiunge il filtro (chip) e lo annuncia"
       ],
       "approval": {
-        "approved_hash": "sha256:8d289fad4bbd7f695e292a019f32ee79dbefbf50c06297f8b2b959b5c5cf76fe",
+        "approved_hash": "sha256:d8d85c6525d5b9e6907a4e1fe3a26e221431ad838970c869af59fc1228f1cb9c",
         "baseline_ref": "./wireframes/elenco-operativo/domande",
-        "approved_at": "2026-11-04T22:06:16Z",
-        "time_to_approve_s": 4757,
+        "approved_at": "2026-11-18T08:23:49Z",
+        "time_to_approve_s": 86,
         "rework_rounds": 0
       }
     },

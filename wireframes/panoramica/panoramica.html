@@ -113,8 +113,9 @@
           <div class="ui-seg" role="group" aria-label="Vista di Dotazione per famiglia di intervento"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button> <button class="btn" type="button">Scarica</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--treemap">
-          <figcaption>Treemap con drill-down: famiglia (prefisso del codice, es. SRA, SRD) e poi intervento. Clic su una famiglia per entrare, su un intervento per il dettaglio. Per obiettivo (OG, OS) quando arriva la gerarchia (OP-FE-07).</figcaption>
+          <figcaption>Treemap con drill-down: famiglia (prefisso del codice, es. SRA, SRD) e poi intervento. Clic su una famiglia per entrare, su un intervento per il dettaglio.</figcaption>
         </figure>
+        <p class="wf-note">Revisione del 18/11/2026 (note di revisione del 17/11/2026, punto 8): il sottotitolo non cita piu' il raggruppamento per obiettivo in attesa del backend (OP-FE-07 resta un punto aperto del progetto, non un testo della pagina).</p>
         <p class="ui-fonte">Fonte: TX-0002. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
       </section>
     </div>
@@ -125,7 +126,7 @@
           <div class="ui-seg" role="group" aria-label="Vista di Domande SIGC: presentate, pagate e da pagare"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button> <button class="btn" type="button">Scarica</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre orizzontali: presentate, pagate, da pagare e senza importi, dagli importi della domanda; pagate e da pagare si sovrappongono (domande pagate in parte). Clic su una barra: pagina SIGC.</figcaption>
+          <figcaption>Barre orizzontali, dagli importi della domanda: presentate, pagate, pagate parzialmente, da pagare, senza importi e ammesso e pagato a zero. Le cinque voci dopo le presentate sono esclusive e sommano alle presentate. Sottotitolo: "Clic su una barra: pagina SIGC" (niente nota sulla sovrapposizione: revisione del 18/11/2026, punto 7).</figcaption>
         </figure>
         <p class="ui-fonte">Fonte: TX-0012. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
       </section>
@@ -172,6 +173,7 @@
       </details>
       <p class="form-text">Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). I filtri restano nell'indirizzo della pagina.</p>
       <button class="btn" type="button">Azzera</button> <button class="btn btn-primary" type="button">Mostra n interventi</button>
+      <p class="form-text">Azzera toglie subito tutti i filtri dalla pagina (non serve applicarli); per sceglierne di nuovi si usa il bottone di applicazione (revisione del 18/11/2026, punto 1: lo stesso in tutti gli ambiti, come nell'elenco operativo).</p>
     </aside>
     <h2>Stato: caricamento</h2>
     <div class="ui-skeleton" role="status" aria-live="polite">Caricamento in corso (scheletro delle card): le letture partono al piu' due alla volta</div>

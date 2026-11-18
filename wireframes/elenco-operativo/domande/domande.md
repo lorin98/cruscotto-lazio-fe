@@ -19,7 +19,7 @@ Vocabolario del kit UI v2 (ADR 0027) e pattern interrogazione (ADR 0029).
 
 - /elenco-operativo/domande: Shell > Barra filtri (chip rimovibili, perimetro, pill "Dati al gg/mm/aaaa" con il
   dettaglio per flusso d'import) > Breadcrumb > Titolo > Viste per ambito >
-  Pannello filtri (testo libero, gruppi a scomparsa, conteggio dal vivo) > Sinottico (KPI x8 + Card per stato (barre) +
+  Pannello filtri (testo libero, gruppi a scomparsa, conteggio dal vivo) > Panoramica domande (card della vista + Card per stato (barre) +
   Card per intervento (barre)) > Tabella interattiva (colonne della vista, ordinamento dal server, paginazione) + Totali dal
   server > Drawer di anteprima > Stati
 
@@ -35,13 +35,13 @@ Viste per ambito (D-1: cambiano colonne e indicatori, non le righe; resa lato cl
 
 | vista | colonne della tabella | indicatori del sinottico |
 |---|---|---|
-| generale (predefinita) | codice a barre, tipo, CUAA, denominazione, intervento, anno, stato SIAN, provincia, richiesto, ammesso, pagato | domande (sostegno/pagamento), presentate (SIGC), beneficiari, pagate/da pagare/senza importi, richiesto, ammesso, pagato, ancora da pagare |
+| generale (predefinita) | codice a barre, tipo, CUAA, denominazione, intervento, anno, stato SIAN, provincia, richiesto, ammesso, pagato | domande totali (di cui sostegno e pagamento), beneficiari, riepilogo per stato di pagamento (pagate, pagate parzialmente, da pagare, senza importi, ammesso e pagato a zero), riepilogo degli importi (richiesto, ammesso, pagato, da pagare) |
 | finanziario | codice a barre, denominazione, intervento, anno, prima annualita', SIGC, richiesto, ammesso, pagato, ancora da pagare, liquidato, recuperato | richiesto, ammesso, pagato, ancora da pagare (con le domande senza importo), liquidato, recuperato, quota pagata; card per anno di raccolta (barre) |
 | procedurale | codice a barre, tipo, denominazione, intervento, stato SIAN, stato area programmazione, atto di concessione (numero e data), anomalie, ente delegato | domande, presentate, beneficiari; card per stato SIAN |
 | fisico | codice a barre, denominazione, intervento, anno, superficie di sostegno, superficie di pagamento | domande, beneficiari; il DTO di sintesi non porta somme di superficie: nessun totale di superficie |
 | istituzionale | codice a barre, tipo, denominazione, intervento, anno, prima annualita', provincia, ente delegato | domande, presentate, beneficiari; card per intervento |
 
-La tessera "Pagate / da pagare / senza importi" mostra i tre numeri uno per riga, ciascuno con la sua voce ("36.846 pagate",
+(Superato il 18/11/2026, vedi in fondo.) La tessera "Pagate / da pagare / senza importi" mostra i tre numeri uno per riga, ciascuno con la sua voce ("36.846 pagate",
 "31.595 da pagare", "3.191 senza importi"), anche con numeri grandi: mai su una riga sola che esce dalla tessera (richiesta
 dell'utente del 02/11/2026). Sotto i numeri la nota "una domanda pagata in parte e' tra le pagate e tra le da pagare": i due
 insiemi si sovrappongono (D-09 del backend, come nel finanziario) e non vanno sommati (decisione dell'utente del 02/11/2026).
@@ -165,3 +165,21 @@ di NFR-06 il backend rifiuta e il messaggio invita a restringere i filtri).
 
 - "Domande per pagina" e "Clic o Invio su una domanda", come nell'elenco dei pagamenti.
 - Paginazione: "Domande per pagina" anche nel wireframe (prima "Righe per pagina") e il totale al singolare con un solo risultato ("1 domanda"): review step9 del 04/11/2026 (J-17, J-20).
+
+## Revisioni del 18/11/2026 (note di revisione del 17/11/2026, scelte dell'utente del 18/11/2026)
+
+- Punto 6: il sinottico si chiama "Panoramica domande". Nella vista generale quattro card a punti elenco:
+  - "Domande totali": il numero e "Di cui:" domande di sostegno e domande di pagamento;
+  - "Beneficiari distinti";
+  - "Riepilogo domande per stato di pagamento": "Di cui:" pagate, pagate parzialmente, da pagare, senza importi e con
+    ammesso e pagato a zero. Le voci sono esclusive e sommano alle domande totali (D-09 Rev. 4 del backend, scelta
+    dell'utente: la quinta voce risponde alla domanda di Leonardo del 10/11 sulle domande che mancavano);
+  - "Riepilogo degli importi": totale importo richiesto, ammesso, pagato e da pagare (l'ancora da pagare della domanda).
+    Sotto, una sola riga piccola con le domande senza un importo, solo se ce ne sono (le somme sono delle domande con
+    l'importo: scelta dell'utente, cosi' non sono somme parziali taciute).
+  Escono le tessere Presentate, Richiesto, Ammesso, Pagato e Ancora da pagare e le note "di cui SIGC per domanda", "quota
+  pagata sull'ammesso", "liquidato - recuperato" e "una domanda pagata in parte e' tra le pagate e tra le da pagare".
+  Le altre viste tengono i loro indicatori; "Domande totali" e lo stato di pagamento hanno la stessa forma in tutte.
+- Filtro "Importi e pagamento": voci Pagata, Pagata parzialmente, Da pagare, Senza importi, Ammesso e pagato a zero
+  (pagamento=PAGATA, PAGATA_IN_PARTE, DA_PAGARE, SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO), esclusive.
+- P2-06 (debito della review del 04/11): la paginazione del wireframe scrive "1.284 domande" col separatore delle migliaia.

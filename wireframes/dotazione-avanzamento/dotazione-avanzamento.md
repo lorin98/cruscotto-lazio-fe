@@ -16,7 +16,7 @@
 Vocabolario del kit UI v2 (ADR 0027 di green-fe), resa approvata nel prototipo `prototipo/finanziario/`.
 
 - /finanziario/dotazione: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > Card dotazione e pagamenti (barre) + Card quota FEASR (ciambella con importi e totale) > Stati
-- /finanziario/avanzamento: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > KPI x4 (stanziato dai bandi, impegnato con la parte stimata, pagato lordo, dotazione residua sui pagamenti) > Card distribuzione dotazione spesa pubblica (sankey) + Card avanzamento dei pagamenti rispetto alla dotazione (gauge) > Nota di lettura dell'impegnato > Card RF004-RF007 (quattro ciambelle) > Card residuo sui pagamenti per intervento con le rettifiche (tabella, pannello laterale del dettaglio) > Stati
+- /finanziario/avanzamento: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > KPI x4 (stanziato dai bandi, impegnato con la parte stimata, pagato lordo, dotazione residua sui pagamenti) > Card distribuzione dotazione spesa pubblica (sankey, a tutta larghezza) > Nota di lettura dell'impegnato > Card RF004-RF007 (quattro ciambelle) > Card residuo sui pagamenti per intervento con le rettifiche (tabella, pannello laterale del dettaglio) > Stati
 
 ## Grafici del flusso
 
@@ -24,9 +24,8 @@ Vocabolario del kit UI v2 (ADR 0027 di green-fe), resa approvata nel prototipo `
 |---|---|---|---|---|---|
 | /finanziario/dotazione | Dotazione e pagamenti per intervento | barre | TX-0002 | dettaglio dell'intervento | perimetro ADA: dotazione regionale non affiancata |
 | /finanziario/dotazione | Quota FEASR e non FEASR | ciambella (importo e percentuale nelle etichette, totale al centro) | TX-0003 | nessuno | 'grafico non disponibile' con il motivo |
-| /finanziario/avanzamento | Distribuzione dotazione spesa pubblica | sankey (pagato sopra, da pagare sotto) | TX-0005, TX-0006, TX-0007 | nessuno | ramo con fonte assente non disegnato, dichiarato |
-| /finanziario/avanzamento | Avanzamento dei pagamenti rispetto alla dotazione | gauge (dotazione al centro, percentuale e importo netto accanto all'arco) | TX-0007 (pagamenti al netto delle rettifiche) | nessuno | non disegnato se manca un termine |
-| /finanziario/avanzamento | Stanziato, impegnato, pagato e residui | 4 ciambelle (importo e percentuale, totale al centro) | TX-0004..TX-0007 | nessuno | ciambella con un termine assente non disegnata, motivo |
+| /finanziario/avanzamento | Distribuzione dotazione spesa pubblica | sankey a tutta larghezza (pagato sopra, da pagare sotto) | TX-0005, TX-0006, TX-0007 | nessuno | ramo con fonte assente non disegnato, dichiarato; impegnato oltre la dotazione: 'grafico non disponibile' con la causa |
+| /finanziario/avanzamento | Stanziato, impegnato, pagato e residui | 4 ciambelle (importo e percentuale, totale al centro) | TX-0004..TX-0007 | nessuno | ciambella con un termine assente non disegnata, motivo; RF004 e RF006 con stanziato o impegnato oltre la dotazione: 'grafico non disponibile' con la causa |
 | /finanziario/avanzamento | Dotazione residua sui pagamenti per intervento | tabella | TX-0007 (interventi[], fonteRettifiche) | "Si': n rettifiche" apre il dettaglio delle rettifiche | rettifiche non caricate: fonte non attiva |
 
 Stanziato (dai bandi), impegnato (dagli import, con la parte stimata) e rettifiche hanno ora una fonte; se manca, le card lo dicono con il motivo, mai uno zero. Quote Stato e Regione e vincolo LEADER non esistono piu' (R21, X3).
@@ -56,7 +55,7 @@ Stanziato (dai bandi), impegnato (dagli import, con la parte stimata) e rettific
 | pagina | elementi | natura |
 |---|---|---|
 | /finanziario/dotazione | Dotazione e pagamenti per intervento, Quota FEASR e non FEASR, tabella della spesa pubblica | misto (per intervento) |
-| /finanziario/avanzamento | KPI, Distribuzione dotazione spesa pubblica, Avanzamento dei pagamenti rispetto alla dotazione, ciambelle RF004-RF007 | misto |
+| /finanziario/avanzamento | KPI, Distribuzione dotazione spesa pubblica, ciambelle RF004-RF007 | misto |
 
 ### Modifiche del flusso
 
@@ -111,3 +110,24 @@ Stanziato (dai bandi), impegnato (dagli import, con la parte stimata) e rettific
   le etichette dei nodi vanno su due righe; al centro del gauge l'importo della dotazione con la parola "dotazione"; l'importo
   netto alla fine dell'arco e' corto ("134,6 M€", "0,19 M€", "9 mila €"), il valore pieno e' nella tabella equivalente; l'avviso
   dell'impegnato dice la regola esatta del backend (pagato, ammesso o richiesto secondo lo stato; PROSA o ammesso SIAN).
+
+## Revisioni del 18/11/2026 (note di revisione del 17/11/2026, scelte dell'utente del 18/11/2026)
+
+- Avanzamento, punto 2: il gauge "Avanzamento dei pagamenti rispetto alla dotazione" esce dalla pagina (resta nel dettaglio
+  dell'intervento); il Sankey "Distribuzione dotazione spesa pubblica" prende tutta la larghezza.
+- Avanzamento, punto 3: titoli e sottotitoli delle ciambelle (codici RF in coda, come scelto l'11/11):
+  1. "Importo stanziato rispetto alla dotazione (RF004)" - suddivisione della dotazione fra importo stanziato e da stanziare;
+  2. "Pagamenti rispetto all'importo impegnato (RF005)" - suddivisione dell'importo impegnato fra pagamenti totali e ancora
+     da pagare;
+  3. "Importo impegnato rispetto alla dotazione (RF006)" - suddivisione della dotazione fra importo impegnato e dotazione
+     residua;
+  4. "Pagamenti rispetto alla dotazione (RF007)" - suddivisione della dotazione fra pagamenti al netto delle rettifiche e
+     dotazione residua (Leonardo scriveva "pagamenti totali": la ciambella mostra i pagamenti netti, 134,6 M euro e non i
+     135,9 lordi; scelta dell'utente).
+- Avanzamento, punto 4 (l'impegnato o lo stanziato oltre la dotazione non sono voluti ma capitano, e si compensano fra
+  interventi): il grafico non si disegna e dice la causa, "Grafico non disponibile: sono presenti valori negativi in quanto
+  l'importo impegnato risulta superiore alla dotazione spesa pubblica." nel Sankey e in RF006, "...l'importo stanziato..." in
+  RF004 (es. SRG06). Resta la tabella equivalente. Gli altri valori negativi tengono il testo generico. Prefisso "Grafico non
+  disponibile:" come in tutta l'app (commento di Giulia Cunsolo: scelta dell'utente).
+- Dotazione, punto 11: l'avviso sull'impegnato cofinanziato FEASR esce dalla pagina (e dal Riepilogo); la regola del
+  tetto alla dotazione resta (Leonardo: "va bene il modo in cui viene calcolato").

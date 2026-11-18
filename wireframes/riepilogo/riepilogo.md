@@ -120,3 +120,10 @@ Dotazione, risorse FEASR, stanziato, impegnato e residui non sono collegati (non
 - L'avviso dice da dove viene l'impegnato: calcolato dal cruscotto, per gli interventi SIGC dalle domande dell'ASR2-20 (il pagato se il procedimento e' chiuso, altrimenti l'ammesso o il richiesto secondo lo stato di avanzamento) piu' la stima delle annualita' future dei bandi pluriennali, per gli interventi NO SIGC dal contributo ammesso delle determine PROSA (in sua assenza dall'importo ammesso SIAN); il cofinanziato FEASR e' lo stesso importo riportato alla dotazione quando la supera. Lo stesso testo nella pagina Dotazione e spesa.
 - Revisione dell'11/11/2026 dopo la review step9 (passata 1): l'avviso dice la regola esatta del backend per l'impegnato SIGC (pagato se il procedimento e' chiuso,
   altrimenti ammesso o richiesto secondo lo stato di avanzamento) e NO SIGC (contributo ammesso PROSA, in sua assenza l'ammesso SIAN).
+
+## Revisioni del 18/11/2026 (note di revisione del 17/11/2026, scelte dell'utente del 18/11/2026)
+
+- Punto 5: nella tabella di riepilogo esce l'etichetta "(alla dotazione)" accanto all'impegnato cofinanziato FEASR (anche
+  nell'anteprima); il calcolo resta quello di oggi, col tetto alla dotazione per tutti gli interventi (Leonardo: "va bene il
+  modo in cui viene calcolato"; chiude il punto aperto A3).
+- Punto 11: esce l'avviso sull'impegnato cofinanziato FEASR diverso dall'impegnato FEASR e non (anche in Dotazione e spesa).
