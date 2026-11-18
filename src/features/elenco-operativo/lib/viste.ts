@@ -41,7 +41,9 @@ export type Indicatore =
   | 'ancoraDaPagare'
   | 'liquidato'
   | 'recuperato'
-  | 'quotaPagata';
+  | 'quotaPagata'
+  // note di revisione del 17/11/2026: le quattro somme della domanda in una card a punti elenco (vista generale)
+  | 'riepilogoImporti';
 
 /** Grafici del sinottico (ripartizioni di SinotticoElenco). */
 export type GraficoSinottico = 'perStato' | 'perIntervento' | 'perAnno';
@@ -60,7 +62,8 @@ export const VISTE: readonly Vista[] = [
     id: 'generale',
     etichetta: 'Generale',
     colonne: ['codiceABarre', 'tipo', 'cuaa', 'denominazione', 'codiceIntervento', 'annoRaccolta', 'statoDescrizione', 'provincia', 'richiesto', 'ammesso', 'pagato'],
-    indicatori: ['domande', 'presentate', 'beneficiari', 'esitiPagamento', 'richiesto', 'ammesso', 'pagato', 'ancoraDaPagare'],
+    // note di revisione del 17/11/2026 (punto 6): quattro card a punti elenco
+    indicatori: ['domande', 'beneficiari', 'esitiPagamento', 'riepilogoImporti'],
     grafici: ['perStato', 'perIntervento'],
   },
   {

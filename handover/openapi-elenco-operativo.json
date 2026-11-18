@@ -634,6 +634,11 @@
           "ammesso": {
             "$ref": "#/components/schemas/SommaElenco"
           },
+          "ammessoEPagatoZero": {
+            "description": "Domande con ammesso e pagato a zero (pagato non maggiore di zero, ammesso non maggiore del pagato)",
+            "format": "int64",
+            "type": "integer"
+          },
           "ancoraDaPagare": {
             "$ref": "#/components/schemas/SommaElenco"
           },
@@ -642,6 +647,7 @@
             "type": "integer"
           },
           "daPagare": {
+            "description": "Domande ammesse e non pagate (pagato non maggiore di zero, ammesso maggiore del pagato)",
             "format": "int64",
             "type": "integer"
           },
@@ -657,6 +663,12 @@
             "type": "integer"
           },
           "pagate": {
+            "description": "Domande pagate per intero (pagato maggiore di zero e almeno pari all'ammesso); le cinque voci dello stato di pagamento sono esclusive e sommano alle domande (D-05 Rev. 3)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "pagateInParte": {
+            "description": "Domande pagate in parte (pagato maggiore di zero e minore dell'ammesso)",
             "format": "int64",
             "type": "integer"
           },
@@ -707,6 +719,7 @@
             "$ref": "#/components/schemas/SommaElenco"
           },
           "senzaImporti": {
+            "description": "Domande senza importo ammesso o pagato",
             "format": "int64",
             "type": "integer"
           },
@@ -1145,7 +1158,7 @@
             }
           },
           {
-            "description": "Esito del pagamento dagli importi della domanda (ripetibile): PAGATA, DA_PAGARE, SENZA_IMPORTI",
+            "description": "Esito del pagamento dagli importi della domanda (ripetibile, valori esclusivi: D-02 Rev. 7): PAGATA (per intero), PAGATA_IN_PARTE, DA_PAGARE (ammessa e non pagata), SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO",
             "in": "query",
             "name": "pagamento",
             "schema": {
@@ -1549,7 +1562,7 @@
             }
           },
           {
-            "description": "Esito del pagamento dagli importi della domanda (ripetibile): PAGATA, DA_PAGARE, SENZA_IMPORTI",
+            "description": "Esito del pagamento dagli importi della domanda (ripetibile, valori esclusivi: D-02 Rev. 7): PAGATA (per intero), PAGATA_IN_PARTE, DA_PAGARE (ammessa e non pagata), SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO",
             "in": "query",
             "name": "pagamento",
             "schema": {
@@ -1964,7 +1977,7 @@
             }
           },
           {
-            "description": "Esito del pagamento dagli importi della domanda (ripetibile): PAGATA, DA_PAGARE, SENZA_IMPORTI",
+            "description": "Esito del pagamento dagli importi della domanda (ripetibile, valori esclusivi: D-02 Rev. 7): PAGATA (per intero), PAGATA_IN_PARTE, DA_PAGARE (ammessa e non pagata), SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO",
             "in": "query",
             "name": "pagamento",
             "schema": {
@@ -2634,7 +2647,7 @@
             }
           },
           {
-            "description": "Esito del pagamento dagli importi della domanda (ripetibile): PAGATA, DA_PAGARE, SENZA_IMPORTI",
+            "description": "Esito del pagamento dagli importi della domanda (ripetibile, valori esclusivi: D-02 Rev. 7): PAGATA (per intero), PAGATA_IN_PARTE, DA_PAGARE (ammessa e non pagata), SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO",
             "in": "query",
             "name": "pagamento",
             "schema": {
@@ -3082,7 +3095,7 @@
             }
           },
           {
-            "description": "Esito del pagamento dagli importi della domanda (ripetibile): PAGATA, DA_PAGARE, SENZA_IMPORTI",
+            "description": "Esito del pagamento dagli importi della domanda (ripetibile, valori esclusivi: D-02 Rev. 7): PAGATA (per intero), PAGATA_IN_PARTE, DA_PAGARE (ammessa e non pagata), SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO",
             "in": "query",
             "name": "pagamento",
             "schema": {

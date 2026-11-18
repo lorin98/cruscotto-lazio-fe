@@ -90,9 +90,12 @@ export interface Sinottico {
   liquidato?: Importo;
   recuperato?: Importo;
   quotaPagata?: number | null;
+  // stato di pagamento: cinque voci esclusive che sommano alle domande (D-05 Rev. 3 del backend)
   pagate?: number;
+  pagateInParte?: number;
   daPagare?: number;
   senzaImporti?: number;
+  ammessoEPagatoZero?: number;
   perStato?: Voce[];
   perIntervento?: Voce[];
   perAnno?: Voce[];

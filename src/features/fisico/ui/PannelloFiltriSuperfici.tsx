@@ -5,7 +5,7 @@
 // spostato quando l'istituzionale ne ha avuto bisogno uguale); qui la campagna: una sola, o "Tutte le campagne", dalle
 // campagne della risposta di TX-0018 (con una campagna nell'indirizzo la risposta ha solo quella: il gruppo propone
 // quella e "Tutte le campagne", senza una seconda lettura: scelta approvata il 22/10/2026). La scelta e' una bozza:
-// "Applica i filtri" la porta nell'indirizzo, "Azzera" la svuota. I controlli sono quelli del kit (gruppo, chip a scelta
+// "Applica i filtri" la porta nell'indirizzo, "Azzera" toglie subito i filtri. I controlli sono quelli del kit (gruppo, chip a scelta
 // singola per la campagna: review H1), bootstrap-italia nativi; focus trap ed Esc del PannelloLaterale di react-aria.
 import { PannelloFiltriProgramma } from '../../../entities/filtri';
 import { Gruppo, Scelte } from '../../../shared/ui';

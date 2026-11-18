@@ -105,8 +105,17 @@ function ripartizione(righe: DomandaEsempio[], chiave: (d: DomandaEsempio) => st
   return [...conta.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ chiave: k, descrizione: descrizione(k), domande: n }));
 }
 
+/** Lo stato di pagamento della domanda come il backend (D-09 Rev. 4 di finanziario): cinque voci esclusive. */
+function esito(d: DomandaEsempio): 'pagata' | 'inParte' | 'daPagare' | 'senza' | 'zero' {
+  const [a, p] = [d.ammesso.valore, d.pagato.valore];
+  if (a === null || p === null) return 'senza';
+  if (p > 0) return p >= a ? 'pagata' : 'inParte';
+  return a > p ? 'daPagare' : 'zero';
+}
+
 function sinottico(righe: DomandaEsempio[]) {
   const presentate = righe.filter((d) => d.tipo === 'SOSTEGNO' || d.sigc);
+  const conta = (e: ReturnType<typeof esito>) => righe.filter((d) => esito(d) === e).length;
   return {
     perimetro: 'REGIONALE',
     domande: righe.length,
@@ -122,9 +131,11 @@ function sinottico(righe: DomandaEsempio[]) {
     liquidato: euro(null),
     recuperato: euro(null),
     quotaPagata: null,
-    pagate: righe.filter((d) => d.pagato.valore !== null && d.ancoraDaPagare.valore === 0).length,
-    daPagare: righe.filter((d) => (d.ancoraDaPagare.valore ?? 0) > 0).length,
-    senzaImporti: righe.filter((d) => d.ammesso.valore === null).length,
+    pagate: conta('pagata'),
+    pagateInParte: conta('inParte'),
+    daPagare: conta('daPagare'),
+    senzaImporti: conta('senza'),
+    ammessoEPagatoZero: conta('zero'),
     perStato: ripartizione(righe, (d) => d.statoCodice, (k) => STATI.find((s) => s[0] === k)?.[1] ?? null),
     perIntervento: ripartizione(righe, (d) => d.codiceIntervento, (k) => INTERVENTI.find((i) => i[0] === k)?.[1] ?? null),
     perAnno: ripartizione(righe, (d) => String(d.annoRaccolta), () => null),

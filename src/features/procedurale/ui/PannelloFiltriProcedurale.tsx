@@ -7,7 +7,7 @@
 // TX-0030, del fisico dal 29/10/2026: tolta). La nota dice che i filtri valgono per tutte le pagine dei report del
 // procedurale e che le determine di una domanda si cercano per codice a barre, senza filtri (wireframe panoramica
 // approvato il 30/10/2026). La scelta e' una bozza: "Applica i filtri" la porta
-// nell'indirizzo, "Azzera" la svuota. PannelloLaterale di react-aria (focus trap, Esc, ritorno del focus); controlli
+// nell'indirizzo, "Azzera" toglie subito i filtri. PannelloLaterale di react-aria (focus trap, Esc, ritorno del focus); controlli
 // bootstrap-italia nativi del kit.
 import { useId } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
@@ -78,7 +78,14 @@ function PannelloDelloStato({ aperto, criteri, statiArea, onApplica, onChiudi }:
   const { bozza, setBozza } = useBozzaFiltri(aperto, criteri);
   const azioni = (
     <>
-      <button type="button" className="btn btn-outline-primary" onClick={() => setBozza({})}>
+      <button
+        type="button"
+        className="btn btn-outline-primary"
+        onClick={() => {
+          setBozza({});
+          onApplica({});
+        }}
+      >
         Azzera
       </button>
       <button type="button" className="btn btn-primary" onClick={() => onApplica(bozza)}>

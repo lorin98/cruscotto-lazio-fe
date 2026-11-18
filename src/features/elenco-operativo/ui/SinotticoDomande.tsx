@@ -5,6 +5,8 @@
 // una barra aggiunge il filtro della voce; la vista Tabella della card ha lo stesso comando per voce, il percorso da
 // tastiera (V-18). Le voci che il filtro non accetta non hanno clic (vedi lib/grafici); con le chiavi dei report
 // procedurali il grafico per stato non ha clic e lo dice (review v2 X-04). Kit UI v2: Kpi, CardGrafico, TabellaStatica.
+// Note di revisione del 17/11/2026 (punto 6): "Panoramica domande" con le card a punti elenco (domande totali, stato di
+// pagamento con le cinque voci esclusive di D-05 Rev. 3 del backend, riepilogo degli importi).
 import { Fragment, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { formatNumber } from '../../../shared/lib';
@@ -19,7 +21,7 @@ import type { Ripartizione } from '../lib/grafici';
 import { testoAggregato, testoConteggio, testoQuotaPagata, testoSommaCompatta } from '../lib/formato';
 import type { Indicatore, Vista } from '../lib/viste';
 
-const FONTE = 'Fonte: sinottico dell’insieme filtrato (TX-0057), calcolato dal server su tutte le domande, non sulla pagina.';
+const FONTE = 'Fonte: panoramica delle domande (TX-0057), calcolata dal server su tutte le domande filtrate, non sulla pagina.';
 
 /** Tessera di una somma: la nota delle domande senza importo e, se c'e', una nota in piu' (quota, liquidato e recuperato). */
 function KpiSomma({ etichetta, somma, icona, altro }: { etichetta: string; somma: SinotticoElenco['richiesto']; icona: 'it-chart-line' | 'it-card'; altro?: string }) {
@@ -35,6 +37,57 @@ function KpiAggregato({ etichetta, campo, s, tono, icona }: { etichetta: string;
 
 const n = (v: number | undefined) => formatNumber(v ?? 0);
 
+/** Una voce dell'elenco col numero in grassetto e la sua voce al singolare o al plurale ("3.150 domande di sostegno"). */
+function voceNumero(chiave: string, v: number | undefined, singolare: string, plurale: string) {
+  return {
+    chiave,
+    contenuto: (
+      <>
+        <strong>{n(v)}</strong> {v === 1 ? singolare : plurale}
+      </>
+    ),
+  };
+}
+
+/** Una voce del riepilogo degli importi: la somma compatta col valore pieno per i lettori di schermo e il suggerimento (R09). */
+function voceImporto(chiave: string, etichetta: string, somma: SinotticoElenco['richiesto']) {
+  const t = testoSommaCompatta(somma);
+  const valore =
+    t.pieno && t.pieno !== t.valore ? (
+      <span title={t.pieno}>
+        <strong aria-hidden="true">{t.valore}</strong>
+        <span className="visually-hidden">{t.pieno}</span>
+      </span>
+    ) : (
+      <strong>{t.valore}</strong>
+    );
+  return {
+    chiave,
+    contenuto: (
+      <>
+        {`${etichetta}: `}
+        {valore}
+      </>
+    ),
+  };
+}
+
+/**
+ * Le somme sono delle domande che hanno l'importo (D-05): la nota dice quante non lo hanno, solo se ce ne sono (scelta
+ * dell'utente del 18/11/2026: mai una somma parziale taciuta).
+ */
+function notaSenzaImporto(s: SinotticoElenco): string | undefined {
+  const voci = (
+    [
+      ['richiesto', s.richiesto],
+      ['ammesso', s.ammesso],
+      ['pagato', s.pagato],
+      ['da pagare', s.ancoraDaPagare],
+    ] as const
+  ).flatMap(([voce, somma]) => ((somma?.senzaValore ?? 0) > 0 ? [`${voce} ${n(somma?.senzaValore)}`] : []));
+  return voci.length > 0 ? `Somme delle domande con l'importo: senza importo ${voci.join(', ')}` : undefined;
+}
+
 /** "liquidato 1,2 M - recuperato 3 k" (wireframe: nota della tessera Ancora da pagare nella vista generale). */
 function notaLiquidatoRecuperato(s: SinotticoElenco): string {
   return `liquidato ${testoAggregato(s.liquidato, 'liquidato').valore} - recuperato ${testoAggregato(s.recuperato, 'recuperato').valore}`;
@@ -43,22 +96,52 @@ function notaLiquidatoRecuperato(s: SinotticoElenco): string {
 // un indicatore per voce della vista (lib/viste): tutti campi del sinottico, mai calcoli sulle righe. Pagato e Ancora da
 // pagare portano quota e liquidato/recuperato quando la vista non ha le tessere proprie (wireframe, review v1 V-09).
 const INDICATORI: Record<Indicatore, (s: SinotticoElenco, vista: Vista) => ReactNode> = {
-  domande: (s) => <Kpi etichetta="Domande" valore={n(s.domande)} nota={`di sostegno ${n(s.sostegno)} - di pagamento ${n(s.pagamento)}`} icona="it-files" />,
+  // note di revisione del 17/11/2026 (punto 6): il totale e, a punti elenco, le domande di sostegno e di pagamento
+  domande: (s) => (
+    <Kpi
+      etichetta="Domande totali"
+      valore={n(s.domande)}
+      elenco={{
+        intestazione: 'Di cui:',
+        voci: [voceNumero('sostegno', s.sostegno, 'domanda di sostegno', 'domande di sostegno'), voceNumero('pagamento', s.pagamento, 'domanda di pagamento', 'domande di pagamento')],
+      }}
+      icona="it-files"
+    />
+  ),
   presentate: (s) => <Kpi etichetta="Presentate" valore={n(s.presentate)} nota={`di cui SIGC per domanda ${n(s.sigc)}`} icona="it-file-signed" tono="verde" />,
   beneficiari: (s) => <Kpi etichetta="Beneficiari distinti" valore={n(s.beneficiari)} icona="it-user" tono="scuro" />,
-  // un numero per riga con la sua voce, anche con numeri grandi (wireframe del 02/11/2026: mai fuori dalla tessera)
+  // le cinque voci esclusive dello stato di pagamento (D-05 Rev. 3 del backend): sommano alle domande totali
   esitiPagamento: (s) => (
     <Kpi
-      etichetta="Pagate / da pagare / senza importi"
-      righe={[
-        { valore: n(s.pagate), voce: 'pagate' },
-        { valore: n(s.daPagare), voce: 'da pagare' },
-        { valore: n(s.senzaImporti), voce: 'senza importi' },
-      ]}
-      // pagate e da pagare si sovrappongono (D-09 del backend): la nota lo dice, cosi' non si sommano (wireframe del 02/11/2026)
-      nota="una domanda pagata in parte e' tra le pagate e tra le da pagare"
+      etichetta="Riepilogo domande per stato di pagamento"
+      elenco={{
+        intestazione: 'Di cui:',
+        voci: [
+          voceNumero('pagate', s.pagate, 'pagata', 'pagate'),
+          voceNumero('pagateInParte', s.pagateInParte, 'pagata parzialmente', 'pagate parzialmente'),
+          voceNumero('daPagare', s.daPagare, 'da pagare', 'da pagare'),
+          voceNumero('senzaImporti', s.senzaImporti, 'senza importi', 'senza importi'),
+          voceNumero('ammessoEPagatoZero', s.ammessoEPagatoZero, 'con ammesso e pagato a zero', 'con ammesso e pagato a zero'),
+        ],
+      }}
       icona="it-check-circle"
       tono="ambra"
+    />
+  ),
+  riepilogoImporti: (s) => (
+    <Kpi
+      etichetta="Riepilogo degli importi"
+      elenco={{
+        voci: [
+          voceImporto('richiesto', 'Totale importo richiesto', s.richiesto),
+          voceImporto('ammesso', 'Totale importo ammesso', s.ammesso),
+          voceImporto('pagato', 'Totale importo pagato', s.pagato),
+          voceImporto('daPagare', 'Totale importo da pagare', s.ancoraDaPagare),
+        ],
+      }}
+      nota={notaSenzaImporto(s)}
+      icona="it-card"
+      tono="verde"
     />
   ),
   richiesto: (s) => <KpiSomma etichetta="Richiesto" somma={s.richiesto} icona="it-chart-line" />,
@@ -153,8 +236,8 @@ export function SinotticoDomande({
 }) {
   return (
     <section className="ui-sinottico ui-risultati" aria-labelledby="t-sinottico" aria-busy={inAggiornamento}>
-      <h2 id="t-sinottico">Sinottico dell’insieme filtrato</h2>
-      <AvvisoAggiornamento attivo={inAggiornamento} testo="Aggiornamento del sinottico: restano visibili i numeri precedenti finché arrivano i nuovi." />
+      <h2 id="t-sinottico">Panoramica domande</h2>
+      <AvvisoAggiornamento attivo={inAggiornamento} testo="Aggiornamento della panoramica: restano visibili i numeri precedenti finché arrivano i nuovi." />
       {/* mai il numero precedente detto "con questi filtri" mentre arriva il nuovo (review v2 V-04) */}
       <p className="visually-hidden">{testoConteggio(sinottico.domande ?? 0, unitaElenco('domande'), { inAggiornamento })}</p>
       <Griglia colonne={4}>

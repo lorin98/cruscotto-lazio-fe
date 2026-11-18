@@ -3,7 +3,7 @@
 // con le voci di TX-0060 dell'elenco operativo (decisione G2): interventi con la descrizione (senza AT001), obiettivi
 // specifico, generale e di policy, azione portante disabilitata finche' manca il legame. Senza il grant di TX-0060 o con
 // TX-0060 in errore Intervento propone i codici delle righe della risposta e lo stato lo dice (role=status). La scelta e'
-// una bozza: "Applica i filtri" la porta nell'indirizzo, "Azzera" la svuota. PannelloLaterale di react-aria (focus trap,
+// una bozza: "Applica i filtri" la porta nell'indirizzo, "Azzera" toglie subito i filtri. PannelloLaterale di react-aria (focus trap,
 // Esc, ritorno del focus); controlli bootstrap-italia nativi del kit.
 import { PannelloFiltriProgramma } from '../../../entities/filtri';
 import type { Filtri } from '../../../entities/filtri';
