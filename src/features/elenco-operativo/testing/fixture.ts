@@ -51,9 +51,12 @@ export const SINOTTICO: SinotticoElenco = {
   liquidato: euro(5000000),
   recuperato: nv(),
   quotaPagata: 55,
-  pagate: 530,
-  daPagare: 611,
-  senzaImporti: 143,
+  // stato di pagamento in cinque voci esclusive che sommano alle 1.284 domande (D-05 Rev. 3 del backend)
+  pagate: 301,
+  pagateInParte: 392,
+  daPagare: 202,
+  senzaImporti: 60,
+  ammessoEPagatoZero: 329,
   perStato: [
     { chiave: 'RILASCIATO', descrizione: 'Rilasciata', domande: 700 },
     { chiave: 'SENZA_STATO', descrizione: null, domande: 4 },

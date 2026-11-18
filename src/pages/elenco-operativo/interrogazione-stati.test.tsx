@@ -135,9 +135,9 @@ describe('RA006: aggiornamento dichiarato, i dati precedenti restano visibili (r
     const tabella = await screen.findByRole('table', { name: /Elenco operativo delle domande/ });
     await waitFor(() => expect(tabella.querySelector('tfoot')?.textContent).toMatch(/12\.345\.678,90/));
     await userEvent.click(within(screen.getByRole('region', { name: 'Filtri attivi' })).getByRole('button', { name: /^Togli il filtro Intervento/ }));
-    const sinottico = screen.getByRole('region', { name: /^Sinottico dell/ });
+    const sinottico = screen.getByRole('region', { name: /^Panoramica domande/ });
     await waitFor(() => expect(sinottico.getAttribute('aria-busy')).toBe('true'));
-    expect(within(sinottico).getByText(/^Aggiornamento del sinottico/)).toBeTruthy();
+    expect(within(sinottico).getByText(/^Aggiornamento della panoramica/)).toBeTruthy();
     // mai il numero precedente detto "con questi filtri" (review v2 V-04)
     expect(within(sinottico).queryByText(/con questi filtri/)).toBeNull();
     expect(within(sinottico).getByText('Conteggio in corso…')).toBeTruthy();
@@ -401,7 +401,7 @@ describe('RA006: ogni lettura col suo grant (review v1 A-06)', () => {
     const richieste = servi(['csr.tx-0056.read', 'csr.tx-0058.read']);
     renderPagina(ElencoDomande, '/elenco-operativo/domande');
     await screen.findByRole('table', { name: /Elenco operativo delle domande/ });
-    expect(screen.queryByRole('region', { name: /^Sinottico dell/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: /^Panoramica domande/ })).toBeNull();
     const dialogo = await apriPannello();
     expect(within(dialogo).getByText('Il tuo profilo non legge i valori dei filtri: resta la ricerca per testo.')).toBeTruthy();
     expect(within(dialogo).getByRole('searchbox', { name: 'Cerca per codice a barre, CUAA o denominazione' })).toBeTruthy();
@@ -412,7 +412,7 @@ describe('RA006: ogni lettura col suo grant (review v1 A-06)', () => {
     const richieste = servi(['csr.tx-0057.read', 'csr.tx-0060.read']);
     renderPagina(ElencoDomande, '/elenco-operativo/domande');
     expect((await screen.findByRole('alert')).textContent).toBe("Il tuo profilo non consulta l'elenco delle domande.");
-    expect((await screen.findByRole('region', { name: 'Domande' })).textContent).toContain('1.284');
+    expect((await screen.findByRole('region', { name: 'Domande totali' })).textContent).toContain('1.284');
     expect(richieste.some((r) => r.startsWith('domande'))).toBe(false);
   });
 

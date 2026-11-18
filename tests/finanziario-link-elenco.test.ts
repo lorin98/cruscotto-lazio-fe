@@ -147,9 +147,12 @@ describe('criteri dal dato cliccato: il codice nel dato, mai l etichetta della s
     });
   });
   it('ogni barra delle domande SIGC porta il codice della voce', () => {
-    const g = graficoDomandeSigc({ presentate: 10, pagate: 4, daPagare: 5, senzaImporti: 1 });
+    const g = graficoDomandeSigc({ presentate: 10, pagate: 3, pagateInParte: 1, daPagare: 4, senzaImporti: 1, ammessoEPagatoZero: 1 });
     const dati = (g.opzioni as { series: Array<{ data: Array<{ codice?: string }> }> }).series[0].data;
     expect(dati.map((d) => d.codice)).toEqual(VOCI_DOMANDE_SIGC.map((v) => v.codice));
-    expect(dati.map((d) => criteriVoceSigc(d.codice))).toEqual([{ sigc: true }, { sigc: true, pagamento: ['PAGATA'] }, { sigc: true, pagamento: ['DA_PAGARE'] }, { sigc: true, pagamento: ['SENZA_IMPORTI'] }]);
+    expect(dati.map((d) => criteriVoceSigc(d.codice))).toEqual([
+      { sigc: true },
+      ...(['PAGATA', 'PAGATA_IN_PARTE', 'DA_PAGARE', 'SENZA_IMPORTI', 'AMMESSO_E_PAGATO_ZERO'] as const).map((e) => ({ sigc: true, pagamento: [e] })),
+    ]);
   });
 });

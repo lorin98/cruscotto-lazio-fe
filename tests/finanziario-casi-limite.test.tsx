@@ -406,14 +406,13 @@ describe('AvanzamentoReport: casi limite', () => {
       rispondi('/api/finanziario/spesa-per-intervento', F.SPESA),
     );
     renderConQuery(<AvanzamentoReport filtri={{}} />);
-    const rf007 = await trovaCard('Dotazione residua sui pagamenti (RF007)');
+    const rf007 = await trovaCard('Pagamenti rispetto alla dotazione (RF007)');
     expect(within(rf007).getByText(/^Grafico non disponibile: manca una delle due parti/)).toBeTruthy();
     expect(valoreDi(within(rf007).getByRole('table'), 'Rettifiche')).toBe('non disponibile');
     await waitFor(() => expect(valoreKpi('Importo pagato (lordo, elenchi di liquidazione)')).toBe('Non disponibile'));
     for (const kpi of ['Importo stanziato', 'Totale impegnato', 'Dotazione spesa pubblica']) expect(valoreKpi(kpi)).toBe('Non disponibile');
-    expect(within(await trovaCard('Avanzamento dei pagamenti rispetto alla dotazione')).getByText(NON_DISPONIBILE_GRAFICO).textContent).toBe(
-      'Grafico non disponibile: la percentuale richiede pagamenti netti e dotazione; pagamenti netti: non disponibile; dotazione: non disponibile.',
-    );
+    // note di revisione del 17/11/2026 (punto 2): il gauge non e' piu' in pagina
+    expect(screen.queryByRole('region', { name: 'Avanzamento dei pagamenti rispetto alla dotazione' })).toBeNull();
     // nemmeno il flusso ridotto da TX-0007: senza pagamenti netti e residuo non si disegna
     expect(within(await trovaCard('Distribuzione dotazione spesa pubblica')).getByText(NON_DISPONIBILE_GRAFICO).textContent).toBe(
       'Grafico non disponibile: il flusso richiede pagamenti netti: non disponibile; dotazione residua: non disponibile.',

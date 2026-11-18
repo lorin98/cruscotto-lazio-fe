@@ -210,7 +210,7 @@ describe('PannelloFiltri (pannello laterale dei filtri, TX-0001)', () => {
     expect(onApplica).toHaveBeenCalledWith({ os: ['OS4'] });
   });
 
-  it('Azzera svuota la bozza (caselle e chip); Applica porta i filtri vuoti', async () => {
+  it('Azzera toglie subito tutti i filtri, senza passare da Applica (note di revisione del 17/11/2026, punto 1)', async () => {
     server.use(rispondi('/api/finanziario/filtri', F.FILTRI));
     const onApplica = vi.fn();
     renderConQuery(<ConPulsante valori={{ intervento: ['SRA03'], op: ['OP2'] }} onApplica={onApplica} />);
@@ -220,9 +220,8 @@ describe('PannelloFiltri (pannello laterale dei filtri, TX-0001)', () => {
     expect(sra03.checked).toBe(true);
     expect(op2.getAttribute('aria-pressed')).toBe('true');
     await userEvent.click(screen.getByRole('button', { name: 'Azzera' }));
-    expect(sra03.checked).toBe(false);
-    expect(op2.getAttribute('aria-pressed')).toBe('false');
-    await userEvent.click(screen.getByRole('button', { name: 'Applica i filtri' }));
+    // un solo clic: i filtri vuoti arrivano alla pagina, come nell'elenco operativo
+    expect(onApplica).toHaveBeenCalledTimes(1);
     expect(onApplica).toHaveBeenCalledWith({});
   });
 
@@ -1265,10 +1264,10 @@ describe('DotazioneReport (TX-0002, TX-0003)', () => {
 });
 
 describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
-  const RF004 = 'Importo stanziato e da stanziare (RF004)';
-  const RF005 = "Pagamenti sull'importo impegnato (RF005)";
-  const RF006 = 'Dotazione residua sugli impegni (RF006)';
-  const RF007 = 'Dotazione residua sui pagamenti (RF007)';
+  const RF004 = 'Importo stanziato rispetto alla dotazione (RF004)';
+  const RF005 = "Pagamenti rispetto all'importo impegnato (RF005)";
+  const RF006 = 'Importo impegnato rispetto alla dotazione (RF006)';
+  const RF007 = 'Pagamenti rispetto alla dotazione (RF007)';
   const SEZIONI = [RF004, RF005, RF006, RF007];
   const servi = () =>
     server.use(
@@ -1304,14 +1303,14 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     expect(valoreDi(within(rf005).getByRole('table'), 'Pagamenti totali (lordi, elenchi di liquidazione)')).toBe('200.000,00 €');
     expect(within(await trovaCard(RF006)).getByText(/^Grafico non disponibile: manca una delle due parti/)).toBeTruthy();
     // R06: importi e percentuali nelle etichette, il totale al centro
-    await waitFor(() => expect(descrizione(graficoDi(RF007))).toMatch(/^Dotazione residua sui pagamenti \(RF007\), avanzamento dei pagamenti rispetto alla dotazione: totale 1,0 M€; Pagamenti al netto delle rettifiche 200\.000,00\s€ \(20\s%\), Dotazione residua 800\.000,00\s€ \(80\s%\)\.$/));
+    await waitFor(() => expect(descrizione(graficoDi(RF007))).toMatch(/^Pagamenti rispetto alla dotazione \(RF007\), suddivisione della dotazione fra pagamenti al netto delle rettifiche e dotazione residua: totale 1,0 M€; Pagamenti al netto delle rettifiche 200\.000,00\s€ \(20\s%\), Dotazione residua 800\.000,00\s€ \(80\s%\)\.$/));
     for (const s of [RF004, RF005, RF006]) expect(() => graficoDi(s)).toThrow();
     await vediTabella(RF007);
     expect(valoreDi(within(card(RF007)).getByRole('table'), 'Rettifiche')).toBe('20.000,00 €');
   });
 
   // V-09: senza impegni il flusso ridotto dalla dotazione ai pagamenti netti (TX-0007), con il ramo dell'impegnato dichiarato
-  it("flussi: con gli impegni da fonte non attiva il sankey disegna il flusso ridotto da TX-0007 e dichiara il ramo dell'impegnato; gauge disegnato", async () => {
+  it("flussi: con gli impegni da fonte non attiva il sankey disegna il flusso ridotto da TX-0007 e dichiara il ramo dell'impegnato; niente gauge", async () => {
     servi();
     renderConQuery(<AvanzamentoReport filtri={{}} />);
     const titolo = 'Distribuzione dotazione spesa pubblica';
@@ -1327,8 +1326,8 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     expect(valoreDi(voci, 'Da impegnare (dotazione residua sugli impegni)')).toBe('non disponibile (fonte impegni non attiva)');
     expect(valoreDi(voci, 'Pagamenti al netto delle rettifiche')).toBe('200.000,00 €');
     expect(valoreDi(voci, 'Dotazione residua sui pagamenti')).toBe('800.000,00 €');
-    // il gauge usa il netto (200.000) come il residuo accanto, non l'importo pagato lordo (220.000)
-    await waitFor(() => expect(descrizione(graficoDi('Avanzamento dei pagamenti rispetto alla dotazione'))).toContain('20 %'));
+    // note di revisione del 17/11/2026 (punto 2): il gauge accanto al flusso non c'e' piu' (resta nel dettaglio dell'intervento)
+    expect(screen.queryByRole('region', { name: 'Avanzamento dei pagamenti rispetto alla dotazione' })).toBeNull();
   });
 
   it('il flusso legge TX-0006, TX-0005 e TX-0007: senza il grant di TX-0006 lo dice come la sezione RF006 e TX-0006 non si legge (R-09)', async () => {
@@ -1339,7 +1338,7 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     await waitFor(() => expect(screen.getAllByText(NON_DISPONIBILE_PROFILO)).toHaveLength(2));
     expect(within(card('Distribuzione dotazione spesa pubblica')).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
     expect(within(card(RF006)).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
-    await waitFor(() => expect(descrizione(graficoDi('Avanzamento dei pagamenti rispetto alla dotazione'))).toContain('20 %'));
+    await waitFor(() => expect(graficoDi(RF007).opzioni.length).toBeGreaterThan(0));
     await notifiche();
     expect(letture(client, '/api/finanziario/residuo-impegni')).toHaveLength(0);
   });
@@ -1356,7 +1355,7 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1));
     const avviso = screen.getByRole('alert');
     expect(within(avviso).getByRole('button', { name: 'Riprova' })).toBeTruthy();
-    for (const nome of ['Importo pagato (lordo, elenchi di liquidazione)', 'Dotazione spesa pubblica', 'Distribuzione dotazione spesa pubblica', 'Avanzamento dei pagamenti rispetto alla dotazione', RF007]) {
+    for (const nome of ['Importo pagato (lordo, elenchi di liquidazione)', 'Dotazione spesa pubblica', 'Distribuzione dotazione spesa pubblica', RF007]) {
       expect(screen.queryByRole('region', { name: nome })).toBeNull();
     }
     expect(screen.getByRole('region', { name: 'Importo stanziato' })).toBeTruthy();
@@ -1369,17 +1368,14 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('pagamenti netti non calcolabili: il gauge lo dice con il motivo, senza ripiegare sull importo pagato lordo', async () => {
+  it('pagamenti netti non calcolabili: RF007 lo dice con il motivo, senza ripiegare sull importo pagato lordo', async () => {
     servi();
     server.use(rispondi('/api/finanziario/residuo-pagamenti', { ...F.RESIDUO_PAGAMENTI, pagamentiNettoRettifiche: { valore: null, motivo: 'NON_VALORIZZATO', fonte: null } }));
     renderConQuery(<AvanzamentoReport filtri={{}} />);
-    const gauge = await trovaCard('Avanzamento dei pagamenti rispetto alla dotazione');
-    expect(
-      within(gauge).getByText(
-        'Grafico non disponibile: la percentuale richiede pagamenti netti e dotazione; pagamenti netti: non calcolabile (manca per almeno un intervento della selezione: vedi il riepilogo per intervento).',
-      ),
-    ).toBeTruthy();
-    expect(valoreDi(within(gauge).getByRole('table'), 'Percentuale della dotazione pagata (netto)')).toBe('non calcolabile');
+    const rf007 = await trovaCard(RF007);
+    expect(within(rf007).getByText(/^Grafico non disponibile: manca una delle due parti \(Pagamenti al netto delle rettifiche: non calcolabile/)).toBeTruthy();
+    expect(valoreDi(within(rf007).getByRole('table'), 'Pagamenti al netto delle rettifiche')).toMatch(/^non calcolabile/);
+    expect(valoreDi(within(rf007).getByRole('table'), 'Importo pagato (lordo, elenchi di liquidazione)')).toBe('220.000,00 €');
   });
 
   it('perimetro per sezione: dati di programma regionali accanto a misure ADA', async () => {
@@ -1400,16 +1396,14 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     expect(within(card(RF007)).getByRole('rowheader', { name: 'Dotazione spesa pubblica (regionale)' })).toBeTruthy();
   });
 
-  // regressione: col perimetro ADA il gauge e il flusso non mettono in rapporto i pagamenti dell'area e la dotazione regionale
-  it('perimetro ADA: il gauge del pagato netto sulla dotazione e il flusso della dotazione non si disegnano (non confrontabili)', async () => {
+  // regressione: col perimetro ADA il flusso non mette in rapporto i pagamenti dell'area e la dotazione regionale (il gauge, che
+  // faceva lo stesso, non e' piu' in pagina dal 17/11/2026)
+  it('perimetro ADA: il flusso della dotazione non si disegna (non confrontabile)', async () => {
     servi();
     server.use(rispondi('/api/finanziario/residuo-pagamenti', { ...F.RESIDUO_PAGAMENTI, perimetro: 'ADA' }));
     renderConQuery(<AvanzamentoReport filtri={{}} />);
     await waitFor(() => expect(graficoDi(RF007).opzioni.length).toBeGreaterThan(0));
-    expect(() => graficoDi('Avanzamento dei pagamenti rispetto alla dotazione')).toThrow();
-    expect(
-      within(card('Avanzamento dei pagamenti rispetto alla dotazione')).getByText("Grafico non disponibile: perimetro ADA: la dotazione è regionale, i pagamenti sono dell'area: il rapporto non è confrontabile."),
-    ).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Avanzamento dei pagamenti rispetto alla dotazione' })).toBeNull();
     const flusso = await trovaCard('Distribuzione dotazione spesa pubblica');
     expect(within(flusso).getByText("Grafico non disponibile: perimetro ADA: la dotazione è regionale, impegni e pagamenti sono dell'area: il flusso non è confrontabile.")).toBeTruthy();
     expect(() => graficoDi('Distribuzione dotazione spesa pubblica')).toThrow();
@@ -1631,15 +1625,19 @@ describe('SigcReport (TX-0012, TX-0013)', () => {
   const servi = () => server.use(rispondi('/api/finanziario/sigc/domande', F.SIGC_DOMANDE), rispondi('/api/finanziario/sigc/importi', F.SIGC_IMPORTI));
   const VUOTO_SIGC = 'Nessuna domanda SIGC per i filtri scelti. Modifica i filtri.';
 
-  it('barre delle domande e cascata montate, voci in tabella con le definizioni (D-09), nessuna nota di fonti diverse', async () => {
+  it('barre delle domande e cascata montate, voci in tabella con le definizioni (D-09 Rev. 4), nessuna nota sotto le tabelle', async () => {
     servi();
     conRouter(<SigcReport filtri={{}} />);
     const domande = await screen.findByRole('table', { name: 'Domande SIGC' });
     expect(valoreDi(domande, 'Presentate')).toBe('800');
-    expect(valoreDi(domande, 'Pagate (ammesso e pagato valorizzati, pagato maggiore di zero)')).toBe('500');
-    expect(valoreDi(domande, 'Da pagare (ammesse con importo ancora da pagare, anche se pagate in parte)')).toBe('320');
+    expect(valoreDi(domande, "Pagate (pagato almeno pari all'ammesso)")).toBe('380');
+    expect(valoreDi(domande, "Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)")).toBe('120');
+    expect(valoreDi(domande, 'Da pagare (ammesse e non pagate)')).toBe('200');
     expect(valoreDi(domande, 'Senza importi (non classificabili)')).toBe('60');
-    expect(screen.getByText(/^Pagate e da pagare vengono dagli importi della domanda, come l'importo pagato\. Una domanda pagata in parte è sia pagata sia da pagare/)).toBeTruthy();
+    expect(valoreDi(domande, 'Ammesso e pagato a zero (non ammesse e non pagate)')).toBe('40');
+    // note di revisione del 17/11/2026 (punti 9 e 10): niente spiegazioni sotto le due tabelle
+    expect(screen.queryByText(/^Pagate e da pagare vengono dagli importi della domanda/)).toBeNull();
+    expect(screen.queryByText(/^Importi della domanda\. Ancora da pagare e pagato oltre l'ammesso/)).toBeNull();
     const importi = await screen.findByRole('table', { name: 'Importi SIGC' });
     expect(valoreDi(importi, 'Importo ammesso')).toBe('4.500.000,00 €');
     expect(valoreDi(importi, 'Importo pagato')).toBe('3.000.000,00 €');
@@ -1647,7 +1645,7 @@ describe('SigcReport (TX-0012, TX-0013)', () => {
     expect(valoreDi(importi, 'Ancora da pagare')).toBe('1.600.000,00 €');
     expect(screen.queryByText(/Fonti diverse|elenchi di liquidazione|dal DTO|presentate meno pagate/)).toBeNull();
     await waitFor(() => expect(graficiVivi()).toHaveLength(2));
-    expect(descrizione(graficoDi(RF012))).toContain('Pagate e da pagare si sovrappongono (domande pagate in parte)');
+    expect(descrizione(graficoDi(RF012))).toContain('Le voci dopo le presentate non si sovrappongono e sommano alle presentate.');
     // R13 forma B: due barre impilate; il pagato oltre l'ammesso e' una nota fra le voci non nel grafico
     expect(testo(descrizione(graficoDi(RF013)))).toContain('ammesso 4,5 M€ = pagato 2,9 M€ + ancora da pagare 1,6 M€ (più 100.000,00 € pagati oltre l\'ammesso)');
     await vediTabella(RF013);

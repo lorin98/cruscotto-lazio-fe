@@ -31,7 +31,6 @@ import { VERDE_PAGATO } from '../src/features/finanziario/lib/grafici/sigc';
 import { larghezzaEtichetta, posizioneEtichettaSegmento } from '../src/features/finanziario/lib/grafici/barre-impilate';
 import { importoEtichettaGauge, puntoFineArco } from '../src/features/finanziario/lib/grafici/avanzamento';
 import { sottotitoloBarreIntervento } from '../src/features/finanziario/lib/grafici/intervento';
-import { impegnatiDiversi } from '../src/features/finanziario/lib/impegnati';
 import { assenzaImporto, cellaImporto } from '../src/features/finanziario/lib/importi';
 import { COLORI, milioni, opzioniSicure } from '../src/shared/lib';
 import type { DatiGrafico } from '../src/shared/lib';
@@ -443,27 +442,26 @@ describe('graficoFamiglie', () => {
 // ---------------------------------------------------------------- 3. domande SIGC
 
 describe('graficoDomandeSigc', () => {
-  // D-09: pagate e da pagare si sovrappongono (pagate in parte), le senza importi non sono ne' l'una ne' l'altra
-  const domande = { presentate: 10_000, pagate: 6_000, daPagare: 4_500, senzaImporti: 500 };
+  // D-09 Rev. 4 (note di revisione del 17/11/2026): cinque voci esclusive che sommano alle presentate
+  const domande = { presentate: 10_000, pagate: 4_000, pagateInParte: 2_000, daPagare: 2_500, senzaImporti: 500, ammessoEPagatoZero: 1_000 };
 
-  it('barre orizzontali, non un imbuto: presentate, pagate, da pagare e senza importi, con la quota sulle presentate', () => {
+  it('barre orizzontali, non un imbuto: presentate e le cinque voci dello stato di pagamento, con la quota sulle presentate', () => {
     const o = opzioniDi(graficoDomandeSigc(domande));
     controllaAria(o);
     const s = o.series[0];
     expect(s.type).toBe('bar');
-    expect(o.yAxis?.data).toEqual(['Presentate', 'Pagate', 'Da pagare', 'Senza importi']);
+    expect(o.yAxis?.data).toEqual(['Presentate', 'Pagate', 'Pagate parzialmente', 'Da pagare', 'Senza importi', 'Ammesso e pagato a zero']);
     expect(o.yAxis?.inverse).toBe(true);
-    expect(valoriDi(s)).toEqual([10_000, 6_000, 4_500, 500]);
+    expect(valoriDi(s)).toEqual([10_000, 4_000, 2_000, 2_500, 500, 1_000]);
     expect(item(s.data?.[0]).etichetta).toBe('10.000');
-    expect(n(item(s.data?.[1]).etichetta ?? '')).toBe('6.000 (60 %)');
-    expect(n(item(s.data?.[2]).dettaglio ?? '')).toBe('Da pagare: 4.500 domande (45 % delle presentate)');
+    expect(n(item(s.data?.[1]).etichetta ?? '')).toBe('4.000 (40 %)');
+    expect(n(item(s.data?.[2]).dettaglio ?? '')).toBe('Pagate parzialmente: 2.000 domande (20 % delle presentate)');
   });
 
-  it('pagate e da pagare si sovrappongono: la descrizione lo dice, nessuna partizione delle presentate', () => {
-    // 6000 + 4500 + 500 supera le presentate: le pagate in parte sono anche da pagare
+  it('voci esclusive: la descrizione dice che sommano alle presentate, senza la nota della sovrapposizione', () => {
     expect(n(opzioniDi(graficoDomandeSigc(domande)).aria.label.description)).toBe(
-      'Barre delle domande SIGC: presentate 10.000, pagate 6.000 (60 %), da pagare 4.500 (45 %), senza importi 500 (5 %). ' +
-        'Pagate e da pagare si sovrappongono (domande pagate in parte): le voci non sommano alle presentate.',
+      'Barre delle domande SIGC: presentate 10.000, pagate 4.000 (40 %), pagate parzialmente 2.000 (20 %), da pagare 2.500 (25 %), ' +
+        'senza importi 500 (5 %), ammesso e pagato a zero 1.000 (10 %). Le voci dopo le presentate non si sovrappongono e sommano alle presentate.',
     );
   });
 
@@ -472,29 +470,35 @@ describe('graficoDomandeSigc', () => {
     expect(g.tabella.colonne).toEqual(['Voce', 'Domande', 'Quota sulle presentate']);
     expect(righeN(g)).toEqual([
       ['Presentate', '10.000', '100 %'],
-      ['Pagate (ammesso e pagato valorizzati, pagato maggiore di zero)', '6.000', '60 %'],
-      ['Da pagare (ammesse con importo ancora da pagare, anche se pagate in parte)', '4.500', '45 %'],
+      ["Pagate (pagato almeno pari all'ammesso)", '4.000', '40 %'],
+      ["Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)", '2.000', '20 %'],
+      ['Da pagare (ammesse e non pagate)', '2.500', '25 %'],
       ['Senza importi (non classificabili)', '500', '5 %'],
+      ['Ammesso e pagato a zero (non ammesse e non pagate)', '1.000', '10 %'],
     ]);
   });
 
   it('voce assente: omessa e dichiarata, mai zero', () => {
     const g = graficoDomandeSigc({ presentate: 1000, pagate: 600, daPagare: 300 });
     expect(opzioniDi(g).yAxis?.data).toEqual(['Presentate', 'Pagate', 'Da pagare']);
-    expect(g.omessi).toEqual(['Senza importi: numero di domande non disponibile']);
-    expect(g.tabella.righe[3]).toEqual(['Senza importi (non classificabili)', 'non disponibile', 'non calcolabile']);
+    expect(g.omessi).toEqual([
+      'Pagate parzialmente: numero di domande non disponibile',
+      'Senza importi: numero di domande non disponibile',
+      'Ammesso e pagato a zero: numero di domande non disponibile',
+    ]);
+    expect(g.tabella.righe[4]).toEqual(['Senza importi (non classificabili)', 'non disponibile', 'non calcolabile']);
   });
 
   it('presentate assenti o zero: non disegnabile', () => {
     controllaNonDisegnabile(graficoDomandeSigc({ pagate: 10 }), 'domande presentate non disponibili: il grafico non si può disegnare');
-    const zero = graficoDomandeSigc({ presentate: 0, pagate: 0, daPagare: 0, senzaImporti: 0 });
+    const zero = graficoDomandeSigc({ presentate: 0, pagate: 0, pagateInParte: 0, daPagare: 0, senzaImporti: 0, ammessoEPagatoZero: 0 });
     controllaNonDisegnabile(zero, 'nessuna domanda presentata: il grafico non si può disegnare');
     expect(zero.tabella.righe[0]).toEqual(['Presentate', '0', 'non calcolabile']);
   });
 
   it('quota piccola ma non nulla: mai "0 %" (due decimali sotto l 1 %, "< 0,01 %" sotto lo 0,005 %)', () => {
-    const g = graficoDomandeSigc({ presentate: 100_000, pagate: 30, daPagare: 3, senzaImporti: 0 });
-    expect(righeN(g).map((r) => r[2])).toEqual(['100 %', '0,03 %', '< 0,01 %', '0 %']);
+    const g = graficoDomandeSigc({ presentate: 100_000, pagate: 30, pagateInParte: 3, daPagare: 0, senzaImporti: 0, ammessoEPagatoZero: 0 });
+    expect(righeN(g).map((r) => r[2])).toEqual(['100 %', '0,03 %', '< 0,01 %', '0 %', '0 %', '0 %']);
   });
 });
 
@@ -814,10 +818,13 @@ describe('graficoSankey', () => {
     expect(g.omessi).toEqual([`Da pagare ${NON_CALCOLABILE_AGGREGATO}`]);
   });
 
-  it('valori negativi: non disegnabile', () => {
+  it("valori negativi: non disegnabile; con l'impegnato oltre la dotazione il motivo lo dice (note di revisione del 17/11/2026)", () => {
     const g = graficoSankey({ ...impegni, importoImpegnato: imp(120_000_000), dotazioneResidua: imp(-20_000_000) }, pagamenti);
-    controllaNonDisegnabile(g, 'valori negativi: il flusso non si può disegnare');
+    controllaNonDisegnabile(g, "sono presenti valori negativi in quanto l'importo impegnato risulta superiore alla dotazione spesa pubblica");
     expect(n(g.tabella.righe[3][1])).toBe('-20.000.000,00 €');
+    // un altro valore negativo (pagato oltre l'impegnato: da pagare negativo) tiene il testo generico
+    const altro = graficoSankey(impegni, { ...pagamenti, impegnatoDaPagare: imp(-1_000) });
+    controllaNonDisegnabile(altro, 'valori negativi: il flusso non si può disegnare');
   });
 
   it('perimetro ADA: non disegnabile anche con tutti i valori, la tabella resta', () => {
@@ -1473,21 +1480,5 @@ describe('revisioni del 04/11/2026', () => {
     for (const e of etichette) expect(o.grid.right).toBeGreaterThanOrEqual(larghezzaEtichetta(e));
     // "41,9 M€ (24,3 %)": 16 caratteri, circa 124 px col riquadro e il margine
     expect(larghezzaEtichetta('41,9 M€ (24,3 %)')).toBe(124);
-  });
-
-  it('impegnatiDiversi: gli interventi coi due impegnati valorizzati e diversi al centesimo, in ordine di codice', () => {
-    expect(
-      impegnatiDiversi([
-        { codiceIntervento: 'SRB01', impegnatoCofinanziatoFeasr: imp(52_622_658.68), impegnatoCofinanziatoFeasrENon: imp(54_967_054.76) },
-        { codiceIntervento: 'SRA03', impegnatoCofinanziatoFeasr: imp(24_323_222.99), impegnatoCofinanziatoFeasrENon: imp(45_273_920.69) },
-        { codiceIntervento: 'SRG06', impegnatoCofinanziatoFeasr: imp(13_879_326.08), impegnatoCofinanziatoFeasrENon: imp(13_879_326.08) },
-        { codiceIntervento: 'SRA14', impegnatoCofinanziatoFeasr: imp(0.1 + 0.2), impegnatoCofinanziatoFeasrENon: imp(0.3) },
-        { codiceIntervento: 'SRA15', impegnatoCofinanziatoFeasr: assente('FONTE_NON_ATTIVA', 'IMPEGNI'), impegnatoCofinanziatoFeasrENon: imp(1) },
-        { impegnatoCofinanziatoFeasr: imp(1), impegnatoCofinanziatoFeasrENon: imp(2) },
-      ]),
-    ).toEqual([
-      { codice: 'SRA03', feasr: 24_323_222.99, feasrENon: 45_273_920.69 },
-      { codice: 'SRB01', feasr: 52_622_658.68, feasrENon: 54_967_054.76 },
-    ]);
   });
 });

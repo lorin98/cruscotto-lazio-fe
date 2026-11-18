@@ -302,7 +302,8 @@ describe('elenco operativo, viste per ambito (D-1, OP-EO-02)', () => {
     expect(vistaDi('fisico').colonne).toContain('superficieSostegno');
     expect(vistaDi('inventata').id).toBe('generale');
     expect(vistaDi(undefined).id).toBe('generale');
-    expect(vistaDi('generale').indicatori).toHaveLength(8);
+    // note di revisione del 17/11/2026 (punto 6): quattro card a punti elenco nella vista generale
+    expect(vistaDi('generale').indicatori).toEqual(['domande', 'beneficiari', 'esitiPagamento', 'riepilogoImporti']);
   });
 
   it('le colonne ordinabili mappano sui campi chiusi del contratto', () => {

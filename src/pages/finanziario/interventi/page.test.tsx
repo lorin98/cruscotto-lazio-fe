@@ -213,7 +213,7 @@ describe("RA003: drill-down dal dettaglio dell'intervento all'elenco operativo",
     await userEvent.click(await screen.findByRole('tab', { name: 'SIGC' }));
     const grafico = graficoDi(await trovaCard('Domande SIGC'));
     expect(grafico).toBeTruthy();
-    clicSulDato(grafico!, 0, 2);
+    clicSulDato(grafico!, 0, 3);
     await waitFor(() => expect(indirizzoDi(router)).toBe('/elenco-operativo/domande?sigc=true&pagamento=DA_PAGARE&intervento=SRA01'));
   });
   it('importi SIGC senza cascata (importi non valorizzati): il link da tastiera resta, il sottotitolo non promette il clic', async () => {

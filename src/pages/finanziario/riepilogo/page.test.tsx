@@ -100,31 +100,22 @@ describe('RF011: tabella di riepilogo per intervento con i nove campi finanziari
     ]);
   });
 
-  it('avviso degli impegnati diversi: intervento, cofinanziato FEASR e FEASR e non; "(alla dotazione)" solo nella sua cella', async () => {
+  it('note di revisione del 17/11/2026 (punti 5 e 11): coi due impegnati diversi niente avviso e niente "(alla dotazione)", nemmeno nell\'anteprima', async () => {
     const diverso = { ...RIEPILOGO.righe[0], impegnatoCofinanziatoFeasr: { valore: 1000 }, impegnatoCofinanziatoFeasrENon: { valore: 1500.5 } };
     const uguale = { ...RIEPILOGO.righe[1], impegnatoCofinanziatoFeasr: { valore: 13_879_326.08 }, impegnatoCofinanziatoFeasrENon: { valore: 13_879_326.08 } };
     server.use(http.get('*/api/finanziario/riepilogo', () => HttpResponse.json({ ...RIEPILOGO, righe: [diverso, uguale] })));
     renderPagina(Pagina, '/finanziario/riepilogo');
     const tabella = await tabellaDelRiepilogo(TABELLA);
-    const avviso = screen.getByRole('note');
-    expect(avviso.textContent?.replace(/\s/g, ' ')).toBe(
-      `Impegnato cofinanziato FEASR diverso dall'impegnato FEASR e non in 1 intervento. L'impegnato è calcolato dal cruscotto: per gli interventi SIGC dalle domande dell'ASR2-20, con l'importo che lo stato della domanda indica (il pagato se il procedimento è chiuso, altrimenti l'ammesso o il richiesto secondo lo stato di avanzamento), più la stima delle annualità future dei bandi pluriennali; per gli interventi NO SIGC dal contributo ammesso delle determine PROSA (in sua assenza dall'importo ammesso SIAN). Il cofinanziato FEASR è lo stesso importo, riportato alla dotazione quando la supera: ${diverso.codiceIntervento} 1.000,00 € su 1.500,50 €. Negli altri interventi i due impegnati coincidono con l'impegnato di spesa pubblica.`,
-    );
-    // J-07: la cella del cofinanziato FEASR riportato alla dotazione lo dice, quella con gli impegnati uguali no
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.queryByText(/Impegnato cofinanziato FEASR diverso/)).toBeNull();
+    // il cofinanziato FEASR resta quello del contratto (riportato alla dotazione dal backend), senza etichetta
     const cella = (codice: string) => within(within(tabella).getByRole('rowheader', { name: codice }).closest('tr') as HTMLElement).getAllByRole('cell')[4].textContent?.replace(/\s/g, ' ');
-    expect(cella(diverso.codiceIntervento)).toBe('1.000,00 € (alla dotazione)');
+    expect(cella(diverso.codiceIntervento)).toBe('1.000,00 €');
     expect(cella(uguale.codiceIntervento)).toBe('13.879.326,08 €');
-    // anche nella voce dell'anteprima, e solo per la riga coi due impegnati diversi (P2-01)
-    const voceFeasr = async (codice: string) => {
-      await userEvent.click(within(tabella).getByRole('row', { name: `Apri l'anteprima dell'intervento ${codice}` }));
-      const dl = (await screen.findByRole('dialog', { name: codice })).querySelector('dl') as HTMLDListElement;
-      const voce = Array.from(dl.children).find((c) => c.querySelector('dt')?.textContent === 'Impegnato cofinanziato FEASR');
-      const dd = voce?.querySelector('dd')?.textContent?.replace(/\s/g, ' ');
-      await userEvent.keyboard('{Escape}');
-      return dd;
-    };
-    expect(await voceFeasr(diverso.codiceIntervento)).toBe('1.000,00 € (alla dotazione)');
-    expect(await voceFeasr(uguale.codiceIntervento)).toBe('13.879.326,08 €');
+    await userEvent.click(within(tabella).getByRole('row', { name: `Apri l'anteprima dell'intervento ${diverso.codiceIntervento}` }));
+    const dl = (await screen.findByRole('dialog', { name: diverso.codiceIntervento })).querySelector('dl') as HTMLDListElement;
+    const voce = Array.from(dl.children).find((c) => c.querySelector('dt')?.textContent === 'Impegnato cofinanziato FEASR');
+    expect(voce?.querySelector('dd')?.textContent?.replace(/\s/g, ' ')).toBe('1.000,00 €');
   });
 
   it("niente avviso quando i due impegnati sono valorizzati e uguali in tutte le righe (J-05)", async () => {

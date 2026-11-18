@@ -50,9 +50,10 @@ describe('RA006: interrogazione libera delle domande con il sinottico sopra e i 
     servi();
     renderPagina(ElencoDomande, '/elenco-operativo/domande');
     expect(await screen.findByRole('heading', { level: 1, name: 'Elenco operativo delle domande' })).toBeTruthy();
-    const kpi = await screen.findByRole('region', { name: 'Domande' });
+    const kpi = await screen.findByRole('region', { name: 'Domande totali' });
     expect(kpi.textContent).toContain('1.284');
-    expect(kpi.textContent).toContain('di sostegno 412 - di pagamento 872');
+    // note di revisione del 17/11/2026 (punto 6): "Di cui:" a punti elenco
+    expect(within(kpi).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['412 domande di sostegno', '872 domande di pagamento']);
     const tabella = await screen.findByRole('table', { name: /Elenco operativo delle domande, vista generale/ });
     expect(within(tabella).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['04230000001', '54230000001', "Totale dell'insieme filtrato: 1.284 domande"]);
     // il piede porta il richiesto del sinottico (12.345.678,90), non la somma delle due righe (15.000)

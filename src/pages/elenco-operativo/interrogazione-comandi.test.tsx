@@ -405,16 +405,21 @@ describe('RA003: chip e grafici dei report procedurali (review v1 V-17, V-18)', 
 });
 
 describe('RA006: tessere del sinottico nella vista generale (review v1 V-09, V-10)', () => {
-  it('Pagato con la quota pagata, Ancora da pagare con liquidato e recuperato; un aggregato senza importo dice perche', async () => {
+  it("generale: il riepilogo degli importi a punti elenco; finanziario: quota, liquidato e recuperato nelle loro tessere, un aggregato senza importo dice perche'", async () => {
     servi();
     renderPagina(ElencoDomande, '/elenco-operativo/domande');
-    const pagato = await screen.findByRole('region', { name: 'Pagato' });
-    expect(pagato.textContent).toContain("quota pagata sull'ammesso: 55");
-    const ancora = screen.getByRole('region', { name: 'Ancora da pagare' });
-    // R09: gli importi del sinottico in forma compatta su una riga
-    expect(ancora.textContent).toMatch(/liquidato 5,0\s?M€ - recuperato non calcolabile/);
-    // nel piede della vista finanziaria (che ha la colonna Recuperato) lo stesso testo d'aggregato, mai "non valorizzato"
+    // note di revisione del 17/11/2026 (punto 6): le quattro somme in una card a punti elenco, niente tessere Pagato e Ancora da pagare
+    const importi = await screen.findByRole('region', { name: 'Riepilogo degli importi' });
+    expect(within(importi).getAllByRole('listitem').map((li) => li.textContent?.split(':')[0])).toEqual(['Totale importo richiesto', 'Totale importo ammesso', 'Totale importo pagato', 'Totale importo da pagare']);
+    expect(screen.queryByRole('region', { name: 'Pagato' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Ancora da pagare' })).toBeNull();
+    // nella vista finanziaria quota, liquidato e recuperato restano tessere; il piede (colonna Recuperato) dice lo stesso
+    // testo d'aggregato, mai "non valorizzato"
     await userEvent.click(screen.getByRole('button', { name: 'Vista: finanziario' }));
+    expect((await screen.findByRole('region', { name: "Quota pagata sull'ammesso" })).textContent).toContain('55');
+    // R09: gli importi in forma compatta su una riga
+    expect(screen.getByRole('region', { name: 'Liquidato negli elenchi' }).textContent).toMatch(/5,0\s?M€/);
+    expect(screen.getByRole('region', { name: 'Recuperato' }).textContent).toContain('non calcolabile');
     const piede = (await screen.findByRole('table', { name: /vista finanziario/ })).querySelector('tfoot');
     expect(piede?.textContent).toContain('non calcolabile');
     expect(piede?.textContent).not.toContain('non valorizzato');

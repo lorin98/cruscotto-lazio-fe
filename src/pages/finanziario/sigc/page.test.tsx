@@ -15,17 +15,21 @@ const servi = () =>
     http.get('*/api/finanziario/sigc/importi', () => HttpResponse.json(SIGC_IMPORTI)),
   );
 
-describe('RF012: domande SIGC presentate, pagate, da pagare e senza importi', () => {
-  it('i quattro conteggi con la definizione di ogni voce; pagate e da pagare si sovrappongono', async () => {
+describe('RF012: domande SIGC presentate e stato di pagamento (D-09 Rev. 4)', () => {
+  it('presentate e le cinque voci esclusive con la loro definizione; nessuna spiegazione sotto la tabella', async () => {
     servi();
     renderPagina(Pagina, '/finanziario/sigc');
     const t = (await screen.findByRole('table', { name: 'Domande SIGC' })).textContent ?? '';
     expect(t).toContain('Presentate800');
-    expect(t).toContain('Pagate (ammesso e pagato valorizzati, pagato maggiore di zero)500');
-    expect(t).toContain('Da pagare (ammesse con importo ancora da pagare, anche se pagate in parte)320');
+    expect(t).toContain("Pagate (pagato almeno pari all'ammesso)380");
+    expect(t).toContain("Pagate parzialmente (pagato maggiore di zero e minore dell'ammesso)120");
+    expect(t).toContain('Da pagare (ammesse e non pagate)200');
     expect(t).toContain('Senza importi (non classificabili)60');
+    expect(t).toContain('Ammesso e pagato a zero (non ammesse e non pagate)40');
     expect(t).not.toMatch(/elenchi? di liquidazione|presentate meno pagate/);
-    expect(screen.getByText(/^Pagate e da pagare vengono dagli importi della domanda/)).toBeTruthy();
+    expect(screen.queryByText(/^Pagate e da pagare vengono dagli importi della domanda/)).toBeNull();
+    // il sottotitolo del grafico non spiega piu' la sovrapposizione (note di revisione del 17/11/2026, punto 9)
+    expect(screen.queryByText(/si sovrappongono/)).toBeNull();
   });
 });
 
@@ -67,7 +71,11 @@ describe("RA003: drill-down dalla pagina SIGC all'elenco operativo", () => {
     const { router } = renderPagina(Pagina, '/finanziario/sigc');
     const grafico = graficoDi(await trovaCard('Domande SIGC (RF012)'));
     expect(grafico).toBeTruthy();
-    clicSulDato(grafico!, 0, 3);
+    // D-09 Rev. 4: presentate, pagate, pagate parzialmente, da pagare, senza importi, ammesso e pagato a zero
+    clicSulDato(grafico!, 0, 2);
+    await waitFor(() => expect(`${router.state.location.pathname}${router.state.location.search}`).toBe('/elenco-operativo/domande?sigc=true&pagamento=PAGATA_IN_PARTE'));
+    await act(async () => router.navigate('/finanziario/sigc'));
+    clicSulDato(graficoDi(await trovaCard('Domande SIGC (RF012)'))!, 0, 4);
     await waitFor(() => expect(`${router.state.location.pathname}${router.state.location.search}`).toBe('/elenco-operativo/domande?sigc=true&pagamento=SENZA_IMPORTI'));
   });
   it("senza il grant dell'elenco (TX-0056): nessun link nelle voci, i clic su barre e cascata non portano altrove, i sottotitoli non promettono il clic", async () => {
