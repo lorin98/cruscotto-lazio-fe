@@ -1,5 +1,5 @@
 // SigcReport — pattern DS "report" (route /finanziario/sigc, TX-0012/RF012 e TX-0013/RF013, wireframe sigc.html):
-// domande SIGC presentate, pagate, da pagare e senza importi; importi SIGC richiesto, ammesso, pagato, pagato oltre
+// domande SIGC presentate e stato di pagamento (cinque voci esclusive); importi SIGC richiesto, ammesso, pagato, pagato oltre
 // l'ammesso e ancora da pagare con i conteggi delle domande senza importo. Ogni sezione ha il suo grant e il suo
 // perimetro. Lo stato vuoto viene dal conteggio delle domande presentate (RF012), mai da importi a zero. Domande pagate e
 // importo pagato hanno la stessa fonte, gli importi della domanda del flusso ASR2-20 (D-09 del backend). Note di revisione

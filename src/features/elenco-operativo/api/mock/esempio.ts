@@ -77,6 +77,9 @@ const DOMANDE: DomandaEsempio[] = Array.from({ length: 87 }, (_, k) => {
   };
 });
 
+/** Il codice del filtro pagamento di ogni esito (come il backend, D-02 Rev. 7): i link dei grafici SIGC si provano anche qui (J-10). */
+const CODICE_ESITO = { pagata: 'PAGATA', inParte: 'PAGATA_IN_PARTE', daPagare: 'DA_PAGARE', senza: 'SENZA_IMPORTI', zero: 'AMMESSO_E_PAGATO_ZERO' } as const;
+
 function filtrate(p: URLSearchParams): DomandaEsempio[] {
   const tra = (nome: string, v: string) => p.getAll(nome).length === 0 || p.getAll(nome).includes(v);
   const testo = (p.get('testo') ?? '').toLowerCase();
@@ -87,6 +90,7 @@ function filtrate(p: URLSearchParams): DomandaEsempio[] {
       tra('anno', String(d.annoRaccolta)) &&
       tra('stato', d.statoCodice) &&
       tra('provincia', d.provincia) &&
+      tra('pagamento', CODICE_ESITO[esito(d)]) &&
       // sigc per intervento come il backend dal 31/10/2026 (D-12 Rev.): SIGC gli interventi della programmazione SIGC
       passaSigc(d.codiceIntervento, p) &&
       (testo === '' || d.codiceABarre.startsWith(testo) || d.cuaa.toLowerCase().startsWith(testo) || d.denominazione.toLowerCase().includes(testo)),

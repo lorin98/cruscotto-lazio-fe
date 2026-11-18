@@ -4,9 +4,11 @@
 // e' della feature (useFiltriNellIndirizzo); qui solo l'impaginazione, il contesto che apre il pannello dallo stato vuoto e
 // le righe della pagina nell'intestazione dei PNG dei grafici (filtri della barra, profilo, ultimo dato: NFR-50, V-01). Nei
 // report la barra ha il controllo del filtro SIGC (revisioni del 31/10/2026, R01); il dettaglio no (F5): la sua pill dice
-// il tipo dell'intervento.
-import { useState } from 'react';
-import type { ReactNode } from 'react';
+// il tipo dell'intervento. Il pannello si apre dalla barra o da "Modifica i filtri" dello stato vuoto: dal vuoto, con criteri
+// nuovi (anche con Azzera, che applica subito), il focus va sull'h1 come negli altri ambiti (usePannelloConFocus; review
+// step9 del 18/11/2026, J-04).
+import type { ReactNode, RefObject } from 'react';
+import { ricercaDaFiltri, usePannelloConFocus } from '../../../entities/filtri';
 import { ContestoFiltri, PANORAMICA, PannelloFiltri, PerimetroPill, UltimoAggiornamento, conFiltri, titoloH1, useFiltriNellIndirizzo, useRigheIntestazione, voceDi } from '../../../features/finanziario';
 import type { Filtri } from '../../../features/finanziario';
 import { righeSigc } from '../../../shared/lib';
@@ -44,13 +46,22 @@ interface PropsPagina {
 }
 
 /** Briciole e titolo dal catalogo dei report, con le sostituzioni della pagina. */
-function Testata({ percorso, briciole, titolo, titoloDocumento, sottotitolo, azioni, filtri }: Omit<PropsPagina, 'children' | 'conBarraFiltri' | 'chipFissi' | 'parametri' | 'pill'> & { filtri: Filtri }) {
+function Testata({
+  percorso,
+  briciole,
+  titolo,
+  titoloDocumento,
+  sottotitolo,
+  azioni,
+  filtri,
+  h1,
+}: Omit<PropsPagina, 'children' | 'conBarraFiltri' | 'chipFissi' | 'parametri' | 'pill'> & { filtri: Filtri; h1: RefObject<HTMLHeadingElement | null> }) {
   const voce = voceDi(percorso);
   const catalogo = voce?.titolo ?? 'Finanziario';
   return (
     <>
       <Briciole voci={briciole ?? (percorso === PANORAMICA.percorso ? [] : [{ etichetta: catalogo }])} filtri={filtri} />
-      <TestaPagina titolo={titolo ?? titoloH1(catalogo)} titoloDocumento={`${titoloDocumento ?? catalogo} - Finanziario`} sottotitolo={sottotitolo ?? voce?.sottotitolo} azioni={azioni} />
+      <TestaPagina titolo={titolo ?? titoloH1(catalogo)} titoloDocumento={`${titoloDocumento ?? catalogo} - Finanziario`} sottotitolo={sottotitolo ?? voce?.sottotitolo} azioni={azioni} refTitolo={h1} />
     </>
   );
 }
@@ -62,13 +73,15 @@ function Testata({ percorso, briciole, titolo, titoloDocumento, sottotitolo, azi
  */
 function useBarraFiltri(conBarraFiltri: boolean, chipFissi: ChipFiltro[] | undefined, parametri: readonly string[]) {
   const { filtri, inAttesa, chip, applica, togliTutti, conPannello } = useFiltriNellIndirizzo();
-  const [aperto, setAperto] = useState(false);
+  const { h1, pannello: aperto, apri, chiudi, onApplica } = usePannelloConFocus(filtri, applica, ricercaDaFiltri);
   const pannelloAttivo = conBarraFiltri && conPannello && !chipFissi;
-  const apriPannello = pannelloAttivo ? () => setAperto(true) : undefined;
-  const barra = chipFissi ? { chip: chipFissi } : { chip, onApri: apriPannello, onTogliTutti: togliTutti };
+  const apriDallaBarra = pannelloAttivo ? () => apri('barra') : undefined;
+  // "Modifica i filtri" dello stato vuoto (ContestoFiltri): il bottone sparisce coi criteri nuovi, il focus va sull'h1
+  const apriDalVuoto = pannelloAttivo ? () => apri('vuoto') : undefined;
+  const barra = chipFissi ? { chip: chipFissi } : { chip, onApri: apriDallaBarra, onTogliTutti: togliTutti };
   const righe = useRigheIntestazione([...(conBarraFiltri ? barra.chip : []).map((c) => `${c.etichetta}: ${c.valore}`), ...rigaSigc(conBarraFiltri && !chipFissi, filtri), ...parametri]);
-  const pannello = pannelloAttivo ? { aperto, chiudi: () => setAperto(false), applica } : null;
-  return { filtri, inAttesa: conBarraFiltri && inAttesa, barra, apriPannello, righe, pannello };
+  const pannello = pannelloAttivo ? { aperto: aperto !== null, chiudi, onApplica } : null;
+  return { filtri, inAttesa: conBarraFiltri && inAttesa, barra, apriDalVuoto, righe, pannello, h1 };
 }
 
 /** Il filtro SIGC fra le righe dell'intestazione dei PNG, nei report che lo prendono. */
@@ -77,12 +90,12 @@ function rigaSigc(conSigc: boolean, filtri: Filtri): string[] {
 }
 
 export function PaginaFinanziario({ conBarraFiltri = true, chipFissi, parametri = [], pill, children, ...testata }: PropsPagina) {
-  const { filtri, inAttesa, barra, apriPannello, righe, pannello } = useBarraFiltri(conBarraFiltri, chipFissi, parametri);
+  const { filtri, inAttesa, barra, apriDalVuoto, righe, pannello, h1 } = useBarraFiltri(conBarraFiltri, chipFissi, parametri);
   return (
-    <ContestoFiltri.Provider value={apriPannello ?? null}>
+    <ContestoFiltri.Provider value={apriDalVuoto ?? null}>
       {conBarraFiltri && <BarraFiltri {...barra} filtroSigc={!chipFissi} vuoto="Nessun filtro: tutti gli interventi del perimetro" destra={<PillDellaBarra pill={pill} />} />}
       <main className="ui-pagina" id="contenuto">
-        <Testata {...testata} filtri={filtri} />
+        <Testata {...testata} filtri={filtri} h1={h1} />
         <ContestoIntestazione.Provider value={righe}>
           {/* finche' non si sa se il filtro per azione si applica, i report non leggono (X-03) */}
           <AvvisoPagina>{inAttesa ? <Caricamento testo="Verifica dei filtri in corso…" /> : children(filtri)}</AvvisoPagina>
@@ -93,10 +106,7 @@ export function PaginaFinanziario({ conBarraFiltri = true, chipFissi, parametri 
           aperto={pannello.aperto}
           valori={filtri}
           onChiudi={pannello.chiudi}
-          onApplica={(f) => {
-            pannello.chiudi();
-            pannello.applica(f);
-          }}
+          onApplica={pannello.onApplica}
         />
       )}
     </ContestoFiltri.Provider>

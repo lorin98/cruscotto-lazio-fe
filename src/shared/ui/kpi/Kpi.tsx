@@ -1,15 +1,15 @@
 // Kpi — tessera di un indicatore (ADR 0027): etichetta con icona, valore, nota, quota opzionale. Un valore assente non
 // diventa mai zero: la tessera dice "non disponibile" con il motivo. Dentro <NonPertinente> (filtro SIGC opposto, F3) la
-// tessera e' in grigio, dice il motivo e non ha l'azione.
+// tessera e' in grigio, dice il motivo e non ha l'azione. Note di revisione del 17/11/2026: voci a punti elenco sotto il
+// valore (panoramica delle domande); la prop `righe` (un numero per riga, 02/11/2026) e' uscita con la tessera che la usava
+// (review step9 del 18/11/2026, J-08).
+import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { MotivoNonPertinente, useMotivoGiaDetto, useNonPertinenza } from '../card/NonPertinente';
 import type { NomeIcona } from '../icona';
 import { Icona } from '../icona';
 
 export type TonoKpi = 'blu' | 'verde' | 'ambra' | 'scuro';
-
-/** Una riga di una tessera con piu' numeri: il numero gia' formattato e la sua voce ("36.846", "pagate"). */
-export type RigaKpi = { valore: string; voce: string };
 
 /**
  * Le voci a punti elenco sotto il valore, con un'intestazione facoltativa ("Di cui:"): note di revisione del 17/11/2026,
@@ -20,7 +20,6 @@ export type ElencoKpi = { intestazione?: string; voci: readonly { chiave: string
 export function Kpi({
   etichetta,
   valore,
-  righe,
   unita,
   nota,
   quota,
@@ -44,12 +43,6 @@ export function Kpi({
   /** Un badge in testo accanto all'etichetta (es. "Consuntivo" o "Previsione" della riserva). */
   badge?: string;
   valore?: string;
-  /**
-   * Piu' numeri nella stessa tessera, uno per riga con la sua voce ("36.846 pagate"), al posto di {@link valore} (con righe,
-   * valore, unita e valorePieno non si mostrano): mai su una riga sola che esce dalla tessera con numeri grandi (elenco operativo,
-   * richiesta dell'utente del 02/11/2026). Un elenco vuoto vale come assente: si mostra il valore.
-   */
-  righe?: readonly RigaKpi[];
   unita?: string;
   nota?: string;
   /** Quota fra 0 e 1 resa come barra; omessa se non calcolabile. */
@@ -71,12 +64,28 @@ export function Kpi({
   return (
     <section className={np ? 'ui-card ui-kpi ui-kpi--non-pertinente ui-dissolvenza' : 'ui-card ui-kpi ui-dissolvenza'} aria-label={np ? `${nome}, non pertinente al filtro ${np.filtro}` : nome}>
       <EtichettaKpi etichetta={etichetta} icona={icona} tono={tono} badge={badge} />
-      <ValoreEdElenco valore={valore} righe={righe} unita={unita} assente={assente} pieno={valorePieno} elenco={elenco} />
+      <ValoreEdElenco valore={valore} unita={unita} assente={assente} pieno={valorePieno} elenco={elenco} />
       {nota && <p className="ui-kpi__nota">{nota}</p>}
       {!assente && <BarraQuota quota={quota} />}
       <MotivoSeDovuto />
       {azione && !np && <div className="ui-kpi__azione">{azione}</div>}
     </section>
+  );
+}
+
+/**
+ * Un valore in forma compatta (R09: "1,2 M€") col valore pieno per i lettori di schermo e il suggerimento al passaggio del
+ * mouse; senza un pieno diverso, il solo valore. `children` sostituisce il valore visibile (es. il valore con l'unita').
+ * Lo usano la tessera e le voci a punti che hanno importi (review step9 del 18/11/2026, J-07).
+ */
+export function ValoreCompatto({ valore, pieno, children }: { valore: string; pieno?: string; children?: ReactNode }) {
+  const visibile = children ?? valore;
+  if (!pieno || pieno === valore) return <>{visibile}</>;
+  return (
+    <span title={pieno}>
+      <span aria-hidden="true">{visibile}</span>
+      <span className="visually-hidden">{pieno}</span>
+    </span>
   );
 }
 
@@ -102,72 +111,48 @@ function EtichettaKpi({ etichetta, icona, tono, badge }: { etichetta: string; ic
 /** Il valore con l'unita', oppure l'assenza col suo motivo (mai uno zero al posto di un assente). */
 function ValoreKpi({ valore, unita, assente, pieno }: { valore?: string; unita?: string; assente?: string; pieno?: string }) {
   if (assente) return <p className="ui-kpi__valore ui-kpi__valore--assente">{assente}</p>;
-  if (pieno && pieno !== valore) {
-    // l'unita' resta accanto al compatto e nel pieno (review H-09)
-    const pienoConUnita = unita ? `${pieno} ${unita}` : pieno;
-    return (
-      <p className="ui-kpi__valore" title={pienoConUnita}>
-        <span aria-hidden="true">
-          {valore}
-          {unita && <small>{unita}</small>}
-        </span>
-        <span className="visually-hidden">{pienoConUnita}</span>
-      </p>
-    );
-  }
+  // l'unita' resta accanto al compatto e nel pieno (review H-09)
+  const pienoConUnita = pieno && pieno !== valore ? (unita ? `${pieno} ${unita}` : pieno) : undefined;
   return (
     <p className="ui-kpi__valore">
-      {valore}
-      {unita && <small>{unita}</small>}
+      <ValoreCompatto valore={valore ?? ''} pieno={pienoConUnita}>
+        {valore}
+        {unita && <small>{unita}</small>}
+      </ValoreCompatto>
     </p>
   );
 }
 
 /**
- * Il valore della tessera: piu' numeri uno per riga se ci sono righe, altrimenti il valore singolo. L'assenza col suo motivo
- * prevale sempre (mai una tessera muta); un elenco vuoto vale come nessuna riga.
+ * Il corpo della tessera: il valore (o l'assenza) e sotto le voci a punti elenco. Con l'elenco e senza valore o assenza la
+ * tessera e' il solo elenco: niente valore vuoto sopra; con l'assenza l'elenco non si mostra.
  */
-function CorpoKpi({ righe, ...valore }: { righe?: readonly RigaKpi[]; valore?: string; unita?: string; assente?: string; pieno?: string }) {
-  return righe?.length && !valore.assente ? <RigheKpi righe={righe} /> : <ValoreKpi {...valore} />;
-}
-
-/**
- * Piu' numeri della tessera, uno per riga con la sua voce: l'elenco si legge anche senza l'etichetta. role="list" perche' con
- * list-style none WebKit toglie il ruolo all'elenco (VoiceOver non annuncerebbe "elenco, 3 elementi").
- */
-function RigheKpi({ righe }: { righe: readonly RigaKpi[] }) {
-  return (
-    <ul className="ui-kpi__righe" role="list">
-      {righe.map((r) => (
-        <li key={r.voce}>
-          <strong>{r.valore}</strong> {r.voce}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/**
- * Il corpo della tessera: il valore (o le righe, o l'assenza) e sotto le voci a punti elenco. Con l'elenco e senza valore, righe
- * o assenza la tessera e' il solo elenco: niente valore vuoto sopra; con l'assenza l'elenco non si mostra.
- */
-function ValoreEdElenco({ elenco, ...corpo }: { elenco?: ElencoKpi; righe?: readonly RigaKpi[]; valore?: string; unita?: string; assente?: string; pieno?: string }) {
+function ValoreEdElenco({ elenco, ...corpo }: { elenco?: ElencoKpi; valore?: string; unita?: string; assente?: string; pieno?: string }) {
   const conElenco = elenco !== undefined && elenco.voci.length > 0;
-  const soloElenco = conElenco && corpo.valore === undefined && !corpo.righe?.length && !corpo.assente;
+  const soloElenco = conElenco && corpo.valore === undefined && !corpo.assente;
   return (
     <>
-      {!soloElenco && <CorpoKpi {...corpo} />}
+      {!soloElenco && <ValoreKpi {...corpo} />}
       {conElenco && !corpo.assente && <PuntiKpi elenco={elenco} />}
     </>
   );
 }
 
-/** Le voci a punti elenco della tessera, con l'intestazione se c'e' (un elenco vero: i lettori di schermo dicono quante voci). */
+/**
+ * Le voci a punti elenco della tessera (un elenco vero: i lettori di schermo dicono quante voci); l'intestazione, se c'e',
+ * da' il nome all'elenco (review step9 del 18/11/2026, J-13).
+ */
 function PuntiKpi({ elenco }: { elenco: ElencoKpi }) {
+  const id = useId();
+  const intestazione = elenco.intestazione ? `${id}-intestazione` : undefined;
   return (
     <div className="ui-kpi__elenco">
-      {elenco.intestazione && <p className="ui-kpi__intestazione">{elenco.intestazione}</p>}
-      <ul className="ui-kpi__punti">
+      {intestazione && (
+        <p className="ui-kpi__intestazione" id={intestazione}>
+          {elenco.intestazione}
+        </p>
+      )}
+      <ul className="ui-kpi__punti" aria-labelledby={intestazione}>
         {elenco.voci.map((v) => (
           <li key={v.chiave}>{v.contenuto}</li>
         ))}

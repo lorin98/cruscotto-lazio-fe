@@ -111,8 +111,9 @@ function motivoFlusso(rami: readonly Ramo[]): string | null {
   if (assenti.length > 0) return `il flusso richiede ${assenti.map(([, t, x]) => `${t.toLowerCase()}: ${assenzaImporto(x, true)}`).join('; ')}`;
   const negativi = rami.filter(([, , x]) => (valoreDi(x) ?? 0) < 0);
   if (negativi.length === 0) return null;
-  // il da impegnare negativo vuol dire l'impegnato oltre la dotazione; gli altri negativi (es. pagato oltre l'impegnato) no
-  return negativi.some(([, t]) => t === DA_IMPEGNARE) ? MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE : 'valori negativi: il flusso non si può disegnare';
+  // il da impegnare negativo vuol dire l'impegnato oltre la dotazione; se c'e' anche un altro negativo (es. pagato oltre
+  // l'impegnato) il motivo specifico non basta: testo generico (review step9 del 18/11/2026, J-11)
+  return negativi.every(([, t]) => t === DA_IMPEGNARE) ? MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE : 'valori negativi: il flusso non si può disegnare';
 }
 
 /**

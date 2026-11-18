@@ -338,7 +338,8 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     await userEvent.click(screen.getByRole('button', { name: 'Modifica i filtri' }));
     pannello = await screen.findByRole('dialog', { name: 'Filtri dei report istituzionali' });
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
-    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    // Azzera applica subito e chiude il pannello (note di revisione del 17/11/2026, punto 1): niente "Applica"
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     // Azzera toglie i filtri, non l'anno (parametro della pagina)
     await waitFor(() => expect(router.state.location.search).toBe('?anno=2025'));
     await waitFor(() => expect(document.activeElement).toBe(h1()));

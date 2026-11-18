@@ -825,6 +825,9 @@ describe('graficoSankey', () => {
     // un altro valore negativo (pagato oltre l'impegnato: da pagare negativo) tiene il testo generico
     const altro = graficoSankey(impegni, { ...pagamenti, impegnatoDaPagare: imp(-1_000) });
     controllaNonDisegnabile(altro, 'valori negativi: il flusso non si può disegnare');
+    // l'impegnato oltre la dotazione e anche un altro negativo: il motivo specifico non basta, testo generico (J-11)
+    const entrambi = graficoSankey({ ...impegni, importoImpegnato: imp(120_000_000), dotazioneResidua: imp(-20_000_000) }, { ...pagamenti, impegnatoDaPagare: imp(-1_000) });
+    controllaNonDisegnabile(entrambi, 'valori negativi: il flusso non si può disegnare');
   });
 
   it('perimetro ADA: non disegnabile anche con tutti i valori, la tabella resta', () => {

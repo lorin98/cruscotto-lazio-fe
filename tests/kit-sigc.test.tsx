@@ -257,7 +257,8 @@ describe('R09 e F5: valore pieno dei sinottici e tipo dell intervento nei dettag
   it('Kpi con valorePieno: il compatto a vista, il pieno per i lettori di schermo e nel suggerimento', () => {
     render(<Kpi etichetta="Richiesto" valore="12,3 M€" valorePieno="12.345.678,00 €" icona="it-chart-line" />);
     const valore = screen.getByRole('region', { name: 'Richiesto' }).querySelector('.ui-kpi__valore') as HTMLElement;
-    expect(valore.getAttribute('title')).toBe('12.345.678,00 €');
+    // il suggerimento sta sul valore compatto (ValoreCompatto del kit, review step9 del 18/11/2026, J-07)
+    expect(valore.querySelector('[title]')?.getAttribute('title')).toBe('12.345.678,00 €');
     expect(within(valore).getByText('12,3 M€').getAttribute('aria-hidden')).toBe('true');
     expect(within(valore).getByText('12.345.678,00 €').className).toBe('visually-hidden');
   });

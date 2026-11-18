@@ -262,7 +262,7 @@ function CardDomandeSigc({ d, filtri, conLink, onClic }: { d: Parameters<typeof 
       titolo="Domande SIGC"
       sottotitolo={conLink && dati.opzioni !== null ? CLIC_BARRA : undefined}
       dati={dati}
-      fonte="Fonte: TX-0012 · pagate e da pagare dagli importi della domanda, come l'importo pagato"
+      fonte="Fonte: TX-0012, importi della domanda"
       onClic={onClic}
       scaricamenti={datiDelReport('Domande SIGC', 'sigcDomande', filtri)}
     />

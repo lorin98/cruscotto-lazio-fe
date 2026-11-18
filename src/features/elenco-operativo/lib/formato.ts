@@ -37,6 +37,25 @@ export function testoSommaCompatta(somma: Somma | null | undefined, unita: reado
   return v == null ? pieno : { ...pieno, valore: importoBreve(v), pieno: formatEuro(v) };
 }
 
+type SommeDelSinottico = Partial<Record<'richiesto' | 'ammesso' | 'pagato' | 'ancoraDaPagare', Somma | null>>;
+
+/**
+ * La nota del riepilogo degli importi (note di revisione del 17/11/2026, punto 6): le somme sono delle domande che hanno
+ * l'importo (D-05), quindi la nota dice quante non lo hanno, per importo e solo se ce ne sono (scelta dell'utente del
+ * 18/11/2026: mai una somma parziale taciuta). Undefined se tutte le domande hanno i quattro importi.
+ */
+export function testoSenzaImporto(s: SommeDelSinottico): string | undefined {
+  const voci = (
+    [
+      ['richiesto', s.richiesto],
+      ['ammesso', s.ammesso],
+      ['pagato', s.pagato],
+      ['da pagare', s.ancoraDaPagare],
+    ] as const
+  ).flatMap(([voce, somma]) => ((somma?.senzaValore ?? 0) > 0 ? [`${voce} ${formatNumber(somma?.senzaValore)}`] : []));
+  return voci.length > 0 ? `Somme delle domande con l'importo: senza importo ${voci.join(', ')}` : undefined;
+}
+
 /** Un importo in forma compatta col valore pieno (R09); l'assenza col suo motivo. */
 export function importoCompatto(importo: ImportoLike | null | undefined): { valore: string; pieno?: string } {
   const v = importo?.valore;

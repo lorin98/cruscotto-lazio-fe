@@ -152,7 +152,7 @@ describe('entities/filtri: pannello dei filtri del programma con le voci di TX-0
     return { onApplica, dialogo: screen.getByRole('dialog', { name: 'Filtri di prova' }) };
   }
 
-  it('senza il grant (valori null): lo stato in testo, i codici della risposta, i gruppi della pagina sulla bozza e Azzera ai criteri dati', async () => {
+  it('senza il grant (valori null): lo stato in testo, i codici della risposta, i gruppi della pagina sulla bozza e Azzera applica subito i criteri dati', async () => {
     const { onApplica, dialogo } = apri(null, { os: ['OS4'] });
     expect(within(dialogo).getByRole('status').textContent).toMatch(/^Valori dei filtri non disponibili/);
     expect(within(dialogo).getByRole('checkbox', { name: 'SRD01' })).toBeTruthy();
@@ -161,7 +161,6 @@ describe('entities/filtri: pannello dei filtri del programma con le voci di TX-0
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Applica i filtri' }));
     expect(onApplica).toHaveBeenLastCalledWith({ os: ['OS4'], anno: 2024 });
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Azzera' }));
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Applica i filtri' }));
     expect(onApplica).toHaveBeenLastCalledWith({ anno: 2025 });
   });
 

@@ -150,7 +150,7 @@ describe('Panoramica: casi limite', () => {
     expect(valoreKpi('Pagato lordo sulla dotazione')).toBe('Non calcolabile: manca il totale della dotazione e dei pagamenti');
     expect(within(screen.getByRole('region', { name: 'Pagato lordo sulla dotazione' })).queryByRole('img')).toBeNull();
     expect(screen.queryAllByText(/0,0 M€/)).toHaveLength(0);
-    await waitFor(() => expect(graficiVivi().map(titoloGrafico)).toEqual(['Domande SIGC: presentate, pagate e da pagare', 'Importi SIGC: richiesto, ammesso, pagato e ancora da pagare']));
+    await waitFor(() => expect(graficiVivi().map(titoloGrafico)).toEqual(['Domande SIGC: presentate e stato di pagamento', 'Importi SIGC: richiesto, ammesso, pagato e ancora da pagare']));
   });
 
   // regressione: le card SIGC seguono il segnale di TX-0012 come SigcReport (prima la cascata disegnava gli zeri)
@@ -166,7 +166,7 @@ describe('Panoramica: casi limite', () => {
     for (const v of screen.getAllByText(VUOTO_SIGC)) expect(ruolo(v)).toBe('status');
     await waitFor(() => expect(graficiVivi().length).toBeGreaterThanOrEqual(2));
     expect(graficiVivi().map(titoloGrafico)).not.toContain('Importi SIGC');
-    expect(graficiVivi().map(titoloGrafico)).not.toContain('Domande SIGC: presentate, pagate e da pagare');
+    expect(graficiVivi().map(titoloGrafico)).not.toContain('Domande SIGC: presentate e stato di pagamento');
   });
 });
 

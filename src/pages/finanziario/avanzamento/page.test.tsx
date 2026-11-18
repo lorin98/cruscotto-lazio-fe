@@ -59,7 +59,7 @@ describe('RF006: dotazione tra importo impegnato e dotazione residua', () => {
 });
 
 describe('RF007: dotazione tra importo pagato e dotazione residua', () => {
-  it('ciambella e voci del residuo sui pagamenti, gauge del pagato netto (come il residuo)', async () => {
+  it("ciambella e voci del residuo sui pagamenti; il gauge non e' in pagina", async () => {
     servi();
     renderPagina(Pagina, '/finanziario/avanzamento');
     const card = await trovaCard('Pagamenti rispetto alla dotazione (RF007)');

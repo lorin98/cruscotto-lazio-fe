@@ -26,6 +26,21 @@ export const ETICHETTE_ESITO_PAGAMENTO: Readonly<Record<EsitoPagamentoDomanda, s
   AMMESSO_E_PAGATO_ZERO: 'Ammesso e pagato a zero',
 };
 
+/** Il campo dei conteggi dello stato di pagamento nei DTO (DomandeSigc di TX-0012, SinotticoElenco di TX-0057). */
+export type CampoStatoPagamento = 'pagate' | 'pagateInParte' | 'daPagare' | 'senzaImporti' | 'ammessoEPagatoZero';
+
+/**
+ * Lo stato di pagamento in un'unica tabella (review step9 del 18/11/2026, J-06): l'esito, il campo dei DTO e le forme della
+ * voce nelle tessere ("1 pagata", "3 pagate"), nell'ordine delle etichette.
+ */
+export const VOCI_STATO_PAGAMENTO: readonly { esito: EsitoPagamentoDomanda; campo: CampoStatoPagamento; singolare: string; plurale: string }[] = [
+  { esito: 'PAGATA', campo: 'pagate', singolare: 'pagata', plurale: 'pagate' },
+  { esito: 'PAGATA_IN_PARTE', campo: 'pagateInParte', singolare: 'pagata parzialmente', plurale: 'pagate parzialmente' },
+  { esito: 'DA_PAGARE', campo: 'daPagare', singolare: 'da pagare', plurale: 'da pagare' },
+  { esito: 'SENZA_IMPORTI', campo: 'senzaImporti', singolare: 'senza importi', plurale: 'senza importi' },
+  { esito: 'AMMESSO_E_PAGATO_ZERO', campo: 'ammessoEPagatoZero', singolare: 'con ammesso e pagato a zero', plurale: 'con ammesso e pagato a zero' },
+];
+
 /** Valore del parametro anno per le domande senza anno di raccolta. */
 export const ANNO_SENZA = 'SENZA';
 

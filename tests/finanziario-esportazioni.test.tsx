@@ -165,7 +165,7 @@ describe('ogni pulsante CSV delle pagine scarica la transazione della sua card (
       'Scarica i dati di Domande presentate (RF009) in CSV': 'totale-domande',
       'Scarica il grafico Avanzamento per intervento in CSV': 'spesa-per-intervento',
       'Scarica il grafico Dotazione per famiglia di intervento in CSV': 'spesa-per-intervento',
-      'Scarica il grafico Domande SIGC: presentate, pagate e da pagare in CSV': 'sigc/domande',
+      'Scarica il grafico Domande SIGC: presentate e stato di pagamento in CSV': 'sigc/domande',
       'Scarica il grafico Importi SIGC: richiesto, ammesso, pagato e ancora da pagare in CSV': 'sigc/importi',
     });
   });

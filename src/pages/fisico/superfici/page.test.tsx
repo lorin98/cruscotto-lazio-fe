@@ -322,7 +322,8 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     await userEvent.click(await screen.findByRole('button', { name: 'Modifica i filtri' }));
     const pannello = await screen.findByRole('dialog', { name: 'Filtri delle superfici ammissibili' });
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
-    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    // Azzera applica subito e chiude il pannello (note di revisione del 17/11/2026, punto 1): niente "Applica"
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(router.state.location.search).toBe(''));
     const h1 = screen.getByRole('heading', { level: 1, name: 'Fisico: superfici ammissibili per intervento' });
     await waitFor(() => expect(document.activeElement).toBe(h1));

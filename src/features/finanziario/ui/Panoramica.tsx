@@ -185,10 +185,10 @@ function DomandeSigc({ filtri, onSigc }: { filtri: Filtri; onSigc: () => void })
     <VistaQuery stato={stato} eVuoto={(d) => d.presentate === 0} vuoto={VUOTO_SIGC}>
       {(d) => (
         <CardGrafico
-          titolo="Domande SIGC: presentate, pagate e da pagare"
+          titolo="Domande SIGC: presentate e stato di pagamento"
           sottotitolo="Clic su una barra: pagina SIGC"
           dati={graficoDomandeSigc(d)}
-          fonte="Fonte: TX-0012 · pagate e da pagare dagli importi della domanda, come l'importo pagato"
+          fonte="Fonte: TX-0012, importi della domanda"
           onClic={onSigc}
           scaricamenti={datiDelReport('Domande SIGC', 'sigcDomande', filtri)}
         />

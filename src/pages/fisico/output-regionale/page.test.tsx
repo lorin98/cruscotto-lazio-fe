@@ -207,7 +207,8 @@ describe('RF017: output programmato e realizzato della Regione Lazio per interve
     await userEvent.click(await screen.findByRole('button', { name: 'Modifica i filtri' }));
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report fisici' });
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
-    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    // Azzera applica subito e chiude il pannello (note di revisione del 17/11/2026, punto 1): niente "Applica"
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(router.state.location.search).toBe(''));
     await waitFor(() => expect(lette.output.at(-1)).toBe(''));
     await waitFor(() => expect(document.activeElement).toBe(h1()));

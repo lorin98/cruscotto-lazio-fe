@@ -407,7 +407,7 @@ describe('Panoramica (route /finanziario: TX-0002, TX-0009, TX-0012, TX-0013)', 
     );
   // R13: la card degli importi SIGC della panoramica dice le quattro voci nel titolo
   const IMPORTI_SIGC = 'Importi SIGC: richiesto, ammesso, pagato e ancora da pagare';
-  const CARD = ['Avanzamento per intervento', 'Dotazione per famiglia di intervento', 'Domande SIGC: presentate, pagate e da pagare', IMPORTI_SIGC];
+  const CARD = ['Avanzamento per intervento', 'Dotazione per famiglia di intervento', 'Domande SIGC: presentate e stato di pagamento', IMPORTI_SIGC];
   it('KPI dai dati, perimetro dichiarato e quattro card con il grafico montato', async () => {
     servi();
     conRouter(<Panoramica filtri={{}} />);
@@ -457,7 +457,7 @@ describe('Panoramica (route /finanziario: TX-0002, TX-0009, TX-0012, TX-0013)', 
     servi();
     const secondo = conRouter(<Panoramica filtri={{ op: ['OP2'] }} />);
     await waitFor(() => expect(graficiVivi()).toHaveLength(4));
-    act(() => clicSu(graficoDi('Domande SIGC: presentate, pagate e da pagare'), { name: 'Pagate', dataIndex: 1 }));
+    act(() => clicSu(graficoDi('Domande SIGC: presentate e stato di pagamento'), { name: 'Pagate', dataIndex: 1 }));
     await waitFor(() => expect(indirizzo(secondo.router)).toBe('/finanziario/sigc?op=OP2'));
   });
 

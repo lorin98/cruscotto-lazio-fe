@@ -42,15 +42,15 @@ describe('RF001: filtri per intervento, obiettivi e azione portante, validi per 
     expect(within(barra).getByRole('button', { name: /^Filtri/ }).textContent).toContain('2');
   });
 
-  it('il pannello riparte dai filtri applicati; Azzera svuota la bozza e Applica toglie tutti i filtri', async () => {
+  it('il pannello riparte dai filtri applicati; Azzera toglie subito tutti i filtri e chiude il pannello', async () => {
     servi();
     const { router } = renderPagina(Pagina, '/finanziario', '/finanziario?intervento=SRA01');
     const pannello = await apriPannello();
     const sra01 = await within(pannello).findByRole('checkbox', { name: 'SRA01 Intervento di prova A' });
     expect((sra01 as HTMLInputElement).checked).toBe(true);
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
-    expect((sra01 as HTMLInputElement).checked).toBe(false);
-    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    // Azzera applica subito e chiude il pannello (note di revisione del 17/11/2026, punto 1): niente "Applica"
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(router.state.location.search).toBe(''));
     expect(screen.getByText('Nessun filtro: tutti gli interventi del perimetro')).toBeTruthy();
   });
@@ -126,7 +126,7 @@ describe('panoramica: indicatori, grafici e drill-down', () => {
     // un clic su una famiglia (non un codice di intervento) non naviga: il treemap entra nel gruppo
     if (famiglie) clicSu(famiglie, { name: 'SRA', data: {} });
     expect(router.state.location.pathname).toBe('/finanziario');
-    const domandeSigc = graficoDi(await trovaCard('Domande SIGC: presentate, pagate e da pagare'));
+    const domandeSigc = graficoDi(await trovaCard('Domande SIGC: presentate e stato di pagamento'));
     if (domandeSigc) clicSu(domandeSigc, { name: 'Pagate' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/finanziario/sigc'));
     expect(router.state.location.search).toBe('?og=OG2');
@@ -218,7 +218,8 @@ describe('Revisioni del 31/10/2026: il filtro SIGC resta con "Azzera" e con "Tog
     const { router } = renderPagina(Pagina, '/finanziario', '/finanziario?intervento=SRA01&sigc=false');
     const pannello = await apriPannello();
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
-    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    // Azzera applica subito e chiude il pannello (note di revisione del 17/11/2026, punto 1): niente "Applica"
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(router.state.location.search).toBe('?sigc=false'));
     await act(async () => {
       await router.navigate('/finanziario?og=OG2&sigc=false');

@@ -2,7 +2,7 @@
 // col pannello comune, le voci a punti elenco della tessera (panoramica delle domande), il motivo dei grafici con una parte
 // negativa (stanziato o impegnato oltre la dotazione) e la nota delle somme parziali del riepilogo degli importi.
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../src/shared/api/mock/server';
@@ -14,7 +14,8 @@ import { graficoDueParti } from '../src/shared/lib';
 import { PannelloFiltriProgramma } from '../src/entities/filtri/ui/PannelloFiltriProgramma';
 import { PannelloFiltriProcedurale } from '../src/features/procedurale/ui/PannelloFiltriProcedurale';
 import { graficoPartiImporto } from '../src/features/finanziario/lib/grafici';
-import { PAGAMENTI, RESIDUO_IMPEGNI, RESIDUO_PAGAMENTI, SPESA, STANZIATO, dato } from '../src/features/finanziario/testing/fixture';
+import { FILTRI, PAGAMENTI, RESIDUO_IMPEGNI, RESIDUO_PAGAMENTI, SPESA, STANZIATO, dato } from '../src/features/finanziario/testing/fixture';
+import { testoSenzaImporto } from '../src/features/elenco-operativo/lib/formato';
 import { PAGINA_DOMANDE, SINOTTICO, VALORI } from '../src/features/elenco-operativo/testing/fixture';
 import PaginaAvanzamento from '../src/pages/finanziario/avanzamento/page';
 import PaginaDomande from '../src/pages/elenco-operativo/domande/page';
@@ -63,6 +64,8 @@ describe('Kpi con le voci a punti elenco', () => {
     expect(within(totali).getByText('1.284')).toBeTruthy();
     expect(within(totali).getByText('Di cui:')).toBeTruthy();
     expect(within(totali).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['412 di sostegno', '872 di pagamento']);
+    // l'intestazione da' il nome all'elenco (review step9, J-13)
+    expect(within(totali).getByRole('list', { name: 'Di cui:' })).toBeTruthy();
     const stato = screen.getByRole('region', { name: 'Stato' });
     expect(stato.querySelector('.ui-kpi__valore')).toBeNull();
     expect(within(stato).getAllByRole('listitem')).toHaveLength(1);
@@ -124,5 +127,52 @@ describe('punto 6: il riepilogo degli importi dice le somme parziali solo se ci 
     renderPagina(PaginaDomande, '/elenco-operativo/domande');
     const senza = await screen.findByRole('region', { name: 'Riepilogo degli importi' });
     expect(senza.textContent).not.toContain('Somme delle domande');
+  });
+});
+
+describe('review step9 del 18/11/2026: correzioni della passata 1', () => {
+  it('J-01: un conteggio dello stato di pagamento assente non diventa zero, la voce dice "non disponibile"', async () => {
+    // JSON senza i due campi (undefined non si serializza)
+    const senzaDue = { ...SINOTTICO, pagateInParte: undefined, ammessoEPagatoZero: undefined };
+    server.use(
+      http.get('*/api/elenco-operativo/filtri', () => HttpResponse.json(VALORI)),
+      http.get('*/api/elenco-operativo/domande/sinottico', () => HttpResponse.json(senzaDue)),
+      http.get('*/api/elenco-operativo/domande', () => HttpResponse.json(PAGINA_DOMANDE)),
+    );
+    renderPagina(PaginaDomande, '/elenco-operativo/domande');
+    const stato = await screen.findByRole('region', { name: 'Riepilogo domande per stato di pagamento' });
+    const voci = within(stato).getAllByRole('listitem').map((li) => li.textContent);
+    expect(voci).toEqual(['301 pagate', 'pagate parzialmente: non disponibile', '202 da pagare', '60 senza importi', 'con ammesso e pagato a zero: non disponibile']);
+  });
+
+  it('J-07: la nota delle somme parziali dice solo gli importi che mancano a qualche domanda', () => {
+    const somma = (senzaValore: number) => ({ totale: { valore: 1 }, senzaValore });
+    expect(testoSenzaImporto({ richiesto: somma(0), ammesso: somma(0), pagato: somma(0), ancoraDaPagare: somma(0) })).toBeUndefined();
+    expect(testoSenzaImporto({})).toBeUndefined();
+    expect(testoSenzaImporto({ richiesto: somma(12), ammesso: somma(0), pagato: somma(1500), ancoraDaPagare: somma(0) })).toBe("Somme delle domande con l'importo: senza importo richiesto 12, pagato 1.500");
+    expect(testoSenzaImporto({ richiesto: somma(1), ammesso: somma(2), pagato: somma(3), ancoraDaPagare: somma(4) })).toBe(
+      "Somme delle domande con l'importo: senza importo richiesto 1, ammesso 2, pagato 3, da pagare 4",
+    );
+  });
+
+  it("J-04: dal finanziario vuoto, Modifica i filtri e poi Azzera: i filtri tolti e il focus sull'h1", async () => {
+    server.use(
+      http.get('*/api/finanziario/filtri', () => HttpResponse.json(FILTRI)),
+      http.get('*/api/finanziario/stanziato', () => HttpResponse.json(STANZIATO)),
+      http.get('*/api/finanziario/pagamenti-su-impegnato', () => HttpResponse.json(PAGAMENTI)),
+      http.get('*/api/finanziario/residuo-impegni', () => HttpResponse.json(RESIDUO_IMPEGNI)),
+      http.get('*/api/finanziario/residuo-pagamenti', () => HttpResponse.json(RESIDUO_PAGAMENTI)),
+      http.get('*/api/finanziario/spesa-per-intervento', ({ request }) =>
+        HttpResponse.json(new URL(request.url).searchParams.has('intervento') ? { perimetro: 'REGIONALE', righe: [] } : SPESA),
+      ),
+    );
+    const { router } = renderPagina(PaginaAvanzamento, '/finanziario/avanzamento', '/finanziario/avanzamento?intervento=SRA01');
+    const modifica = (await screen.findAllByRole('button', { name: 'Modifica i filtri' }))[0];
+    await userEvent.click(modifica);
+    const dialogo = await screen.findByRole('dialog');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Azzera' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })));
   });
 });

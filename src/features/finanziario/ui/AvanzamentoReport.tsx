@@ -38,6 +38,9 @@ const VUOTO = vuotoConPerimetro('Nessun intervento per i filtri scelti.', { prog
 const PAGATO_LORDO = 'Importo pagato (lordo, elenchi di liquidazione)';
 // il titolo del flusso della dotazione (prima "Dove va la dotazione")
 const FLUSSO = 'Distribuzione dotazione spesa pubblica';
+// i nomi delle parti che il motivo dei negativi riconosce (review step9 del 18/11/2026, J-09): una sola scrittura
+const DA_STANZIARE = 'Importo da stanziare';
+const DOTAZIONE_RESIDUA = 'Dotazione residua';
 
 // ---------------------------------------------------------------- KPI e flussi
 
@@ -193,10 +196,10 @@ function Parti<T extends { perimetro?: Perimetro }>(props: {
 type PropsSezione = { filtri: Filtri; titolo: string };
 
 function Stanziato({ filtri, titolo }: PropsSezione) {
-  const parti = (d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): [Voce, Voce] => [['Importo stanziato', d.importoStanziato], ['Importo da stanziare', d.importoDaStanziare]];
+  const parti = (d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): [Voce, Voce] => [['Importo stanziato', d.importoStanziato], [DA_STANZIARE, d.importoDaStanziare]];
   return (
     <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo stanziato e da stanziare" stato={useStanziato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} parti={parti} voci={parti} fonte="Fonte: TX-0004"
-      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ 'Importo da stanziare': MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} />
+      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ [DA_STANZIARE]: MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} />
   );
 }
 
@@ -212,8 +215,8 @@ function PagamentiSuImpegnato({ filtri, titolo }: PropsSezione) {
 function ResiduoImpegni({ filtri, titolo }: PropsSezione) {
   return (
     <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo impegnato e dotazione residua" stato={useResiduoImpegni(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0006"
-      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ 'Dotazione residua': MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }}
-      parti={(d) => [['Importo impegnato', d.importoImpegnato], ['Dotazione residua', d.dotazioneResidua]]}
+      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ [DOTAZIONE_RESIDUA]: MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }}
+      parti={(d) => [['Importo impegnato', d.importoImpegnato], [DOTAZIONE_RESIDUA, d.dotazioneResidua]]}
       voci={(d) => [['Dotazione spesa pubblica', d.dotazioneSpesaPubblica], ['Importo impegnato', d.importoImpegnato], ['Dotazione residua', d.dotazioneResidua]]} />
   );
 }

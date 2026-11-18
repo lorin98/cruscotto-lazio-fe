@@ -9,16 +9,17 @@
 // pagamento con le cinque voci esclusive di D-05 Rev. 3 del backend, riepilogo degli importi).
 import { Fragment, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { formatNumber } from '../../../shared/lib';
+import { VOCI_STATO_PAGAMENTO } from '../../../entities/domanda';
+import { NON_DISPONIBILE, formatNumber } from '../../../shared/lib';
 import type { TabellaEquivalente } from '../../../shared/lib';
-import { AvvisoAggiornamento, CardGrafico, Griglia, Kpi, TabellaStatica } from '../../../shared/ui';
+import { AvvisoAggiornamento, CardGrafico, Griglia, Kpi, TabellaStatica, ValoreCompatto } from '../../../shared/ui';
 import type { ClicGrafico, ColonnaStatica } from '../../../shared/ui';
 import type { SinotticoElenco } from '../api';
 import { unitaElenco } from '../lib/criteri';
 import type { Voce } from '../lib/dto';
 import { TESTI_RIPARTIZIONE, filtroDalClic, filtroDellaVoce, graficoRipartizione, nomeVoce } from '../lib/grafici';
 import type { Ripartizione } from '../lib/grafici';
-import { testoAggregato, testoConteggio, testoQuotaPagata, testoSommaCompatta } from '../lib/formato';
+import { testoAggregato, testoConteggio, testoQuotaPagata, testoSenzaImporto, testoSommaCompatta } from '../lib/formato';
 import type { Indicatore, Vista } from '../lib/viste';
 
 const FONTE = 'Fonte: panoramica delle domande (TX-0057), calcolata dal server su tutte le domande filtrate, non sulla pagina.';
@@ -37,55 +38,41 @@ function KpiAggregato({ etichetta, campo, s, tono, icona }: { etichetta: string;
 
 const n = (v: number | undefined) => formatNumber(v ?? 0);
 
-/** Una voce dell'elenco col numero in grassetto e la sua voce al singolare o al plurale ("3.150 domande di sostegno"). */
-function voceNumero(chiave: string, v: number | undefined, singolare: string, plurale: string) {
+/**
+ * Una voce dell'elenco col numero in grassetto e la sua voce al singolare o al plurale ("3.150 domande di sostegno"). Un
+ * conteggio assente nella risposta non diventa zero: la voce dice "non disponibile" (review step9 del 18/11/2026, J-01).
+ */
+function voceNumero(chiave: string, v: number | null | undefined, singolare: string, plurale: string) {
   return {
     chiave,
-    contenuto: (
-      <>
-        <strong>{n(v)}</strong> {v === 1 ? singolare : plurale}
-      </>
-    ),
+    contenuto:
+      v == null ? (
+        <>
+          {`${plurale}: `}
+          <strong>{NON_DISPONIBILE}</strong>
+        </>
+      ) : (
+        <>
+          <strong>{formatNumber(v)}</strong> {v === 1 ? singolare : plurale}
+        </>
+      ),
   };
 }
 
 /** Una voce del riepilogo degli importi: la somma compatta col valore pieno per i lettori di schermo e il suggerimento (R09). */
 function voceImporto(chiave: string, etichetta: string, somma: SinotticoElenco['richiesto']) {
   const t = testoSommaCompatta(somma);
-  const valore =
-    t.pieno && t.pieno !== t.valore ? (
-      <span title={t.pieno}>
-        <strong aria-hidden="true">{t.valore}</strong>
-        <span className="visually-hidden">{t.pieno}</span>
-      </span>
-    ) : (
-      <strong>{t.valore}</strong>
-    );
   return {
     chiave,
     contenuto: (
       <>
         {`${etichetta}: `}
-        {valore}
+        <strong>
+          <ValoreCompatto valore={t.valore} pieno={t.pieno} />
+        </strong>
       </>
     ),
   };
-}
-
-/**
- * Le somme sono delle domande che hanno l'importo (D-05): la nota dice quante non lo hanno, solo se ce ne sono (scelta
- * dell'utente del 18/11/2026: mai una somma parziale taciuta).
- */
-function notaSenzaImporto(s: SinotticoElenco): string | undefined {
-  const voci = (
-    [
-      ['richiesto', s.richiesto],
-      ['ammesso', s.ammesso],
-      ['pagato', s.pagato],
-      ['da pagare', s.ancoraDaPagare],
-    ] as const
-  ).flatMap(([voce, somma]) => ((somma?.senzaValore ?? 0) > 0 ? [`${voce} ${n(somma?.senzaValore)}`] : []));
-  return voci.length > 0 ? `Somme delle domande con l'importo: senza importo ${voci.join(', ')}` : undefined;
 }
 
 /** "liquidato 1,2 M - recuperato 3 k" (wireframe: nota della tessera Ancora da pagare nella vista generale). */
@@ -116,13 +103,8 @@ const INDICATORI: Record<Indicatore, (s: SinotticoElenco, vista: Vista) => React
       etichetta="Riepilogo domande per stato di pagamento"
       elenco={{
         intestazione: 'Di cui:',
-        voci: [
-          voceNumero('pagate', s.pagate, 'pagata', 'pagate'),
-          voceNumero('pagateInParte', s.pagateInParte, 'pagata parzialmente', 'pagate parzialmente'),
-          voceNumero('daPagare', s.daPagare, 'da pagare', 'da pagare'),
-          voceNumero('senzaImporti', s.senzaImporti, 'senza importi', 'senza importi'),
-          voceNumero('ammessoEPagatoZero', s.ammessoEPagatoZero, 'con ammesso e pagato a zero', 'con ammesso e pagato a zero'),
-        ],
+        // le voci dal vocabolario della domanda (una sola tabella, J-06)
+        voci: VOCI_STATO_PAGAMENTO.map((v) => voceNumero(v.campo, s[v.campo], v.singolare, v.plurale)),
       }}
       icona="it-check-circle"
       tono="ambra"
@@ -139,7 +121,7 @@ const INDICATORI: Record<Indicatore, (s: SinotticoElenco, vista: Vista) => React
           voceImporto('daPagare', 'Totale importo da pagare', s.ancoraDaPagare),
         ],
       }}
-      nota={notaSenzaImporto(s)}
+      nota={testoSenzaImporto(s)}
       icona="it-card"
       tono="verde"
     />

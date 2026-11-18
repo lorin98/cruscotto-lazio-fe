@@ -192,7 +192,8 @@ describe('RF027 e RF028: stati delle domande di sostegno e di pagamento nella pa
     await userEvent.click(within(vuoto).getByRole('button', { name: 'Modifica i filtri' }));
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
-    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    // Azzera applica subito e chiude il pannello (note di revisione del 17/11/2026, punto 1): niente "Applica"
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(router.state.location.search).toBe(''));
     // il bottone che aveva aperto il pannello sparisce con lo stato vuoto: il focus va sul titolo della pagina
     await waitFor(() => expect(document.activeElement).toBe(h1()));
