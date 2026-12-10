@@ -3,7 +3,7 @@
 // ammesso (RF019), P4/P5/P7 determina, comparto e responsabile nell'elenco delle domande, P6 niente sottofasi; F1 la dotazione
 // AT001 nel riepilogo solo senza filtri, F2 la voce di menu "SIGC: Riserva di efficacia".
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
@@ -18,9 +18,13 @@ import * as F from '../src/features/finanziario/testing/fixture';
 import { tabellaDelRiepilogo } from '../src/features/finanziario/testing/riepilogo';
 import { aDueRighe, graficoArea, graficoImporti } from '../src/features/procedurale/lib/grafici';
 import { schedeVisibili } from '../src/features/procedurale/lib/intervento';
-import { notaContributo } from '../src/features/procedurale/lib/kpi';
+import { kpiDelleAmmesse, notaContributo } from '../src/features/procedurale/lib/kpi';
 import { PAGINE_PROCEDURALE } from '../src/features/procedurale/lib/pagine';
-import { SENZA_STATO, notaAltriStati, notaSenzaStato } from '../src/features/procedurale/lib/stati';
+import { SENZA_STATO, notaAltriStati, notaSenzaStato, righeStati, vociDellArea } from '../src/features/procedurale/lib/stati';
+import { NOTA_AMMESSE, NOTA_DIFFERENZA } from '../src/features/procedurale/lib/formato';
+import { ammessePer, statiPer } from '../src/features/procedurale/testing/fixture';
+import { TabellaStatiInterventi } from '../src/features/procedurale/ui/TabellaStatiInterventi';
+import { asseCategorieOrizzontale } from '../src/shared/lib';
 import type { VoceDistribuzione } from '../src/features/procedurale/lib/stati';
 import { lettureProcedurale } from '../src/features/procedurale/testing/letture';
 import { cellaDetermina, cellaResponsabile, testoComparto } from '../src/features/elenco-operativo/lib/formato';
@@ -37,6 +41,7 @@ import PaginaDomande from '../src/pages/elenco-operativo/domande/page';
 
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const voce = (chiave: string, etichetta: string, domande: number): VoceDistribuzione => ({ chiave, etichetta, domande, nonRilasciate: 0, altro: false });
+const tabellaDelGrafico = (g: { tabella: { righe: readonly (readonly unknown[])[] } }) => g.tabella.righe.map((r) => String(r[0]));
 
 describe('F1: la dotazione AT001 nel riepilogo finanziario solo senza alcun filtro', () => {
   it('senzaFiltri: nessun valore nei filtri del programma e "Tutti" nel controllo SIGC', () => {
@@ -74,8 +79,8 @@ describe('P1: grafico dello stato area programmazione', () => {
   });
 
   it('la riga sotto il grafico: solo con domande senza stato, al singolare e al plurale', () => {
-    expect(notaSenzaStato(voci)).toBe('64.968 domande senza stato area programmazione (nessuna determina aperta): non sono barre del grafico, sono nella vista Tabella e nei file.');
-    expect(notaSenzaStato([voce(SENZA_STATO, 'x', 1)])).toBe('1 domanda senza stato area programmazione (nessuna determina aperta): non è una barra del grafico, è nella vista Tabella e nei file.');
+    expect(notaSenzaStato(voci)).toBe('64.968 domande senza stato area programmazione (nessuna determina aperta): non disegnate, sono nella vista Tabella e nei file.');
+    expect(notaSenzaStato([voce(SENZA_STATO, 'x', 1)])).toBe('1 domanda senza stato area programmazione (nessuna determina aperta): non disegnata, è nella vista Tabella e nei file.');
     expect([notaSenzaStato([voce(SENZA_STATO, 'x', 0)]), notaSenzaStato(voci.slice(0, 2))]).toEqual([undefined, undefined]);
   });
 
@@ -207,6 +212,8 @@ describe('P4, P5, P7: determina, comparto e responsabile nell elenco delle doman
     await userEvent.click(within(t).getByRole('row', { name: "Apri l'anteprima della domanda 04230000001" }));
     const drawer = await screen.findByRole('dialog', { name: /04230000001/ });
     expect(testo(drawer.textContent)).toContain('G1 del 10/02/2025');
+    // col profilo di prova (tutti i grant, anche TX-0020) il link c'e': il test J13 sotto lo prova senza il grant
+    expect(within(drawer).getByRole('link', { name: 'Determine della domanda' })).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 });
@@ -216,5 +223,103 @@ describe('P6: niente sottofasi di ammissibilita', () => {
     expect(ROTTE.routes.map((r) => r.path)).not.toContain('/procedurale/sottofasi');
     expect(PAGINE_PROCEDURALE.map((p) => p.voceMenu)).not.toContain('Sottofasi di ammissibilità');
     expect(schedeVisibili(() => true)).toEqual(['stati', 'area']);
+  });
+});
+
+describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
+  const area = (domande: number) => [...['PRESENTATA', 'AMMESSA'].map((c) => voce(c, c, 0)), voce(SENZA_STATO, 'Senza stato area programmazione (nessuna determina aperta)', domande)];
+
+  it('J1: la rotta del dettaglio intervento senza i grant e le azioni delle sottofasi', () => {
+    const r = ROTTE.routes.find((x) => x.path === '/procedurale/interventi/:codice');
+    expect(r?.visibility).toEqual(['csr.tx-0024.read', 'csr.tx-0026.read', 'csr.tx-0027.read', 'csr.tx-0028.read', 'csr.tx-0029.read']);
+    expect((r?.actions ?? []).map((a) => a.operationId)).not.toContain('TX-0031');
+    expect(ROTTE.routes.flatMap((x) => x.visibility)).not.toContain('csr.tx-0032.read');
+  });
+
+  it('J6: con le sole domande senza stato nessun grafico di barre a zero, il motivo col numero', () => {
+    const tutte = graficoArea(area(64968), 'Area', 64968);
+    expect(tutte.opzioni).toBeNull();
+    expect(tutte.motivoAssenza).toBe('tutte le 64.968 domande sono senza stato area programmazione (nessuna determina aperta)');
+    expect(graficoArea(area(1), 'Area', 1).motivoAssenza).toBe("l'unica domanda è senza stato area programmazione (nessuna determina aperta)");
+    expect(graficoArea(area(0), 'Area', 0).motivoAssenza).toBe('nessuna domanda per stato area programmazione');
+    expect(tabellaDelGrafico(tutte)).toContain('Senza stato area programmazione (nessuna determina aperta)');
+  });
+
+  it('J6: la riga sotto il grafico solo nella vista Grafico', async () => {
+    server.use(...lettureProcedurale().handlers);
+    renderPagina(PaginaPanoramicaProcedurale, '/procedurale');
+    const card = await trovaCard('Domande per stato area programmazione');
+    expect(within(card).queryByText(/senza stato area programmazione \(nessuna determina aperta\): non disegnat/)).not.toBeNull();
+    await userEvent.click(within(card).getByRole('button', { name: 'Tabella' }));
+    expect(within(card).queryByText(/senza stato area programmazione \(nessuna determina aperta\): non disegnat/)).toBeNull();
+  });
+
+  it('J12, J14, J22: asse del kit con l a capo, tacche intere, parola troppo lunga troncata', () => {
+    const g = graficoArea([voce('PRESENTATA', 'Presentata', 2), voce('AMMESSA', 'Ammessa', 1)], 'Area', 3);
+    const o = g.opzioni as { xAxis: { minInterval: number }; yAxis: { axisLabel: { lineHeight: number; formatter: (s: string) => string } } };
+    expect(o.xAxis.minInterval).toBe(1);
+    expect(o.yAxis.axisLabel.lineHeight).toBe(14);
+    expect(o.yAxis.axisLabel.formatter('Ammissibile ma non finanziabile per carenza di fondi')).toContain('\n');
+    expect((asseCategorieOrizzontale(['a']) as { axisLabel: { width: number } }).axisLabel.width).toBe(160);
+    const parola = aDueRighe('X'.repeat(40));
+    expect(parola).toBe(`${'X'.repeat(31)}…`);
+  });
+
+  it('J23: uno stato osservato senza descrizione tiene il codice com e', () => {
+    const d = { voci: [], altriStati: [{ codice: 'AMM01', descrizione: null, domande: 2, domandeNonRilasciate: 0 }], senzaStato: 0, totale: 2, domandeNonRilasciate: 0 };
+    expect(vociDellArea(d as never).map((v) => v.etichetta)).toEqual(['AMM01 (fuori catalogo)', 'Senza stato area programmazione (nessuna determina aperta)']);
+  });
+
+  it('J24: un solo stato fuori catalogo al singolare anche con piu domande', () => {
+    const uno = { voci: [], altriStati: [{ codice: 'SOSPESA', domande: 2, domandeNonRilasciate: 0 }], domandeNonRilasciate: 0, totale: 2 };
+    expect(notaAltriStati(uno as never)).toBe('2 domande in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 2): sono comprese nel totale e nel grafico, non hanno una colonna.');
+  });
+
+  it('J7, J16: la differenza nei KPI della panoramica ma non del dettaglio; la sua regola detta nella nota delle ammesse', () => {
+    const t = ammessePer(new URLSearchParams()).totale as never;
+    const contesto = { criteri: {}, link: { ammesse: 'elenco-ammesse-panoramica', conAtto: 'elenco-con-atto-panoramica' } } as never;
+    const nota = (x: object) => kpiDelleAmmesse(t, { ...(contesto as object), ...x } as never).find((k) => k.chiave === 'contributo')?.nota ?? '';
+    expect(nota({})).toContain('differenza tra richiesto e ammesso');
+    expect(nota({ intervento: 'SRD01', senzaDifferenza: true })).not.toContain('differenza');
+    expect(NOTA_AMMESSE).toContain(NOTA_DIFFERENZA);
+    expect(NOTA_DIFFERENZA).toContain('domanda per domanda, delle sole ammesse che hanno i due importi');
+  });
+
+  it('J17: filtrando su un altro stato la tabella ha la sua colonna, senza filtro no', () => {
+    const d = statiPer('SOSTEGNO', new URLSearchParams());
+    const props = { titolo: 'Prova', righe: righeStati(d), totale: d.totale, valori: undefined, scaricamenti: [], onRiga: () => undefined };
+    const { rerender } = render(<TabellaStatiInterventi {...props} />);
+    const intestazioni = () => screen.getAllByRole('columnheader').map((c) => testo(c.textContent).replace(/[▲▼↕]/g, '').trim());
+    expect(intestazioni()).not.toContain('SOSPESA');
+    rerender(<TabellaStatiInterventi {...props} altroScelto="SOSPESA" />);
+    expect(intestazioni()).toContain('SOSPESA');
+  });
+
+  it('J21: F1, la riga AT001 c e senza filtri, non c e con un filtro e torna togliendolo (come Azzera)', async () => {
+    server.use(http.get('*/api/finanziario/riepilogo', () => HttpResponse.json(F.RIEPILOGO)));
+    const { router } = renderPagina(PaginaRiepilogoFinanziario, '/finanziario/riepilogo', '/finanziario/riepilogo');
+    const riga = async () => within(await tabellaDelRiepilogo(/^Tabella di riepilogo per intervento \(RF011\)/)).queryByRole('rowheader', { name: /Dotazione assistenza tecnica/ });
+    expect(await riga()).not.toBeNull();
+    await act(() => router.navigate('/finanziario/riepilogo?sigc=true'));
+    await waitFor(async () => expect(await riga()).toBeNull());
+    await act(() => router.navigate('/finanziario/riepilogo'));
+    await waitFor(async () => expect(await riga()).not.toBeNull());
+  });
+
+  it('J13: senza il grant di TX-0020 l anteprima della domanda con determina non ha il link alle determine', async () => {
+    const ELENCO = ['csr.tx-0056.read', 'csr.tx-0057.read', 'csr.tx-0058.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
+    const CON_DET = PAGINA_DOMANDE.righe?.find((r) => r.determinaCodice) ?? PAGINA_DOMANDE.righe?.[0];
+    server.use(
+      http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', roles: ELENCO } })),
+      http.get('*/api/elenco-operativo/filtri', () => HttpResponse.json(VALORI)),
+      http.get('*/api/elenco-operativo/domande/sinottico', () => HttpResponse.json(SINOTTICO)),
+      http.get('*/api/elenco-operativo/domande', () => HttpResponse.json({ ...PAGINA_DOMANDE, righe: [{ ...CON_DET, determinaCodice: 'G1', determinaData: '2025-02-10' }] })),
+    );
+    renderPagina(PaginaDomande, '/elenco-operativo/domande');
+    const t = await screen.findByRole('table', { name: /Elenco operativo delle domande/ });
+    await userEvent.click(within(t).getAllByRole('row', { name: /^Apri l'anteprima della domanda/ })[0]);
+    const drawer = await screen.findByRole('dialog', { name: new RegExp(String(CON_DET?.codiceABarre)) });
+    expect(testo(drawer.textContent)).toContain('G1 del 10/02/2025');
+    expect(within(drawer).queryByRole('link', { name: 'Determine della domanda' })).toBeNull();
   });
 });

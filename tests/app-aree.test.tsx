@@ -94,7 +94,8 @@ describe('catalogo delle aree', () => {
       expect(route, p.percorso).toBeDefined();
       for (const g of p.grant) expect(route?.visibility, `${p.percorso} ${g}`).toContain(g);
     }
-    // il dettaglio dell'intervento non e' una voce di menu: si apre con le letture dei suoi KPI e delle sue schede
+    // il dettaglio dell'intervento non e' una voce di menu: si apre con le letture dei suoi KPI e delle sue schede (senza le
+    // sottofasi, TX-0031 e TX-0032, dalle note del 09/12/2026: review step9 del 10/12/2026, J1)
     expect(PAGINE_PROCEDURALE.some((p) => p.percorso.startsWith('/procedurale/interventi'))).toBe(false);
     expect(routeTable.routes.find((r) => r.path === '/procedurale/interventi/:codice')?.visibility).toEqual([
       'csr.tx-0024.read',
@@ -102,8 +103,6 @@ describe('catalogo delle aree', () => {
       'csr.tx-0027.read',
       'csr.tx-0028.read',
       'csr.tx-0029.read',
-      'csr.tx-0031.read',
-      'csr.tx-0032.read',
     ]);
   });
 

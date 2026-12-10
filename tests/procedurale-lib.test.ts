@@ -49,7 +49,6 @@ import { MOTIVI_NO_SIGC, letturaNoSigc } from '../src/features/procedurale/lib/n
 import {
   SENZA_STATO,
   VOCE_TOLTA,
-  codiciAltriStati,
   diTipo,
   domandeAltroStato,
   righeConLaVoce,
@@ -385,7 +384,6 @@ describe('procedurale: distribuzioni per stato (SC-PC_STATI_SOSTEGNO, SC-PC_STAT
     expect(titoloBreve({ stato: 'RILASCIATO', descrizione: 'rilasciato' })).toBe('Rilasciato');
     expect([diTipo('SOSTEGNO'), diTipo('PAGAMENTO')]).toEqual(['di sostegno', 'di pagamento']);
     expect([testoAltriStati(SOSTEGNO.totale), testoAltriStati(PAGAMENTO.righe?.[0]?.stati), testoAltriStati(undefined)]).toEqual(['SOSPESA 1', 'nessuno', 'nessuno']);
-    expect(codiciAltriStati(PAGAMENTO.totale)).toEqual(['PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE']);
     expect([domandeAltroStato(SOSTEGNO.righe?.[0]?.stati, 'SOSPESA'), domandeAltroStato(SOSTEGNO.righe?.[1]?.stati, 'SOSPESA')]).toEqual([1, 0]);
     expect(voceDi(PAGAMENTO.totale, 'PROPOSTA_DA_REVISIONARE')?.domande).toBe(1);
     expect(righeStati(SOSTEGNO).map((r) => r.codiceIntervento)).toEqual(['SRA01', 'SRD01', 'SRD02']);
@@ -412,7 +410,7 @@ describe('procedurale: distribuzioni per stato (SC-PC_STATI_SOSTEGNO, SC-PC_STAT
 
 describe('procedurale: testi, KPI e assenze', () => {
   it('pill del perimetro per le domande (le Unit Amount sono del fisico, le sottofasi uscite il 09/12/2026)', () => {
-    expect([pillPerimetro('REGIONALE', 'domande'), pillPerimetro('ADA', 'domande'), pillPerimetro(undefined, 'domande')]).toEqual([
+    expect([pillPerimetro('REGIONALE'), pillPerimetro('ADA'), pillPerimetro(undefined)]).toEqual([
       'Perimetro: regionale',
       'Perimetro: ADA del tuo profilo (solo le domande della tua ADA)',
       null,
