@@ -217,6 +217,16 @@
             "tipo",
             "voceProgrammazione"
           ]
+        },
+        {
+          "id": "determine-della-domanda-dall-anteprima",
+          "trigger": "'Determine della domanda' nel blocco Determina dell'anteprima della riga (note del 09/12/2026, P7, scelta D5 dell'utente del 10/12/2026): solo con csr.tx-0020.read; codice = codiceABarre della riga; il tipo della riga va nello state della navigazione (mai nell'URL), come dalla scheda (decisione D1 dell'utente del 30/10/2026)",
+          "target_feature": "procedurale",
+          "target": "/procedurale/determine/:codice?",
+          "path_params": [
+            "codice"
+          ],
+          "query": []
         }
       ]
     },

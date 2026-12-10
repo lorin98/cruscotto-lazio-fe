@@ -44,6 +44,14 @@ export interface Domanda {
   anomalie?: number;
   superficieSostegno?: DatoSenzaFonte<number>;
   superficiePagamento?: DatoSenzaFonte<number>;
+  // note del 09/12/2026 (P4, P5, P7; D-03 Rev. 6 del backend): la determina aperta piu' recente e il comparto della domanda
+  determinaCodice?: string | null;
+  determinaData?: string | null;
+  responsabileProcedimento?: DatoSenzaFonte<string>;
+  provinciaDetermina?: string | null;
+  adaDetermina?: string | null;
+  compartoCodice?: string | null;
+  compartoDescrizione?: string | null;
 }
 
 /** PagamentoElenco (D-07): una riga corrente degli elenchi di liquidazione. */

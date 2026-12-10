@@ -5,7 +5,7 @@
 import { formatDate, formatNumber } from '../../../shared/lib';
 import type { ColonnaServer } from '../../../shared/ui';
 import type { DomandaElenco, PagamentoElenco } from '../api';
-import { cellaImporto, etichettaEsito, etichettaTipo, siNo, testoAnno, testoAnnualita, testoAtto, testoSuperficie } from '../lib/formato';
+import { cellaDetermina, cellaImporto, cellaResponsabile, etichettaEsito, etichettaTipo, siNo, testoAnno, testoAnnualita, testoAtto, testoComparto, testoSuperficie } from '../lib/formato';
 import { COLONNE_PAGAMENTI_A_SCELTA, COLONNE_PAGAMENTI_VISIBILI, ORDINAMENTO_COLONNA, ORDINAMENTO_COLONNA_PAGAMENTI } from '../lib/viste';
 import type { ColonnaDomanda, ColonnaPagamento } from '../lib/viste';
 
@@ -34,6 +34,13 @@ const DOMANDE: Record<ColonnaDomanda, Def<DomandaElenco>> = {
   recuperato: { titolo: 'Recuperato', numerica: true, resa: (d) => cellaImporto(d.recuperato) },
   superficieSostegno: { titolo: 'Superficie di sostegno', numerica: true, resa: (d) => testoSuperficie(d.superficieSostegno) },
   superficiePagamento: { titolo: 'Superficie di pagamento', numerica: true, resa: (d) => testoSuperficie(d.superficiePagamento) },
+  // note del 09/12/2026 (P4, P5, P7): non ordinabili (nessun campo in ORDINAMENTO_COLONNA)
+  determina: { titolo: 'Determina', resa: (d) => cellaDetermina(d, d.determinaCodice) },
+  dataDetermina: { titolo: 'Data determina', resa: (d) => cellaDetermina(d, d.determinaData ? formatDate(d.determinaData) : null) },
+  comparto: { titolo: 'Comparto', resa: (d) => testoComparto(d) },
+  responsabile: { titolo: 'Responsabile del procedimento', resa: (d) => cellaResponsabile(d) },
+  provinciaDetermina: { titolo: 'Provincia della determina', resa: (d) => cellaDetermina(d, d.provinciaDetermina) },
+  adaDetermina: { titolo: 'ADA della determina', resa: (d) => cellaDetermina(d, d.adaDetermina) },
 };
 
 /**

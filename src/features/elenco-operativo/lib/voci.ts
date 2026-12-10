@@ -3,6 +3,7 @@
 import { formatDate } from '../../../shared/lib';
 import type { Domanda, Pagamento } from './dto';
 import {
+  NESSUNA_DETERMINA,
   cellaImporto,
   etichettaEsito,
   etichettaTipo,
@@ -11,6 +12,8 @@ import {
   testoAnnualita,
   testoAnno,
   testoAtto,
+  testoComparto,
+  testoResponsabile,
   testoSuperficie,
 } from './formato';
 
@@ -42,7 +45,25 @@ export function vociAnteprimaDomanda(d: Domanda): VoceTesto[] {
     ['Pagato', cellaImporto(d.pagato)],
     ['Ancora da pagare', cellaImporto(d.ancoraDaPagare)],
     ['Anomalie', d.anomalie ? String(d.anomalie) : 'nessuna'],
+    // note del 09/12/2026 (P7, scelta D5): il blocco della determina aperta piu' recente e il comparto della domanda
+    ['Determina', testoDeterminaAnteprima(d)],
+    ['Comparto', testoComparto(d)],
   ];
+}
+
+/**
+ * La determina aperta piu' recente in una riga dell'anteprima: "G1 del 10/02/2025 - Ammessa; responsabile Funzionario A;
+ * provincia LT, ADA ADA LATINA" (wireframe domande del 10/12/2026), "nessuna determina aperta" senza. Il responsabile non
+ * esposto (OP-008) non compare.
+ */
+export function testoDeterminaAnteprima(d: Domanda): string {
+  if (!d.determinaCodice) return `${NESSUNA_DETERMINA} aperta`;
+  const testa = [d.determinaCodice, d.determinaData ? `del ${formatDate(d.determinaData)}` : null].filter(Boolean).join(' ');
+  const parti = [`${testa} - ${testoStatoProgrammazione(d)}`];
+  if (d.responsabileProcedimento?.motivo !== 'NON_ESPOSTO') parti.push(`responsabile ${d.responsabileProcedimento?.valore ?? testoResponsabile(d.responsabileProcedimento)}`);
+  const luogo = [d.provinciaDetermina ? `provincia ${d.provinciaDetermina}` : null, d.adaDetermina ? `ADA ${d.adaDetermina}` : null].filter(Boolean).join(', ');
+  if (luogo) parti.push(luogo);
+  return parti.join('; ');
 }
 
 /** Voci dell'anteprima di una riga di pagamento; l'esito dice in testo se la domanda e' chiusa. */

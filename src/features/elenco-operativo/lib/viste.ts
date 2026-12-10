@@ -27,7 +27,14 @@ export type ColonnaDomanda =
   | 'liquidato'
   | 'recuperato'
   | 'superficieSostegno'
-  | 'superficiePagamento';
+  | 'superficiePagamento'
+  // note del 09/12/2026 (P4, P5, P7): dalla determina aperta piu' recente e il comparto della domanda (TX-0056, D-03 Rev. 6)
+  | 'determina'
+  | 'dataDetermina'
+  | 'comparto'
+  | 'responsabile'
+  | 'provinciaDetermina'
+  | 'adaDetermina';
 
 /** Indicatori del sinottico (campi di SinotticoElenco). */
 export type Indicatore =
@@ -61,7 +68,8 @@ export const VISTE: readonly Vista[] = [
   {
     id: 'generale',
     etichetta: 'Generale',
-    colonne: ['codiceABarre', 'tipo', 'cuaa', 'denominazione', 'codiceIntervento', 'annoRaccolta', 'statoDescrizione', 'provincia', 'richiesto', 'ammesso', 'pagato'],
+    // note del 09/12/2026 (P4, P5, P7; scelta D4): determina, data, comparto e responsabile dopo lo Stato SIAN
+    colonne: ['codiceABarre', 'tipo', 'cuaa', 'denominazione', 'codiceIntervento', 'annoRaccolta', 'statoDescrizione', 'determina', 'dataDetermina', 'comparto', 'responsabile', 'provincia', 'richiesto', 'ammesso', 'pagato'],
     // note di revisione del 17/11/2026 (punto 6): quattro card a punti elenco
     indicatori: ['domande', 'beneficiari', 'esitiPagamento', 'riepilogoImporti'],
     grafici: ['perStato', 'perIntervento'],
@@ -76,7 +84,8 @@ export const VISTE: readonly Vista[] = [
   {
     id: 'procedurale',
     etichetta: 'Procedurale',
-    colonne: ['codiceABarre', 'tipo', 'denominazione', 'codiceIntervento', 'statoDescrizione', 'statoProgrammazione', 'attoConcessione', 'anomalie', 'enteDelegato'],
+    // note del 09/12/2026 (P4, P5, P7; scelta D4): tutte e sei le colonne della determina e del comparto
+    colonne: ['codiceABarre', 'tipo', 'denominazione', 'codiceIntervento', 'statoDescrizione', 'statoProgrammazione', 'determina', 'dataDetermina', 'comparto', 'responsabile', 'provinciaDetermina', 'adaDetermina', 'attoConcessione', 'anomalie', 'enteDelegato'],
     indicatori: ['domande', 'presentate', 'beneficiari'],
     grafici: ['perStato'],
   },

@@ -138,6 +138,35 @@ export function testoSuperficie(s: DatoSenzaFonte<number> | null | undefined): s
   return 'non valorizzata';
 }
 
+/** Il testo di una cella dell'elenco senza determina aperta (note del 09/12/2026, wireframe domande). */
+export const NESSUNA_DETERMINA = 'nessuna determina';
+
+/** Il comparto della domanda, "codice - descrizione" (RF022), "non valorizzato" senza. */
+export function testoComparto(d: { compartoCodice?: string | null; compartoDescrizione?: string | null }): string {
+  if (!d.compartoCodice) return 'non valorizzato';
+  return d.compartoDescrizione ? `${d.compartoCodice} - ${d.compartoDescrizione}` : d.compartoCodice;
+}
+
+/**
+ * Una cella della determina aperta piu' recente (TX-0056, D-03 Rev. 6): "nessuna determina" senza, "non indicata" se la
+ * determina non ha il dato.
+ */
+export function cellaDetermina(d: { determinaCodice?: string | null }, valore: string | null | undefined): string {
+  if (!d.determinaCodice) return NESSUNA_DETERMINA;
+  return valore ?? 'non indicata';
+}
+
+/**
+ * Il responsabile del procedimento come cella dell'elenco (RF023, OP-008): "non esposto" ai profili senza l'area
+ * procedurale (anche senza determina: il backend non dice se c'e'), "nessuna determina", altrimenti il nominativo o la
+ * sua assenza nella determina.
+ */
+export function cellaResponsabile(d: { determinaCodice?: string | null; responsabileProcedimento?: DatoSenzaFonte<string> | null }): string {
+  if (d.responsabileProcedimento?.motivo === 'NON_ESPOSTO') return 'non esposto';
+  if (!d.determinaCodice) return NESSUNA_DETERMINA;
+  return d.responsabileProcedimento?.valore ?? 'non indicato nella determina';
+}
+
 /**
  * Nominativo del responsabile del procedimento (OP-008): ai profili senza l'area procedurale il backend lo manda null con
  * NON_ESPOSTO; senza nominativo nella determina, NON_VALORIZZATO.

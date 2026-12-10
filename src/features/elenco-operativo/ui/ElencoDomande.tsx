@@ -20,7 +20,7 @@ import type { Criteri, NomeFiltro } from '../lib/criteri';
 import { perimetroDellaRisposta, testoAggregato, testoSomma } from '../lib/formato';
 import { TESTI_RIPARTIZIONE } from '../lib/grafici';
 import type { Ripartizione } from '../lib/grafici';
-import { puoLeggere } from '../lib/grant';
+import { puoAprireLeDetermine, puoLeggere } from '../lib/grant';
 import { VISTE, vistaDi } from '../lib/viste';
 import type { IdVista, Vista } from '../lib/viste';
 import { AnteprimaDomanda } from './anteprime';
@@ -149,7 +149,7 @@ function Contenuto({ i, l, vista, nascoste, onNascoste, onFiltra }: { i: Interro
               }}
               nascoste={nascoste}
               onNascoste={onNascoste}
-              anteprima={(d, chiudi) => <AnteprimaDomanda domanda={d} onChiudi={chiudi} conScheda={puoLeggere(i.auth, 'dettaglio')} />}
+              anteprima={(d, chiudi) => <AnteprimaDomanda domanda={d} onChiudi={chiudi} conScheda={puoLeggere(i.auth, 'dettaglio')} conDetermine={puoAprireLeDetermine(i.auth)} />}
             />
           )}
         </VistaQuery>

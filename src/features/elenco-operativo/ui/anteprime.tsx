@@ -7,7 +7,7 @@
 import { Link, useLocation } from 'react-router';
 import { PannelloLaterale } from '../../../shared/ui';
 import type { DomandaElenco, PagamentoElenco } from '../api';
-import { percorsoDettaglio, statoDiRitorno } from '../lib/collegamenti';
+import { percorsoDettaglio, percorsoDetermine, statoDetermine, statoDiRitorno } from '../lib/collegamenti';
 import type { StatoScheda } from '../lib/collegamenti';
 import { vociAnteprimaDomanda, vociAnteprimaPagamento } from '../lib/voci';
 import type { VoceTesto } from '../lib/voci';
@@ -35,7 +35,20 @@ function LinkScheda({ percorso, testo, conScheda }: { percorso: string | null; t
   ) : null;
 }
 
-export function AnteprimaDomanda({ domanda, onChiudi, conScheda }: { domanda: DomandaElenco | null; onChiudi: () => void; conScheda: boolean }) {
+/**
+ * Il link "Determine della domanda" dell'anteprima (note del 09/12/2026, P7, scelta D5): solo con una determina aperta e
+ * col grant di TX-0020 (`conDetermine`); il tipo della riga nello state, come dalla scheda (decisione D1 del 30/10/2026).
+ */
+function LinkDetermine({ domanda, conDetermine }: { domanda: DomandaElenco; conDetermine: boolean }) {
+  const percorso = domanda.determinaCodice ? percorsoDetermine(domanda.codiceABarre, conDetermine) : null;
+  return percorso ? (
+    <Link className="btn btn-outline-primary mt-2" to={percorso} state={statoDetermine(domanda.tipo)}>
+      Determine della domanda
+    </Link>
+  ) : null;
+}
+
+export function AnteprimaDomanda({ domanda, onChiudi, conScheda, conDetermine = false }: { domanda: DomandaElenco | null; onChiudi: () => void; conScheda: boolean; conDetermine?: boolean }) {
   return (
     <PannelloLaterale
       aperto={domanda !== null}
@@ -46,6 +59,7 @@ export function AnteprimaDomanda({ domanda, onChiudi, conScheda }: { domanda: Do
       azioni={<LinkScheda percorso={domanda ? percorsoDettaglio(domanda.tipo, domanda.codiceABarre) : null} testo="Apri il dettaglio" conScheda={conScheda} />}
     >
       {domanda && <ElencoVoci voci={vociAnteprimaDomanda(domanda)} />}
+      {domanda && <LinkDetermine domanda={domanda} conDetermine={conDetermine} />}
     </PannelloLaterale>
   );
 }

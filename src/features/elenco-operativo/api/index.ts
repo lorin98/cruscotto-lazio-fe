@@ -104,10 +104,13 @@ export function rispostaRiferimentoNonValido(errore: unknown): boolean {
 
 // Esportazioni (D-09): il file CSV o XLSX lo scrive il backend, con gli stessi criteri e lo stesso ordinamento della
 // consultazione (senza pagina e dimensione), l'intestazione e la registrazione in AUDIT_ESPORTAZIONE; oltre il limite di
-// NFR-06 risponde 400 (2.173 righe di domande, 2.777 di pagamenti). Funzioni e non mutation, come nel finanziario.
+// NFR-06 risponde 400 (1.666 righe di domande, 2.777 di pagamenti). Funzioni e non mutation, come nel finanziario.
 export type FormatoEsportazione = 'csv' | 'xlsx';
-/** Righe al piu' di un file (NFR-06, 50.000 celle sulle colonne del file: D-09 Rev. 1 del backend, dichiarato nel contratto). */
-export const LIMITE_ESPORTAZIONE = { domande: 2173, pagamenti: 2777 } as const;
+/**
+ * Righe al piu' di un file (NFR-06, 50.000 celle sulle colonne del file, dichiarato nel contratto): 30 colonne delle domande
+ * dalle note del 09/12/2026 (D-09 Rev. 3 del backend), 18 dei pagamenti.
+ */
+export const LIMITE_ESPORTAZIONE = { domande: 1666, pagamenti: 2777 } as const;
 type SenzaPagina<T> = Omit<T, 'pagina' | 'dimensione'>;
 export const esportaDomande = (formato: FormatoEsportazione, criteri: SenzaPagina<CriteriDomande>): Promise<Blob> =>
   getApiElencoOperativoDomandeFormato(formato, criteri);
