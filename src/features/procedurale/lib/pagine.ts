@@ -1,6 +1,6 @@
 // pagine.ts — pagine del procedurale per il menu e la Home (layer app, decisione G1), visibili per grant: gate di UX,
 // l'enforcement resta del backend. Percorsi e voci sono quelli dei wireframe approvati (menu del flusso panoramica); una
-// pagina compare con almeno una delle letture dei suoi report (la panoramica ne ha quattro, le sottofasi due), sempre fra
+// pagina compare con almeno una delle letture dei suoi report (la panoramica ne ha quattro), sempre fra
 // i grant della visibility della sua route in src/app/route-table.json (un test li confronta). Il dettaglio
 // dell'intervento non e' una voce di menu: ci si arriva dai report. Col riallineamento degli ambiti del 29/10/2026 esce
 // Unit Amount (al fisico) ed entrano, ultima voce, le determine di una domanda (dal fisico): senza filtri, la voce non
@@ -14,7 +14,6 @@ export const PERCORSI = {
   statiSostegno: '/procedurale/stati-sostegno',
   statiPagamento: '/procedurale/stati-pagamento',
   ammesse: '/procedurale/ammesse',
-  sottofasi: '/procedurale/sottofasi',
   riepilogo: '/procedurale/riepilogo',
   /**
    * Ingresso dal menu della route /procedurale/determine/:codice? (il codice e' facoltativo: senza, il solo modulo di
@@ -42,7 +41,6 @@ export const PAGINE_PROCEDURALE: readonly PaginaProcedurale[] = [
   { percorso: PERCORSI.statiSostegno, voceMenu: 'Stati delle domande di sostegno', grant: [GRANT.statiSostegno] },
   { percorso: PERCORSI.statiPagamento, voceMenu: 'Stati delle domande di pagamento', grant: [GRANT.statiPagamento] },
   { percorso: PERCORSI.ammesse, voceMenu: 'Domande ammesse', grant: [GRANT.ammesse] },
-  { percorso: PERCORSI.sottofasi, voceMenu: 'Sottofasi di ammissibilità', grant: [GRANT.sottofasiSostegno, GRANT.sottofasiPagamento] },
   { percorso: PERCORSI.riepilogo, voceMenu: 'Riepilogo per intervento', grant: [GRANT.riepilogo] },
   { percorso: PERCORSI.determine, voceMenu: 'Determine di una domanda', grant: [GRANT.determine], conSottopercorsi: true, senzaRicercaConservata: true },
 ];
@@ -54,7 +52,7 @@ export function pagineVisibili(haGrant: (grant: string) => boolean): PaginaProce
 
 /**
  * La parte dell'indirizzo che resta passando dal menu da una pagina all'altra del procedurale: i criteri dei report
- * (intervento, OS, OG, OP e stato), gli stessi in tutte le pagine dei report, sottofasi comprese (wireframe del pannello);
+ * (intervento, OS, OG, OP e stato), gli stessi in tutte le pagine dei report (wireframe del pannello);
  * non le determine di una domanda (senzaRicercaConservata).
  */
 export const ricercaConservata: (search: string) => string = ricercaDeiCriteri;

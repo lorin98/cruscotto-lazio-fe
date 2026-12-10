@@ -1,5 +1,5 @@
 // Test L1 delle funzioni PURE del procedurale (lib/): grant e pagine, criteri nell'indirizzo, link dello uiplan, testi,
-// distribuzioni per stato, KPI, sottofasi, riepilogo, dettaglio dell'intervento, determine di una domanda (dal fisico il
+// distribuzioni per stato, KPI, riepilogo, dettaglio dell'intervento, determine di una domanda (dal fisico il
 // 29/10/2026; le Unit Amount sono del fisico) e builder dei grafici.
 // Chiamate dirette, niente render; i dati sono quelli degli scenari del backend (fixture del procedurale).
 import type { BarSeriesOption } from 'echarts';
@@ -65,7 +65,6 @@ import {
 } from '../src/features/procedurale/lib/stati';
 import type { VoceDistribuzione } from '../src/features/procedurale/lib/stati';
 import { interventiSenzaContributo, kpiDegliStati, kpiDelleAmmesse, kpiDomandeDellIntervento, kpiInterventi, notaContributo, testoSenzaContributo } from '../src/features/procedurale/lib/kpi';
-import { altreSottofasi, anagraficaVuota, etichettaVoce, righeVoci, senzaDomandeNeiFiltri, testoCensita } from '../src/features/procedurale/lib/sottofasi';
 import {
   ARRIVO_SU_DETERMINE,
   MAX_CIFRE,
@@ -108,15 +107,13 @@ import {
   graficoArea,
   graficoImporti,
   graficoRiepilogo,
-  graficoSottofasi,
   graficoStati,
-  sottofasiSenzaFonte,
   tabellaStati,
   testoDomande,
   testoImporto,
   testoNonRilasciate,
 } from '../src/features/procedurale/lib/grafici';
-import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, DETERMINE_TIPO, STATI_AREA, ammessePer, riepilogoPer, sottofasiPagamentoPer, sottofasiSostegnoPer, statiPer } from '../src/features/procedurale/testing/fixture';
+import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, DETERMINE_TIPO, STATI_AREA, ammessePer, riepilogoPer, statiPer } from '../src/features/procedurale/testing/fixture';
 import type { Ammesse, RigaAmmesse } from '../src/features/procedurale/lib/dto';
 import { anteprimaAmmesse, domandeDiSostegno, etichetteAnteprima, testoInterventi } from '../src/features/procedurale/lib/anteprima';
 import { GRIGLIA_CON_ETICHETTE, asseCategorieOrizzontale } from '../src/shared/lib';
@@ -140,8 +137,6 @@ describe('procedurale: grant e pagine (menu e Home, G1)', () => {
       'csr.tx-0028.read',
       'csr.tx-0029.read',
       'csr.tx-0020.read',
-      'csr.tx-0031.read',
-      'csr.tx-0032.read',
       'csr.tx-0056.read',
       'csr.tx-0058.read',
     ]);
@@ -155,7 +150,6 @@ describe('procedurale: grant e pagine (menu e Home, G1)', () => {
       ['Stati delle domande di sostegno', '/procedurale/stati-sostegno'],
       ['Stati delle domande di pagamento', '/procedurale/stati-pagamento'],
       ['Domande ammesse', '/procedurale/ammesse'],
-      ['Sottofasi di ammissibilità', '/procedurale/sottofasi'],
       ['Riepilogo per intervento', '/procedurale/riepilogo'],
       ['Determine di una domanda', '/procedurale/determine'],
     ]);
@@ -164,7 +158,8 @@ describe('procedurale: grant e pagine (menu e Home, G1)', () => {
     expect(pagineVisibili((g) => g === GRANT.determine).map((p) => p.percorso)).toEqual(['/procedurale/determine']);
     expect(pagineVisibili((g) => g === 'csr.tx-0030.read')).toEqual([]);
     expect(pagineVisibili((g) => g === GRANT.statiPagamento).map((p) => p.percorso)).toEqual(['/procedurale', '/procedurale/stati-pagamento']);
-    expect(pagineVisibili((g) => g === GRANT.sottofasiPagamento).map((p) => p.percorso)).toEqual(['/procedurale/sottofasi']);
+    // note del 09/12/2026 (P6): niente pagina delle sottofasi, nemmeno col grant di TX-0031 o TX-0032
+    expect(pagineVisibili((g) => g === 'csr.tx-0031.read' || g === 'csr.tx-0032.read')).toEqual([]);
     expect(pagineVisibili(() => false)).toEqual([]);
     expect(ricercaConservata('?intervento=SRD01&azione=3&stato=AMMESSA&campagna=2025')).toBe('intervento=SRD01&stato=AMMESSA');
     expect(PERCORSI.interventi).toBe('/procedurale/interventi');
@@ -289,7 +284,7 @@ describe('procedurale: link dello uiplan (fail-closed, solo i parametri della qu
     expect(conSigc.np).toEqual({ filtro: 'SIGC', motivo: MOTIVI_NO_SIGC.statiSostegno });
     const noSigc = letturaNoSigc({ os: ['OS4'], sigc: 'false' }, 'ammesse');
     expect(noSigc).toEqual({ np: null, criteri: criteriDelReport({ os: ['OS4'], sigc: 'false' }) });
-    expect(letturaNoSigc({ os: ['OS4'] }, 'sottofasi')).toEqual({ np: null, criteri: { os: ['OS4'] } });
+    expect(letturaNoSigc({ os: ['OS4'] }, 'statiPagamento')).toEqual({ np: null, criteri: { os: ['OS4'] } });
   });
 
   it('quando i link ci sono: ammesse con un numero e lo stato che ammette AMMESSA, atto con la fonte, voce con le rilasciate', () => {
@@ -376,7 +371,8 @@ describe('procedurale: distribuzioni per stato (SC-PC_STATI_SOSTEGNO, SC-PC_STAT
       ['Rinunciata', 0],
       ['Annullata su SIAN', 0],
       ['Rettificata/sostituita', 0],
-      ['Revocata (stato osservato fuori catalogo)', 1],
+      // note del 09/12/2026 (P1): "(fuori catalogo)", piu' corta, per stare nell'etichetta del grafico
+      ['Revocata (fuori catalogo)', 1],
       ['Senza stato area programmazione (nessuna determina aperta)', 3],
     ]);
     expect(voci.at(-1)?.chiave).toBe(SENZA_STATO);
@@ -415,11 +411,10 @@ describe('procedurale: distribuzioni per stato (SC-PC_STATI_SOSTEGNO, SC-PC_STAT
 });
 
 describe('procedurale: testi, KPI e assenze', () => {
-  it('pill del perimetro per le domande e le sottofasi (le Unit Amount, dati di programma, sono del fisico)', () => {
-    expect([pillPerimetro('REGIONALE', 'domande'), pillPerimetro('ADA', 'domande'), pillPerimetro('ADA', 'sottofasi'), pillPerimetro(undefined, 'domande')]).toEqual([
+  it('pill del perimetro per le domande (le Unit Amount sono del fisico, le sottofasi uscite il 09/12/2026)', () => {
+    expect([pillPerimetro('REGIONALE', 'domande'), pillPerimetro('ADA', 'domande'), pillPerimetro(undefined, 'domande')]).toEqual([
       'Perimetro: regionale',
       'Perimetro: ADA del tuo profilo (solo le domande della tua ADA)',
-      'Perimetro: ADA del tuo profilo per le domande; anagrafica delle sottofasi regionale',
       null,
     ]);
     expect([perimetroDelle([undefined, 'ADA', 'REGIONALE']), perimetroDelle([undefined])]).toEqual(['ADA', undefined]);
@@ -450,7 +445,8 @@ describe('procedurale: testi, KPI e assenze', () => {
     ]);
     expect(kpi[0].elenco).toEqual({ id: 'elenco-ammesse-panoramica', punto: { voceProgrammazione: 'AMMESSA', intervento: undefined }, descrizione: 'le domande ammesse' });
     expect(kpi[1].elenco).toBeUndefined();
-    expect(n(kpi[2].nota ?? '')).toBe('su importo richiesto 1.500,00 €: 53,3 %');
+    // note del 09/12/2026 (P3): la differenza del backend (RF019) dopo la quota
+    expect(n(kpi[2].nota ?? '')).toBe('su importo richiesto 1.500,00 €: 53,3 %; differenza tra richiesto e ammesso 200,00 €');
     const conAtto = kpiDelleAmmesse(RIGA('SRD01'), { criteri: { stato: ['REVOCATA'] }, link: { ammesse: 'elenco-ammesse-intervento', conAtto: 'elenco-con-atto-intervento' }, intervento: 'SRD01' });
     expect(conAtto[0].elenco).toBeUndefined();
     const atto = kpiDelleAmmesse(ammessePer(q('intervento=SRD01'), { atto: true }).righe?.[0] as RigaAmmesse, { criteri: {}, link: { ammesse: 'elenco-ammesse-intervento', conAtto: 'elenco-con-atto-intervento' }, intervento: 'SRD01' });
@@ -473,28 +469,6 @@ describe('procedurale: testi, KPI e assenze', () => {
     expect(kpiDomandeDellIntervento(undefined, pagamento)).toMatchObject({ etichetta: 'Domande di pagamento', valore: '3', nota: 'di cui non rilasciate 0' });
     expect(kpiDomandeDellIntervento(sostegno, undefined)?.nota).toBe('di cui non rilasciate 5');
     expect(kpiDomandeDellIntervento(undefined, undefined)).toBeNull();
-  });
-});
-
-describe('procedurale: sottofasi (SC-PC_SOTTOFASI, SC-PC_SOTTOFASI_FILTRI)', () => {
-  it('righe delle voci e altre sottofasi nell ordine della risposta; la voce conta le domande distinte, la censita le sue', () => {
-    const pag = sottofasiPagamentoPer(q());
-    const righe = righeVoci(pag);
-    expect(righe.map((r) => r.voce)).toEqual(["Congruenza e conformita' documenti allegati", "Criteri di ammissibilita'", 'Criteri di selezione', 'Indicatori di risultato', 'Valutazioni personalizzazioni regionali', 'Garanzie e pagamenti', 'Antimafia']);
-    expect(righe.at(-1)).toEqual({ chiave: 'DP_ANTIMAFIA', voce: 'Antimafia', censita: 'ANTIMAFIA - Verifica antimafia', esito: 'OK', domandeVoce: { valore: 3, motivo: null, fonte: null }, domandeCensita: { valore: 2, motivo: null, fonte: null } });
-    expect(righe[5]).toMatchObject({ censita: null, esito: null, domandeCensita: null });
-    expect(altreSottofasi(pag).map((a) => a.codice)).toEqual(['DURC', 'GAR', 'GAR2']);
-    expect(altreSottofasi({})).toEqual([]);
-    expect([testoCensita({ codice: 'GAR', descrizione: 'Garanzie', domande: { valore: 1 } }), etichettaVoce({ descrizione: 'antimafia' })]).toEqual(['GAR - Garanzie', 'Antimafia']);
-  });
-
-  it('anagrafica vuota senza errore; con la fonte attiva un insieme filtrato senza domande e a 0, non senza fonte', () => {
-    expect(anagraficaVuota({ voci: [{ fase: 'X', descrizione: 'x', domande: { valore: null, motivo: 'NON_VALORIZZATO' }, censita: null }], altre: [] })).toBe(true);
-    expect(anagraficaVuota(sottofasiPagamentoPer(q()))).toBe(false);
-    expect(senzaDomandeNeiFiltri(sottofasiPagamentoPer(q('intervento=SRA01')))).toBe(true);
-    expect(senzaDomandeNeiFiltri(sottofasiPagamentoPer(q('intervento=SRD01')))).toBe(false);
-    expect(senzaDomandeNeiFiltri(sottofasiSostegnoPer())).toBe(false);
-    expect([sottofasiSenzaFonte(sottofasiSostegnoPer()), sottofasiSenzaFonte(sottofasiPagamentoPer(q('os=OS5')))]).toEqual([true, false]);
   });
 });
 
@@ -532,9 +506,10 @@ describe('procedurale: riepilogo per intervento (SC-PC_RIEPILOGO) e dettaglio de
     expect(badgeIntervento(RIGA('SRD01'))).toEqual(['Perimetro: SIGC no', 'Attivato: sì']);
     expect(badgeIntervento(RIGA('SRD02'))).toEqual(['Perimetro: non valorizzato', 'Attivato: no']);
     expect(badgeIntervento(undefined)).toEqual([]);
-    // la scheda Unit Amount e' uscita col riallineamento degli ambiti del 29/10/2026 (TX-0030 al fisico)
-    expect(Object.values(TITOLI_SCHEDE)).toEqual(['Stati delle domande', 'Area programmazione', 'Sottofasi']);
-    expect(schedeVisibili(() => true)).toEqual(['stati', 'area', 'sottofasi']);
+    // la scheda Unit Amount e' uscita col riallineamento degli ambiti del 29/10/2026 (TX-0030 al fisico), la scheda
+    // Sottofasi con le note del 09/12/2026 (P6)
+    expect(Object.values(TITOLI_SCHEDE)).toEqual(['Stati delle domande', 'Area programmazione']);
+    expect(schedeVisibili(() => true)).toEqual(['stati', 'area']);
     expect(schedeVisibili((l) => l === 'statiPagamento' || l === 'riepilogo')).toEqual(['stati', 'area']);
     expect([schedaAttiva(['stati', 'area'], 'area'), schedaAttiva(['stati'], 'area'), schedaAttiva(['stati', 'area'], null), schedaAttiva([], null)]).toEqual(['area', 'stati', 'stati', undefined]);
     const zero = ammessePer(q('intervento=SRD02')).righe?.[0];
@@ -591,8 +566,14 @@ describe('procedurale: builder dei grafici (tabella equivalente, valori assenti 
   it('importi e ammesse con atto per intervento: assenze dichiarate; senza la fonte dell atto la seconda serie omessa una volta', () => {
     const righe = AMMESSE.righe ?? [];
     const importi = graficoImporti(righe, 'Importo richiesto e contributo ammesso per intervento');
-    expect(importi.omessi).toEqual(['SRA01, importo richiesto: non valorizzato (il dato non è presente nella fonte)', 'SRA01, contributo ammesso: non valorizzato (il dato non è presente nella fonte)']);
-    expect(n(importi.tabella.righe[1].join('|'))).toBe('SRD01|1.500,00 €|800,00 €');
+    expect(importi.omessi).toEqual([
+      'SRA01, importo richiesto: non valorizzato (il dato non è presente nella fonte)',
+      'SRA01, contributo ammesso: non valorizzato (il dato non è presente nella fonte)',
+      'SRA01, differenza tra richiesto e ammesso: non valorizzato (il dato non è presente nella fonte)',
+    ]);
+    // note del 09/12/2026 (P3): la terza serie e la colonna della differenza (S1: 1000 - 800; S2 senza ammesso non entra)
+    expect(n(importi.tabella.righe[1].join('|'))).toBe('SRD01|1.500,00 €|800,00 €|200,00 €');
+    expect(importi.tabella.colonne).toEqual(['Intervento', 'Importo richiesto', 'Contributo ammesso', 'Differenza tra richiesto e ammesso']);
     expect(n(testoImporto({ valore: 300 }))).toBe('300,00 €');
     const atto = graficoAmmesseConAtto(righe, 'Domande ammesse e con atto di concessione per intervento');
     expect(serie(atto.opzioni).map((s) => s.name)).toEqual(['Domande ammesse']);
@@ -616,15 +597,6 @@ describe('procedurale: builder dei grafici (tabella equivalente, valori assenti 
     expect(graficoRiepilogo([{}], 'T').motivoAssenza).toBe('nessun intervento');
   });
 
-  it('sottofasi: senza la fonte grafico non disponibile; con la fonte le voci censite, le non censite omesse e dichiarate', () => {
-    const sostegno = graficoSottofasi(sottofasiSostegnoPer(), 'SOSTEGNO', 'Domande di sostegno per sottofase di ammissibilità');
-    expect(sostegno.motivoAssenza).toBe('nessuna domanda di sostegno è legata a una sottofase (fonte sottofasi della domanda non attiva)');
-    const pagamento = graficoSottofasi(sottofasiPagamentoPer(q()), 'PAGAMENTO', 'Domande di pagamento per sottofase di ammissibilità');
-    expect(serie(pagamento.opzioni)[0].data).toEqual([{ value: 3, name: 'Antimafia', codice: 'DP_ANTIMAFIA', dettaglio: 'Antimafia: 3' }]);
-    expect(pagamento.omessi).toHaveLength(6);
-    expect(pagamento.omessi[0]).toBe("Congruenza e conformita' documenti allegati: non valorizzato (il dato non è presente nella fonte)");
-    expect(graficoSottofasi({ voci: [] }, 'PAGAMENTO', 'T').motivoAssenza).toBe('nessuna voce censita');
-  });
 });
 
 describe('RF026 e RF027: card della Home coi numeri della panoramica (OP-PR-10, decisione dell utente del 26/10/2026)', () => {
@@ -686,7 +658,7 @@ describe('RF026: contributo ammesso con interventi senza contributo (decisione D
     const d = ammessePer(senzaFiltri);
     const totale = d.totale ?? {};
     const contributo = (senzaContributo?: readonly string[]) => kpiDelleAmmesse(totale, { criteri: {}, link, senzaContributo }).find((k) => k.chiave === 'contributo');
-    const prima = notaContributo(totale.importoRichiesto, totale.contributoAmmesso);
+    const prima = notaContributo(totale.importoRichiesto, totale.contributoAmmesso, totale.deltaRichiestoAmmesso);
     expect(contributo()?.nota).toBe(prima);
     expect(contributo([])?.nota).toBe(prima);
     expect(contributo(interventiSenzaContributo(d.righe ?? []))?.nota).toBe(`${prima}; manca il contributo di 1 intervento (SRA01)`);

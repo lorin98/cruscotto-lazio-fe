@@ -48,7 +48,8 @@ export function vociDellArea(d: Distribuzione | undefined): VoceDistribuzione[] 
   if (!d) return [];
   const osservati = perCodice(d.altriStati).map((a) => ({
     chiave: a.codice,
-    etichetta: `${maiuscolaIniziale(a.descrizione ?? a.codice)} (stato osservato fuori catalogo)`,
+    // note del 09/12/2026 (P1): in minuscolo con l'iniziale maiuscola e "(fuori catalogo)", per stare su una riga del grafico
+    etichetta: `${maiuscolaIniziale((a.descrizione ?? a.codice).toLowerCase())} (fuori catalogo)`,
     domande: a.domande,
     nonRilasciate: 0,
     altro: true,
@@ -131,3 +132,28 @@ export function testoFiltroDellaVoce(etichetta: string, n: number): string {
 
 /** Il messaggio di stato quando la voce scelta sparisce dalla risposta (altri filtri) e il filtro della tabella si toglie. */
 export const VOCE_TOLTA = 'Filtro della voce tolto: la voce non è più nella risposta coi filtri scelti.';
+
+/**
+ * La riga sotto il grafico dello stato area programmazione (note del 09/12/2026, P1): le domande senza stato non sono una barra
+ * ma ci sono, nella vista Tabella e nei file; nessuna riga se non ce ne sono.
+ */
+export function notaSenzaStato(voci: readonly VoceDistribuzione[]): string | undefined {
+  const senza = voci.find((v) => v.chiave === SENZA_STATO)?.domande ?? 0;
+  if (senza <= 0) return undefined;
+  const una = senza === 1;
+  return `${plurale(senza, 'domanda', 'domande')} senza stato area programmazione (nessuna determina aperta): ${una ? 'non è una barra del grafico, è' : 'non sono barre del grafico, sono'} nella vista Tabella e nei file.`;
+}
+
+/**
+ * La riga sotto le tabelle degli stati di sostegno e di pagamento quando ci sono domande in stati SIAN fuori dal catalogo di
+ * SR-01 (note del 09/12/2026, P2: la colonna "Altri stati" e' tolta): quante e con quali codici; nessuna riga altrimenti.
+ */
+export function notaAltriStati(totale: Distribuzione | undefined): string | undefined {
+  const altri = perCodice(totale?.altriStati ?? []);
+  if (altri.length === 0) return undefined;
+  const n = altri.reduce((s, a) => s + a.domande, 0);
+  const codici = altri.map((a) => `${a.codice} ${formatNumber(a.domande)}`).join('; ');
+  const resto = n === 1 ? "è compresa nel totale e nel grafico, non ha una colonna" : 'sono comprese nel totale e nel grafico, non hanno una colonna';
+  return `${plurale(n, 'domanda', 'domande')} in stati SIAN fuori dal catalogo di SR-01 (${codici}): ${resto}.`;
+}
+

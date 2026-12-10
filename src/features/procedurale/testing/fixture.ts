@@ -1,7 +1,7 @@
 // fixture.ts — risposte di prova del procedurale nella forma del contratto (TX-0024..TX-0032), per i test dei
 // componenti e delle pagine e per il dev server. Le domande sono quelle degli scenari di accettazione del backend
 // (handover/acceptance/procedurale-scenarios.json: SC-PC_FILTRI, SC-PC_AMMESSE, SC-PC_STATI_SOSTEGNO,
-// SC-PC_STATI_PAGAMENTO, SC-PC_FILTRO_STATO, SC-PC_IN_COMPILAZIONE, SC-PC_SOTTOFASI, SC-PC_SOTTOFASI_FILTRI; per le
+// SC-PC_STATI_PAGAMENTO, SC-PC_FILTRO_STATO, SC-PC_IN_COMPILAZIONE; per le
 // determine di una domanda, dal fisico il 29/10/2026, quelli di SC-PC_DETERMINA, SC-PC_DETERMINA_NESSUNA e
 // SC-PC_DETERMINA_TIPO; le Unit Amount sono del fisico): nessun dato reale. I report si calcolano da quelle domande coi
 // parametri della query (intervento, os, og, op, stato), come il backend: righe per intervento selezionato in ordine di
@@ -15,7 +15,6 @@ import type {
   DomandeAmmesseRiga,
   FiltriProcedurali,
   RiepilogoProcedurale,
-  SottofasiAmmissibilita,
   StatiAreaProgrammazione,
   StatiDomande,
   VoceStato,
@@ -221,6 +220,16 @@ function importo(ammesse: readonly Domanda[], campo: 'richiesto' | 'ammesso'): D
   return v(valori.reduce((t, x) => t + x, 0));
 }
 
+/**
+ * Richiesto meno ammesso delle sole ammesse coi due importi, come il backend (D-03 Rev. 5, RF019): 0 senza ammesse,
+ * NON_VALORIZZATO se nessuna ammessa ha i due importi.
+ */
+function differenza(ammesse: readonly Domanda[]): Dato {
+  const coppie = ammesse.flatMap((d) => (d.richiesto !== undefined && d.ammesso !== undefined ? [d.richiesto - d.ammesso] : []));
+  if (ammesse.length > 0 && coppie.length === 0) return NV;
+  return v(coppie.reduce((t, x) => t + x, 0));
+}
+
 function rigaAmmesse(i: (typeof INTERVENTI)[number], ds: readonly Domanda[], x: Varianti): DomandeAmmesseRiga {
   const ammesse = ds.filter((d) => d.area === 'AMMESSA');
   return {
@@ -231,10 +240,11 @@ function rigaAmmesse(i: (typeof INTERVENTI)[number], ds: readonly Domanda[], x: 
     conAttoConcessione: x.atto ? v(conta(ds, (d) => d.tipo === 'SOSTEGNO' && d.atto === true)) : senzaFonte('ATTO_CONCESSIONE'),
     importoRichiesto: importo(ammesse, 'richiesto'),
     contributoAmmesso: importo(ammesse, 'ammesso'),
+    deltaRichiestoAmmesso: differenza(ammesse),
   };
 }
 
-const sommaImporti = (righe: readonly DomandeAmmesseRiga[], campo: 'importoRichiesto' | 'contributoAmmesso'): Dato => {
+const sommaImporti = (righe: readonly DomandeAmmesseRiga[], campo: 'importoRichiesto' | 'contributoAmmesso' | 'deltaRichiestoAmmesso'): Dato => {
   const valori = righe.map((r) => r[campo].valore).filter((x): x is number => typeof x === 'number');
   return valori.length === 0 ? NV : v(valori.reduce((t, x) => t + x, 0));
 };
@@ -251,6 +261,7 @@ export function ammessePer(p: URLSearchParams, x: Varianti = {}): DomandeAmmesse
       conAttoConcessione: conAtto,
       importoRichiesto: sommaImporti(righe, 'importoRichiesto'),
       contributoAmmesso: sommaImporti(righe, 'contributoAmmesso'),
+      deltaRichiestoAmmesso: sommaImporti(righe, 'deltaRichiestoAmmesso'),
       interventiAttivati: righe.filter((r) => r.attivato).length,
       interventiPerimetroUfficiale: righe.length,
     },
@@ -265,62 +276,6 @@ export function riepilogoPer(p: URLSearchParams, x: Varianti = {}): RiepilogoPro
   const aree = interventiSelezionati(p).map((i) => distribuzioneArea(domandeDi(p, i.codice, x)));
   const righe = (ammesse.righe ?? []).map((r, k) => ({ ammesse: r, statiAreaProgrammazione: aree[k], statiSostegno: sostegno.righe?.[k]?.stati, statiPagamento: pagamento.righe?.[k]?.stati }));
   return { perimetro: 'REGIONALE', righe, totale: { ammesse: ammesse.totale, statiAreaProgrammazione: somma(aree, distribuzioneArea([])), statiSostegno: sostegno.totale, statiPagamento: pagamento.totale } };
-}
-
-/** Le sei voci di RF031 e le sette di RF032 col testo di SR-01. */
-const VOCI_SOTTOFASI_SOSTEGNO = [
-  ['DS_DOCUMENTI_ALLEGATI', "congruenza e conformita' documenti allegati"],
-  ['DS_CRITERI_AMMISSIBILITA', "criteri di ammissibilita'"],
-  ['DS_VOCI_DI_SPESA', "ammissibilita' voci di spesa"],
-  ['DS_CRITERI_SELEZIONE', 'criteri di selezione'],
-  ['DS_INDICATORI_RISULTATO', 'indicatori di risultato'],
-  ['DS_PERSONALIZZAZIONI_REGIONALI', 'valutazioni personalizzazioni regionali'],
-] as const;
-const VOCI_SOTTOFASI_PAGAMENTO = [
-  ['DP_DOCUMENTI_ALLEGATI', "congruenza e conformita' documenti allegati"],
-  ['DP_CRITERI_AMMISSIBILITA', "criteri di ammissibilita'"],
-  ['DP_CRITERI_SELEZIONE', 'criteri di selezione'],
-  ['DP_INDICATORI_RISULTATO', 'indicatori di risultato'],
-  ['DP_PERSONALIZZAZIONI_REGIONALI', 'valutazioni personalizzazioni regionali'],
-  ['DP_GARANZIE_PAGAMENTI', 'garanzie e pagamenti'],
-  ['DP_ANTIMAFIA', 'antimafia'],
-] as const;
-
-/** TX-0031 (SC-PC_SOTTOFASI): la prima voce censita per descrizione, nessuna domanda di sostegno legata a una sottofase. */
-export function sottofasiSostegnoPer(): SottofasiAmmissibilita {
-  const fonte = senzaFonte('SOTTOFASI_DOMANDA');
-  return {
-    perimetro: 'REGIONALE',
-    tipoDomanda: 'SOSTEGNO',
-    voci: VOCI_SOTTOFASI_SOSTEGNO.map(([fase, descrizione], k) => ({ fase, descrizione, domande: fonte, censita: k === 0 ? { codice: 'CONGRUENZA', descrizione: "Congruenza e conformita' documenti allegati", esito: null, domande: fonte } : null })),
-    altre: [],
-  };
-}
-
-/**
- * TX-0032 (SC-PC_SOTTOFASI con la seconda sottofase, SC-PC_SOTTOFASI_FILTRI): la voce Antimafia censita con ANTIMAFIA
- * (la prima per codice, P1 e P3) e conta le domande distinte delle due sottofasi (P1, P2, P3: 3); GAR (P4), GAR2 e la
- * verifica DURC fra le altre. Coi filtri le domande sono quelle dell'insieme: SRD01 come sopra, gli altri 0 (non
- * FONTE_NON_ATTIVA); stato SENZA_STATO = P2, REVOCATA = P1 (nella censita).
- */
-export function sottofasiPagamentoPer(p: URLSearchParams): SottofasiAmmissibilita {
-  const conSrd01 = interventiSelezionati(p).some((i) => i.codice === 'SRD01');
-  const stato = tutti(p, 'stato').map((s) => s.toUpperCase());
-  const dentro = (area: string | null) => conSrd01 && (stato.length === 0 || stato.includes(area ?? 'SENZA_STATO'));
-  const domande = { P1: dentro('REVOCATA'), P2: dentro(null), P3: dentro(null), P4: dentro(null) };
-  const n = (...ids: (keyof typeof domande)[]) => v(ids.filter((id) => domande[id]).length);
-  return {
-    perimetro: 'REGIONALE',
-    tipoDomanda: 'PAGAMENTO',
-    voci: VOCI_SOTTOFASI_PAGAMENTO.map(([fase, descrizione]) =>
-      fase === 'DP_ANTIMAFIA' ? { fase, descrizione, domande: n('P1', 'P2', 'P3'), censita: { codice: 'ANTIMAFIA', descrizione: 'Verifica antimafia', esito: 'OK', domande: n('P1', 'P3') } } : { fase, descrizione, domande: NV, censita: null },
-    ),
-    altre: [
-      { codice: 'DURC', descrizione: 'Verifica DURC', esito: null, domande: v(0) },
-      { codice: 'GAR', descrizione: 'Garanzie e pagamenti', esito: null, domande: n('P4') },
-      { codice: 'GAR2', descrizione: 'garanzie e pagamenti', esito: null, domande: v(0) },
-    ],
-  };
 }
 
 // ---------------------------------------------------------------- determine di una domanda (TX-0020, dal fisico il 29/10/2026)

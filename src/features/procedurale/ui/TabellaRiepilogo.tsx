@@ -40,12 +40,17 @@ function colonneAmmesse(criteri: CriteriProcedurali, link: LinkElenco): ColonnaT
     { chiave: 'atto', titolo: 'Con atto', gruppo, nomeEsteso: 'Con atto di concessione', valore: (r) => r.ammesse?.conAttoConcessione.valore ?? null, resa: conA((a) => <CellaConAtto r={a} link={link} id="elenco-con-atto-riepilogo" />), numerica: true },
     { chiave: 'richiesto', titolo: 'Richiesto', gruppo, nomeEsteso: 'Importo richiesto', valore: (r) => r.ammesse?.importoRichiesto.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.importoRichiesto} />), numerica: true },
     { chiave: 'ammesso', titolo: 'Ammesso', gruppo, nomeEsteso: 'Contributo ammesso', valore: (r) => r.ammesse?.contributoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.contributoAmmesso} />), numerica: true },
+    // note del 09/12/2026 (P3): la differenza tra richiesto e ammesso del backend (RF019)
+    { chiave: 'delta', titolo: 'Differenza', gruppo, nomeEsteso: 'Differenza tra richiesto e ammesso', valore: (r) => r.ammesse?.deltaRichiestoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.deltaRichiestoAmmesso} />), numerica: true },
     { chiave: 'perimetro', titolo: 'Perimetro', gruppo, valore: (r) => r.ammesse?.perimetroIntervento ?? null, nascosta: true },
     { chiave: 'attivato', titolo: 'Attivato', gruppo, valore: (r) => (r.ammesse ? siNo(r.ammesse.attivato) : null), nascosta: true },
   ];
 }
 
-/** Una sezione per stato: totale (e senza stato o di cui non rilasciate) visibili, voci e altri stati a scelta. */
+/**
+ * Una sezione per stato: totale (e senza stato o di cui non rilasciate) visibili, voci a scelta; gli stati osservati fuori
+ * catalogo solo per l'area programmazione (note del 09/12/2026, P2: niente altri stati per sostegno e pagamento).
+ */
 function colonneStati(sezione: Stati, totale: TotaleRiepilogo | undefined): ColonnaTabella<RigaRiepilogo>[] {
   const gruppo = TITOLI_SEZIONI[sezione];
   const d = (r: RigaRiepilogo) => distribuzioneDi(r, sezione);
@@ -57,7 +62,7 @@ function colonneStati(sezione: Stati, totale: TotaleRiepilogo | undefined): Colo
     { chiave: `${sezione}:totale`, titolo: 'Totale', gruppo, nomeEsteso: `Totale (${gruppo})`, valore: (r) => d(r)?.totale ?? null, resa: (r) => numero(d(r)?.totale), numerica: true },
     seconda,
     ...colonneVoci(totale, sezione).map((c) => ({ chiave: c.chiave, titolo: c.titolo, gruppo, nomeEsteso: c.nomeEsteso, valore: (r: RigaRiepilogo) => domandeDellaVoce(d(r), c.stato), resa: (r: RigaRiepilogo) => <DomandeDellaVoce v={voceDellaColonna(r, sezione, c.stato)} />, numerica: true, nascosta: true })),
-    { chiave: `${sezione}:altri`, titolo: 'Altri stati', gruppo, nomeEsteso: `Altri stati (${gruppo})`, valore: (r) => testoAltriStati(d(r)), nascosta: true },
+    ...(sezione === 'area' ? [{ chiave: `${sezione}:altri`, titolo: 'Altri stati', gruppo, nomeEsteso: `Altri stati (${gruppo})`, valore: (r: RigaRiepilogo) => testoAltriStati(d(r)), nascosta: true }] : []),
   ];
 }
 
@@ -68,7 +73,7 @@ function piede(t: TotaleRiepilogo | undefined, colonne: readonly ColonnaTabella<
   const riga: RigaRiepilogo = { statiAreaProgrammazione: t.statiAreaProgrammazione, statiSostegno: t.statiSostegno, statiPagamento: t.statiPagamento };
   const celle = Object.fromEntries(colonne.filter((c) => c.chiave.includes(':')).map((c) => [c.chiave, c.resa?.(riga) ?? String(c.valore(riga) ?? '')]));
   const a = t.ammesse;
-  return [{ codice: 'Totale (dal backend)', ...celle, ammesse: numero(a?.domandeAmmesse), atto: a?.conAttoConcessione?.valore == null ? <AssenzaMotivata dato={a?.conAttoConcessione} /> : numero(a.conAttoConcessione.valore), richiesto: <ValoreImporto importo={a?.importoRichiesto} />, ammesso: <ValoreImporto importo={a?.contributoAmmesso} /> }];
+  return [{ codice: 'Totale (dal backend)', ...celle, ammesse: numero(a?.domandeAmmesse), atto: a?.conAttoConcessione?.valore == null ? <AssenzaMotivata dato={a?.conAttoConcessione} /> : numero(a.conAttoConcessione.valore), richiesto: <ValoreImporto importo={a?.importoRichiesto} />, ammesso: <ValoreImporto importo={a?.contributoAmmesso} />, delta: <ValoreImporto importo={a?.deltaRichiestoAmmesso} /> }];
 }
 
 interface PropsTabella {
@@ -114,7 +119,7 @@ export function AnteprimaRiepilogo({ riga, criteri, onChiudi }: { riga: RigaRiep
           <dl className="ui-dl">
             <div><dt>Domande ammesse</dt><dd><CellaAmmesse r={a} criteri={criteri} link={link} id="elenco-ammesse-riepilogo" /></dd></div>
             <div><dt>Con atto di concessione</dt><dd><CellaConAtto r={a} link={link} id="elenco-con-atto-riepilogo" /></dd></div>
-            <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={a.contributoAmmesso} />{' su richiesto '}<ValoreImporto importo={a.importoRichiesto} /></dd></div>
+            <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={a.contributoAmmesso} />{' su richiesto '}<ValoreImporto importo={a.importoRichiesto} />{' (differenza '}<ValoreImporto importo={a.deltaRichiestoAmmesso} />{')'}</dd></div>
             <div><dt>Domande di sostegno</dt><dd>{testoConNonRilasciate(riga.statiSostegno)}</dd></div>
             <div><dt>Domande di pagamento</dt><dd>{testoConNonRilasciate(riga.statiPagamento)}</dd></div>
             <div><dt>Senza stato area programmazione</dt><dd>{numero(senzaStatoDi(riga))}</dd></div>

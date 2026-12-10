@@ -18,8 +18,8 @@ import { graficoDi, tabellaDi, trovaCard } from '../src/shared/testing/card-graf
 import { clicSulCodice } from '../src/shared/testing/grafico-finto';
 import { problema } from '../src/shared/testing/msw';
 import { renderPagina } from '../src/shared/testing/render-pagina';
-import { DettaglioIntervento, DetermineDellaDomanda, DomandeAmmesse, Panoramica, Riepilogo, Sottofasi, StatiPagamento, StatiSostegno } from '../src/features/procedurale';
-import { DETERMINE, STATI_AREA, ammessePer, sottofasiSostegnoPer, statiPer } from '../src/features/procedurale/testing/fixture';
+import { DettaglioIntervento, DetermineDellaDomanda, DomandeAmmesse, Panoramica, Riepilogo, StatiPagamento, StatiSostegno } from '../src/features/procedurale';
+import { DETERMINE, STATI_AREA, ammessePer, statiPer } from '../src/features/procedurale/testing/fixture';
 import { lettureProcedurale } from '../src/features/procedurale/testing/letture';
 import type { Basi } from '../src/features/procedurale/testing/letture';
 import { apreLaVoce, indirizzoElenco, puntoDelloStato, testiLinkStato } from '../src/features/procedurale/lib/collegamenti';
@@ -94,7 +94,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
     // la nota del wireframe approvato il 30/10/2026: i filtri dei report, non le determine (si cercano per codice a barre)
     expect(
       within(pannello).getByText(
-        "I filtri restano nell'indirizzo della pagina e valgono per tutte le pagine dei report del procedurale, sottofasi comprese; le determine di una domanda si cercano per codice a barre, senza filtri. Voci da TX-0024 e TX-0025 (dati di programma, regionali).",
+        "I filtri restano nell'indirizzo della pagina e valgono per tutte le pagine dei report del procedurale; le determine di una domanda si cercano per codice a barre, senza filtri. Voci da TX-0024 e TX-0025 (dati di programma, regionali).",
       ),
     ).toBeTruthy();
     await expectNoA11yViolations(pannello);
@@ -260,12 +260,13 @@ describe('StatiSostegno, StatiPagamento, TabellaStatiInterventi e AnteprimaStati
       'Non ammissibile al finanziamento',
       'Ricevibile',
       'Esito positivo su tutte le misure',
-      'Altri stati',
     ]);
     expect(within(tabella).getByRole('button', { name: 'In istruttoria presso ente competente' })).toBeTruthy();
     const srd01 = within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" });
-    expect(testo(srd01.textContent)).toBe('SRD01 - Investimenti produttivi agricoli per la competitività30non disponibile0020000001nessuno');
-    expect(testo(within(tabella).getByRole('row', { name: /^Totale \(dal backend/ }).textContent)).toBe('Totale (dal backend, tutti gli interventi dei filtri)990non disponibile0020000001SOSPESA 1');
+    // note del 09/12/2026 (P2): niente colonna Altri stati; gli stati fuori catalogo del totale in una riga sotto la tabella
+    expect(testo(srd01.textContent)).toBe('SRD01 - Investimenti produttivi agricoli per la competitività30non disponibile0020000001');
+    expect(testo(within(tabella).getByRole('row', { name: /^Totale \(dal backend/ }).textContent)).toBe('Totale (dal backend, tutti gli interventi dei filtri)990non disponibile0020000001');
+    expect(screen.getByText('1 domanda in stati SIAN fuori dal catalogo di SR-01 (SOSPESA 1): è compresa nel totale e nel grafico, non ha una colonna.')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Domande di sostegno per intervento e stato' })).getAllByRole('button', { name: /^Scarica / }).map((b) => b.textContent)).toEqual(['CSV', 'XLSX']);
     await expectNoA11yViolations(container);
   });
@@ -321,8 +322,10 @@ describe('StatiSostegno, StatiPagamento, TabellaStatiInterventi e AnteprimaStati
     const { container } = renderPagina(StatiPagamento, '/procedurale/stati-pagamento');
     const tabella = await screen.findByRole('table', { name: /^Domande di pagamento per intervento e stato/ });
     expect(screen.getByText(/^Le domande SIGC \(ASR2-08, ASR2-20\)/)).toBeTruthy();
-    expect(intestazioni(tabella)).toEqual(['Intervento', 'Totale', 'Di cui non rilasciate', 'In compilazione', 'Rilasciato', 'Da revisionare', 'Autorizzazione ente', 'Finanziato', 'Altri stati']);
-    expect(testo(within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).textContent)).toContain('PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE 1');
+    expect(intestazioni(tabella)).toEqual(['Intervento', 'Totale', 'Di cui non rilasciate', 'In compilazione', 'Rilasciato', 'Da revisionare', 'Autorizzazione ente', 'Finanziato']);
+    // note del 09/12/2026 (P2): l'altro stato non e' una colonna; lo dice la riga sotto la tabella, l'anteprima lo apre ancora
+    expect(testo(within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).textContent)).not.toContain('PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE');
+    expect(screen.getByText(/^1 domanda in stati SIAN fuori dal catalogo di SR-01 \(PROPOSTO AL PAGAMENTO-ESTRAZ\. CAMPIONE-DA ESEGUIRE 1\)/)).toBeTruthy();
     await expectNoA11yViolations(container);
     await userEvent.click(within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }));
     const drawer = await screen.findByRole('dialog', { name: 'Anteprima: SRD01' });
@@ -342,8 +345,10 @@ describe('DomandeAmmesse, CardAmmesse, TabellaAmmesse e AnteprimaAmmesse (domand
     const { container } = renderPagina(DomandeAmmesse, '/procedurale/ammesse');
     const tabella = await screen.findByRole('table', { name: /^Domande ammesse per intervento/ });
     expect(screen.getByText(/^Domanda ammessa = domanda corrente di qualunque tipo/)).toBeTruthy();
-    expect(intestazioni(tabella)).toEqual(['Intervento', 'Perimetro', 'Attivato', 'Domande ammesse', 'Con atto di concessione', 'Importo richiesto', 'Contributo ammesso']);
+    // note del 09/12/2026 (P3): la differenza tra richiesto e ammesso del backend (RF019) dopo il contributo
+    expect(intestazioni(tabella)).toEqual(['Intervento', 'Perimetro', 'Attivato', 'Domande ammesse', 'Con atto di concessione', 'Importo richiesto', 'Contributo ammesso', 'Differenza tra richiesto e ammesso']);
     const srd01 = within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" });
+    expect(testo(srd01.textContent)).toMatch(/800,00 €200,00 €$/);
     expect(within(srd01).getByRole('link', { name: "Apri nell'elenco operativo le 2 domande ammesse di SRD01" }).getAttribute('href')).toBe('/elenco-operativo/domande?voceProgrammazione=AMMESSA&intervento=SRD01');
     expect(testo(srd01.textContent)).toContain('non disponibilefonte atto di concessione non attiva');
     const srd02 = within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD02" });
@@ -381,39 +386,6 @@ describe('DomandeAmmesse, CardAmmesse, TabellaAmmesse e AnteprimaAmmesse (domand
   });
 });
 
-describe('Sottofasi e CardSottofasi (sottofasi di ammissibilita)', () => {
-  it('sostegno senza la fonte: il grafico non disponibile in testo e la tabella; pagamento: voce censita e altre sottofasi', async () => {
-    const lette = servi();
-    const { container } = renderPagina(Sottofasi, '/procedurale/sottofasi', '/procedurale/sottofasi?intervento=SRD01&stato=SENZA_STATO');
-    const sostegno = await trovaCard('Domande di sostegno per sottofase di ammissibilità');
-    expect(testo(sostegno.textContent)).toContain('Grafico non disponibile: nessuna domanda di sostegno è legata a una sottofase (fonte sottofasi della domanda non attiva).');
-    expect(within(sostegno).getAllByRole('button', { name: /^Scarica / }).map((b) => b.textContent)).toEqual(['CSV', 'XLSX']);
-    const pagamento = await trovaCard('Domande di pagamento per sottofase di ammissibilità');
-    await userEvent.click(within(pagamento).getByRole('button', { name: 'Tabella' }));
-    const voci = within(pagamento).getByRole('table', { name: /^Domande di pagamento per sottofase di ammissibilità: / });
-    expect(intestazioni(voci)).toEqual(['Sottofase (SR-01)', "Censita nell'anagrafica", 'Esito', 'Domande della voce', 'Domande della sottofase censita']);
-    expect(testo(within(voci).getByRole('row', { name: /^Antimafia/ }).textContent)).toBe('AntimafiaANTIMAFIA - Verifica antimafiaOK21');
-    expect(testo(within(voci).getByRole('row', { name: /^Criteri di selezione/ }).textContent)).toBe('Criteri di selezionenon censitanon censitanon valorizzatoil dato non è presente nella fontenon censita');
-    const altre = within(pagamento).getByRole('table', { name: /^Altre sottofasi dell'anagrafica/ });
-    expect(within(altre).getAllByRole('row').slice(1).map((r) => r.firstElementChild?.textContent)).toEqual(['DURC', 'GAR', 'GAR2']);
-    expect(lette.sottofasiSostegno).toEqual(['?intervento=SRD01&stato=SENZA_STATO']);
-    expect(lette.sottofasiPagamento).toEqual(['?intervento=SRD01&stato=SENZA_STATO']);
-    await expectNoA11yViolations(container);
-  });
-
-  it('nessuna domanda nei filtri: le voci restano con 0 e Modifica i filtri apre il pannello; anagrafica vuota: lo stato, nessun errore', async () => {
-    const vuota = sottofasiSostegnoPer();
-    // l'handler aggiunto dopo prevale su quello delle letture di prova
-    servi();
-    server.use(http.get('*/api/procedurale/sottofasi-sostegno', () => HttpResponse.json({ ...vuota, voci: vuota.voci?.map((v) => ({ ...v, censita: null })) })));
-    renderPagina(Sottofasi, '/procedurale/sottofasi', '/procedurale/sottofasi?intervento=SRA01');
-    expect(await screen.findByText(/^Anagrafica delle sottofasi vuota: tutte le voci risultano non censite/)).toBeTruthy();
-    const stato = await screen.findByText('Nessuna domanda nelle sottofasi per i filtri scelti: le voci restano con 0.');
-    await userEvent.click(within(stato.closest('[role="status"]') as HTMLElement).getByRole('button', { name: 'Modifica i filtri' }));
-    expect(await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' })).toBeTruthy();
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-});
 
 describe('Riepilogo, TabellaRiepilogo e AnteprimaRiepilogo (riepilogo per intervento)', () => {
   it('vista Grafico di partenza: il clic su una barra apre il dettaglio; vista Tabella a sezioni col totale del backend', async () => {
@@ -451,7 +423,7 @@ describe('Riepilogo, TabellaRiepilogo e AnteprimaRiepilogo (riepilogo per interv
   });
 });
 
-describe('useLettureColGrant: le letture di panoramica, sottofasi e dettaglio col loro grant (una forma sola)', () => {
+describe('useLettureColGrant: le letture di panoramica e dettaglio col loro grant (una forma sola)', () => {
   it('la lettura parte e resta solo col grant della sua transazione; senza, null', async () => {
     profilo(['csr.tx-0026.read']);
     const client = clientDiTest();
@@ -462,7 +434,7 @@ describe('useLettureColGrant: le letture di panoramica, sottofasi e dettaglio co
     expect([result.current.conGrant('ammesse', stato), result.current.conGrant('riepilogo', stato)]).toEqual([stato, null]);
   });
 
-  it('le schede del dettaglio (Sottofasi e la scelta delle schede) usano la stessa forma: nessun grant letto a mano (H1 iter2)', () => {
+  it('le schede del dettaglio (la scelta delle schede) usano la stessa forma: nessun grant letto a mano (H1 iter2)', () => {
     const schede = readFileSync(resolve(process.cwd(), 'src/features/procedurale/ui/SchedeIntervento.tsx'), 'utf8');
     expect(schede).toContain('useLettureColGrant()');
     expect(schede).not.toMatch(/useAuthStatus|puoLeggere\(/);
@@ -470,7 +442,7 @@ describe('useLettureColGrant: le letture di panoramica, sottofasi e dettaglio co
 });
 
 describe('DettaglioIntervento e SchedeIntervento (dettaglio procedurale dell intervento)', () => {
-  it('testata con la descrizione di TX-0024, badge, link verso la panoramica, KPI e tre schede (senza Unit Amount, al fisico); nessuna violazione axe', async () => {
+  it('testata con la descrizione di TX-0024, badge, link verso la panoramica, KPI e due schede (senza Unit Amount, al fisico, e Sottofasi, P6); nessuna violazione axe', async () => {
     const lette = servi();
     const { container } = apriDettaglio('/procedurale/interventi/SRD01');
     expect(await screen.findByRole('heading', { level: 1, name: 'SRD01 - Investimenti produttivi agricoli per la competitività' })).toBeTruthy();
@@ -479,7 +451,7 @@ describe('DettaglioIntervento e SchedeIntervento (dettaglio procedurale dell int
     expect(screen.getByRole('link', { name: 'Filtra i report procedurali su questo intervento' }).getAttribute('href')).toBe('/procedurale?intervento=SRD01');
     expect(screen.getByRole('link', { name: 'Torna alla panoramica' }).getAttribute('href')).toBe('/procedurale');
     expect(testo(screen.getByRole('region', { name: 'Domande di sostegno' }).textContent)).toContain('di cui non rilasciate 0; domande di pagamento 3');
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Stati delle domande', 'Area programmazione', 'Sottofasi']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Stati delle domande', 'Area programmazione']);
     await trovaCard('Domande di sostegno per stato');
     expect(lette.ammesse).toEqual(['?intervento=SRD01']);
     expect(lette.sostegno).toEqual(['?intervento=SRD01']);
@@ -501,20 +473,16 @@ describe('DettaglioIntervento e SchedeIntervento (dettaglio procedurale dell int
     await waitFor(() => expect(dove(router)).toBe('/elenco-operativo/domande?statoSostegno=RILASCIATO&voceProgrammazione=AMMESSA&intervento=SRD01'));
   });
 
-  it('le schede Area e Sottofasi leggono quando si aprono (la scheda Unit Amount e del fisico dal 29/10/2026)', async () => {
+  it('la scheda Area legge quando si apre (Unit Amount al fisico dal 29/10/2026, niente Sottofasi dal 09/12/2026)', async () => {
     const lette = servi();
-    const { router } = apriDettaglio('/procedurale/interventi/SRD01?stato=SENZA_STATO');
+    const { router } = apriDettaglio('/procedurale/interventi/SRD01?stato=AMMESSA');
     await userEvent.click(await screen.findByRole('tab', { name: 'Area programmazione' }));
     const area = await trovaCard('Domande per stato area programmazione');
-    expect(lette.riepilogo).toEqual(['?intervento=SRD01&stato=SENZA_STATO']);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Sottofasi' }));
-    await trovaCard('Domande di pagamento per sottofase di ammissibilità');
-    expect(lette.sottofasiPagamento).toEqual(['?intervento=SRD01&stato=SENZA_STATO']);
+    expect(lette.riepilogo).toEqual(['?intervento=SRD01&stato=AMMESSA']);
     expect(screen.queryByRole('tab', { name: 'Unit Amount' })).toBeNull();
-    await userEvent.click(screen.getByRole('tab', { name: 'Area programmazione' }));
-    clicSulCodice(graficoDi(await trovaCard('Domande per stato area programmazione')), 'SENZA_STATO');
-    expect(area).toBeTruthy();
-    await waitFor(() => expect(dove(router)).toBe('/elenco-operativo/domande?voceProgrammazione=SENZA_STATO&intervento=SRD01'));
+    expect(screen.queryByRole('tab', { name: 'Sottofasi' })).toBeNull();
+    clicSulCodice(graficoDi(area), 'AMMESSA');
+    await waitFor(() => expect(dove(router)).toBe('/elenco-operativo/domande?voceProgrammazione=AMMESSA&intervento=SRD01'));
   });
 
   it('codice non valido nel percorso (anche con /): nessuna lettura, la pagina lo dice', async () => {

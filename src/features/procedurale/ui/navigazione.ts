@@ -35,7 +35,7 @@ export function useApriIntervento(stato?: readonly string[]) {
 }
 
 /**
- * Le letture di una pagina col grant del profilo (una forma sola per panoramica, sottofasi e dettaglio, review H10):
+ * Le letture di una pagina col grant del profilo (una forma sola per panoramica e dettaglio, review H10):
  * `puo` dice se una lettura parte, `conGrant` tiene il suo stato solo col grant (null senza: la sezione non c'e').
  */
 export function useLettureColGrant() {

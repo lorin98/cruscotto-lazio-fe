@@ -40,7 +40,9 @@ describe('RF028: stati della domanda di pagamento CSR-DP per intervento (TX-0028
     expect(lette.pagamento).toEqual(['?op=OP1']);
     expect(lette.sostegno).toEqual([]);
     expect(screen.getByText(/^Le domande SIGC \(ASR2-08, ASR2-20\) e le domande minime dei decreti non hanno questi stati/)).toBeTruthy();
-    expect(testo(within(t).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).textContent)).toContain('PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE 1');
+    // note del 09/12/2026 (P2): l'altro stato non e' una colonna, lo dice la riga sotto la tabella
+    expect(testo(within(t).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).textContent)).not.toContain('PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE');
+    expect(screen.getByText(/^1 domanda in stati SIAN fuori dal catalogo di SR-01 \(PROPOSTO AL PAGAMENTO-ESTRAZ\. CAMPIONE-DA ESEGUIRE 1\)/)).toBeTruthy();
     expect(testo(screen.getByRole('region', { name: 'Domande di pagamento' }).textContent)).toContain('CSR-DP: voci, altri stati e domande non rilasciate comprese');
     expect(document.activeElement).toBe(h1());
     expect(document.title).toBe('Stati delle domande di pagamento - Procedurale - Cruscotto CSR 2023-2027');

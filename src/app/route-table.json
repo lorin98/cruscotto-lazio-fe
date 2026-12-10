@@ -619,39 +619,6 @@
       ]
     },
     {
-      "path": "/procedurale/sottofasi",
-      "flow": "sottofasi",
-      "component": "src/pages/procedurale/sottofasi/page.tsx",
-      "visibility": [
-        "csr.tx-0024.read",
-        "csr.tx-0025.read",
-        "csr.tx-0031.read",
-        "csr.tx-0032.read"
-      ],
-      "actions": [
-        {
-          "operationId": "TX-0024",
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0024.read"
-        },
-        {
-          "operationId": "TX-0025",
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0025.read"
-        },
-        {
-          "operationId": "TX-0031",
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0031.read"
-        },
-        {
-          "operationId": "TX-0032",
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0032.read"
-        }
-      ]
-    },
-    {
       "path": "/procedurale/riepilogo",
       "flow": "riepilogo",
       "component": "src/pages/procedurale/riepilogo/page.tsx",

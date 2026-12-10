@@ -14,7 +14,7 @@ import { CardGrafico } from '../../../shared/ui';
 import type { ClicGrafico, Scaricamento } from '../../../shared/ui';
 import type { Distribuzione, TipoDomanda } from '../lib/dto';
 import { graficoArea, graficoStati } from '../lib/grafici';
-import { diTipo, vociDegliStati, vociDellArea } from '../lib/stati';
+import { diTipo, notaSenzaStato, vociDegliStati, vociDellArea } from '../lib/stati';
 import { TabellaVoci } from './comuni';
 import type { LinkDellaVoce } from './comuni';
 
@@ -74,5 +74,6 @@ export function CardArea({ d, link, onVoce, ...card }: PropsCardDistribuzione) {
   const dati = useMemo(() => graficoArea(voci, card.titolo, d?.totale), [voci, card.titolo, d]);
   const caption = `${card.titolo}: la voce è l'intestazione di riga; Apri nell'elenco apre le domande di quello stato`;
   const tabella = link ? <TabellaVoci caption={caption} intestazione="Stato area programmazione" voci={voci} conNonRilasciate={false} link={link} totale={d ? { domande: d.totale } : undefined} /> : undefined;
-  return <CardGrafico {...card} dati={dati} onClic={daClic(onVoce)} tabella={tabella} />;
+  // note del 09/12/2026 (P1): le domande senza stato non sono una barra; la card le dice sotto il grafico
+  return <CardGrafico {...card} dati={dati} onClic={daClic(onVoce)} tabella={tabella} nota={notaSenzaStato(voci)} />;
 }

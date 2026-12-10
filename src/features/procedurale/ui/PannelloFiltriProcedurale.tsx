@@ -20,7 +20,7 @@ import type { ValoriFiltri, ValoriStatiArea } from '../lib/dto';
 import type { FormaCriteri } from './useCriteriNellIndirizzo';
 
 const NOTA =
-  "I filtri restano nell'indirizzo della pagina e valgono per tutte le pagine dei report del procedurale, sottofasi comprese; le determine di una domanda si cercano per codice a barre, senza filtri. Voci da TX-0024 e TX-0025 (dati di programma, regionali).";
+  "I filtri restano nell'indirizzo della pagina e valgono per tutte le pagine dei report del procedurale; le determine di una domanda si cercano per codice a barre, senza filtri. Voci da TX-0024 e TX-0025 (dati di programma, regionali).";
 const TITOLO_STATO = 'Stato domanda area programmazione';
 
 interface PropsStato {

@@ -17,9 +17,6 @@ import type {
   RiepilogoProcedurale,
   RiepilogoProceduraleRiga,
   RiepilogoProceduraleTotale,
-  SottofaseCensita,
-  SottofaseVoce,
-  SottofasiAmmissibilita,
   StatiAreaProgrammazione,
   StatiDomande,
   StatiDomandeRiga,
@@ -44,9 +41,6 @@ export const CONTRATTO_AMMESSE: Uguali<keyof Dto.Ammesse, keyof DomandeAmmesse> 
 export const CONTRATTO_RIGA_RIEPILOGO: Uguali<keyof Dto.RigaRiepilogo, keyof RiepilogoProceduraleRiga> = true;
 export const CONTRATTO_TOTALE_RIEPILOGO: Uguali<keyof Dto.TotaleRiepilogo, keyof RiepilogoProceduraleTotale> = true;
 export const CONTRATTO_RIEPILOGO: Uguali<keyof Dto.Riepilogo, keyof RiepilogoProcedurale> = true;
-export const CONTRATTO_CENSITA: Uguali<keyof Dto.SottofaseCensita, keyof SottofaseCensita> = true;
-export const CONTRATTO_VOCE_SOTTOFASE: Uguali<keyof Dto.VoceSottofase, keyof SottofaseVoce> = true;
-export const CONTRATTO_SOTTOFASI: Uguali<keyof Dto.Sottofasi, keyof SottofasiAmmissibilita> = true;
 // TX-0020 (determine di una domanda, dal fisico): la determina e le determine della domanda, col perimetro della risposta
 // (badge della testata)
 export const CONTRATTO_DETERMINA: Uguali<keyof Dto.Determina, keyof DeterminaDellaDomanda> = true;
@@ -57,7 +51,6 @@ export const CONTRATTO_VALORI_FILTRI: Uguali<keyof Dto.ValoriFiltri, keyof Filtr
 export const ASSEGNABILE_STATI: Assegnabile<StatiDomande, Dto.Stati> = true;
 export const ASSEGNABILE_AMMESSE: Assegnabile<DomandeAmmesse, Dto.Ammesse> = true;
 export const ASSEGNABILE_RIEPILOGO: Assegnabile<RiepilogoProcedurale, Dto.Riepilogo> = true;
-export const ASSEGNABILE_SOTTOFASI: Assegnabile<SottofasiAmmissibilita, Dto.Sottofasi> = true;
 export const ASSEGNABILE_DETERMINE: Assegnabile<DetermineDomanda, Dto.Determine> = true;
 export const ASSEGNABILE_STATI_AREA: Assegnabile<StatiAreaProgrammazione, Dto.ValoriStatiArea> = true;
 export const ASSEGNABILE_VALORI_FILTRI: Assegnabile<FiltriProcedurali, Dto.ValoriFiltri> = true;

@@ -30,6 +30,8 @@ function colonne(criteri: CriteriProcedurali, link: LinkElenco, valori: ValoriFi
     { chiave: 'atto', titolo: 'Con atto di concessione', valore: (r) => r.conAttoConcessione.valore ?? null, resa: (r) => <CellaConAtto r={r} link={link} />, numerica: true },
     { chiave: 'richiesto', titolo: 'Importo richiesto', valore: (r) => r.importoRichiesto.valore ?? null, resa: (r) => <ValoreImporto importo={r.importoRichiesto} />, numerica: true },
     { chiave: 'contributo', titolo: 'Contributo ammesso', valore: (r) => r.contributoAmmesso.valore ?? null, resa: (r) => <ValoreImporto importo={r.contributoAmmesso} />, numerica: true },
+    // note del 09/12/2026 (P3): la differenza del backend (RF019), dopo il contributo ammesso
+    { chiave: 'delta', titolo: 'Differenza tra richiesto e ammesso', valore: (r) => r.deltaRichiestoAmmesso.valore ?? null, resa: (r) => <ValoreImporto importo={r.deltaRichiestoAmmesso} />, numerica: true },
   ];
 }
 
@@ -43,6 +45,7 @@ function piede(t: TotaleAmmesse | undefined): RigaPiede[] {
       atto: t.conAttoConcessione?.valore == null ? <AssenzaMotivata dato={t.conAttoConcessione} /> : <span className="font-monospace">{formatNumber(t.conAttoConcessione.valore)}</span>,
       richiesto: <ValoreImporto importo={t.importoRichiesto} />,
       contributo: <ValoreImporto importo={t.contributoAmmesso} />,
+      delta: <ValoreImporto importo={t.deltaRichiestoAmmesso} />,
     },
   ];
 }
@@ -91,6 +94,7 @@ export function AnteprimaAmmesse({ riga, criteri, onChiudi }: { riga: RigaAmmess
             <div><dt>Con atto di concessione</dt><dd><CellaConAtto r={riga} link={link} /></dd></div>
             <div><dt>Importo richiesto</dt><dd><ValoreImporto importo={riga.importoRichiesto} /></dd></div>
             <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={riga.contributoAmmesso} /></dd></div>
+            <div><dt>Differenza tra richiesto e ammesso</dt><dd><ValoreImporto importo={riga.deltaRichiestoAmmesso} /></dd></div>
           </dl>
           <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(riga.codiceIntervento, criteri.stato)}>
             {"Apri il dettaglio dell'intervento"}

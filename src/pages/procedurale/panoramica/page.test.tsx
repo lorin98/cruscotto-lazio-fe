@@ -206,7 +206,7 @@ describe('RF029: stato area programmazione dal riepilogo per intervento nella pa
     servi();
     apri(`${PERCORSO}?intervento=SRD01`);
     const t = await tabellaDi(await trovaCard('Domande per stato area programmazione'));
-    expect(within(t).getByRole('link', { name: "Apri nell'elenco operativo la domanda con stato area programmazione Revocata (stato osservato fuori catalogo)" }).getAttribute('href')).toBe(
+    expect(within(t).getByRole('link', { name: "Apri nell'elenco operativo la domanda con stato area programmazione Revocata (fuori catalogo)" }).getAttribute('href')).toBe(
       '/elenco-operativo/domande?voceProgrammazione=REVOCATA&intervento=SRD01',
     );
     expect(within(within(t).getByRole('row', { name: /^Presentata/ })).queryByRole('link')).toBeNull();
@@ -227,7 +227,7 @@ describe('RF029: stato area programmazione dal riepilogo per intervento nella pa
     await new Promise((r) => setTimeout(r, 50));
     expect(router.state.location.search).toBe('?intervento=SRD01');
     const t = await tabellaDi(card);
-    expect(testo(within(t).getByRole('row', { name: /^Revocatà/ }).textContent)).toBe("Revocatà (stato osservato fuori catalogo)1non apribile nell'elenco (codice di stato non esprimibile)");
+    expect(testo(within(t).getByRole('row', { name: /^Revocatà/ }).textContent)).toBe("Revocatà (fuori catalogo)1non apribile nell'elenco (codice di stato non esprimibile)");
   });
 });
 

@@ -24,10 +24,6 @@ export const GRANT = {
    * condiviso dell'indirizzo (entities/domanda), lo stesso del link dell'elenco operativo.
    */
   determine: GRANT_DETERMINE_DELLA_DOMANDA,
-  /** TX-0031 (RF031): sottofasi di ammissibilita' della domanda di sostegno. */
-  sottofasiSostegno: 'csr.tx-0031.read',
-  /** TX-0032 (RF032): sottofasi di ammissibilita' della domanda di pagamento. */
-  sottofasiPagamento: 'csr.tx-0032.read',
   /** TX-0056 dell'elenco operativo: destinazione dei link "Apri nell'elenco" (drill-down, OP-PR-08). */
   elencoDomande: GRANT_ELENCO.domande,
   /** TX-0058 dell'elenco operativo: la scheda della domanda, destinazione del link scheda-domanda delle determine. */

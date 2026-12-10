@@ -16,8 +16,6 @@ const TRANSAZIONE: Readonly<Record<ReportProcedurale, string>> = {
   statiSostegno: 'TX-0027',
   statiPagamento: 'TX-0028',
   riepilogo: 'TX-0029',
-  sottofasiSostegno: 'TX-0031',
-  sottofasiPagamento: 'TX-0032',
 };
 
 /** Cosa sono CSV e XLSX di una card nei nomi dei pulsanti (il PNG resta "il grafico <titolo>": oggettoDati del kit). */
@@ -26,8 +24,6 @@ export const OGGETTO_FILE: Readonly<Record<ReportProcedurale, string>> = {
   statiSostegno: 'i dati degli stati delle domande di sostegno',
   statiPagamento: 'i dati degli stati delle domande di pagamento',
   riepilogo: 'i dati del riepilogo per intervento',
-  sottofasiSostegno: 'i dati delle sottofasi delle domande di sostegno',
-  sottofasiPagamento: 'i dati delle sottofasi delle domande di pagamento',
 };
 
 /** CSV e XLSX di un report coi criteri della pagina, come "<titolo>-tx-00nn.csv". */

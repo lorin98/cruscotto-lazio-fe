@@ -1,8 +1,8 @@
 // api/index.ts — confine api/ della feature procedurale (green-fe step3): wrapper React Query sopra il client orval
 // sigillato della slice procedurale. Letture: TX-0024 (valori dei filtri e ultimo dato sincronizzato), TX-0025 (valori
 // del filtro sullo stato area programmazione), TX-0026 (domande ammesse), TX-0027 e TX-0028 (stati delle domande di
-// sostegno e di pagamento), TX-0029 (riepilogo), TX-0031 e TX-0032 (sottofasi di ammissibilita'), TX-0020 (determine di una
-// domanda, dal fisico col riallineamento degli ambiti del 29/10/2026; le Unit Amount, TX-0030, sono del fisico); gli hook
+// sostegno e di pagamento), TX-0029 (riepilogo), TX-0020 (determine di una domanda, dal fisico col riallineamento degli
+// ambiti del 29/10/2026; le Unit Amount, TX-0030, sono del fisico; le sottofasi di ammissibilita' (TX-0031, TX-0032) sono uscite con le note del 09/12/2026 (P6)); gli hook
 // generati portano l'operationId TX-00NN. I valori dei filtri vengono dalla slice stessa (TX-0024, TX-0025): la decisione
 // G2 (TX-0060 dell'elenco) non riguarda il procedurale. I componenti importano da qui, mai dal generato.
 // - Query-key: quelle delle factory generate (dentro gli hook orval). Nessuna mutation: i file CSV e XLSX dei report
@@ -22,8 +22,6 @@ import { eProblema } from '../../../shared/api/problem/e-problema';
 import {
   getApiProceduraleDomandeAmmesseFormato,
   getApiProceduraleRiepilogoFormato,
-  getApiProceduraleSottofasiPagamentoFormato,
-  getApiProceduraleSottofasiSostegnoFormato,
   getApiProceduraleStatiPagamentoFormato,
   getApiProceduraleStatiSostegnoFormato,
   useTx0020,
@@ -33,8 +31,6 @@ import {
   useTx0027,
   useTx0028,
   useTx0029,
-  useTx0031,
-  useTx0032,
 } from '../../../shared/api/generated/procedurale/procedurale/procedurale';
 import type { Tx0026Params } from '../../../shared/api/generated/procedurale/aRSCSRBootstrapPostgresAPI.schemas';
 
@@ -51,9 +47,6 @@ export type {
   RiepilogoProcedurale,
   RiepilogoProceduraleRiga,
   RiepilogoProceduraleTotale,
-  SottofaseCensita,
-  SottofaseVoce,
-  SottofasiAmmissibilita,
   StatiAreaProgrammazione,
   StatiDomande,
   StatiDomandeRiga,
@@ -100,10 +93,6 @@ export const useStatiPagamento = (criteri: CriteriReport, opzioni: Opzioni = {})
 // TX-0029 (RF029): il riepilogo per intervento di tutte le misure procedurali (ammesse, area programmazione, stati DS e DP).
 export const useRiepilogo = (criteri: CriteriReport, opzioni: Opzioni = {}) => useTx0029(criteri, lettura(opzioni));
 
-// TX-0031 e TX-0032 (RF031, RF032): le sottofasi di ammissibilita' di SR-01 con l'anagrafica e le domande per sottofase.
-export const useSottofasiSostegno = (criteri: CriteriReport, opzioni: Opzioni = {}) => useTx0031(criteri, lettura(opzioni));
-export const useSottofasiPagamento = (criteri: CriteriReport, opzioni: Opzioni = {}) => useTx0032(criteri, lettura(opzioni));
-
 // TX-0020 (RF020): codice e data delle determine da cui la domanda prende le informazioni. Il codice arriva dal percorso
 // della pagina gia' ridotto e convalidato da chi chiama (lib/determine); null = nessuna lettura (pagina senza codice o
 // codice non valido). Il segmento entra nell'URL codificato, come la scheda dell'elenco (review v1 A-01 del fisico): un
@@ -132,16 +121,14 @@ export function rispostaDatoNonValido(errore: unknown): boolean {
 export type FormatoEsportazione = 'csv' | 'xlsx';
 
 /** I report per domanda che hanno un export, con la transazione che lo scrive. */
-export type ReportProcedurale = 'domandeAmmesse' | 'statiSostegno' | 'statiPagamento' | 'riepilogo' | 'sottofasiSostegno' | 'sottofasiPagamento';
+export type ReportProcedurale = 'domandeAmmesse' | 'statiSostegno' | 'statiPagamento' | 'riepilogo';
 
 const ESPORTA: Readonly<Record<ReportProcedurale, (formato: FormatoEsportazione, criteri: CriteriReport) => Promise<Blob>>> = {
   domandeAmmesse: getApiProceduraleDomandeAmmesseFormato,
   statiSostegno: getApiProceduraleStatiSostegnoFormato,
   statiPagamento: getApiProceduraleStatiPagamentoFormato,
   riepilogo: getApiProceduraleRiepilogoFormato,
-  sottofasiSostegno: getApiProceduraleSottofasiSostegnoFormato,
-  sottofasiPagamento: getApiProceduraleSottofasiPagamentoFormato,
 };
 
-/** Il file del report coi criteri della lettura (TX-0026..TX-0029, TX-0031, TX-0032). */
+/** Il file del report coi criteri della lettura (TX-0026..TX-0029). */
 export const esportaReport = (report: ReportProcedurale, formato: FormatoEsportazione, criteri: CriteriReport): Promise<Blob> => ESPORTA[report](formato, criteri);

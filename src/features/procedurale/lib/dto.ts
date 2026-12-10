@@ -64,6 +64,8 @@ export interface RigaAmmesse {
   conAttoConcessione: Dato;
   importoRichiesto: Dato;
   contributoAmmesso: Dato;
+  /** Richiesto meno ammesso delle ammesse con i due importi, sommato dal backend (RF019, D-03 Rev. 5). */
+  deltaRichiestoAmmesso: Dato;
 }
 
 /** DomandeAmmesseTotale di TX-0026. */
@@ -72,6 +74,7 @@ export interface TotaleAmmesse {
   conAttoConcessione?: Dato;
   importoRichiesto?: Dato;
   contributoAmmesso?: Dato;
+  deltaRichiestoAmmesso?: Dato;
   interventiAttivati?: number;
   interventiPerimetroUfficiale?: number;
 }
@@ -104,30 +107,6 @@ export interface Riepilogo {
   perimetro?: Perimetro;
   righe?: RigaRiepilogo[];
   totale?: TotaleRiepilogo;
-}
-
-/** SottofaseCensita: una sottofase dell'anagrafica con le sue sole domande. */
-export interface SottofaseCensita {
-  codice: string;
-  descrizione: string;
-  esito?: string | null;
-  domande: Dato;
-}
-
-/** SottofaseVoce: una voce di SR-01, la sottofase censita che la abbina (null se non censita) e le domande della voce. */
-export interface VoceSottofase {
-  fase: string;
-  descrizione: string;
-  domande: Dato;
-  censita: SottofaseCensita | null;
-}
-
-/** SottofasiAmmissibilita di TX-0031 e TX-0032. */
-export interface Sottofasi {
-  perimetro?: Perimetro;
-  tipoDomanda?: TipoDomanda;
-  voci?: VoceSottofase[];
-  altre?: SottofaseCensita[];
 }
 
 /** StatoAreaProgrammazione di TX-0025: chiave da rimandare in ?stato=, descrizione, origine. */

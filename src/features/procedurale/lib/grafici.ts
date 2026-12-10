@@ -1,6 +1,6 @@
 // grafici.ts — builder PURI dei grafici del procedurale, dal catalogo dei tipi del kit (ADR 0027): barre orizzontali
 // impilate degli stati delle domande (rilasciate e non ancora rilasciate: il segmento delle non rilasciate ha anche un
-// motivo a tratteggio, non solo il colore), barre orizzontali dello stato area programmazione e delle sottofasi, barre
+// motivo a tratteggio, non solo il colore), barre orizzontali dello stato area programmazione, barre
 // raggruppate per intervento (importi, ammesse e con atto, domande del riepilogo; zoom oltre 12); le barre delle Unit Amount
 // sono del fisico dal 29/10/2026. Ogni grafico ha la tabella equivalente; i valori senza fonte o non valorizzati sono
 // omessi e dichiarati col motivo, mai a zero; una fonte non attiva per tutto il grafico lo rende non disponibile, detto
@@ -9,9 +9,8 @@ import type { BarSeriesOption, EChartsOption } from 'echarts';
 import { NON_DISPONIBILE_BREVE, descriviAssenza, testoConNota, testoMotivato } from '../../../entities/importo';
 import { COLORI, GRIGLIA_CON_ETICHETTE, MISURA_EURO, MISURA_NUMERI, aria, asseCategorieOrizzontale, barreRaggruppate, formatEuro, formatNumber, nonDisegnabile, notaOmessi, plurale, tooltipDettaglio, valoreInNumero } from '../../../shared/lib';
 import type { DatiGrafico, DatoSerie, MisuraBarre, TabellaEquivalente, VoceRaggruppata } from '../../../shared/lib';
-import type { RigaAmmesse, RigaRiepilogo, Sottofasi, TipoDomanda } from './dto';
-import { etichettaVoce } from './sottofasi';
-import { diTipo, rilasciate } from './stati';
+import type { RigaAmmesse, RigaRiepilogo } from './dto';
+import { SENZA_STATO, rilasciate } from './stati';
 import type { VoceDistribuzione } from './stati';
 
 /** Conteggi di domande: i numeri del kit, con la descrizione accessibile che dice cosa contano. */
@@ -89,24 +88,59 @@ export function graficoStati(voci: readonly VoceDistribuzione[], testi: TestiSta
   return { opzioni, tabella, omessi };
 }
 
-/** Barre orizzontali di una sola serie (stato area programmazione, sottofasi): le voci coi numeri, nell'ordine dato. */
+/** Caratteri di una riga dell'etichetta di una barra dello stato area programmazione (note del 09/12/2026, P1). */
+const CARATTERI_RIGA_AREA = 32;
+
+/**
+ * L'etichetta su al piu' due righe di CARATTERI_RIGA_AREA, a capo fra le parole; il resto troncato con i puntini (intera nel
+ * tooltip, nel nome accessibile e nella vista Tabella).
+ */
+export function aDueRighe(testo: string): string {
+  const righe: string[] = [];
+  for (const parola of testo.split(' ')) {
+    const ultima = righe.at(-1);
+    if (ultima !== undefined && ultima.length + 1 + parola.length <= CARATTERI_RIGA_AREA) righe[righe.length - 1] = `${ultima} ${parola}`;
+    else righe.push(parola);
+  }
+  if (righe.length <= 2) return righe.join('\n');
+  const seconda = righe.slice(1).join(' ');
+  return `${righe[0]}\n${seconda.slice(0, CARATTERI_RIGA_AREA - 1).trimEnd()}…`;
+}
+
+/**
+ * Barre orizzontali di una sola serie (stato area programmazione): le voci coi numeri, nell'ordine dato. Note del 09/12/2026
+ * (P1): l'etichetta sta su al piu' due righe (aDueRighe) e non si sovrappone alle altre; il numero e' a fine barra, l'asse
+ * ha poche tacche.
+ */
 function barreOrizzontali(voci: readonly { etichetta: string; chiave: string; valore: number }[], nome: string, descrizione: string): EChartsOption {
   return {
     aria: aria(descrizione),
     tooltip: { trigger: 'item', formatter: tooltipDettaglio },
     grid: GRIGLIA_CON_ETICHETTE,
-    xAxis: { type: 'value', min: 0 },
-    yAxis: asseCategorieOrizzontale(voci.map((v) => v.etichetta)),
-    series: [{ type: 'bar', name: nome, data: voci.map((v): DatoSerie => ({ value: v.valore, name: v.etichetta, codice: v.chiave, dettaglio: `${v.etichetta}: ${formatNumber(v.valore)}` })) }],
+    xAxis: { type: 'value', min: 0, splitNumber: 3, axisLabel: { hideOverlap: true, formatter: (v: number) => formatNumber(v) } },
+    // l'asse delle categorie di asseCategorieOrizzontale (dall'alto in basso, tutte le etichette), a capo con aDueRighe
+    yAxis: { type: 'category', inverse: true, data: voci.map((v) => v.etichetta), axisLabel: { interval: 0, hideOverlap: false, lineHeight: 14, formatter: (testo: string) => aDueRighe(testo) } },
+    series: [
+      {
+        type: 'bar',
+        name: nome,
+        label: { show: true, position: 'right', formatter: (p: { value?: unknown }) => formatNumber(Number(p.value ?? 0)) },
+        data: voci.map((v): DatoSerie => ({ value: v.valore, name: v.etichetta, codice: v.chiave, dettaglio: `${v.etichetta}: ${formatNumber(v.valore)}` })),
+      },
+    ],
   };
 }
 
-/** Barre dello stato area programmazione: le voci di RF025, gli stati osservati, le domande senza stato; il totale in fondo. */
+/**
+ * Barre dello stato area programmazione: le voci di RF025 e gli stati osservati; il totale in fondo alla tabella. Le domande
+ * senza stato (nessuna determina aperta) stanno nella tabella ma non sono una barra: sono quasi tutte le domande e
+ * schiacciavano la scala delle altre (note del 09/12/2026, P1); la card le dice in una riga sotto il grafico (CardArea).
+ */
 export function graficoArea(voci: readonly VoceDistribuzione[], titolo: string, totale?: number): DatiGrafico {
   const righe = voci.map((v) => [v.etichetta, testoDomande(v)]);
   if (totale !== undefined) righe.push(['Totale', formatNumber(totale)]);
   const tabella: TabellaEquivalente = { caption: titolo, colonne: ['Stato area programmazione', 'Domande'], righe };
-  const disegnate = voci.flatMap((v) => (v.domande === null ? [] : [{ etichetta: v.etichetta, chiave: v.chiave, valore: v.domande }]));
+  const disegnate = voci.flatMap((v) => (v.domande === null || v.chiave === SENZA_STATO ? [] : [{ etichetta: v.etichetta, chiave: v.chiave, valore: v.domande }]));
   if (disegnate.length === 0) return nonDisegnabile('nessuna domanda per stato area programmazione', tabella, []);
   const descrizione = `${titolo}: barre orizzontali per ${plurale(disegnate.length, 'stato', 'stati')}: ${disegnate.map((v) => `${v.etichetta} ${formatNumber(v.valore)}`).join(', ')}.`;
   return { opzioni: barreOrizzontali(disegnate, 'Domande', descrizione), tabella, omessi: [] };
@@ -122,14 +156,17 @@ export function graficoImporti(righe: readonly RigaAmmesse[], titolo: string): D
   const voci: VoceRaggruppata[] = righe.map((r) => ({
     categoria: r.codiceIntervento,
     codice: r.codiceIntervento,
-    valori: [r.importoRichiesto.valore ?? null, r.contributoAmmesso.valore ?? null],
-    celle: [testoImporto(r.importoRichiesto), testoImporto(r.contributoAmmesso)],
+    // note del 09/12/2026 (P3): la terza serie e' la differenza tra richiesto e ammesso del backend (RF019)
+    valori: [r.importoRichiesto.valore ?? null, r.contributoAmmesso.valore ?? null, r.deltaRichiestoAmmesso.valore ?? null],
+    celle: [testoImporto(r.importoRichiesto), testoImporto(r.contributoAmmesso), testoImporto(r.deltaRichiestoAmmesso)],
   }));
   const definizioni = [
     { nome: 'Importo richiesto', soggetto: 'importo richiesto' },
     { nome: 'Contributo ammesso', soggetto: 'contributo ammesso' },
+    { nome: 'Differenza tra richiesto e ammesso', soggetto: 'differenza tra richiesto e ammesso' },
   ];
-  return barreRaggruppate(voci, definizioni, { caption: titolo, colonne: ['Intervento', 'Importo richiesto', 'Contributo ammesso'], titolo, vuoto: 'nessun importo valorizzato', unita: INTERVENTI }, { misura: MISURA_EURO });
+  const colonne = ['Intervento', 'Importo richiesto', 'Contributo ammesso', 'Differenza tra richiesto e ammesso'];
+  return barreRaggruppate(voci, definizioni, { caption: titolo, colonne, titolo, vuoto: 'nessun importo valorizzato', unita: INTERVENTI }, { misura: MISURA_EURO });
 }
 
 /** La fonte dell'atto di concessione non e' attiva per nessun intervento (nessun atto nel database: D-03 Rev. 4). */
@@ -169,25 +206,4 @@ export function graficoRiepilogo(righe: readonly RigaRiepilogo[], titolo: string
     { nome: 'Domande ammesse', soggetto: 'domande ammesse' },
   ];
   return barreRaggruppate(voci, definizioni, { caption: titolo, colonne: ['Intervento', 'Domande di sostegno', 'Domande di pagamento', 'Domande ammesse'], titolo, vuoto: 'nessun intervento', unita: INTERVENTI }, { misura: MISURA_DOMANDE });
-}
-
-/** La fonte delle sottofasi della domanda non e' attiva per il tipo (nessuna domanda legata a una sottofase: D-06 Rev. 2). */
-export function sottofasiSenzaFonte(s: Sottofasi): boolean {
-  return (s.voci ?? []).some((v) => v.domande.motivo === 'FONTE_NON_ATTIVA');
-}
-
-/**
- * Barre orizzontali delle voci di SR-01 della domanda di sostegno o di pagamento con le domande della voce (TX-0031,
- * TX-0032); senza la fonte il grafico non e' disponibile e lo dice; una voce non censita e' omessa e dichiarata. Nessun
- * clic: l'elenco operativo non ha un filtro per sottofase (OP-PR-08).
- */
-export function graficoSottofasi(s: Sottofasi, tipo: TipoDomanda, titolo: string): DatiGrafico {
-  const voci = s.voci ?? [];
-  const tabella: TabellaEquivalente = { caption: titolo, colonne: ['Sottofase (SR-01)', 'Domande della voce'], righe: voci.map((v) => [etichettaVoce(v), testoMotivato(v.domande, formatNumber)]) };
-  if (sottofasiSenzaFonte(s)) return nonDisegnabile(`nessuna domanda ${diTipo(tipo)} è legata a una sottofase (${descriviAssenza(voci[0]?.domande).nota ?? 'fonte non attiva'})`, tabella, []);
-  const omessi = voci.filter((v) => v.domande.valore == null).map((v) => `${etichettaVoce(v)}: ${testoMotivato(v.domande, formatNumber)}`);
-  const disegnate = voci.flatMap((v) => (v.domande.valore == null ? [] : [{ etichetta: etichettaVoce(v), chiave: v.fase, valore: v.domande.valore }]));
-  if (disegnate.length === 0) return nonDisegnabile('nessuna voce censita', tabella, omessi);
-  const descrizione = `${titolo}: barre orizzontali per ${plurale(disegnate.length, 'voce', 'voci')}: ${disegnate.map((v) => `${v.etichetta} ${formatNumber(v.valore)}`).join(', ')}.${notaOmessi(omessi)}`;
-  return { opzioni: barreOrizzontali(disegnate, 'Domande della voce', descrizione), tabella, omessi };
 }

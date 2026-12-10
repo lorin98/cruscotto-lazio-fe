@@ -182,32 +182,6 @@ describe('RF029: scheda Area programmazione dell intervento (TX-0029)', () => {
   });
 });
 
-describe('RF031 e RF032: scheda Sottofasi dell intervento (TX-0031, TX-0032)', () => {
-  it('legge le due sottofasi con l intervento e lo stato quando si apre; le card senza clic', async () => {
-    const lette = servi();
-    apri(`${SRD01}?stato=SENZA_STATO`);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Sottofasi' }));
-    const sostegno = await trovaCard('Domande di sostegno per sottofase di ammissibilità');
-    const pagamento = await trovaCard('Domande di pagamento per sottofase di ammissibilità');
-    expect(within(pagamento).getByRole('button', { name: 'Scarica il grafico Domande di pagamento per sottofase di ammissibilità di SRD01 in PNG' })).toBeTruthy();
-    expect(lette.sottofasiSostegno).toEqual(['?intervento=SRD01&stato=SENZA_STATO']);
-    expect(lette.sottofasiPagamento).toEqual(['?intervento=SRD01&stato=SENZA_STATO']);
-    expect(within(sostegno).getByRole('button', { name: 'Scarica i dati delle sottofasi delle domande di sostegno di SRD01 in CSV' })).toBeTruthy();
-  });
-
-  it('col solo grant di TX-0031 la sola scheda Sottofasi: nessuna lettura della pagina, nessuno scheletro che resta', async () => {
-    profilo(['csr.tx-0024.read', 'csr.tx-0031.read']);
-    const lette = servi();
-    apri();
-    expect(await screen.findByRole('tab', { name: 'Sottofasi' })).toBeTruthy();
-    expect(screen.getAllByRole('tab')).toHaveLength(1);
-    await trovaCard('Domande di sostegno per sottofase di ammissibilità');
-    expect(screen.queryByRole('region', { name: 'Domande di pagamento per sottofase di ammissibilità' })).toBeNull();
-    expect([lette.ammesse, lette.sostegno, lette.pagamento, lette.sottofasiPagamento]).toEqual([[], [], [], []]);
-    expect(document.querySelector('.ui-skeleton--alto')).toBeNull();
-  });
-});
-
 describe('RF024: stati del dettaglio (caricamento, errore, senza dati, nessuna domanda per lo stato)', () => {
   it('caricamento: lo scheletro della pagina con aria-live alla prima apertura, poi i dati', async () => {
     const t = trattenuta();
@@ -370,7 +344,8 @@ describe('RF024: stati del dettaglio (caricamento, errore, senza dati, nessuna d
     servi();
     apri(`${SRD01}?stato=DECADENZA_TOTALE`);
     const vuoto = (await screen.findByText('Nessuna domanda di SRD01 per lo stato area programmazione scelto.')).closest('[role="status"]') as HTMLElement;
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    // le due schede (la scheda Sottofasi e' uscita con le note del 09/12/2026, P6)
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
     await userEvent.click(within(vuoto).getByRole('button', { name: 'Modifica i filtri' }));
     expect(await screen.findByRole('dialog', { name: "Filtri del dettaglio dell'intervento" })).toBeTruthy();
   });

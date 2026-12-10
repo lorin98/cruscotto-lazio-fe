@@ -102,18 +102,18 @@ export const AREE: readonly DiAmbito<Area>[] = [
   },
   {
     // G1: stati delle domande di sostegno e di pagamento (TX-0027, TX-0028), domande ammesse con atto e contributo
-    // (TX-0026), sottofasi (TX-0031, TX-0032), riepilogo (TX-0029) e determine di una domanda (TX-0020, dal fisico col
+    // (TX-0026), riepilogo (TX-0029) e determine di una domanda (TX-0020, dal fisico col
     // riallineamento degli ambiti del 29/10/2026; le Unit Amount, TX-0030, sono del fisico), coi valori dei filtri della
     // slice (TX-0024, TX-0025); i criteri dei report restano passando da una pagina all'altra, non vanno alle determine
     // (senza filtri). Il dettaglio dell'intervento non e' una voce di menu: ci si arriva dai report. Testo della card dal
     // dossier dei wireframe (home.html del flusso panoramica approvata il 30/10/2026, OP-PR-10, OP-PR-13).
     chiave: 'procedurale',
     titolo: 'Procedurale',
-    // R20 (revisioni del 31/10/2026): testo sotto ~90 caratteri approvato dall'utente il 01/11/2026
-    descrizione: 'Stati, sottofasi e domande ammesse, con riepilogo per intervento e determine.',
+    // R20 (revisioni del 31/10/2026), senza le sottofasi dalle note del 09/12/2026 (P6, home.html approvata il 10/12/2026)
+    descrizione: 'Stati delle domande e domande ammesse, con riepilogo per intervento e determine.',
     icona: 'it-file-signed',
     tono: 'arancio',
-    contenuti: ['Stati e sottofasi delle domande', 'Domande ammesse con atto di concessione e contributo', 'Riepilogo per intervento', 'Determine di una domanda'],
+    contenuti: ['Stati delle domande', 'Domande ammesse con atto di concessione e contributo', 'Riepilogo per intervento', 'Determine di una domanda'],
     pagineVisibili: pagineProcedurale,
     ricercaConservata: ricercaProcedurale,
     Anteprima: AnteprimaProcedurale,

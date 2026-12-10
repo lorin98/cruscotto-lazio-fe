@@ -248,6 +248,11 @@
             "description": "Contributo ammesso delle ammesse: della determina corrente, altrimenti l'importo ammesso della domanda negli scarichi SIAN (D-03 Rev. 3)",
             "type": "object"
           },
+          "deltaRichiestoAmmesso": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Differenza tra importo richiesto e contributo ammesso (RF019, D-03 Rev. 5): somma di richiesto meno ammesso sulle domande ammesse che hanno i due importi; NON_VALORIZZATO se nessuna li ha entrambi, 0 senza domande ammesse",
+            "type": "object"
+          },
           "domandeAmmesse": {
             "description": "Domande con stato area programmazione AMMESSA",
             "format": "int64",
@@ -273,7 +278,8 @@
           "domandeAmmesse",
           "conAttoConcessione",
           "importoRichiesto",
-          "contributoAmmesso"
+          "contributoAmmesso",
+          "deltaRichiestoAmmesso"
         ],
         "type": "object"
       },
@@ -286,6 +292,11 @@
           },
           "contributoAmmesso": {
             "$ref": "#/components/schemas/Importo"
+          },
+          "deltaRichiestoAmmesso": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Differenza tra importo richiesto e contributo ammesso (RF019, D-03 Rev. 5): somma di richiesto meno ammesso sulle domande ammesse che hanno i due importi; NON_VALORIZZATO se nessuna li ha entrambi, 0 senza domande ammesse",
+            "type": "object"
           },
           "domandeAmmesse": {
             "format": "int64",

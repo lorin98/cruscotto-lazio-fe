@@ -130,8 +130,8 @@ describe('catalogo delle aree', () => {
     // G1 e dossier dei wireframe (home.html approvata il 30/10/2026): stati e sottofasi, ammesse con atto e contributo,
     // riepilogo, determine di una domanda (TX-0020; le Unit Amount sono del fisico)
     const procedurale = AREE.find((a) => a.chiave === 'procedurale');
-    expect(procedurale?.contenuti).toEqual(['Stati e sottofasi delle domande', 'Domande ammesse con atto di concessione e contributo', 'Riepilogo per intervento', 'Determine di una domanda']);
-    expect(procedurale?.descrizione).toBe('Stati, sottofasi e domande ammesse, con riepilogo per intervento e determine.');
+    expect(procedurale?.contenuti).toEqual(['Stati delle domande', 'Domande ammesse con atto di concessione e contributo', 'Riepilogo per intervento', 'Determine di una domanda']);
+    expect(procedurale?.descrizione).toBe('Stati delle domande e domande ammesse, con riepilogo per intervento e determine.');
     expect(procedurale?.contenuti.join(' ')).not.toMatch(/Determine, responsabili/);
     // G1 e riallineamento del 29/10/2026: istituzionale = le due verifiche SMP (TX-0016, TX-0015), testi del dossier dei wireframe
     const istituzionale = AREE.find((a) => a.chiave === 'istituzionale');
@@ -254,7 +254,7 @@ describe('Home e menu dallo stesso catalogo', () => {
     expect(menu.textContent).not.toContain('presto');
   });
 
-  it('profilo del procedurale: la card porta alla panoramica e il menu ha le sette pagine, le determine per ultime', async () => {
+  it('profilo del procedurale: la card porta alla panoramica e il menu ha le sei pagine (senza le sottofasi dal 09/12/2026), le determine per ultime', async () => {
     const { handlers } = lettureProcedurale();
     server.use(...handlers);
     apriHomeCon(['csr.tx-0020.read', 'csr.tx-0024.read', 'csr.tx-0025.read', 'csr.tx-0026.read', 'csr.tx-0027.read', 'csr.tx-0028.read', 'csr.tx-0029.read', 'csr.tx-0031.read', 'csr.tx-0032.read'], '/');
@@ -272,7 +272,6 @@ describe('Home e menu dallo stesso catalogo', () => {
       ['Stati delle domande di sostegno', '/procedurale/stati-sostegno'],
       ['Stati delle domande di pagamento', '/procedurale/stati-pagamento'],
       ['Domande ammesse', '/procedurale/ammesse'],
-      ['Sottofasi di ammissibilità', '/procedurale/sottofasi'],
       ['Riepilogo per intervento', '/procedurale/riepilogo'],
       ['Determine di una domanda', '/procedurale/determine'],
     ]);
@@ -409,8 +408,8 @@ describe('Home e menu dallo stesso catalogo', () => {
     const letture = registra(['/api/procedurale/domande-ammesse', '/api/procedurale/stati-sostegno']);
     apriHomeCon(['csr.tx-0020.read']);
     const card = await screen.findByRole('region', { name: 'Procedurale' });
-    expect(within(card).getByText('Stati, sottofasi e domande ammesse, con riepilogo per intervento e determine.')).toBeTruthy();
-    expect(within(card).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['Stati e sottofasi delle domande', 'Domande ammesse con atto di concessione e contributo', 'Riepilogo per intervento', 'Determine di una domanda']);
+    expect(within(card).getByText('Stati delle domande e domande ammesse, con riepilogo per intervento e determine.')).toBeTruthy();
+    expect(within(card).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['Stati delle domande', 'Domande ammesse con atto di concessione e contributo', 'Riepilogo per intervento', 'Determine di una domanda']);
     expect(within(card).queryByText(/Unit Amount/)).toBeNull();
     expect(within(card).queryByRole('group')).toBeNull();
     expect(within(card).getByRole('link', { name: 'Entra in Procedurale' }).getAttribute('href')).toBe('/procedurale/determine');

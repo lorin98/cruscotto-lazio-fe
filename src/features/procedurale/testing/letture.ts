@@ -8,7 +8,7 @@ import { http, HttpResponse } from 'msw';
 import type { RequestHandler } from 'msw';
 import { PROBLEM_TYPES } from '../../../shared/api/problem/problem-types';
 import type { FiltriProcedurali, StatiAreaProgrammazione } from '../api';
-import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, STATI_AREA, VALORI, ammessePer, riepilogoPer, sottofasiPagamentoPer, sottofasiSostegnoPer, statiPer } from './fixture';
+import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, STATI_AREA, VALORI, ammessePer, riepilogoPer, statiPer } from './fixture';
 import type { Varianti } from './fixture';
 
 export interface Lette {
@@ -18,8 +18,6 @@ export interface Lette {
   sostegno: string[];
   pagamento: string[];
   riepilogo: string[];
-  sottofasiSostegno: string[];
-  sottofasiPagamento: string[];
   /** I codici delle determine chieste (TX-0020). */
   determine: string[];
   file: string[];
@@ -37,7 +35,7 @@ export interface Basi {
 /** 503 CAPACITA_ESAURITA, il corpo del backend. */
 export const indisponibile = () => HttpResponse.json({ type: 'urn:cruscottocsr:problem:capacita-esaurita', title: 'Errore', status: 503, errorCode: 'CAPACITA_ESAURITA' }, { status: 503 });
 
-const ESPORTAZIONI = ['domande-ammesse', 'stati-sostegno', 'stati-pagamento', 'riepilogo', 'sottofasi-sostegno', 'sottofasi-pagamento'];
+const ESPORTAZIONI = ['domande-ammesse', 'stati-sostegno', 'stati-pagamento', 'riepilogo'];
 
 /** Le determine degli scenari per codice a barre (SC-PC_DETERMINA, SC-PC_DETERMINA_NESSUNA). */
 const DETERMINE_PER_CODICE: Record<string, object> = Object.fromEntries([DETERMINE, DETERMINE_NESSUNA, DETERMINE_CHIUSA].map((d) => [d.codiceABarre, d]));
@@ -45,7 +43,7 @@ const problemaDi = (status: number, type: string, errorCode: string) => HttpResp
 
 /** Gli handler delle letture e dei file del procedurale, con le basi date (di norma quelle della fixture). */
 export function lettureProcedurale({ valori = VALORI, statiArea = STATI_AREA, varianti = {} }: Basi = {}): { handlers: RequestHandler[]; lette: Lette } {
-  const lette: Lette = { filtri: 0, statiArea: 0, ammesse: [], sostegno: [], pagamento: [], riepilogo: [], sottofasiSostegno: [], sottofasiPagamento: [], determine: [], file: [] };
+  const lette: Lette = { filtri: 0, statiArea: 0, ammesse: [], sostegno: [], pagamento: [], riepilogo: [], determine: [], file: [] };
   const file = ({ request }: { request: Request }) => {
     const u = new URL(request.url);
     lette.file.push(`${u.pathname}${u.search} ${request.headers.get('X-Requested-With') ?? ''}`);
@@ -71,8 +69,6 @@ export function lettureProcedurale({ valori = VALORI, statiArea = STATI_AREA, va
     report('stati-sostegno', lette.sostegno, (p) => statiPer('SOSTEGNO', p, varianti)),
     report('stati-pagamento', lette.pagamento, (p) => statiPer('PAGAMENTO', p, varianti)),
     report('riepilogo', lette.riepilogo, (p) => riepilogoPer(p, varianti)),
-    report('sottofasi-sostegno', lette.sottofasiSostegno, () => sottofasiSostegnoPer()),
-    report('sottofasi-pagamento', lette.sottofasiPagamento, (p) => sottofasiPagamentoPer(p)),
     http.get('*/api/procedurale/domande/:codice/determina', ({ params }) => {
       const codice = String(params.codice);
       lette.determine.push(codice);

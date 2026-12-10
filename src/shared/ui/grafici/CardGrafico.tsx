@@ -154,6 +154,11 @@ interface PropsCardGrafico {
   oggettoPng?: string;
   /** Nessun PNG: la card e' un'anteprima senza scaricamento (es. il mini grafico di un drawer). */
   senzaPng?: boolean;
+  /**
+   * Una riga di testo sotto il grafico, sempre visibile in tutte e due le viste (es. le domande senza stato area programmazione
+   * che non sono una barra: note del 09/12/2026, P1).
+   */
+  nota?: string;
 }
 
 /** La vista della card: quella da cui ripartire (o il grafico), poi la scelta dell'utente, notificata a chi la vuole. */
@@ -193,10 +198,15 @@ function CardNormale(props: PropsCardGrafico) {
     <section className="ui-card ui-dissolvenza" aria-labelledby={id} data-card-grafico={disegnabile ? 'grafico' : 'assente'}>
       <TestaCard id={id} titolo={titolo} sottotitolo={sottotitolo} livello={livello} strumenti={strumentiCard} />
       <CorpoCard dati={dati} vista={vista} altezza={altezza} onClic={onClic} onIstanza={onIstanza} tabella={tabella} />
+      <NotaDelGrafico testo={props.nota} />
       <VociOmesse omessi={dati.omessi} />
       <Fonte testo={fonte} />
     </section>
   );
+}
+
+function NotaDelGrafico({ testo }: { testo: string | undefined }) {
+  return testo ? <p className="small mt-2 mb-0">{testo}</p> : null;
 }
 
 function Fonte({ testo }: { testo: string }) {
@@ -215,7 +225,7 @@ const nessunaIstanza = () => undefined;
  * La card col filtro SIGC opposto: motivo, grafico in grigio e non attivabile, voci omesse, e la tabella dei dati per gli
  * strumenti assistivi (nascosta alla vista, fuori dalla tabulazione: dentro il corpo non pertinente, review J-02).
  */
-function CardNonPertinente({ titolo, sottotitolo, dati, fonte, altezza = 'normale', livello = 2 }: PropsCardGrafico) {
+function CardNonPertinente({ titolo, sottotitolo, dati, fonte, altezza = 'normale', livello = 2, nota }: PropsCardGrafico) {
   const id = useId();
   return (
     <section className="ui-card ui-dissolvenza" aria-labelledby={id} data-card-grafico="non-pertinente">
@@ -231,6 +241,7 @@ function CardNonPertinente({ titolo, sottotitolo, dati, fonte, altezza = 'normal
           <TabellaDati tabella={dati.tabella} />
         </div>
       </CorpoNonPertinente>
+      <NotaDelGrafico testo={nota} />
       {/* le voci omesse fuori dal corpo: si aprono come nelle card normali, sono lettura del dato (review X-04) */}
       <VociOmesse omessi={dati.omessi} />
       <Fonte testo={fonte} />

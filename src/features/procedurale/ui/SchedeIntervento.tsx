@@ -1,10 +1,10 @@
 // SchedeIntervento — le schede del dettaglio procedurale dell'intervento (flusso panoramica approvato, wireframe
 // intervento): "Stati delle domande" (le card degli stati di sostegno e di pagamento della riga dell'intervento: clic su
 // una barra, o "Apri nell'elenco" nella tabella equivalente, la parte rilasciata della voce nell'elenco), "Area
-// programmazione" (TX-0029 dell'intervento: clic o tabella, le domande di quello stato nell'elenco), "Sottofasi" (TX-0031 e
-// TX-0032 dell'intervento, scelta 6 approvata, senza link); la scheda "Unit Amount" e' uscita col riallineamento degli
-// ambiti del 29/10/2026 (TX-0030 al fisico). Ogni scheda c'e' solo col grant di una delle sue letture; le schede Area e
-// Sottofasi leggono solo quando si aprono (react-aria monta il solo pannello scelto). La scheda attiva e' stato della pagina (in DettaglioIntervento).
+// programmazione" (TX-0029 dell'intervento: clic o tabella, le domande di quello stato nell'elenco); la scheda "Unit
+// Amount" e' uscita col riallineamento degli ambiti del 29/10/2026 (TX-0030 al fisico), la scheda "Sottofasi" con le note
+// del 09/12/2026 (P6). Ogni scheda c'e' solo col grant di una delle sue letture; la scheda Area legge solo quando si apre
+// (react-aria monta il solo pannello scelto). La scheda attiva e' stato della pagina (in DettaglioIntervento).
 // L'errore delle letture della pagina (TX-0026..TX-0028) lo dice l'avviso della pagina: qui il testo statico; quello delle
 // letture delle schede lo registra la scheda. Tabs di react-aria-components; dentro, classi bootstrap-italia e del kit.
 import { useNavigate } from 'react-router';
@@ -13,7 +13,7 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { rigaDellIntervento } from '../../../entities/filtri';
 import { ErroreNellaPagina, Griglia, VistaQuery, Vuoto } from '../../../shared/ui';
 import type { StatoQuery } from '../../../shared/ui';
-import { useRiepilogo, useSottofasiPagamento, useSottofasiSostegno } from '../api';
+import { useRiepilogo } from '../api';
 import { LINK_STATO, apreLaVoce, apreLaVoceDellArea, puntoDelloStato, testiLinkArea, testiLinkStato } from '../lib/collegamenti';
 import type { IdLinkElenco, PuntoElenco, TestiLink } from '../lib/collegamenti';
 import type { CriteriProcedurali } from '../lib/criteri';
@@ -24,7 +24,6 @@ import { codiceDellaRiga } from '../lib/riepilogo';
 import { diTipo, vociDegliStati, vociDellArea } from '../lib/stati';
 import type { VoceDistribuzione } from '../lib/stati';
 import { CardArea, CardStati } from './CardDistribuzioni';
-import { CardSottofasi } from './CardSottofasi';
 import { OGGETTO_FILE, fileReport } from './esportazioni';
 import { useLettureColGrant, useLinkElenco, usePuoAprireElenco } from './navigazione';
 
@@ -90,20 +89,6 @@ function AreaDellIntervento({ codice, criteri }: PropsScheda) {
   );
 }
 
-/** Le sottofasi delle domande dell'intervento: legge TX-0031 e TX-0032 (col loro grant) quando la scheda si apre. */
-function SottofasiDellIntervento({ codice, criteri, onModifica }: PropsScheda) {
-  const { puo, conGrant } = useLettureColGrant();
-  const sostegno = conGrant('sottofasiSostegno', useSottofasiSostegno(criteri, { abilitato: puo('sottofasiSostegno') }));
-  const pagamento = conGrant('sottofasiPagamento', useSottofasiPagamento(criteri, { abilitato: puo('sottofasiPagamento') }));
-  const conStato = (criteri.stato ?? []).length > 0;
-  return (
-    <Griglia>
-      {sostegno && <VistaQuery stato={sostegno}>{(s) => <CardSottofasi tipo="SOSTEGNO" s={s} criteri={criteri} codice={codice} onModifica={onModifica} conFiltri={conStato} />}</VistaQuery>}
-      {pagamento && <VistaQuery stato={pagamento}>{(s) => <CardSottofasi tipo="PAGAMENTO" s={s} criteri={criteri} codice={codice} onModifica={onModifica} conFiltri={conStato} />}</VistaQuery>}
-    </Griglia>
-  );
-}
-
 export interface PropsSchede extends PropsScheda {
   sostegno: StatoQuery<Stati> | null;
   pagamento: StatoQuery<Stati> | null;
@@ -137,7 +122,6 @@ const PANNELLI: Readonly<Record<IdScheda, (p: PropsPannello) => ReactNode>> = {
     </Griglia>
   ),
   area: (p) => <AreaDellIntervento {...p} />,
-  sottofasi: (p) => <SottofasiDellIntervento {...p} />,
 };
 
 export function SchedeIntervento({ scheda, onScheda, ...p }: PropsSchede) {

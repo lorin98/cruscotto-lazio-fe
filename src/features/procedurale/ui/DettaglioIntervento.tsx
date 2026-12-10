@@ -154,7 +154,7 @@ function CorpoDettaglio({ stato, ...dati }: PropsCorpo) {
 
 /**
  * Lo stato del corpo dalle letture della pagina (TX-0026..TX-0028). Senza nessuno dei loro grant (un profilo che ha solo
- * le letture delle schede, per esempio le sottofasi) la pagina non ha nulla da attendere: le schede leggono da se'.
+ * le letture delle schede, per esempio l'area programmazione) la pagina non ha nulla da attendere: le schede leggono da se'.
  */
 function useStatoDelCorpo(letture: Letture): StatoDettaglio {
   const fatte = [letture.ammesse, letture.sostegno, letture.pagamento].filter((l) => l !== null);

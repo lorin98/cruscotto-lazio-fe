@@ -46,12 +46,16 @@ function valoreOAssenza(d: Dato | undefined, resa: (v: number) => string): Pick<
   return d?.valore != null ? { valore: resa(d.valore) } : { assente: assenzaInFrase(d) };
 }
 
-/** "su importo richiesto 1,5 M€: 53,3 %" con entrambi valorizzati; altrimenti il richiesto (o la sua assenza). */
-export function notaContributo(richiesto: Dato | undefined, contributo: Dato | undefined): string {
+/**
+ * "su importo richiesto 1,5 M€: 53,3 %" con entrambi valorizzati, altrimenti il richiesto (o la sua assenza); poi, se il
+ * backend la porta valorizzata, "differenza tra richiesto e ammesso 0,2 M€" (RF019, note del 09/12/2026 P3: la somma per
+ * domanda del backend, non richiesto meno contributo del totale, che comprende domande con un solo importo).
+ */
+export function notaContributo(richiesto: Dato | undefined, contributo: Dato | undefined, delta?: Dato): string {
   const r = richiesto?.valore;
   const c = contributo?.valore;
-  if (r != null && c != null && r > 0) return `su importo richiesto ${importoBreve(r)}: ${formatPercentuale(percentuale(c, r))}`;
-  return `importo richiesto: ${testoMotivato(richiesto, importoBreve)}`;
+  const quota = r != null && c != null && r > 0 ? `su importo richiesto ${importoBreve(r)}: ${formatPercentuale(percentuale(c, r))}` : `importo richiesto: ${testoMotivato(richiesto, importoBreve)}`;
+  return delta?.valore != null ? `${quota}; differenza tra richiesto e ammesso ${importoBreve(delta.valore)}` : quota;
 }
 
 /**
@@ -109,7 +113,7 @@ export function kpiDelleAmmesse(t: TotaleAmmesse, x: Contesto): KpiProcedurale[]
     kpiAmmesse(t, x),
     kpiConAtto(t, x),
     // R09: il compatto col valore pieno accessibile
-    { chiave: 'contributo', etichetta: ETICHETTE_KPI.contributo, ...valoreOAssenza(t.contributoAmmesso, importoBreve), ...pienoDi(t.contributoAmmesso), nota: [notaContributo(t.importoRichiesto, t.contributoAmmesso), testoSenzaContributo(x.senzaContributo ?? [])].filter(Boolean).join('; ') },
+    { chiave: 'contributo', etichetta: ETICHETTE_KPI.contributo, ...valoreOAssenza(t.contributoAmmesso, importoBreve), ...pienoDi(t.contributoAmmesso), nota: [notaContributo(t.importoRichiesto, t.contributoAmmesso, t.deltaRichiestoAmmesso), testoSenzaContributo(x.senzaContributo ?? [])].filter(Boolean).join('; ') },
   ];
 }
 

@@ -14,8 +14,6 @@ import {
   useDetermine,
   useDomandeAmmesse,
   useRiepilogo,
-  useSottofasiPagamento,
-  useSottofasiSostegno,
   useStatiAreaProgrammazione,
   useStatiPagamento,
   useStatiSostegno,
@@ -50,8 +48,6 @@ describe('feature procedurale, wrapper api (step3) su MSW', () => {
     ['stati-sostegno', 'TX-0027', useStatiSostegno],
     ['stati-pagamento', 'TX-0028', useStatiPagamento],
     ['riepilogo', 'TX-0029', useRiepilogo],
-    ['sottofasi-sostegno', 'TX-0031', useSottofasiSostegno],
-    ['sottofasi-pagamento', 'TX-0032', useSottofasiPagamento],
   ] as const)('%s (%s) manda i cinque filtri ripetuti, stato compreso, mai azione', async (percorso, _tx, hook) => {
     const query = registra(percorso, { perimetro: 'REGIONALE' });
     const { result } = renderHook(() => hook(CRITERI), { wrapper: wrapper() });
@@ -107,7 +103,7 @@ describe('feature procedurale, wrapper api (step3) su MSW', () => {
       renderHook(() => useValoriFiltri(false), { wrapper: wrapper() }),
       renderHook(() => useStatiAreaProgrammazione(false), { wrapper: wrapper() }),
       renderHook(() => useDomandeAmmesse({}, { abilitato: false }), { wrapper: wrapper() }),
-      renderHook(() => useSottofasiPagamento({}, { abilitato: false }), { wrapper: wrapper() }),
+      renderHook(() => useRiepilogo({}, { abilitato: false }), { wrapper: wrapper() }),
     ];
     expect(spenti.map((h) => h.result.current.fetchStatus)).toEqual(['idle', 'idle', 'idle', 'idle']);
   });
@@ -132,15 +128,13 @@ describe('feature procedurale, wrapper api (step3) su MSW', () => {
         return new HttpResponse('a;b', { headers: { 'Content-Type': 'text/csv' } });
       }),
     );
-    const report: ReportProcedurale[] = ['domandeAmmesse', 'statiSostegno', 'statiPagamento', 'riepilogo', 'sottofasiSostegno', 'sottofasiPagamento'];
+    const report: ReportProcedurale[] = ['domandeAmmesse', 'statiSostegno', 'statiPagamento', 'riepilogo'];
     for (const r of report) expect(await esportaReport(r, 'csv', { intervento: ['SRD01'], stato: ['AMMESSA'] })).toBeInstanceOf(Blob);
     expect(richieste).toEqual([
       '/api/procedurale/domande-ammesse/csv?intervento=SRD01&stato=AMMESSA XMLHttpRequest',
       '/api/procedurale/stati-sostegno/csv?intervento=SRD01&stato=AMMESSA XMLHttpRequest',
       '/api/procedurale/stati-pagamento/csv?intervento=SRD01&stato=AMMESSA XMLHttpRequest',
       '/api/procedurale/riepilogo/csv?intervento=SRD01&stato=AMMESSA XMLHttpRequest',
-      '/api/procedurale/sottofasi-sostegno/csv?intervento=SRD01&stato=AMMESSA XMLHttpRequest',
-      '/api/procedurale/sottofasi-pagamento/csv?intervento=SRD01&stato=AMMESSA XMLHttpRequest',
     ]);
   });
 
