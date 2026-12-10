@@ -763,7 +763,7 @@
     },
     {
       "route": "/procedurale",
-      "name": "ammesse: totale.importoRichiesto, totale.contributoAmmesso (valore, motivo, fonte)",
+      "name": "ammesse: totale.importoRichiesto, totale.contributoAmmesso, totale.deltaRichiestoAmmesso (valore, motivo, fonte; la differenza nel KPI Contributo ammesso e nel grafico, RF019)",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/DomandeAmmesseTotale"
     },
@@ -775,7 +775,7 @@
     },
     {
       "route": "/procedurale",
-      "name": "ammesse: righe[].codiceIntervento, righe[].importoRichiesto, righe[].contributoAmmesso",
+      "name": "ammesse: righe[].codiceIntervento, righe[].importoRichiesto, righe[].contributoAmmesso, righe[].deltaRichiestoAmmesso (terza serie del grafico degli importi, RF019)",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/DomandeAmmesseRiga"
     },
@@ -853,7 +853,7 @@
     },
     {
       "route": "/procedurale/interventi/:codice",
-      "name": "ammesse: righe[].domandeAmmesse, righe[].conAttoConcessione, righe[].importoRichiesto, righe[].contributoAmmesso (valore, motivo, fonte)",
+      "name": "ammesse: righe[].domandeAmmesse, righe[].conAttoConcessione, righe[].importoRichiesto, righe[].contributoAmmesso (valore, motivo, fonte; deltaRichiestoAmmesso non mostrato nel dettaglio, come il wireframe approvato)",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/DomandeAmmesseRiga"
     },
@@ -1045,13 +1045,13 @@
     },
     {
       "route": "/procedurale/ammesse",
-      "name": "righe[].importoRichiesto, righe[].contributoAmmesso (valore, motivo, fonte)",
+      "name": "righe[].importoRichiesto, righe[].contributoAmmesso, righe[].deltaRichiestoAmmesso (valore, motivo, fonte)",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/DomandeAmmesseRiga"
     },
     {
       "route": "/procedurale/ammesse",
-      "name": "totale.domandeAmmesse, totale.conAttoConcessione, totale.importoRichiesto, totale.contributoAmmesso, totale.interventiAttivati, totale.interventiPerimetroUfficiale",
+      "name": "totale.domandeAmmesse, totale.conAttoConcessione, totale.importoRichiesto, totale.contributoAmmesso, totale.deltaRichiestoAmmesso, totale.interventiAttivati, totale.interventiPerimetroUfficiale",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/DomandeAmmesseTotale"
     },
@@ -1087,7 +1087,7 @@
     },
     {
       "route": "/procedurale/riepilogo",
-      "name": "righe[].ammesse (codiceIntervento, perimetroIntervento, attivato, domandeAmmesse, conAttoConcessione, importoRichiesto, contributoAmmesso)",
+      "name": "righe[].ammesse (codiceIntervento, perimetroIntervento, attivato, domandeAmmesse, conAttoConcessione, importoRichiesto, contributoAmmesso, deltaRichiestoAmmesso) e totale.ammesse.deltaRichiestoAmmesso",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/RiepilogoProceduraleRiga"
     },

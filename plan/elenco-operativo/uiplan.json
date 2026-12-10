@@ -750,6 +750,48 @@
     },
     {
       "route": "/elenco-operativo/domande",
+      "name": "righe[].determinaCodice",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
+      "name": "righe[].determinaData",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
+      "name": "righe[].compartoCodice",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
+      "name": "righe[].compartoDescrizione",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
+      "name": "righe[].responsabileProcedimento (valore, motivo: NON_ESPOSTO ai profili senza l area procedurale, OP-008)",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
+      "name": "righe[].provinciaDetermina",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
+      "name": "righe[].adaDetermina",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/DomandaElenco"
+    },
+    {
+      "route": "/elenco-operativo/domande",
       "name": "sinottico.domande",
       "provenance": "spec",
       "source_ref": "openapi-elenco-operativo.json#/components/schemas/SinotticoElenco"

@@ -490,9 +490,7 @@
         "csr.tx-0026.read",
         "csr.tx-0027.read",
         "csr.tx-0028.read",
-        "csr.tx-0029.read",
-        "csr.tx-0031.read",
-        "csr.tx-0032.read"
+        "csr.tx-0029.read"
       ],
       "actions": [
         {
@@ -524,16 +522,6 @@
           "operationId": "TX-0029",
           "gating": "hide-by-role",
           "grant": "csr.tx-0029.read"
-        },
-        {
-          "operationId": "TX-0031",
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0031.read"
-        },
-        {
-          "operationId": "TX-0032",
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0032.read"
         }
       ]
     },
