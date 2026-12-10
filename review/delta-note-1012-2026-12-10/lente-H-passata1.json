@@ -1,0 +1,112 @@
+[
+  {
+    "id": "H1",
+    "severity": "MAGGIORE",
+    "feature": "procedurale",
+    "titolo": "route-table: il dettaglio dell'intervento dichiara ancora i grant e le azioni di TX-0031 e TX-0032, tolti dallo uiplan approvato",
+    "file": "src/app/route-table.json",
+    "riga": "494-495, 527-537",
+    "evidenza": "La voce /procedurale/interventi/:codice ha ancora \"csr.tx-0031.read\" e \"csr.tx-0032.read\" in visibility (494-495) e le azioni TX-0031/TX-0032 hide-by-role (527-537). Lo uiplan della stessa route (plan/procedurale/uiplan.json, routes[1]) ha roles = tx-0024, 0026, 0027, 0028, 0029 e transactions TX-0024..TX-0029; l'OP-PR-15 dice 'TX-0031 e TX-0032 non sono piu' letture della rotta /procedurale/interventi/:codice'. route-table e' la single source del router (routes.tsx, RequireGrant: visibility in OR) e step6 la vuole uguale ai roles dello uiplan VERBATIM: la regola (b) di check-ui-authz (visibility == uiplan.roles) fallisce alla proiezione. Effetto UX: un profilo con il solo 0031/0032 aprirebbe un dettaglio senza schede (schedeVisibili non ne trova). Il test P6 (tests/note-procedurale-20261209.test.tsx:214-216) controlla solo l'assenza del path /procedurale/sottofasi, non la visibility del dettaglio.",
+    "fix": "Togliere csr.tx-0031.read e csr.tx-0032.read dalla visibility e le due azioni TX-0031/TX-0032 dalla voce /procedurale/interventi/:codice; nel test P6 aggiungere che la visibility di ogni route del procedurale e' uguale ai roles dello uiplan (o almeno che il dettaglio non ha piu' 0031/0032); poi riproiettare il route-manifest (H2)."
+  },
+  {
+    "id": "H2",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "route-manifest della feature non riproiettato: dichiara ancora la route delle sottofasi con un component cancellato",
+    "file": "plan/procedurale/route-manifest.json",
+    "riga": "84-90, 102-103, 190-218",
+    "evidenza": "Il manifest (ultimo commit 7daf654, non toccato dal delta) ha ancora /procedurale/sottofasi con component src/pages/procedurale/sottofasi/page.tsx (file cancellato in 0afb471) e le azioni/visibility TX-0031/TX-0032 sul dettaglio. routes.tsx dichiara 'as-built == manifest per costruzione' (proiezione jq -S della route-table): oggi route-table e manifest divergono, e la regola (a) di check-ui-authz (route as-built non nello uiplan = FAIL) e il controllo component-vs-disco di step6 fallirebbero.",
+    "fix": "Dopo H1, rieseguire la proiezione deterministica di step6 (route-table -> plan/procedurale/route-manifest.json) e committarla col giro."
+  },
+  {
+    "id": "H3",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "spec_pins degli uiplan sul contratto precedente: il client generato segue specs/ nuovo, handover/ aggiornato solo nell'albero di lavoro",
+    "file": "plan/procedurale/uiplan.json",
+    "riga": "5-12 (spec_pins); idem plan/elenco-operativo/uiplan.json:5",
+    "evidenza": "spec_pins pinnano handover/openapi-procedurale.json sha256:b7724d16... e handover/openapi-elenco-operativo.json sha256:fac0e1c1... (= le copie di HEAD, contratto prima di deltaRichiestoAmmesso e dei campi della determina), con manifest_hash_match true. orval genera da specs/openapi-*.json (orval.config.ts:22), che i commit 0afb471/2544ebb hanno aggiornato (sha256 80e1a344... e 54d2f0c4...); le copie handover/ uguali a specs/ esistono solo nell'albero di lavoro (git status: M handover/openapi-*.json). Da un checkout pulito tipi e codice seguono un contratto diverso da quello pinnato.",
+    "fix": "Committare le copie handover/ allineate a specs/ e ripinnare gli sha256 negli uiplan (step2) prima del gate; se il ripin e' previsto alla registrazione degli step, segnarlo come pendente nel RIPRESA del giro."
+  },
+  {
+    "id": "H4",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Prop morta onModifica nelle schede del dettaglio dopo l'uscita della scheda Sottofasi",
+    "file": "src/features/procedurale/ui/SchedeIntervento.tsx",
+    "riga": "37",
+    "evidenza": "PropsScheda.onModifica (obbligatoria) la passava solo SottofasiDellIntervento a CardSottofasi; dopo la rimozione nessun pannello la legge (StatiDellIntervento destruttura { tipo, stato, codice, criteri }, AreaDellIntervento { codice, criteri }), ma DettaglioIntervento.tsx:140 continua a passarla (onModifica={() => pagina.apri('vuoto')}).",
+    "fix": "Togliere onModifica da PropsScheda e dalla chiamata in DettaglioIntervento.tsx:140."
+  },
+  {
+    "id": "H5",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Codice morto lasciato dalla rimozione delle colonne 'Altri stati': codiciAltriStati e domandeAltroStato usati solo dai test",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": "94-102",
+    "evidenza": "Le due funzioni servivano solo alle colonne 'altri' e 'altro:<codice>' di TabellaStatiInterventi, tolte in 0afb471 (P2). Oggi nessun modulo di src/ le importa; restano esportate e provate da tests/procedurale-lib.test.ts:388-389, che quindi verificano codice che l'app non usa piu'.",
+    "fix": "Eliminare codiciAltriStati e domandeAltroStato e le relative asserzioni in tests/procedurale-lib.test.ts (testoAltriStati resta: la usa ancora la sezione area di TabellaRiepilogo)."
+  },
+  {
+    "id": "H6",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "TipoPerimetro ridotto a un solo valore: parametro e prop superflui, ramo irraggiungibile in pillPerimetro",
+    "file": "src/features/procedurale/lib/formato.ts",
+    "riga": "10-17",
+    "evidenza": "Con l'uscita delle sottofasi TipoPerimetro = 'domande' e pillPerimetro fa `return tipo === 'domande' ? ... : null` (il ': null' non si raggiunge mai). Il tipo degenere attraversa ancora PaginaProcedurale (prop tipoPerimetro obbligatoria, righe 31, 38, 42, 54, 59), PillPerimetro (comuni.tsx:24) e quattro chiamate che passano sempre tipoPerimetro=\"domande\" (Panoramica.tsx:163, DomandeAmmesse.tsx:55, Riepilogo.tsx:93, DettaglioIntervento.tsx:173).",
+    "fix": "Togliere TipoPerimetro, il parametro tipo di pillPerimetro/PillPerimetro e la prop tipoPerimetro di PaginaProcedurale (il testo ADA resta quello delle domande); aggiornare il test della pill in procedurale-lib.test.ts:415."
+  },
+  {
+    "id": "H7",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Asse delle categorie ricopiato nella feature invece di estendere quello del kit (resa unica delle barre orizzontali)",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": "98-108, 121-122",
+    "evidenza": "barreOrizzontali scrive a mano lo yAxis ({ type: 'category', inverse: true, data, axisLabel: { interval: 0, hideOverlap: false, lineHeight: 14, formatter: aDueRighe } }), 'l'asse delle categorie di asseCategorieOrizzontale' secondo il commento, mentre il kit (shared/lib/grafici/primitive.ts:158-164) dichiara 'Una sola resa per tutte le barre orizzontali (review H6 del procedurale)' con width 160 e overflow 'break'. Nello stesso file graficoStati (riga 85) usa ancora il kit: due rese diverse per le barre orizzontali della stessa feature, e una modifica futura del kit non arriverebbe al grafico dell'area. aDueRighe e' un'utilita' generica di etichetta dentro la lib della feature.",
+    "fix": "Spostare aDueRighe in shared/lib/grafici e dare ad asseCategorieOrizzontale un'opzione (per es. { righe: 2 } che imposta formatter e lineHeight), usata da barreOrizzontali; i test su yAxis restano sul kit."
+  },
+  {
+    "id": "H8",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Testo dei wireframe approvati del 10/12 ancora con le sottofasi, diverso dal codice",
+    "file": "wireframes/procedurale/panoramica/panoramica.html",
+    "riga": "194",
+    "evidenza": "La nota del pannello dei filtri del wireframe approvato dice ancora 'valgono per tutte le pagine dei report del procedurale, sottofasi comprese', mentre il codice (PannelloFiltriProcedurale.tsx:23) l'ha tolta col P6. Anche il corpo di panoramica.md (righe 18, 46, 59, 83) descrive la scheda Sottofasi del dettaglio e i suoi export come presenti; solo la riga di revisione 250 dice che escono.",
+    "fix": "Allineare panoramica.html:194 al testo del codice e aggiornare il corpo di panoramica.md (o marcare quelle righe come superate dal P6), poi riapprovare il flusso (l'approved_hash cambia)."
+  },
+  {
+    "id": "H9",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "notaAltriStati ricopia il formato di testoAltriStati e la tabella la calcola due volte per render",
+    "file": "src/features/procedurale/ui/TabellaStatiInterventi.tsx",
+    "riga": "76 (e lib/stati.ts:89-92, 151-158)",
+    "evidenza": "`{notaAltriStati(totale) && <p ...>{notaAltriStati(totale)}</p>}` chiama la funzione due volte; in lib/stati.ts notaAltriStati riscrive `altri.map((a) => `${a.codice} ${formatNumber(a.domande)}`).join('; ')`, la stessa stringa di testoAltriStati.",
+    "fix": "const nota = notaAltriStati(totale) nel componente; in notaAltriStati usare testoAltriStati(totale) per l'elenco dei codici."
+  },
+  {
+    "id": "H10",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "Commenti e costanti che citano ancora TX-0031/TX-0032 e le sottofasi come presenti",
+    "file": "src/features/procedurale/lib/criteri.ts",
+    "riga": "16 (anche lib/dto.ts:2, ui/contratto.ts:2, testing/fixture.ts:1, index.ts:3, entities/importo/lib/importo.ts:46)",
+    "evidenza": "criteri.ts:16 'letture (TX-0026..TX-0029, TX-0031, TX-0032)'; dto.ts:2, contratto.ts:2, fixture.ts:1 e il barrel index.ts:3 'TX-0024..TX-0032'; FONTI.SOTTOFASI_DOMANDA in entities/importo non ha piu' consumatori nel FE.",
+    "fix": "Riscrivere i riferimenti come TX-0024..TX-0029 (piu' TX-0020) e togliere o annotare SOTTOFASI_DOMANDA."
+  },
+  {
+    "id": "H11",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Il test F1 dichiara 'senza filtri c'e'' ma prova solo l'assenza",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": "49-54",
+    "evidenza": "it.each(['?sigc=true', '?sigc=false', '?intervento=SRA01'])('con %s la riga AT001 non c e; senza filtri c e') asserisce solo queryByRole(...) toBeNull(); la presenza senza filtri e' provata altrove (tests/finanziario-ui.test.tsx:850, src/pages/finanziario/riepilogo/page.test.tsx:141), il passaggio filtro -> Azzera -> riga di nuovo presente non e' provato da nessun test.",
+    "fix": "Rinominare il caso ('con %s la riga AT001 non c'e'') o aggiungere il caso senza ricerca che trova la riga; facoltativo un caso con Azzera che la fa ricomparire."
+  }
+]

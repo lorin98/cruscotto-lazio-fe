@@ -1,0 +1,52 @@
+[
+  {
+    "id": "A1",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Residuo delle sottofasi nella guardia della rotta del dettaglio dell'intervento: visibility e actions portano ancora csr.tx-0031.read e csr.tx-0032.read",
+    "file": "src/app/route-table.json",
+    "riga": 494,
+    "evidenza": "La voce /procedurale/interventi/:codice (righe 485-539) ha ancora \"csr.tx-0031.read\", \"csr.tx-0032.read\" nella visibility (righe 494-495) e le actions TX-0031/TX-0032 (righe 529-536), identiche a 931e171. Lo uiplan approvato il 10/12 (plan/procedurale/uiplan.json, routes[1].roles) dichiara per questa rotta solo csr.tx-0024/0026/0027/0028/0029.read e l'open point del 10/12 (riga 1407) scrive 'TX-0031 e TX-0032 non sono piu' letture della rotta /procedurale/interventi/:codice'. RequireGrant apre la pagina con ALMENO uno dei grant della visibility (routes.tsx, require-grant.tsx): la guardia e' piu' larga del piano e un profilo con le sole sottofasi entrerebbe in un dettaglio senza schede (SchedeIntervento non ha piu' la scheda Sottofasi). Nessun vettore concreto oggi: nel catalogo (specs/authz-catalog.json = ../cruscotto-lazio-be/authz-catalog.json) chi ha tx-0031/0032 ha anche tx-0024..0029 (P1, P2, P3 area pro, P4). Il test P6 (tests/note-procedurale-20261209.test.tsx) controlla solo l'assenza della rotta /procedurale/sottofasi, non la visibility delle altre.",
+    "fix": "Togliere csr.tx-0031.read e csr.tx-0032.read dalla visibility e le due actions TX-0031/TX-0032 dalla voce /procedurale/interventi/:codice, cosi' che coincida con routes[1].roles dello uiplan; aggiungere al test P6 un controllo che nessuna rotta della route-table citi csr.tx-0031.read o csr.tx-0032.read."
+  },
+  {
+    "id": "A2",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "route-manifest.json non riproiettato: dichiara ancora la rotta /procedurale/sottofasi che non esiste piu'",
+    "file": "plan/procedurale/route-manifest.json",
+    "riga": 212,
+    "evidenza": "Il manifest (ultima modifica 7daf654 del 04/11) ha ancora {path: /procedurale/sottofasi, component: src/pages/procedurale/sottofasi/page.tsx, visibility tx-0024/0025/0031/0032} (righe 210-212) e il dettaglio dell'intervento con tx-0031/0032; la pagina e' stata cancellata in 0afb471 e la route-table non la ha piu'. routes.tsx lo dichiara 'as-built == manifest per costruzione' e il manifest e' l'input del check authz della UI (scripts/check-ui-authz.sh del plugin, step8): oggi descrive una rotta raggiungibile che non c'e'. Lo stato del procedurale ha step6-page in_progress, quindi la proiezione non e' ancora stata rifatta in questo giro.",
+    "fix": "Riproiettare plan/procedurale/route-manifest.json dalla route-table (jq -S, alla registrazione di step6, dopo il fix di A1) prima del gate step8, e verificare che non contenga piu' /procedurale/sottofasi ne' csr.tx-0031.read / csr.tx-0032.read."
+  },
+  {
+    "id": "A3",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Il gate del link 'Determine della domanda' dell'anteprima non e' coperto a livello di pagina con un profilo senza csr.tx-0020.read",
+    "file": "src/features/elenco-operativo/ui/ElencoDomande.tsx",
+    "riga": 152,
+    "evidenza": "Il codice e' corretto: conDetermine={puoAprireLeDetermine(i.auth)} (grant csr.tx-0020.read, stato assente = no) e LinkDetermine mostra il link solo con determinaCodice e codice a barre valido. Ma il test del giro prova AnteprimaDomanda passando conDetermine a mano, e il test della pagina (renderPagina di /elenco-operativo/domande) gira col profilo di default del mock /auth/status, p1-dirigente, che ha csr.tx-0020.read, e non guarda il link. Un regresso che passasse conDetermine sempre vero (o puoLeggere al posto di puoAprireLeDetermine) mostrerebbe il link ai P3 non procedurali, P5, P6, P7 senza che nessun test fallisca: il mock col profilo pieno nasconde il cablaggio del gate.",
+    "fix": "Aggiungere un test di pagina dell'elenco con la fixture p3-funzionario-area-fin (o altro profilo senza csr.tx-0020.read): riga con determina, anteprima aperta, nessun link 'Determine della domanda'; e con p1 il link presente con href /procedurale/determine/<codice>."
+  },
+  {
+    "id": "A4",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "Commenti di testata che citano ancora TX-0031/TX-0032 o l'intervallo TX-0024..TX-0032 come letture della feature",
+    "file": "src/features/procedurale/lib/criteri.ts",
+    "riga": 16,
+    "evidenza": "criteri.ts:16 '(TX-0026..TX-0029, TX-0031, TX-0032)'; api/index.ts:58 'Criteri dei report per domanda (TX-0026..TX-0029, TX-0031, TX-0032)'; index.ts:3, lib/dto.ts:2, testing/fixture.ts:1, testing/letture.ts:1, ui/contratto.ts:2 '(TX-0024..TX-0032)'. Dopo P6 la feature non legge piu' TX-0031 e TX-0032.",
+    "fix": "Riscrivere gli intervalli in TX-0024..TX-0029 (senza TX-0030) e togliere TX-0031, TX-0032 dai commenti dei criteri e del confine api/."
+  },
+  {
+    "id": "A5",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "aDueRighe non limita una parola piu' lunga di 32 caratteri e l'asse ha perso width/overflow: un'etichetta del backend senza spazi non viene troncata",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 232,
+    "evidenza": "barreOrizzontali non usa piu' asseCategorieOrizzontale (width: 160, overflow: 'break') ma axisLabel.formatter: aDueRighe; aDueRighe spezza solo fra le parole, quindi una prima parola (o una parola unica) oltre CARATTERI_RIGA_AREA resta intera, e con GRIGLIA_CON_ETICHETTE la griglia si stringe per contenerla. Le etichette degli stati osservati vengono da AltroStato.descrizione o dal codice (vociDellArea). Nessun rischio XSS: le etichette degli assi sono testo disegnato da ECharts e il tooltip e' forzato a renderMode richText da opzioniSicure.",
+    "fix": "In aDueRighe tagliare anche la singola parola oltre CARATTERI_RIGA_AREA (slice + '…'), oppure rimettere width e overflow: 'truncate' sull'axisLabel insieme al formatter."
+  }
+]

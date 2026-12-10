@@ -1,0 +1,92 @@
+[
+  {
+    "id": "X1",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Tutte le domande senza stato (filtro SIGC, interventi SIGC, ?stato=SENZA_STATO): il grafico dell'area disegna dieci barre a zero, non 'grafico non disponibile' come assume V6",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 143,
+    "evidenza": "Assunzione condivisa non verificata: V6 scrive che con tutte le domande senza stato graficoArea rende nonDisegnabile. Non e' cosi'. vociDellArea (lib/stati.ts:47-57) mette sempre le dieci voci di RF025 con domande 0, non null: la distribuzione del backend le porta tutte, e cosi' fa testing/fixture.ts:186 (VOCI_AREA.map con conta). Il filtro di riga 143 toglie solo null e SENZA_STATO, quindi disegnate ha 10 voci a 0: niente nonDisegnabile, il grafico mostra dieci barre vuote con l'etichetta '0' a fine barra (label.show di barreOrizzontali). L'asse va da 0 a 1: con xAxis min 0 e splitNumber 3, ECharts allarga a [0,1] e mette tacche decimali. Sotto c'e' la nota '64.968 domande senza stato ...'. Il caso e' frequente. Col controllo SIGC su 'SIGC' la Panoramica rilegge TX-0029 coi criteri della pagina (Panoramica.tsx:47; natura.ts: l'area e' 'mista e si ricalcola col filtro'). Le domande SIGC (ASR2-20) non hanno determine PROSA, quindi sono tutte senza stato. Lo stesso vale per la scheda Area del dettaglio di un intervento SIGC e per stato=SENZA_STATO dall'indirizzo. Prima di P1 l'unica barra visibile era quella delle senza stato, che diceva il dato; ora il grafico non dice nulla.",
+    "fix": "In graficoArea: se tutte le disegnate valgono 0 e le senza stato sono piu' di 0, restituire nonDisegnabile con un motivo esplicito (es. 'tutte le N domande sono senza stato area programmazione (nessuna determina aperta)'). La tabella resta, la nota non ripete il numero. Test: graficoArea con le dieci voci a 0 e senzaStato > 0 ⇒ opzioni null; pagina Panoramica con ?sigc=true e il fixture SIGC."
+  },
+  {
+    "id": "X2",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Asse x del grafico dell'area rifatto senza minInterval: conteggi di domande con tacche decimali ('0,5') nei dettagli di intervento, e non 'in formato compatto' come dice il wireframe",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 120,
+    "evidenza": "P1 ha riscritto l'asse: xAxis: { type: 'value', min: 0, splitNumber: 3, axisLabel: { hideOverlap: true, formatter: (v) => formatNumber(v) } }. Manca minInterval: 1, e il tema (shared/ui/grafici/echarts.ts:34) non lo imposta. Con un massimo di 2 domande, frequente nella scheda Area del dettaglio di un intervento con poche ammesse, ECharts sceglie l'intervallo 'nice' 0,5 (2/3 = 0,67 → 0,5). formatNumber(0.5) scrive '0,5' e l'asse mostra 0 / 0,5 / 1 / 1,5 / 2 domande. Il figcaption approvato di panoramica.html chiede invece 'asse con poche tacche in formato compatto'. formatNumber non e' compatto (scrive '64.968'), e in shared/lib non c'e' un formattatore compatto.",
+    "fix": "Aggiungere minInterval: 1 all'xAxis di barreOrizzontali (conteggi interi). Poi o un formattatore compatto per l'asse, o la deviazione 'formato compatto' dichiarata nel wireframe. Test sul builder: con valori [2, 1] l'asse ha minInterval 1."
+  },
+  {
+    "id": "X3",
+    "severity": "MINORE",
+    "feature": "procedurale (kit CardGrafico)",
+    "titolo": "Il PNG del grafico 'Domande per stato area programmazione' perde le domande senza stato: la nota non va nell'immagine, che mostra circa 3.000 domande su 68.000 senza dirlo",
+    "file": "src/shared/ui/grafici/CardGrafico.tsx",
+    "riga": 188,
+    "evidenza": "CardNormale chiama usePngDelGrafico({ titolo, fonte, file, attivo }), senza props.nota. usePngDelGrafico.ts:30 compone l'intestazione del PNG (NFR-50) con titolo, fonte e contesto, e la nota non c'e'. Dopo P1 le barre sono solo gli stati con determina: 1.987 presentate, 341 ammesse, ecc. Le 64.968 senza stato vivono solo nella riga sotto il grafico (CardDistribuzioni.tsx:78, nota={notaSenzaStato(voci)}). Nemmeno la fonte della card lo dice: 'Fonte: TX-0029 (totale). L'area programmazione non ha domande non rilasciate...' (Panoramica.tsx:114). Il PNG scaricato, che va in report e presentazioni, rappresenta quindi in silenzio circa il 5% della popolazione filtrata. La scelta D1 dice 'presenti in Tabella e file'; il PNG e' uno dei 'file' della card. Nessuna lente l'ha visto.",
+    "fix": "Passare la nota all'intestazione del PNG: usePngDelGrafico({ ..., nota: props.nota }) e una riga in righeIntestazione. In alternativa, nella sola card dell'area, aggiungere il numero delle senza stato alla fonte. Test: il PNG (o righeIntestazione) della card dell'area contiene il testo della nota."
+  },
+  {
+    "id": "X4",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Differenza diversa da 'richiesto meno ammesso' visibile accanto ai due importi senza una parola che spieghi la regola (SC-PC_AMMESSE: SRD01 1.500,00 / 800,00 / 200,00)",
+    "file": "src/features/procedurale/lib/formato.ts",
+    "riga": 59,
+    "evidenza": "La regola approvata del backend (D-03 Rev. 5) somma richiesto meno ammesso delle sole ammesse con i due importi. Importo richiesto e contributo ammesso sommano invece ognuno le domande che lo hanno. Lo scenario approvato SC-PC_AMMESSE lo mostra: SRD01 richiesto 1500.00 (S1 + S2), ammesso 800.00 (solo S1), differenza 200.00 (solo S1). La tabella delle ammesse (TabellaAmmesse.tsx:34) mette in fila 1.500,00 | 800,00 | 200,00. La card della Panoramica (kpi.ts:58) dice 'su importo richiesto 1.500,00 €: 53,3 %; differenza tra richiesto e ammesso 200,00 €'. Il riepilogo e l'anteprima fanno lo stesso. Chi legge fa 1.500 - 800 = 700 e vede un errore. Nessun testo dell'interfaccia spiega la regola. NOTA_AMMESSE (formato.ts:59-60) dice solo 'un importo non valorizzato non entra nella somma'. Le fonti delle card (CardAmmesse.tsx:34) e il commento di dto.ts:67 non arrivano all'utente. Oggi i dati misurati coincidono (PIANO P3: somma delle differenze = differenza delle somme), quindi il difetto e' latente: si vede alla prima determina senza contributo ammesso. E' proprio il motivo per cui la differenza la calcola il backend (scelta approvata).",
+    "fix": "Aggiungere a NOTA_AMMESSE (e alla fonte della card degli importi e del riepilogo) una frase sulla regola. Esempio: 'Differenza tra richiesto e ammesso: somma, domanda per domanda, delle sole ammesse che hanno i due importi; puo' essere diversa da richiesto meno ammesso dei totali.' Valutare anche il nome accessibile o un tooltip della colonna. Test: la nota e' presente nella pagina delle ammesse."
+  },
+  {
+    "id": "X5",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Effetto di P2 non controllato: clic su una barra 'Altro stato' (o 'Filtra la tabella') filtra la tabella per intervento su una voce che non ha piu' una colonna",
+    "file": "src/features/procedurale/ui/StatiDomande.tsx",
+    "riga": 109,
+    "evidenza": "vociDegliStati (lib/stati.ts:40-44) mette ancora gli altri stati fra le barre ('Altro stato: X (codice SIAN fuori catalogo)'). La nota di P2 lo conferma: 'sono comprese nel totale e nel grafico'. CardStati passa onVoce e onFiltra a ogni voce: la barra e, in TabellaVoci, il pulsante 'Filtra la tabella su ...' (ui/comuni.tsx:111-127). La voce scelta riduce le righe con righeConLaVoce(righe, scelta.chiave). Ma TabellaStatiInterventi, dopo P2, non ha piu' la colonna 'Altri stati' ne' le colonne per codice a scelta (righe 31-38). Il risultato e' una tabella filtrata su 'Altro stato: SOSPESA' senza nessuna cella che dica quante domande SOSPESA ha ogni intervento: bisogna aprire l'anteprima riga per riga. Prima la colonna lo mostrava. Il caso e' latente (oggi nessun altro stato), ma il wireframe approvato lo prevede ('Solo se ci sono').",
+    "fix": "Con una voce scelta che e' un altro stato, aggiungere alla tabella una colonna temporanea per quel codice (la vecchia colonna 'altro:<codice>', visibile solo con quel filtro). In alternativa, non offrire clic e 'Filtra la tabella' sulle voci altro: true e dirlo nel sottotitolo. Test: scelta di un altro stato ⇒ colonna col numero per intervento (o pulsante assente)."
+  },
+  {
+    "id": "X6",
+    "severity": "MINORE",
+    "feature": "trasversale (handover)",
+    "titolo": "Oltre agli openapi (V2, H3): acceptance e manifest dell'handover non sono aggiornati nemmeno nell'albero di lavoro, quindi committare handover/ come propongono V2 e H3 non basta",
+    "file": "handover/acceptance/elenco-operativo-scenarios.json",
+    "riga": 189,
+    "evidenza": "git status mostra modificati solo handover/openapi-elenco-operativo.json e handover/openapi-procedurale.json. handover/acceptance/*.json e handover/slices/*/manifest.json sono quelli del sigillo b96d32f (commit b4983c6). SC-EO_ESPORTA_LIMITE dell'handover dice ancora '50.000 celle su 23 colonne, cioe' 2.173 righe di domande', mentre il codice e il test del giro vogliono 1.666 (api/index.ts:113; tests/note-procedurale-20261209.test.tsx:163). In handover/acceptance/procedurale-scenarios.json 'Differenza tra richiesto' compare 0 volte, mentre il backend (acceptance/procedurale-scenarios.json) ha SC-PC_AMMESSE con SRD01 200.00 / SRA01 NON_VALORIZZATO / totale 200.00. Eppure testing/fixture.ts:3 dichiara di seguire handover/acceptance/procedurale-scenarios.json per SC-PC_AMMESSE, e la differenza del fixture (righe 225-230, 247-250) non ha uno scenario sigillato a cui riferirsi. Lo stato green-fe-procedurale ha handover_verified approvato il 2026-11-18. Il backend non e' ancora sigillato: c'e' la review step11 passata 2 in corso (BE 4ecd61f).",
+    "fix": "Al sigillo del backend importare l'handover intero: openapi, acceptance/*-scenarios.json, slices/*/manifest.json, authz-catalog. Poi rilanciare il gate handover_verified di step0 delle tre feature e confrontare fixture e test del giro con gli scenari sigillati (SC-EO_ELENCO, SC-EO_ESPORTA, SC-EO_ESPORTA_LIMITE, SC-PC_AMMESSE, SC-FI_RIEPILOGO). Infine ripinnare gli spec_pins (V2, H3)."
+  },
+  {
+    "id": "X7",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "Fonte e commenti della card degli importi senza la terza serie: il wireframe approvato cita la colonna 'Differenza tra richiesto e ammesso' nei file, il codice no",
+    "file": "src/features/procedurale/ui/CardAmmesse.tsx",
+    "riga": 34,
+    "evidenza": "Il wireframe panoramica.html approvato il 10/12 dice nella fonte della card: 'CSV e XLSX dal backend (... una riga per intervento e la riga dei totali, con la colonna Differenza tra richiesto e ammesso)'. Il codice ha ancora: fonte='... CSV e XLSX: l'export di TX-0026 coi filtri della pagina (una riga per intervento e i totali).' Anche il commento di testa (righe 1-6) e il docstring di CardImporti (riga 25) descrivono solo 'importo richiesto e contributo ammesso'. Il grafico invece ha tre serie da P3.",
+    "fix": "Aggiornare la fonte di CardImporti al testo del wireframe ('..., con la colonna Differenza tra richiesto e ammesso') e i due commenti."
+  },
+  {
+    "id": "X8",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "Lo stesso stato osservato fuori catalogo scritto in tre modi: minuscolo nel grafico e nella tabella, maiuscolo nel pannello e nel chip dopo il clic sulla barra",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 52,
+    "evidenza": "P1 cambia l'etichetta degli stati osservati in `${maiuscolaIniziale((a.descrizione ?? a.codice).toLowerCase())} (fuori catalogo)`. Il resto della feature resta com'era. Nel pannello dei filtri, etichettaStatoArea (criteri.ts:98-99) scrive `${maiuscolaIniziale(v.descrizione)} (stato osservato fuori catalogo)`. Nel chip, testoStato (criteri.ts:92-94) scrive maiuscolaIniziale(descrizione), e maiuscolaIniziale (shared/lib/grafici/primitive.ts:78) non abbassa il resto. Dopo il clic sulla barra 'Istruttoria atto ammissibile al finanziamento (fuori catalogo)', quindi, il chip dice 'ISTRUTTORIA ATTO AMMISSIBILE AL FINANZIAMENTO' e il pannello '... (stato osservato fuori catalogo)'. In piu' toLowerCase abbassa anche il codice usato al posto della descrizione mancante, e le sigle (SIAN, ADA): un codice diventa testo libero.",
+    "fix": "Una sola resa dello stato osservato (un helper in lib/stati o lib/criteri) usata da grafico, tabella, pannello e chip. Abbassare solo la descrizione, mai il codice di ripiego."
+  },
+  {
+    "id": "X9",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "Concordanze nei testi nuovi: 'in stati SIAN' con un solo stato; '(differenza non valorizzato)' nell'anteprima del riepilogo",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 156,
+    "evidenza": "notaAltriStati accorda solo sul numero di domande (n === 1). Con un solo codice e piu' domande scrive '2 domande in stati SIAN fuori dal catalogo di SR-01 (SOSPESA 2)', e il test del giro prova solo il caso di due codici. In TabellaRiepilogo.tsx:122 l'anteprima compone '(differenza ' + ValoreImporto + ')'. Con NON_VALORIZZATO ValoreImporto scrive 'non valorizzato' (entities/importo/lib/importo.ts:74), e la riga diventa 'non valorizzato su richiesto non valorizzato (differenza non valorizzato)'.",
+    "fix": "notaAltriStati: 'in uno stato SIAN' con un solo codice, 'in stati SIAN' con piu' codici. Anteprima: 'differenza tra richiesto e ammesso' come voce dl a se', come in AnteprimaAmmesse, oppure il motivo al femminile."
+  }
+]

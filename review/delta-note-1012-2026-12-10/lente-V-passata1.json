@@ -1,0 +1,102 @@
+[
+  {
+    "id": "V1",
+    "severity": "CRITICO",
+    "feature": "procedurale",
+    "titolo": "P6 incompleto nella route-table: /procedurale/interventi/:codice conserva i grant e le azioni di TX-0031/TX-0032, il gate authz non declassabile fallisce (visibility_drift)",
+    "file": "src/app/route-table.json",
+    "riga": 485,
+    "evidenza": "Il commit 0afb471 toglie TX-0031/TX-0032 dalla route /procedurale/interventi/:codice dello uiplan (plan/procedurale/uiplan.json: roles = tx-0024, 0026, 0027, 0028, 0029; transactions senza 0031/0032). In src/app/route-table.json la stessa route ha ancora csr.tx-0031.read e csr.tx-0032.read nella visibility (righe 494-495) e le azioni TX-0031/TX-0032 hide-by-role (righe 528-537). Ho proiettato la route-table come fa step6-page (stesso jq, file in scratch) e ho lanciato check-ui-authz.sh in sola lettura con le spec sigillate di HEAD. Risultato: verdict fail, visibility_drift su /procedurale/interventi/:codice (manifest con tx-0031/tx-0032, uiplan senza). Il plan/procedurale/route-manifest.json committato, mai riproiettato, fallisce con 4 violazioni: route_not_approved, route_not_in_uiplan e route_flow_not_approved per /procedurale/sottofasi (rotta tolta, componente cancellato), piu' lo stesso visibility_drift. A runtime RequireGrant usa some(): un profilo col solo csr.tx-0031.read o csr.tx-0032.read entrerebbe in un dettaglio senza schede ne' KPI. Oggi nel catalogo nessun profilo e' in questo caso. elenco-operativo e finanziario passano lo stesso controllo; fe-project-check --built passa su tutte e tre.",
+    "fix": "Togliere csr.tx-0031.read e csr.tx-0032.read dalla visibility della route /procedurale/interventi/:codice in src/app/route-table.json e togliere le due azioni TX-0031/TX-0032. Poi riproiettare plan/procedurale/route-manifest.json (step6) e rilanciare check-ui-authz.sh e fe-project-check --built prima del gate step8."
+  },
+  {
+    "id": "V2",
+    "severity": "MINORE",
+    "feature": "procedurale; elenco-operativo",
+    "titolo": "spec_pins dello uiplan e del route-manifest ancora sul contratto di prima del delta: codice generato da specs/ nuove, handover non sigillato",
+    "file": "plan/procedurale/uiplan.json",
+    "riga": 5,
+    "evidenza": "spec_pins di plan/procedurale/uiplan.json e plan/elenco-operativo/uiplan.json, e dei rispettivi route-manifest, puntano ancora a sha256 b7724d16... (procedurale) e fac0e1c1... (elenco-operativo) con manifest_hash_match true: sono gli handover di 931e171/HEAD. Le specs/openapi-procedurale.json e specs/openapi-elenco-operativo.json committate nel delta (deltaRichiestoAmmesso, determina/comparto/responsabile, limite 1.666) hanno sha256 80e1a344... e 54d2f0c4.... I file handover/openapi-procedurale.json e handover/openapi-elenco-operativo.json hanno gli stessi hash ma sono modificati e non committati (git status M). check-ui-authz.sh con handover/ esce 6: \"spec 'procedurale' manomessa ... non e' la spec sigillata dal BE\", e lo stesso per elenco-operativo. Anche specs/.spec-lock.json (generato) porta gli hash vecchi. Il client orval e il codice FE seguono quindi un contratto che lo step1 non ha pinnato.",
+    "fix": "Quando il BE chiude gate e review: committare l'handover sigillato, ripinnare spec_pins nei due uiplan (e nei route-manifest alla riproiezione di step6) e rigenerare .spec-lock con api:fetch. Farlo prima di registrare step2 e step9."
+  },
+  {
+    "id": "V3",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Provenance per campo mancante nello uiplan per deltaRichiestoAmmesso (RF019), mostrato in quattro route",
+    "file": "plan/procedurale/uiplan.json",
+    "riga": 766,
+    "evidenza": "uiplan-patterns §3 (D-F4-4, fail-closed) chiede di dichiarare in fields[] ogni campo mostrato. deltaRichiestoAmmesso compare nel KPI Contributo ammesso (panoramica, ammesse, dettaglio), nella terza serie del grafico degli importi, nella colonna, nel piede e nell'anteprima di TabellaAmmesse e nella colonna, nel piede e nell'anteprima di TabellaRiepilogo. In plan/procedurale/uiplan.json non c'e' nessuna voce che lo nomini (grep: zero occorrenze). Le voci degli stessi importi lo omettono: righe 766, 778 (/procedurale), 856 (/procedurale/interventi/:codice), 1048, 1054 (/procedurale/ammesse) e 1090 (/procedurale/riepilogo).",
+    "fix": "Aggiungere deltaRichiestoAmmesso (valore, motivo, fonte), provenance spec, con source_ref openapi-procedurale.json#/components/schemas/DomandeAmmesseRiga, e totale.deltaRichiestoAmmesso con il totale, nelle quattro route."
+  },
+  {
+    "id": "V4",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Provenance per campo mancante nello uiplan per le sette colonne nuove dell'elenco delle domande (P4, P5, P7)",
+    "file": "plan/elenco-operativo/uiplan.json",
+    "riga": 747,
+    "evidenza": "I fields[] di /elenco-operativo/domande finiscono con righe[].superficiePagamento (riga 747). Mancano righe[].determinaCodice, determinaData, responsabileProcedimento, provinciaDetermina, adaDetermina, compartoCodice e compartoDescrizione, che pure sono colonne di partenza delle viste generale e procedurale (lib/viste.ts), voci dell'anteprima (lib/voci.ts) e campi di DomandaElenco nel contratto. Nel delta lo uiplan dell'elenco cambia solo per il link determine-della-domanda-dall-anteprima e l'approvazione.",
+    "fix": "Aggiungere le sette voci (provenance spec, source_ref openapi-elenco-operativo.json#/components/schemas/DomandaElenco); per responsabileProcedimento citare OP-008 (NON_ESPOSTO ai profili senza l'area procedurale)."
+  },
+  {
+    "id": "V5",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Sottotitolo della card 'Domande per stato area programmazione' ancora con le domande senza stato fra le barre (contraddice P1)",
+    "file": "src/features/procedurale/ui/Panoramica.tsx",
+    "riga": 113,
+    "evidenza": "sottotitolo=\"Le dieci voci di RF025, gli stati osservati fuori catalogo e le domande senza stato. Clic su una barra: filtra la pagina per quello stato.\" Dopo P1 graficoArea esclude SENZA_STATO dalle barre (lib/grafici.ts:143). La figcaption del wireframe approvato (panoramica.html) dice \"le dieci voci di RF025 ... e gli stati osservati fuori catalogo; le domande senza stato (nessuna determina aperta) non sono una barra\". Il testo visibile sopra il grafico dice il contrario di cio' che il grafico mostra.",
+    "fix": "Per esempio: \"Le dieci voci di RF025 e gli stati osservati fuori catalogo; le domande senza stato sono sotto il grafico e nella vista Tabella. Clic su una barra: filtra la pagina per quello stato.\""
+  },
+  {
+    "id": "V6",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Riga delle domande senza stato e grafico non disponibile: testi incoerenti nella vista Tabella e quando tutte le domande sono senza stato",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 144,
+    "evidenza": "Caso 1, tutte le domande dell'insieme senza stato: e' il caso del dettaglio di un intervento senza determine aperte (gli interventi SIGC) e della panoramica con stato=SENZA_STATO. Prima di P1 era una barra. Ora graficoArea rende nonDisegnabile('nessuna domanda per stato area programmazione') e la card dice \"Grafico non disponibile: nessuna domanda per stato area programmazione.\", mentre la tabella mostrata subito sotto conta migliaia di domande. Sotto compare la riga \"N domande senza stato ...: non sono barre del grafico, sono nella vista Tabella e nei file\", ma senza grafico l'interruttore Grafico | Tabella non c'e'. Caso 2, vista Tabella: NotaDelGrafico (shared/ui/grafici/CardGrafico.tsx:201) si rende in tutte e due le viste e dice \"sono nella vista Tabella\" proprio nella vista Tabella. La sezione \"Vista: Tabella\" del wireframe approvato (panoramica.html:144) non ha questa riga, e nessuno dei due stati e' disegnato nel wireframe.",
+    "fix": "Con le sole domande senza stato usare un motivo specifico, per esempio \"tutte le domande sono senza stato area programmazione (nessuna determina aperta)\", e omettere la riga o renderla neutra (\"... non sono una barra del grafico; sono nella tabella e nei file\"). Mostrare la riga solo nella vista Grafico, oppure dichiarare i due stati come deviazione."
+  },
+  {
+    "id": "V7",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Differenza tra richiesto e ammesso anche nel KPI del dettaglio dell'intervento: deviazione non dichiarata dal wireframe intervento approvato",
+    "file": "src/features/procedurale/ui/DettaglioIntervento.tsx",
+    "riga": 91,
+    "evidenza": "KpiDettaglio chiama kpiDelleAmmesse(r.ammesse, ...) con la riga di TX-0026, che ha deltaRichiestoAmmesso (obbligatorio nel contratto). lib/kpi.ts:113 lo passa a notaContributo, quindi il KPI \"Contributo ammesso\" del dettaglio dice anche \"; differenza tra richiesto e ammesso ...\". Il wireframe approvato wireframes/procedurale/panoramica/intervento.html (righe 83-87) ha solo \"su importo richiesto n,nn euro: nn% (solo se entrambi valorizzati)\", e la revisione del 10/12 su intervento.html tocca solo P1 e P6. La nota P3 chiede il delta nelle card della panoramica e nel grafico; ammesse e riepilogo l'hanno nei wireframe, il dettaglio no.",
+    "fix": "Dichiarare la deviazione (coerente con RF019) e allineare intervento.html al prossimo giro di wireframe, oppure non passare la differenza nel KPI del dettaglio."
+  },
+  {
+    "id": "V8",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Residui delle sottofasi e della barra 'senza stato' nelle parti normative del wireframe panoramica approvato",
+    "file": "wireframes/procedurale/panoramica/panoramica.md",
+    "riga": 12,
+    "evidenza": "La sezione 'Revisione del 10/12/2026' (riga 241 e seguenti) dichiara P1 e P6, ma il corpo normativo dice ancora l'opposto. Riga 12: tabella delle route con csr.tx-0031.read e csr.tx-0032.read su /procedurale/interventi/:codice (lo stesso residuo della route-table di V1). Riga 46: albero dei componenti con la scheda \"| Sottofasi\". Riga 57: tabella dei grafici, area programmazione \"senza stato e' una voce\". Riga 59: grafico delle sottofasi nel dettaglio. Riga 83: download della scheda Sottofasi con sottofasi-sostegno/pagamento. In panoramica.html, riga 194, il testo del pannello dice ancora \"valgono per tutte le pagine dei report del procedurale, sottofasi comprese\"; il codice (PannelloFiltriProcedurale.tsx) l'ha gia' tolto.",
+    "fix": "Al prossimo giro di wireframe (con riapprovazione) allineare il corpo normativo di panoramica.md e il testo del pannello in panoramica.html a P1 e P6. Il codice non cambia."
+  },
+  {
+    "id": "V9",
+    "severity": "COSMETICO",
+    "feature": "procedurale",
+    "titolo": "Residui di P2 e P6 nel codice e nei test: funzioni morte degli altri stati per codice, commenti con le sottofasi",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 94,
+    "evidenza": "codiciAltriStati e domandeAltroStato (righe 94-102) servivano alle colonne per codice tolte da P2: in produzione non le usa piu' nessuno, restano solo in tests/procedurale-lib.test.ts:388-389. lib/criteri.ts:16 cita ancora TX-0031 e TX-0032 fra le letture col parametro stato. tests/app-aree.test.tsx:130 commenta \"stati e sottofasi\" sopra l'asserzione dei testi nuovi.",
+    "fix": "Togliere le due funzioni e il loro test e aggiornare i due commenti."
+  },
+  {
+    "id": "V10",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Commento di testa di RiepilogoReport ancora con la riga AT 'indipendente dai filtri' (F1)",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 3,
+    "evidenza": "Righe 3-4: \"nel piede la dotazione dell'Assistenza tecnica (intero programma, non dipende dai filtri)\". Righe 7-8: \"l'Assistenza tecnica non prende il filtro SIGC\". Dopo F1 (righe 223-227) la riga c'e' solo senza alcun filtro, SIGC compreso.",
+    "fix": "Aggiornare il commento: la riga dell'Assistenza tecnica sta nel piede solo senza alcun filtro (D7, D-08 Rev. 1)."
+  }
+]
