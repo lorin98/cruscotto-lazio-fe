@@ -185,7 +185,7 @@ function CardNormale(props: PropsCardGrafico) {
   const [vista, setVista] = useVista(props.vistaIniziale, props.onVista);
   const disegnabile = dati.opzioni !== null;
   // il PNG solo nella vista Grafico: nella vista Tabella il grafico e' nascosto e non ha dimensioni
-  const { onIstanza, png } = usePngDelGrafico({ titolo, fonte, file: nomePng(base ?? titolo, scaricamenti), attivo: disegnabile && vista === 'grafico' && !senzaPng });
+  const { onIstanza, png } = usePngDelGrafico({ titolo, fonte: fonteDelPng(fonte, props.nota), file: nomePng(base ?? titolo, scaricamenti), attivo: disegnabile && vista === 'grafico' && !senzaPng });
   const strumentiCard = (
     <>
       {strumenti}
@@ -198,15 +198,21 @@ function CardNormale(props: PropsCardGrafico) {
     <section className="ui-card ui-dissolvenza" aria-labelledby={id} data-card-grafico={disegnabile ? 'grafico' : 'assente'}>
       <TestaCard id={id} titolo={titolo} sottotitolo={sottotitolo} livello={livello} strumenti={strumentiCard} />
       <CorpoCard dati={dati} vista={vista} altezza={altezza} onClic={onClic} onIstanza={onIstanza} tabella={tabella} />
-      <NotaDelGrafico testo={props.nota} />
+      <NotaDelGrafico testo={props.nota} disegnabile={disegnabile} vista={vista} />
       <VociOmesse omessi={dati.omessi} />
       <Fonte testo={fonte} />
     </section>
   );
 }
 
-function NotaDelGrafico({ testo }: { testo: string | undefined }) {
-  return testo ? <p className="small mt-2 mb-0">{testo}</p> : null;
+/** La nota parla del grafico: solo nella vista Grafico di un grafico disegnato (review V6 del 10/12/2026). */
+function NotaDelGrafico({ testo, disegnabile, vista }: { testo: string | undefined; disegnabile: boolean; vista: Vista }) {
+  return testo && disegnabile && vista === 'grafico' ? <p className="small mt-2 mb-0">{testo}</p> : null;
+}
+
+/** La fonte nell'intestazione del PNG, con la nota sotto il grafico se c'e' (review X3 del 10/12/2026). */
+function fonteDelPng(fonte: string, nota: string | undefined): string {
+  return nota ? `${fonte} ${nota}` : fonte;
 }
 
 function Fonte({ testo }: { testo: string }) {
@@ -225,7 +231,7 @@ const nessunaIstanza = () => undefined;
  * La card col filtro SIGC opposto: motivo, grafico in grigio e non attivabile, voci omesse, e la tabella dei dati per gli
  * strumenti assistivi (nascosta alla vista, fuori dalla tabulazione: dentro il corpo non pertinente, review J-02).
  */
-function CardNonPertinente({ titolo, sottotitolo, dati, fonte, altezza = 'normale', livello = 2, nota }: PropsCardGrafico) {
+function CardNonPertinente({ titolo, sottotitolo, dati, fonte, altezza = 'normale', livello = 2 }: PropsCardGrafico) {
   const id = useId();
   return (
     <section className="ui-card ui-dissolvenza" aria-labelledby={id} data-card-grafico="non-pertinente">
@@ -241,7 +247,6 @@ function CardNonPertinente({ titolo, sottotitolo, dati, fonte, altezza = 'normal
           <TabellaDati tabella={dati.tabella} />
         </div>
       </CorpoNonPertinente>
-      <NotaDelGrafico testo={nota} />
       {/* le voci omesse fuori dal corpo: si aprono come nelle card normali, sono lettura del dato (review X-04) */}
       <VociOmesse omessi={dati.omessi} />
       <Fonte testo={fonte} />

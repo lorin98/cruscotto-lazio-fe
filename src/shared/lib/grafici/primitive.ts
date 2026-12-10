@@ -159,7 +159,9 @@ export function notaOmessi(omessi: readonly string[]): string {
  * Unit Amount del procedurale). Una sola resa per tutte le barre orizzontali (review H6 del procedurale). Nessuna etichetta
  * saltata (R02): `interval: 0`; l'altezza del grafico segue il numero di categorie (righeOrizzontali, gradinoRighe).
  */
-export function asseCategorieOrizzontale(categorie: readonly string[]): YAXisComponentOption {
+export function asseCategorieOrizzontale(categorie: readonly string[], aCapo?: (testo: string) => string): YAXisComponentOption {
+  // con aCapo le righe le decide chi chiama (al piu' due, procedurale P1 del 09/12/2026); senza, l'a capo per larghezza
+  if (aCapo) return { type: 'category', inverse: true, data: [...categorie], axisLabel: { interval: 0, hideOverlap: false, lineHeight: 14, formatter: (testo: string) => aCapo(testo) } };
   return { type: 'category', inverse: true, data: [...categorie], axisLabel: { interval: 0, hideOverlap: false, width: 160, overflow: 'break' } };
 }
 
