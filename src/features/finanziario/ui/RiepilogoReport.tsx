@@ -20,7 +20,7 @@ import type { ColonnaTabella, RigaPiede, StatoTabella } from '../../../shared/ui
 import { useRiepilogo } from '../api';
 import type { RiepilogoFinanziario, RiepilogoFinanziarioRiga } from '../api';
 import { cellaTotale, sommaSeCompleta } from '../lib/aggregati';
-import { ricercaDaFiltri } from '../lib/filtri';
+import { ricercaDaFiltri, senzaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import { graficoDotazionePagamenti } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
@@ -220,8 +220,11 @@ function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
   const [statoTabella, conservaStato] = useStatoNellaHistory<StatoTabella>(STATO_RIEPILOGO, filtri, statoTabellaValido(colonneTabella.map((c) => c.chiave)));
   const righe = d.righe ?? [];
   const [aperta, setAperta] = useState<Riga | null>(null);
-  // valore fuori tabella, indipendente dai filtri: nel piede, come nel wireframe
-  const assistenzaTecnica: RigaPiede = { codice: 'Dotazione assistenza tecnica (AT001, intero programma: non dipende dai filtri, nemmeno dal filtro SIGC)', dotazioneSpesaPubblica: <ValoreImporto importo={d.dotazioneAssistenzaTecnica} /> };
+  // valore fuori tabella, dell'intero programma: nel piede solo senza alcun filtro (richiesta dell'utente del 10/12/2026, D7;
+  // D-08 Rev. 1 del backend): con un filtro, anche SIGC o NO SIGC, sembrerebbe parte dell'insieme filtrato
+  const assistenzaTecnica: RigaPiede[] = senzaFiltri(filtri)
+    ? [{ codice: 'Dotazione assistenza tecnica (AT001, intero programma)', dotazioneSpesaPubblica: <ValoreImporto importo={d.dotazioneAssistenzaTecnica} /> }]
+    : [];
   return (
     <>
       <Sezione titolo={TITOLO_TABELLA}>
@@ -242,7 +245,7 @@ function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
           statoIniziale={statoTabella}
           onStato={conservaStato}
           totali={totali}
-          righePiede={[assistenzaTecnica]}
+          righePiede={assistenzaTecnica}
           strumenti={<Esporta filtri={filtri} />}
         />
         {link('elenco-pagamenti-riga', { esito: ['PAGATA'] }) !== null && <p className="small mt-2 mb-0">{NOTA_PAGAMENTI_LORDI}</p>}

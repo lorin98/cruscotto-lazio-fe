@@ -138,7 +138,7 @@ describe('RF011: tabella di riepilogo per intervento con i nove campi finanziari
       'SRA01',
       'SRA03',
       'Totale (2 interventi)',
-      'Dotazione assistenza tecnica (AT001, intero programma: non dipende dai filtri, nemmeno dal filtro SIGC)',
+      'Dotazione assistenza tecnica (AT001, intero programma)',
     ]);
     const intestazioni = within(tabella).getAllByRole('columnheader').map((c) => c.textContent?.replace(/[▲▼↕]/g, ''));
     expect(intestazioni[0]).toBe('Intervento');
@@ -264,9 +264,8 @@ describe("RA003: drill-down dal riepilogo all'elenco operativo", () => {
     const pagamenti = within(tabella).getByRole('link', { name: "elenco dei pagamenti: apri nell'elenco operativo l'elenco dei pagamenti dell'intervento SRA01" });
     expect(pagamenti.getAttribute('href')).toBe('/elenco-operativo/pagamenti?esito=PAGATA&intervento=SRA01');
     expect(screen.getByText(/come la colonna Pagamenti lordi \(nel selettore Colonne\); le rettifiche sono nella loro colonna e nell'anteprima\.$/)).toBeTruthy();
-    // la riga dell'Assistenza tecnica (piede) non ha link
-    const piede = within(tabella).getByRole('rowheader', { name: /Dotazione assistenza tecnica/ }).closest('tr');
-    expect(piede && within(piede).queryByRole('link')).toBeNull();
+    // fix del 10/12/2026 (D7): con un filtro (qui l'OS) la riga dell'Assistenza tecnica non c'e'
+    expect(within(tabella).queryByRole('rowheader', { name: /Dotazione assistenza tecnica/ })).toBeNull();
   });
   // review v4 X-01: la navigazione e' intercettata, cosi' la pagina resta montata e si vede davvero se il clic sul link ha
   // aperto anche l'anteprima (dopo una navigazione vera la pagina e il pannello sono smontati e il test non proverebbe nulla)

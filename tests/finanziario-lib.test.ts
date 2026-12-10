@@ -278,7 +278,8 @@ describe('catalogo delle pagine (UI v2)', () => {
   it('titoli dei wireframe approvati: riserva di efficacia (le sigle restano maiuscole); senza la verifica SMP dal 29/10/2026', () => {
     const riserva = voceDi(PERCORSI.riserva);
     expect(riserva?.titolo).toBe('Riserva di efficacia (5%)');
-    expect(riserva?.voceMenu).toBe('Riserva di efficacia');
+    // richiesta dell'utente del 10/12/2026: la voce del menu dice l'ambito SIGC (il titolo della pagina resta)
+    expect(riserva?.voceMenu).toBe('SIGC: Riserva di efficacia');
     expect(titoloH1('Domande e importi SIGC')).toBe('Finanziario: domande e importi SIGC');
     // la verifica SMP SIGC (TX-0015) e' dell'istituzionale: il menu del finanziario resta di sette voci, nessun alias
     expect(voceDi('/finanziario/sigc/verifica-smp')).toBeUndefined();
@@ -289,7 +290,7 @@ describe('catalogo delle pagine (UI v2)', () => {
       'Avanzamento',
       'Domande e importi',
       'SIGC: domande e importi',
-      'Riserva di efficacia',
+      'SIGC: Riserva di efficacia',
     ]);
   });
   it('ogni pagina del menu ha la voce e il sottotitolo; il dettaglio non ha sottotitolo', () => {

@@ -847,7 +847,7 @@ describe('RiepilogoReport (TX-0011, tabella interattiva)', () => {
     expect(totali).toContain('non disponibile (fonte quadro sinottico non attiva)');
     expect(totali).toContain('non disponibile (fonte impegni non attiva)');
     expect(screen.getByText('Regionale: tutte le domande della regione')).toBeTruthy();
-    expect(within(t).getByRole('rowheader', { name: 'Dotazione assistenza tecnica (AT001, intero programma: non dipende dai filtri, nemmeno dal filtro SIGC)' }).closest('tr')).toBe(assistenza);
+    expect(within(t).getByRole('rowheader', { name: 'Dotazione assistenza tecnica (AT001, intero programma)' }).closest('tr')).toBe(assistenza);
     // la dotazione AT sta nella colonna della dotazione (la seconda dal 04/11/2026) e non entra nel totale
     expect(testo(assistenza.cells[1].textContent)).toBe('100.000,00 €');
     expect(screen.queryByRole('table', { name: 'Valore fuori tabella, indipendente dai filtri' })).toBeNull();
