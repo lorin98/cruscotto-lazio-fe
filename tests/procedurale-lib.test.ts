@@ -50,7 +50,6 @@ import {
   SENZA_STATO,
   VOCE_TOLTA,
   diTipo,
-  domandeAltroStato,
   righeConLaVoce,
   righeStati,
   rilasciate,
@@ -384,7 +383,6 @@ describe('procedurale: distribuzioni per stato (SC-PC_STATI_SOSTEGNO, SC-PC_STAT
     expect(titoloBreve({ stato: 'RILASCIATO', descrizione: 'rilasciato' })).toBe('Rilasciato');
     expect([diTipo('SOSTEGNO'), diTipo('PAGAMENTO')]).toEqual(['di sostegno', 'di pagamento']);
     expect([testoAltriStati(SOSTEGNO.totale), testoAltriStati(PAGAMENTO.righe?.[0]?.stati), testoAltriStati(undefined)]).toEqual(['SOSPESA 1', 'nessuno', 'nessuno']);
-    expect([domandeAltroStato(SOSTEGNO.righe?.[0]?.stati, 'SOSPESA'), domandeAltroStato(SOSTEGNO.righe?.[1]?.stati, 'SOSPESA')]).toEqual([1, 0]);
     expect(voceDi(PAGAMENTO.totale, 'PROPOSTA_DA_REVISIONARE')?.domande).toBe(1);
     expect(righeStati(SOSTEGNO).map((r) => r.codiceIntervento)).toEqual(['SRA01', 'SRD01', 'SRD02']);
     expect(righeStati({ righe: [{ stati: SOSTEGNO.totale }] })).toEqual([]);

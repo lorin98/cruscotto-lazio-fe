@@ -266,7 +266,7 @@ describe('StatiSostegno, StatiPagamento, TabellaStatiInterventi e AnteprimaStati
     // note del 09/12/2026 (P2): niente colonna Altri stati; gli stati fuori catalogo del totale in una riga sotto la tabella
     expect(testo(srd01.textContent)).toBe('SRD01 - Investimenti produttivi agricoli per la competitività30non disponibile0020000001');
     expect(testo(within(tabella).getByRole('row', { name: /^Totale \(dal backend/ }).textContent)).toBe('Totale (dal backend, tutti gli interventi dei filtri)990non disponibile0020000001');
-    expect(screen.getByText('1 domanda in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 1): è compresa nel totale e nel grafico, non ha una colonna.')).toBeTruthy();
+    expect(screen.getByText('1 domanda in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 1): è compresa nel totale e nel grafico, non ha una colonna: il numero per intervento è nell\'anteprima della riga e nei file.')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Domande di sostegno per intervento e stato' })).getAllByRole('button', { name: /^Scarica / }).map((b) => b.textContent)).toEqual(['CSV', 'XLSX']);
     await expectNoA11yViolations(container);
   });

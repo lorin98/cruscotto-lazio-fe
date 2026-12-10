@@ -37,6 +37,7 @@ import type { DomandaElenco } from '../src/features/elenco-operativo/api';
 import PaginaRiepilogoFinanziario from '../src/pages/finanziario/riepilogo/page';
 import PaginaPanoramicaProcedurale from '../src/pages/procedurale/panoramica/page';
 import PaginaRiepilogoProcedurale from '../src/pages/procedurale/riepilogo/page';
+import PaginaInterventoProcedurale from '../src/pages/procedurale/interventi/page';
 import PaginaDomande from '../src/pages/elenco-operativo/domande/page';
 
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
@@ -106,7 +107,7 @@ describe('P2: niente colonna Altri stati; la riga sotto la tabella solo se ce ne
     expect(notaAltriStati(undefined)).toBeUndefined();
     expect(notaAltriStati({ voci: [], altriStati: [], domandeNonRilasciate: 0, totale: 0 } as never)).toBeUndefined();
     const due = { voci: [], altriStati: [{ codice: 'B', descrizione: null, domande: 2, domandeNonRilasciate: 0 }, { codice: 'A', descrizione: null, domande: 1, domandeNonRilasciate: 0 }], domandeNonRilasciate: 0, totale: 3 };
-    expect(notaAltriStati(due as never)).toBe('3 domande in stati SIAN fuori dal catalogo di SR-01 (A 1; B 2): sono comprese nel totale e nel grafico, non hanno una colonna.');
+    expect(notaAltriStati(due as never)).toBe('3 domande in stati SIAN fuori dal catalogo di SR-01 (A 1; B 2): sono comprese nel totale e nel grafico, non hanno una colonna: il numero per intervento è nell\'anteprima della riga e nei file.');
   });
 });
 
@@ -232,8 +233,10 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
   it('J1: la rotta del dettaglio intervento senza i grant e le azioni delle sottofasi', () => {
     const r = ROTTE.routes.find((x) => x.path === '/procedurale/interventi/:codice');
     expect(r?.visibility).toEqual(['csr.tx-0024.read', 'csr.tx-0026.read', 'csr.tx-0027.read', 'csr.tx-0028.read', 'csr.tx-0029.read']);
-    expect((r?.actions ?? []).map((a) => a.operationId)).not.toContain('TX-0031');
-    expect(ROTTE.routes.flatMap((x) => x.visibility)).not.toContain('csr.tx-0032.read');
+    const azioni = (r?.actions ?? []).map((a) => a.operationId);
+    const grant = ROTTE.routes.flatMap((x) => [...x.visibility, ...(x.actions ?? []).map((a) => a.grant)]);
+    for (const tx of ['TX-0031', 'TX-0032']) expect(azioni).not.toContain(tx);
+    for (const g of ['csr.tx-0031.read', 'csr.tx-0032.read']) expect(grant).not.toContain(g);
   });
 
   it('J6: con le sole domande senza stato nessun grafico di barre a zero, il motivo col numero', () => {
@@ -272,7 +275,7 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
 
   it('J24: un solo stato fuori catalogo al singolare anche con piu domande', () => {
     const uno = { voci: [], altriStati: [{ codice: 'SOSPESA', domande: 2, domandeNonRilasciate: 0 }], domandeNonRilasciate: 0, totale: 2 };
-    expect(notaAltriStati(uno as never)).toBe('2 domande in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 2): sono comprese nel totale e nel grafico, non hanno una colonna.');
+    expect(notaAltriStati(uno as never)).toBe('2 domande in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 2): sono comprese nel totale e nel grafico, non hanno una colonna: il numero per intervento è nell\'anteprima della riga e nei file.');
   });
 
   it('J7, J16: la differenza nei KPI della panoramica ma non del dettaglio; la sua regola detta nella nota delle ammesse', () => {
@@ -285,25 +288,44 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
     expect(NOTA_DIFFERENZA).toContain('domanda per domanda, delle sole ammesse che hanno i due importi');
   });
 
-  it('J17: filtrando su un altro stato la tabella ha la sua colonna, senza filtro no', () => {
+  it('J17 (passata 2, N1): nessuna colonna per gli altri stati, come il wireframe approvato; la nota dice dove sta il numero per intervento', () => {
     const d = statiPer('SOSTEGNO', new URLSearchParams());
-    const props = { titolo: 'Prova', righe: righeStati(d), totale: d.totale, valori: undefined, scaricamenti: [], onRiga: () => undefined };
-    const { rerender } = render(<TabellaStatiInterventi {...props} />);
-    const intestazioni = () => screen.getAllByRole('columnheader').map((c) => testo(c.textContent).replace(/[▲▼↕]/g, '').trim());
-    expect(intestazioni()).not.toContain('SOSPESA');
-    rerender(<TabellaStatiInterventi {...props} altroScelto="SOSPESA" />);
-    expect(intestazioni()).toContain('SOSPESA');
+    render(<TabellaStatiInterventi titolo="Prova" righe={righeStati(d)} totale={d.totale} valori={undefined} scaricamenti={[]} onRiga={() => undefined} />);
+    const intestazioni = screen.getAllByRole('columnheader').map((c) => testo(c.textContent).replace(/[▲▼↕]/g, '').trim());
+    expect(intestazioni).not.toContain('SOSPESA');
+    expect(screen.getByText(/il numero per intervento è nell'anteprima della riga e nei file\.$/)).toBeTruthy();
   });
 
-  it('J21: F1, la riga AT001 c e senza filtri, non c e con un filtro e torna togliendolo (come Azzera)', async () => {
+  it('J21: F1, la riga AT001 c e senza filtri, non c e con un filtro (intervento o SIGC) e torna dopo Azzera del pannello', async () => {
     server.use(http.get('*/api/finanziario/riepilogo', () => HttpResponse.json(F.RIEPILOGO)));
     const { router } = renderPagina(PaginaRiepilogoFinanziario, '/finanziario/riepilogo', '/finanziario/riepilogo');
     const riga = async () => within(await tabellaDelRiepilogo(/^Tabella di riepilogo per intervento \(RF011\)/)).queryByRole('rowheader', { name: /Dotazione assistenza tecnica/ });
     expect(await riga()).not.toBeNull();
     await act(() => router.navigate('/finanziario/riepilogo?sigc=true'));
     await waitFor(async () => expect(await riga()).toBeNull());
-    await act(() => router.navigate('/finanziario/riepilogo'));
+    await act(() => router.navigate('/finanziario/riepilogo?intervento=SRA01'));
+    await waitFor(async () => expect(await riga()).toBeNull());
+    // Azzera del pannello toglie i filtri del programma e applica subito (note di revisione del 17/11/2026, punto 1)
+    await userEvent.click(await screen.findByRole('button', { name: /^Filtri/ }));
+    const pannello = await screen.findByRole('dialog', { name: 'Filtri' });
+    await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
     await waitFor(async () => expect(await riga()).not.toBeNull());
+  });
+
+  it('J7 (passata 2, N2): nella pagina del dettaglio il KPI Contributo ammesso non ha la differenza, nella panoramica si', async () => {
+    server.use(...lettureProcedurale().handlers);
+    renderPagina(PaginaInterventoProcedurale, '/procedurale/interventi/:codice', '/procedurale/interventi/SRD01');
+    const dettaglio = await screen.findByRole('region', { name: 'Contributo ammesso' });
+    await waitFor(() => expect(testo(dettaglio.textContent)).toContain('su importo richiesto'));
+    expect(testo(dettaglio.textContent)).not.toContain('differenza');
+  });
+
+  it('J7 (passata 2, N2): nella panoramica il KPI Contributo ammesso ha la differenza', async () => {
+    server.use(...lettureProcedurale().handlers);
+    renderPagina(PaginaPanoramicaProcedurale, '/procedurale');
+    const panoramica = await screen.findByRole('region', { name: 'Contributo ammesso' });
+    await waitFor(() => expect(testo(panoramica.textContent)).toContain('differenza tra richiesto e ammesso'));
   });
 
   it('J13: senza il grant di TX-0020 l anteprima della domanda con determina non ha il link alle determine', async () => {
