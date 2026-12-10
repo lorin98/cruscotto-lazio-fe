@@ -16,12 +16,12 @@
     {
       "name": "test",
       "status": "pass",
-      "evidence": "vitest.json verde (total=1769) + coverage>=soglie (L90.1 S90.22 F91.03 B81.62 vs L80 S80 F80 B70)"
+      "evidence": "vitest.json verde (total=1780) + coverage>=soglie (L89.96 S90.09 F90.76 B81.81 vs L80 S80 F80 B70)"
     },
     {
       "name": "a11y",
       "status": "pass",
-      "evidence": "axe.json: 0 violations su 141 run (wcag2a/2aa/22aa); incomplete=120 dichiarato"
+      "evidence": "axe.json: 0 violations su 140 run (wcag2a/2aa/22aa); incomplete=119 dichiarato"
     },
     {
       "name": "build",
@@ -47,13 +47,13 @@
     {
       "name": "authz",
       "status": "pass",
-      "evidence": "check-ui-authz: deny-by-default + anti-widening OK (8 route); fe-project-check --built: proprieta' delle route e coerenza cross-feature OK",
+      "evidence": "check-ui-authz: deny-by-default + anti-widening OK (7 route); fe-project-check --built: proprieta' delle route e coerenza cross-feature OK",
       "exit_code": 0
     },
     {
       "name": "wireframe_approved",
       "status": "pass",
-      "evidence": "hash canonico == approved_hash per 6 flusso/i as-built"
+      "evidence": "hash canonico == approved_hash per 5 flusso/i as-built"
     },
     {
       "name": "req_coverage_ui",
@@ -67,7 +67,7 @@
   "total": 11,
   "verdict": "pass",
   "a11y_residual": {
-    "incomplete": 120,
+    "incomplete": 119,
     "manual_checklist_ref": "wireframes/<flusso>.md note WCAG + review FULL"
   }
 }

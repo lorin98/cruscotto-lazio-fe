@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "istituzionale",
-  "current_step": 8,
+  "current_step": 9,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -129,17 +129,31 @@
       }
     },
     "step8-gate": {
-      "status": "in_progress",
-      "completed_at": "2026-11-18T10:47:34Z",
+      "status": "done",
+      "completed_at": "2026-12-10T14:35:37Z",
       "artifacts": [
         "./plan/istituzionale/fe-gate-report.json"
       ],
-      "gates": {}
+      "gates": {
+        "lint": "pass",
+        "typecheck": "pass",
+        "test": "pass",
+        "a11y": "pass",
+        "build": "pass",
+        "fsd_import": "pass",
+        "orval_types": "pass",
+        "security": "pass",
+        "authz": "pass",
+        "wireframe_approved": "pass",
+        "req_coverage_ui": "pass"
+      }
     },
     "step9-review": {
-      "status": "in_progress",
-      "completed_at": "2026-11-18T10:50:58Z",
-      "gates": {}
+      "status": "done",
+      "completed_at": "2026-12-10T14:38:11Z",
+      "gates": {
+        "review": "pass"
+      }
     }
   },
   "open_blockers": [],
