@@ -1,0 +1,74 @@
+[
+  {
+    "id": "J16",
+    "severity": "MINORE",
+    "titolo": "Nel riepilogo del procedurale la regola della differenza c'e' solo nel nome accessibile dell'intestazione, non in un testo visibile",
+    "file": "src/features/procedurale/ui/TabellaRiepilogo.tsx",
+    "riga": 44,
+    "fix": "Riportare nomeEsteso a 'Differenza tra richiesto e ammesso' e mettere la frase (NOTA_DIFFERENZA) in un testo visibile del riepilogo: la nota o la fonte sotto la tabella, come per la card degli importi.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "J21",
+    "severity": "COSMETICO",
+    "titolo": "Il test F1 dice 'torna togliendolo (come Azzera)', ma toglie il filtro dall'indirizzo e con SIGC Azzera non lo toglierebbe",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 298,
+    "fix": "Usare un filtro del pannello (es. ?intervento=SRA01), aprire Filtri, premere Azzera e aspettare la riga AT001. Con ?sigc=true dopo Azzera la riga deve restare assente (scelta approvata): provarlo, oppure togliere '(come Azzera)' dal titolo.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "N1",
+    "severity": "MINORE",
+    "titolo": "La colonna temporanea dell'altro stato smentisce la nota sotto la stessa tabella ('non ha una colonna') e la scelta approvata 'nessuna colonna'",
+    "file": "src/features/procedurale/ui/TabellaStatiInterventi.tsx",
+    "riga": 47,
+    "fix": "Con altroScelto la nota non dice 'non ha/hanno una colonna': per esempio '... ha una colonna solo mentre la tabella e' filtrata su quello stato'. Portare la colonna temporanea all'utente al prossimo giro di wireframe (come J8); se non la vuole, toglierla e lasciare il numero per intervento nell'anteprima.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "N2",
+    "severity": "MINORE",
+    "titolo": "I test di J7 e J17 provano la funzione o il componente, non il comportamento di pagina che dichiarano",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 278,
+    "fix": "Test di pagina su /procedurale/interventi/SRD01: la regione 'Contributo ammesso' contiene 'su importo richiesto' e non 'differenza'. Test di pagina su /procedurale/stati-sostegno: 'Filtra la tabella' sulla voce 'Altro stato: SOSPESA' porta l'intestazione 'SOSPESA', la cella di SRA01 a 1 e il piede a 1; togliendo il chip la colonna sparisce.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "N3",
+    "severity": "COSMETICO",
+    "titolo": "Il test J1 controlla TX-0031 solo nelle azioni e csr.tx-0032.read solo nella visibility",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 232,
+    "fix": "Controllare i due codici in tutte e due le liste, su tutte le rotte (flatMap di actions e di visibility).",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "N4",
+    "severity": "COSMETICO",
+    "titolo": "Il JSDoc della prop nota di CardGrafico dice ancora 'sempre visibile in tutte e due le viste'",
+    "file": "src/shared/ui/grafici/CardGrafico.tsx",
+    "riga": 158,
+    "fix": "Aggiornare il JSDoc: solo nella vista Grafico di un grafico disegnato, anche nell'intestazione del PNG, non nella card non pertinente.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "N5",
+    "severity": "COSMETICO",
+    "titolo": "La regola della differenza ricopiata a mano nella fonte di CardImporti invece di usare NOTA_DIFFERENZA",
+    "file": "src/features/procedurale/ui/CardAmmesse.tsx",
+    "riga": 34,
+    "fix": "Comporre la fonte con ${NOTA_DIFFERENZA}.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  },
+  {
+    "id": "N6",
+    "severity": "COSMETICO",
+    "titolo": "L'anteprima del riepilogo del procedurale non segue piu' il wireframe approvato sulla differenza",
+    "file": "src/features/procedurale/ui/TabellaRiepilogo.tsx",
+    "riga": 123,
+    "fix": "Registrare lo scostamento al prossimo giro di wireframe (come J8), oppure tornare alla forma in linea con l'accordo al femminile quando la differenza manca.",
+    "esito_correzione": "corretto dopo la passata 2 (stesso giro)"
+  }
+]

@@ -1,0 +1,256 @@
+[
+  {
+    "id": "J1",
+    "esito": "CHIUSO",
+    "titolo": "Rotta del dettaglio intervento senza i grant e le azioni delle sottofasi (chiuso nel sorgente; manifest da riproiettare al gate)",
+    "file": "src/app/route-table.json",
+    "riga": 485,
+    "evidenza": "route-table.json:485-526: /procedurale/interventi/:codice ha visibility tx-0024/0026/0027/0028/0029 e azioni TX-0024..TX-0029, identiche a uiplan.routes[1].roles e .transactions di plan/procedurale/uiplan.json (confronto fatto: la regola (b) di check-ui-authz non da' piu' visibility_drift sulla proiezione della route-table); nessuna rotta della route-table cita piu' 0031/0032. Test: tests/note-procedurale-20261209.test.tsx:232 e tests/app-aree.test.tsx:98-106. Resta il manifest COMMITTATO plan/procedurale/route-manifest.json (ultimo commit 7daf654 del 04/11): righe 82-90 azioni TX-0031/TX-0032, 101-103 visibility con csr.tx-0031/0032.read, 201-217 la rotta /procedurale/sottofasi col componente cancellato. E' la proiezione dello step6 (non si scrive a mano), che passa da uiplan-validate e quindi dall'handover-refresh di J2: non lo riapro, ma e' una condizione della chiusura.",
+    "fix": "Condizione prima di registrare step8/step9: al gate step3-7 (dopo l'handover-refresh di J2) verificare che il route-manifest riproiettato non abbia /procedurale/sottofasi ne' csr.tx-0031/0032.read e che check-ui-authz dia pass sul procedurale; il manifest di oggi fallirebbe il gate (route_not_in_uiplan, route_flow_not_approved, visibility_drift)."
+  },
+  {
+    "id": "J3",
+    "esito": "CHIUSO",
+    "titolo": "deltaRichiestoAmmesso dichiarato nei fields dello uiplan del procedurale",
+    "file": "plan/procedurale/uiplan.json",
+    "riga": 766,
+    "evidenza": "Righe 766 e 778 (/procedurale, totale e righe), 856 (/procedurale/interventi/:codice: dichiarato 'non mostrato nel dettaglio', coerente con J7), 1048 e 1054 (/procedurale/ammesse, righe e totale), 1090 (/procedurale/riepilogo, righe[].ammesse e totale.ammesse). Il campo c'e' negli schemi DomandeAmmesseTotale e DomandeAmmesseRiga di specs/openapi-procedurale.json; provenance spec.",
+    "fix": "-"
+  },
+  {
+    "id": "J4",
+    "esito": "CHIUSO",
+    "titolo": "Le sette colonne di determina, comparto e responsabile dichiarate nello uiplan dell'elenco operativo",
+    "file": "plan/elenco-operativo/uiplan.json",
+    "riga": 751,
+    "evidenza": "Righe 751-792: determinaCodice, determinaData, compartoCodice, compartoDescrizione, responsabileProcedimento (con NON_ESPOSTO e OP-008), provinciaDetermina, adaDetermina, provenance spec, source_ref DomandaElenco. I sette nomi esistono nello schema DomandaElenco di specs/, handover/ e ../cruscotto-lazio-be/openapi/openapi-elenco-operativo.json.",
+    "fix": "-"
+  },
+  {
+    "id": "J5",
+    "esito": "CHIUSO",
+    "titolo": "Sottotitolo della card dello stato area programmazione come la figcaption approvata",
+    "file": "src/features/procedurale/ui/Panoramica.tsx",
+    "riga": 113,
+    "evidenza": "'Le dieci voci di RF025 e gli stati osservati fuori catalogo; le domande senza stato (nessuna determina aperta) non sono una barra. Clic su una barra: ...' = wireframes/procedurale/panoramica/panoramica.html:125.",
+    "fix": "-"
+  },
+  {
+    "id": "J6",
+    "esito": "CHIUSO",
+    "titolo": "Con le sole domande senza stato nessuna barra a zero; la riga sotto il grafico solo nella vista Grafico di un grafico disegnato",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 146,
+    "evidenza": "grafici.ts:146-150: se nessuna barra ha un valore > 0 il grafico e' nonDisegnabile col motivo ('tutte le N domande sono senza ...', 'l'unica domanda e' senza ...', altrimenti 'nessuna domanda per stato area programmazione'), resa 'Grafico non disponibile: ...' (CardGrafico.tsx:112) con la tabella. CardGrafico.tsx:201 e 209-211: NotaDelGrafico solo con disegnabile && vista === 'grafico'. Testo della riga = panoramica.html:127 ('non disegnate, sono nella vista Tabella e nei file'). Test 239 (discrimina: prima le dieci barre davano opzioni non null) e 248 (riga presente in Grafico, assente dopo il clic su Tabella).",
+    "fix": "-"
+  },
+  {
+    "id": "J7",
+    "esito": "CHIUSO",
+    "titolo": "Il KPI Contributo ammesso del dettaglio intervento senza la differenza",
+    "file": "src/features/procedurale/ui/DettaglioIntervento.tsx",
+    "riga": 91,
+    "evidenza": "DettaglioIntervento.tsx:91 passa senzaDifferenza: true; kpi.ts:85-86 e 118 non passano il delta a notaContributo, che resta 'su importo richiesto ...: nn %' come wireframes/procedurale/panoramica/intervento.html:83-86. Panoramica.tsx:68 e DomandeAmmesse.tsx:35 la tengono (wireframe panoramica.html:84, ammesse.html:84). Il test prova la funzione, non il dettaglio: vedi N2.",
+    "fix": "-"
+  },
+  {
+    "id": "J9",
+    "esito": "CHIUSO",
+    "titolo": "Prop onModifica tolta da SchedeIntervento",
+    "file": "src/features/procedurale/ui/SchedeIntervento.tsx",
+    "riga": 33,
+    "evidenza": "PropsScheda (righe 33-37) senza onModifica; la chiamata in DettaglioIntervento.tsx:140 non la passa; nessun onModifica residuo nel file.",
+    "fix": "-"
+  },
+  {
+    "id": "J10",
+    "esito": "CHIUSO",
+    "titolo": "codiciAltriStati tolta col suo test",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 94,
+    "evidenza": "codiciAltriStati non esiste piu' (grep su src e tests: 0); il suo expect e' tolto da tests/procedurale-lib.test.ts; domandeAltroStato (stati.ts:94-97) torna in uso in TabellaStatiInterventi.tsx:36 e 55 (J17).",
+    "fix": "-"
+  },
+  {
+    "id": "J11",
+    "esito": "CHIUSO",
+    "titolo": "TipoPerimetro e la prop tipoPerimetro tolti",
+    "file": "src/features/procedurale/lib/formato.ts",
+    "riga": 9,
+    "evidenza": "formato.ts:9-18 pillPerimetro(perimetro) senza tipo e senza ramo irraggiungibile; PillPerimetro (comuni.tsx) e PaginaProcedurale senza la prop; le sei chiamate aggiornate; grep TipoPerimetro/tipoPerimetro: 0. Test aggiornato in tests/procedurale-lib.test.ts:413.",
+    "fix": "-"
+  },
+  {
+    "id": "J12",
+    "esito": "CHIUSO",
+    "titolo": "barreOrizzontali usa asseCategorieOrizzontale del kit con l'a capo opzionale",
+    "file": "src/shared/lib/grafici/primitive.ts",
+    "riga": 162,
+    "evidenza": "primitive.ts:162-165: secondo parametro facoltativo aCapo; senza, lo stesso oggetto di prima (width 160, overflow 'break'). procedurale/lib/grafici.ts:124 lo usa con aDueRighe. Gli altri chiamanti passano un solo argomento e restano invariati: elenco-operativo/lib/grafici.ts:107, finanziario/lib/grafici/barre-impilate.ts:108, sigc.ts:93, spesa.ts:87, fisico/lib/grafici.ts:231, shared/lib/grafici/forme.ts:139, procedurale graficoStati (grafici.ts:85). Il test 257 fissa width 160 senza aCapo.",
+    "fix": "-"
+  },
+  {
+    "id": "J13",
+    "esito": "CHIUSO",
+    "titolo": "Test di pagina del link 'Determine della domanda' col profilo senza csr.tx-0020.read",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 309,
+    "evidenza": "Righe 309-324: profilo coi soli grant tx-0056..0060, anteprima con 'G1 del 10/02/2025' e nessun link; il controparte positivo (profilo con tutti i grant, link presente) e' alla riga 216. Il gating e' sul solo grant di TX-0020 (elenco-operativo/lib/grant.ts:19-21, puoAprireLeDetermine), quindi il test prova la regola.",
+    "fix": "-"
+  },
+  {
+    "id": "J14",
+    "esito": "CHIUSO",
+    "titolo": "Tacche intere sull'asse dei conteggi",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 122,
+    "evidenza": "xAxis con minInterval: 1 (splitNumber 3 invariato); test 257 lo fissa. La parte sul formato compatto era respinta dal Judge.",
+    "fix": "-"
+  },
+  {
+    "id": "J15",
+    "esito": "CHIUSO",
+    "titolo": "La nota nell'intestazione del PNG",
+    "file": "src/shared/ui/grafici/CardGrafico.tsx",
+    "riga": 188,
+    "evidenza": "CardGrafico.tsx:188 passa fonteDelPng(fonte, props.nota) a usePngDelGrafico, che la mette in righeIntestazione (usePngDelGrafico.ts:30); 213-216 aggiunge la nota solo se c'e'. Solo CardArea passa nota (CardDistribuzioni.tsx:78): il PNG delle card di finanziario, fisico, istituzionale ed elenco e' invariato. Nessun test dedicato (il commit 1e1a5ed cita J12-J17, ma J15 non ha un caso).",
+    "fix": "-"
+  },
+  {
+    "id": "J16",
+    "esito": "APERTO",
+    "severity": "MINORE",
+    "titolo": "Nel riepilogo del procedurale la regola della differenza c'e' solo nel nome accessibile dell'intestazione, non in un testo visibile",
+    "file": "src/features/procedurale/ui/TabellaRiepilogo.tsx",
+    "riga": 44,
+    "evidenza": "Panoramica e ammesse sono a posto: NOTA_DIFFERENZA (formato.ts:59-61) dentro NOTA_AMMESSE, mostrata in DomandeAmmesse.tsx:36, e nella fonte di CardImporti (CardAmmesse.tsx:34). Per il riepilogo il fix chiedeva la frase nelle fonti: e' invece finita nel nomeEsteso della colonna Differenza, cioe' l'aria-label del pulsante di ordinamento (TabellaInterattiva.tsx:76). Chi vede la pagina legge solo 'Differenza' senza la regola: la fonte del riepilogo (Riepilogo.tsx:53) e' invariata e l'anteprima (TabellaRiepilogo.tsx:123) non la dice. Chi usa un lettore di schermo sente come nome della colonna un testo di circa 95 caratteri.",
+    "fix": "Riportare nomeEsteso a 'Differenza tra richiesto e ammesso' e mettere la frase (NOTA_DIFFERENZA) in un testo visibile del riepilogo: la nota o la fonte sotto la tabella, come per la card degli importi."
+  },
+  {
+    "id": "J17",
+    "esito": "CHIUSO",
+    "titolo": "Filtrando la tabella degli stati su un altro stato c'e' la colonna di quel codice",
+    "file": "src/features/procedurale/ui/TabellaStatiInterventi.tsx",
+    "riga": 35,
+    "evidenza": "colonnaAltro (righe 35-38): titolo = codice, nome accessibile 'Altro stato: <codice> (codice SIAN fuori catalogo)', che contiene il testo visibile (WCAG 2.5.3), valore ordinabile. Aggiunta solo con altroScelto (riga 47), anche nel piede col numero del totale (riga 55). StatiDomande.tsx:115 la passa solo per una voce altro; la voce che sparisce dalla risposta la toglie (useVoceDellaTabella). Nuova colonna visibile di partenza (non nascosta). Problemi nuovi in N1 (testi e wireframe) e N2 (test).",
+    "fix": "-"
+  },
+  {
+    "id": "J18",
+    "esito": "CHIUSO",
+    "titolo": "Commento di testa di RiepilogoReport aggiornato",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 4,
+    "evidenza": "Riga 4 'solo senza alcun filtro: fix del 10/12/2026'; riga 8 'dal 10/12/2026 c'e' solo senza filtri (qualunque filtro la toglie, anche SIGC o NO SIGC)'. Nessuna modifica al codice del finanziario.",
+    "fix": "-"
+  },
+  {
+    "id": "J19",
+    "esito": "CHIUSO",
+    "titolo": "notaAltriStati riusa testoAltriStati ed e' calcolata una volta",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 146,
+    "evidenza": "stati.ts:146-152 compone con testoAltriStati(totale); TabellaStatiInterventi.tsx:73 la calcola una volta e la usa alla riga 90.",
+    "fix": "-"
+  },
+  {
+    "id": "J20",
+    "esito": "CHIUSO",
+    "titolo": "Commenti senza TX-0031/TX-0032 come presenti",
+    "file": "src/features/procedurale/lib/criteri.ts",
+    "riga": 16,
+    "evidenza": "criteri.ts:16 (TX-0026..TX-0029), api/index.ts:58, index.ts:3, dto.ts:2, ui/contratto.ts:2, testing/fixture.ts:1, testing/letture.ts:1. In src le sottofasi compaiono solo come 'uscite' (grep); FONTI.SOTTOFASI_DOMANDA resta, come deciso dal Judge.",
+    "fix": "-"
+  },
+  {
+    "id": "J21",
+    "esito": "APERTO",
+    "severity": "COSMETICO",
+    "titolo": "Il test F1 dice 'torna togliendolo (come Azzera)', ma toglie il filtro dall'indirizzo e con SIGC Azzera non lo toglierebbe",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 298,
+    "evidenza": "Righe 298-307: provate la presenza senza filtri e l'assenza con ?sigc=true (le prime due parti di J21). Il ritorno della riga usa router.navigate('/finanziario/riepilogo'), non il pulsante Azzera. Con il filtro scelto dal test, Azzera non riporterebbe la riga: PannelloFiltri.tsx:18-21 chiama onApplica({}) e applica conserva sigc (entities/filtri/ui/useFiltriProgrammaNellIndirizzo.ts:69-74: 'Applica/Azzera del pannello lo lasciano com'e''). Il '(come Azzera)' del titolo quindi non vale, e il ritorno dopo Azzera chiesto dal fix resta senza prova.",
+    "fix": "Usare un filtro del pannello (es. ?intervento=SRA01), aprire Filtri, premere Azzera e aspettare la riga AT001. Con ?sigc=true dopo Azzera la riga deve restare assente (scelta approvata): provarlo, oppure togliere '(come Azzera)' dal titolo."
+  },
+  {
+    "id": "J22",
+    "esito": "CHIUSO",
+    "titolo": "aDueRighe tronca la parola piu' lunga della riga",
+    "file": "src/features/procedurale/lib/grafici.ts",
+    "riga": 101,
+    "evidenza": "Una parola oltre 32 caratteri diventa 31 caratteri + '…'; il testo intero resta nel tooltip (dettaglio, riga 130), nell'aria (riga 151) e nella tabella. Test 266-267 (discrimina: prima la riga restava di 40 caratteri).",
+    "fix": "-"
+  },
+  {
+    "id": "J23",
+    "esito": "CHIUSO",
+    "titolo": "Il codice di ripiego di uno stato osservato non viene abbassato",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 52,
+    "evidenza": "Si abbassa solo la descrizione; senza descrizione (anche stringa vuota) resta il codice com'e'. Test 268-271: 'AMM01 (fuori catalogo)'; prima del fix era 'Amm01'.",
+    "fix": "-"
+  },
+  {
+    "id": "J24",
+    "esito": "CHIUSO",
+    "titolo": "'in uno stato SIAN' con un solo codice; la differenza dell'anteprima del riepilogo come voce a se'",
+    "file": "src/features/procedurale/lib/stati.ts",
+    "riga": 151,
+    "evidenza": "stati.ts:151 si accorda al numero dei codici, non delle domande ('2 domande in uno stato SIAN ... (SOSPESA 2): sono comprese ...'). TabellaRiepilogo.tsx:122-123: 'Contributo ammesso: x su richiesto y' e una voce 'Differenza tra richiesto e ammesso', niente piu' '(differenza non valorizzato)'. Test: 273-276, stati-pagamento/page.test.tsx:45, procedurale-ui.test.tsx:269 e 328. Scostamento dal wireframe del riepilogo in N6.",
+    "fix": "-"
+  },
+  {
+    "id": "N1",
+    "severity": "MINORE",
+    "titolo": "La colonna temporanea dell'altro stato smentisce la nota sotto la stessa tabella ('non ha una colonna') e la scelta approvata 'nessuna colonna'",
+    "file": "src/features/procedurale/ui/TabellaStatiInterventi.tsx",
+    "riga": 47,
+    "evidenza": "Con un altro stato scelto dal grafico o da 'Filtra la tabella' (StatiDomande.tsx:115) la tabella mostra la colonna con quel codice (es. 'SOSPESA'). Sotto la tabella resta pero' la riga di notaAltriStati (riga 90; stati.ts:150-151): '1 domanda in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 1): e' compresa nel totale e nel grafico, non ha una colonna.' Il testo contraddice la colonna sopra di lui. La colonna, anche se temporanea, non e' nemmeno nel wireframe approvato il 10/12 (wireframes/procedurale/stati/stati.md:39: 'non hanno colonne nella tabella'; stati-sostegno.html:151-152) ne' nella scelta dell'utente ('Altri stati: nessuna colonna'): e' una scelta del Judge (X5), mai approvata. Sui dati di oggi gli altri stati sono rari (wf-note 152), quindi il caso e' poco frequente.",
+    "fix": "Con altroScelto la nota non dice 'non ha/hanno una colonna': per esempio '... ha una colonna solo mentre la tabella e' filtrata su quello stato'. Portare la colonna temporanea all'utente al prossimo giro di wireframe (come J8); se non la vuole, toglierla e lasciare il numero per intervento nell'anteprima."
+  },
+  {
+    "id": "N2",
+    "severity": "MINORE",
+    "titolo": "I test di J7 e J17 provano la funzione o il componente, non il comportamento di pagina che dichiarano",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 278,
+    "evidenza": "Riga 278 'la differenza nei KPI della panoramica ma non del dettaglio': chiama kpiDelleAmmesse con { senzaDifferenza: true }. Se DettaglioIntervento.tsx:91 non passasse piu' il flag il test resterebbe verde, e nessun test del dettaglio guarda la nota del KPI (src/pages/procedurale/interventi/page.test.tsx non cita 'differenza'). Riga 288 'filtrando su un altro stato la tabella ha la sua colonna': passa altroScelto direttamente a TabellaStatiInterventi, senza filtrare. Se StatiDomande.tsx:115 non lo passasse il test resterebbe verde; celle e piede della colonna non sono controllati. Il comportamento di oggi e' giusto: manca la prova del cablaggio.",
+    "fix": "Test di pagina su /procedurale/interventi/SRD01: la regione 'Contributo ammesso' contiene 'su importo richiesto' e non 'differenza'. Test di pagina su /procedurale/stati-sostegno: 'Filtra la tabella' sulla voce 'Altro stato: SOSPESA' porta l'intestazione 'SOSPESA', la cella di SRA01 a 1 e il piede a 1; togliendo il chip la colonna sparisce."
+  },
+  {
+    "id": "N3",
+    "severity": "COSMETICO",
+    "titolo": "Il test J1 controlla TX-0031 solo nelle azioni e csr.tx-0032.read solo nella visibility",
+    "file": "tests/note-procedurale-20261209.test.tsx",
+    "riga": 232,
+    "evidenza": "Righe 232-237: le azioni della rotta del dettaglio sono controllate solo per TX-0031, le visibility di tutte le rotte solo per csr.tx-0032.read. Un'azione TX-0032 rimasta sul dettaglio, o csr.tx-0031.read su un'altra rotta, non farebbero fallire il test. La visibility del dettaglio e' comunque fissata con toEqual.",
+    "fix": "Controllare i due codici in tutte e due le liste, su tutte le rotte (flatMap di actions e di visibility)."
+  },
+  {
+    "id": "N4",
+    "severity": "COSMETICO",
+    "titolo": "Il JSDoc della prop nota di CardGrafico dice ancora 'sempre visibile in tutte e due le viste'",
+    "file": "src/shared/ui/grafici/CardGrafico.tsx",
+    "riga": 158,
+    "evidenza": "Righe 157-160 contro NotaDelGrafico (209-211): la nota si vede solo nella vista Grafico di un grafico disegnato, va nell'intestazione del PNG (213-216) e la card non pertinente non la mostra piu' (234-253). Il commento del kit condiviso descrive il comportamento di prima.",
+    "fix": "Aggiornare il JSDoc: solo nella vista Grafico di un grafico disegnato, anche nell'intestazione del PNG, non nella card non pertinente."
+  },
+  {
+    "id": "N5",
+    "severity": "COSMETICO",
+    "titolo": "La regola della differenza ricopiata a mano nella fonte di CardImporti invece di usare NOTA_DIFFERENZA",
+    "file": "src/features/procedurale/ui/CardAmmesse.tsx",
+    "riga": 34,
+    "evidenza": "La fonte ripete parola per parola NOTA_DIFFERENZA (formato.ts:59-61): due copie della stessa regola, che possono divergere alla prossima revisione del testo.",
+    "fix": "Comporre la fonte con ${NOTA_DIFFERENZA}."
+  },
+  {
+    "id": "N6",
+    "severity": "COSMETICO",
+    "titolo": "L'anteprima del riepilogo del procedurale non segue piu' il wireframe approvato sulla differenza",
+    "file": "src/features/procedurale/ui/TabellaRiepilogo.tsx",
+    "riga": 123,
+    "evidenza": "wireframes/procedurale/riepilogo/riepilogo.html:135 (approvato il 10/12) mette la differenza dentro la voce Contributo ammesso: 'n,nn euro su richiesto n,nn euro (differenza n,nn euro)'. Il codice la sposta in una voce a se' (righe 122-123). J24 ammetteva tutte e due le strade; quella al femminile avrebbe tenuto il wireframe. La forma scelta e' la stessa dell'anteprima delle ammesse (ammesse.html:157).",
+    "fix": "Registrare lo scostamento al prossimo giro di wireframe (come J8), oppure tornare alla forma in linea con l'accordo al femminile quando la differenza manca."
+  }
+]
