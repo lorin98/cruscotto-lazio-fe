@@ -91,11 +91,6 @@ export function testoAltriStati(d: Distribuzione | undefined): string {
   return altri.length === 0 ? 'nessuno' : altri.map((a) => `${a.codice} ${formatNumber(a.domande)}`).join('; ');
 }
 
-/** Le domande di un altro stato nella distribuzione (0 se l'intervento non ne ha): la colonna dell'altro stato scelto. */
-export function domandeAltroStato(d: Distribuzione | undefined, codice: string): number {
-  return d?.altriStati.find((a) => a.codice === codice)?.domande ?? 0;
-}
-
 /** La voce di SR-01 di una distribuzione (la riga di un intervento), per la cella della sua colonna. */
 export function voceDi(d: Distribuzione | undefined, stato: string): VoceStato | undefined {
   return d?.voci.find((v) => v.stato === stato);
@@ -147,7 +142,7 @@ export function notaAltriStati(totale: Distribuzione | undefined): string | unde
   const altri = totale?.altriStati ?? [];
   if (altri.length === 0) return undefined;
   const n = altri.reduce((s, a) => s + a.domande, 0);
-  const resto = n === 1 ? "è compresa nel totale e nel grafico, non ha una colonna" : 'sono comprese nel totale e nel grafico, non hanno una colonna';
+  const resto = `${n === 1 ? 'è compresa nel totale e nel grafico, non ha una colonna' : 'sono comprese nel totale e nel grafico, non hanno una colonna'}: il numero per intervento è nell'anteprima della riga e nei file`;
   return `${plurale(n, 'domanda', 'domande')} ${altri.length === 1 ? 'in uno stato SIAN' : 'in stati SIAN'} fuori dal catalogo di SR-01 (${testoAltriStati(totale)}): ${resto}.`;
 }
 

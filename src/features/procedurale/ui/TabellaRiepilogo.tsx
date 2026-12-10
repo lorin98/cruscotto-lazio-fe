@@ -13,7 +13,7 @@ import type { ColonnaTabella, RigaPiede, Scaricamento } from '../../../shared/ui
 import { percorsoIntervento } from '../lib/collegamenti';
 import type { CriteriProcedurali } from '../lib/criteri';
 import type { RigaAmmesse, RigaRiepilogo, TotaleRiepilogo, VoceStato } from '../lib/dto';
-import { NOTA_FILE, siNo } from '../lib/formato';
+import { NOTA_DIFFERENZA, NOTA_FILE, siNo } from '../lib/formato';
 import { TITOLI_SEZIONI, codiceDellaRiga, colonneVoci, distribuzioneDi, domandeDellaVoce, senzaStatoDi, testoConNonRilasciate, voceDellaColonna } from '../lib/riepilogo';
 import type { SezioneRiepilogo } from '../lib/riepilogo';
 import { testoAltriStati } from '../lib/stati';
@@ -92,6 +92,7 @@ export function TabellaRiepilogo({ righe, totale, criteri, scaricamenti, onRiga 
     ...(['area', 'sostegno', 'pagamento'] as const).flatMap((s) => colonneStati(s, totale)),
   ];
   return (
+    <>
     <TabellaInterattiva
       caption="Riepilogo per intervento: tutte le misure procedurali dei grafici (RF029); l'intervento è l'intestazione di riga; Colonne sceglie le voci di ogni sezione"
       righe={righe}
@@ -105,6 +106,9 @@ export function TabellaRiepilogo({ righe, totale, criteri, scaricamenti, onRiga 
       righePiede={piede(totale, colonne)}
       strumenti={<PulsantiScarica oggetto="la tabella Riepilogo per intervento" scaricamenti={scaricamenti} />}
     />
+    {/* la regola della colonna Differenza, visibile (review step9 del 10/12/2026, J16) */}
+    <p className="small mt-2 mb-0">{NOTA_DIFFERENZA}</p>
+    </>
   );
 }
 
@@ -119,8 +123,7 @@ export function AnteprimaRiepilogo({ riga, criteri, onChiudi }: { riga: RigaRiep
           <dl className="ui-dl">
             <div><dt>Domande ammesse</dt><dd><CellaAmmesse r={a} criteri={criteri} link={link} id="elenco-ammesse-riepilogo" /></dd></div>
             <div><dt>Con atto di concessione</dt><dd><CellaConAtto r={a} link={link} id="elenco-con-atto-riepilogo" /></dd></div>
-            <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={a.contributoAmmesso} />{' su richiesto '}<ValoreImporto importo={a.importoRichiesto} /></dd></div>
-            <div><dt>Differenza tra richiesto e ammesso</dt><dd><ValoreImporto importo={a.deltaRichiestoAmmesso} /></dd></div>
+            <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={a.contributoAmmesso} />{' su richiesto '}<ValoreImporto importo={a.importoRichiesto} />{' (differenza: '}<ValoreImporto importo={a.deltaRichiestoAmmesso} />{')'}</dd></div>
             <div><dt>Domande di sostegno</dt><dd>{testoConNonRilasciate(riga.statiSostegno)}</dd></div>
             <div><dt>Domande di pagamento</dt><dd>{testoConNonRilasciate(riga.statiPagamento)}</dd></div>
             <div><dt>Senza stato area programmazione</dt><dd>{numero(senzaStatoDi(riga))}</dd></div>

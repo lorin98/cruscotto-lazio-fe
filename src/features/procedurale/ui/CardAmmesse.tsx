@@ -9,6 +9,7 @@ import { CardGrafico, TabellaStatica } from '../../../shared/ui';
 import type { ColonnaStatica } from '../../../shared/ui';
 import type { CriteriProcedurali } from '../lib/criteri';
 import type { RigaAmmesse } from '../lib/dto';
+import { NOTA_DIFFERENZA } from '../lib/formato';
 import { graficoAmmesseConAtto, graficoImporti } from '../lib/grafici';
 import { CellaAmmesse, CellaConAtto } from './comuni';
 import { OGGETTO_FILE, fileReport } from './esportazioni';
@@ -31,7 +32,7 @@ export function CardImporti({ righe, criteri }: PropsCard) {
       titolo={TITOLO_IMPORTI}
       sottotitolo="Importi delle domande ammesse; trascina il cursore sotto il grafico per ingrandire, clic su una barra per il dettaglio dell'intervento"
       dati={dati}
-      fonte="Fonte: TX-0026. Importi della determina corrente, altrimenti della domanda negli scarichi SIAN (D-03). Differenza tra richiesto e ammesso (RF019): la somma, domanda per domanda, delle sole ammesse che hanno i due importi; può essere diversa da richiesto meno ammesso dei totali. PNG: l'immagine del grafico con l'intestazione, non registrata in audit; CSV e XLSX: l'export di TX-0026 coi filtri della pagina (una riga per intervento e i totali)."
+      fonte={`Fonte: TX-0026. Importi della determina corrente, altrimenti della domanda negli scarichi SIAN (D-03). ${NOTA_DIFFERENZA} PNG: l'immagine del grafico con l'intestazione, non registrata in audit; CSV e XLSX: l'export di TX-0026 coi filtri della pagina (una riga per intervento e i totali).`}
       altezza="alto"
       onClic={dalClic}
       scaricamenti={fileReport('domandeAmmesse', TITOLO_IMPORTI, criteri)}

@@ -155,8 +155,8 @@ interface PropsCardGrafico {
   /** Nessun PNG: la card e' un'anteprima senza scaricamento (es. il mini grafico di un drawer). */
   senzaPng?: boolean;
   /**
-   * Una riga di testo sotto il grafico, sempre visibile in tutte e due le viste (es. le domande senza stato area programmazione
-   * che non sono una barra: note del 09/12/2026, P1).
+   * Una riga di testo sotto il grafico, solo nella vista Grafico di un grafico disegnato, e nell'intestazione del PNG (es. le
+   * domande senza stato area programmazione che non sono una barra: note del 09/12/2026, P1; review step9 del 10/12/2026).
    */
   nota?: string;
 }

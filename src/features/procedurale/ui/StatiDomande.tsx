@@ -112,7 +112,6 @@ function ReportStati({ tipo, d, pagina, voce, onVoce, aperto, onApri }: PropsRep
         scaricamenti={file}
         onRiga={onApri}
         sopra={scelta && <FiltroDellaVoce tipo={tipo} v={scelta} pagina={pagina} onTogli={togliLaVoce} />}
-        altroScelto={scelta?.altro ? scelta.chiave : undefined}
       />
       <AnteprimaStati tipo={tipo} riga={righe.find((r) => r.codiceIntervento === aperto) ?? null} criteri={pagina.filtri} onChiudi={() => onApri(null)} />
     </>

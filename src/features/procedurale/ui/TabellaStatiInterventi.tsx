@@ -13,7 +13,7 @@ import { PulsantiScarica, Sezione, TabellaInterattiva } from '../../../shared/ui
 import type { ColonnaTabella, RigaPiede, Scaricamento } from '../../../shared/ui';
 import type { Distribuzione, RigaStati, ValoriFiltri, VoceStato } from '../lib/dto';
 import { NOTA_FILE } from '../lib/formato';
-import { domandeAltroStato, notaAltriStati, titoloBreve, voceDi } from '../lib/stati';
+import { notaAltriStati, titoloBreve, voceDi } from '../lib/stati';
 import { NumeroONonDisponibile } from './comuni';
 
 type Riga = RigaStati & { codiceIntervento: string };
@@ -29,31 +29,24 @@ function colonnaVoce(v: VoceStato): ColonnaTabella<Riga> {
 }
 
 /**
- * La colonna dell'altro stato scelto dal grafico: senza colonne "Altri stati" (P2) il filtro su un altro stato mostrerebbe
- * gli interventi senza il loro numero (review X5 del 10/12/2026); c'e' solo col filtro.
+ * Le colonne: intervento, totale, di cui non rilasciate, le voci del totale. Note del 09/12/2026 (P2, wireframe approvato
+ * il 10/12/2026): nessuna colonna per gli altri stati, nemmeno filtrando su uno di loro; il numero per intervento e'
+ * nell'anteprima della riga e nei file (lo dice la nota sotto la tabella).
  */
-function colonnaAltro(codice: string): ColonnaTabella<Riga> {
-  const domande = (r: Riga) => domandeAltroStato(r.stati, codice);
-  return { chiave: `altro:${codice}`, titolo: codice, nomeEsteso: `Altro stato: ${codice} (codice SIAN fuori catalogo)`, valore: domande, resa: (r) => numero(domande(r)), numerica: true };
-}
-
-/** Le colonne: intervento, totale, di cui non rilasciate, le voci del totale (note del 09/12/2026: niente altri stati), l'altro stato scelto. */
-function colonne(totale: Distribuzione | undefined, valori: ValoriFiltri | undefined, altroScelto: string | undefined): ColonnaTabella<Riga>[] {
+function colonne(totale: Distribuzione | undefined, valori: ValoriFiltri | undefined): ColonnaTabella<Riga>[] {
   return [
     { chiave: 'intervento', titolo: 'Intervento', valore: (r) => r.codiceIntervento, resa: (r) => [r.codiceIntervento, descrizioneIntervento(valori?.interventi, r.codiceIntervento)].filter(Boolean).join(' - '), fissa: true },
     { chiave: 'totale', titolo: 'Totale', valore: (r) => r.stati?.totale ?? null, resa: (r) => numero(r.stati?.totale), numerica: true },
     { chiave: 'nonRilasciate', titolo: 'Di cui non rilasciate', valore: (r) => r.stati?.domandeNonRilasciate ?? null, resa: (r) => numero(r.stati?.domandeNonRilasciate), numerica: true },
     ...(totale?.voci ?? []).map(colonnaVoce),
-    ...(altroScelto ? [colonnaAltro(altroScelto)] : []),
   ];
 }
 
 /** Il piede: il totale del backend, con la voce senza fonte "non disponibile". */
-function piede(totale: Distribuzione | undefined, altroScelto: string | undefined): RigaPiede[] {
+function piede(totale: Distribuzione | undefined): RigaPiede[] {
   if (!totale) return [];
   const voci = Object.fromEntries(totale.voci.map((v) => [`voce:${v.stato}`, numero(v.domande)]));
-  const altro = altroScelto ? { [`altro:${altroScelto}`]: numero(domandeAltroStato(totale, altroScelto)) } : {};
-  return [{ intervento: 'Totale (dal backend, tutti gli interventi dei filtri)', totale: numero(totale.totale), nonRilasciate: numero(totale.domandeNonRilasciate), ...voci, ...altro }];
+  return [{ intervento: 'Totale (dal backend, tutti gli interventi dei filtri)', totale: numero(totale.totale), nonRilasciate: numero(totale.domandeNonRilasciate), ...voci }];
 }
 
 interface PropsTabella {
@@ -65,11 +58,9 @@ interface PropsTabella {
   onRiga: (codice: string) => void;
   /** Sopra la tabella: il filtro della voce scelta dal grafico. */
   sopra?: ReactNode;
-  /** Il codice dell'altro stato scelto dal grafico: la sua colonna, finche' c'e' il filtro. */
-  altroScelto?: string;
 }
 
-export function TabellaStatiInterventi({ titolo, righe, totale, valori, scaricamenti, onRiga, sopra, altroScelto }: PropsTabella) {
+export function TabellaStatiInterventi({ titolo, righe, totale, valori, scaricamenti, onRiga, sopra }: PropsTabella) {
   const nota = notaAltriStati(totale);
   return (
     <Sezione titolo={titolo}>
@@ -77,14 +68,14 @@ export function TabellaStatiInterventi({ titolo, righe, totale, valori, scaricam
       <TabellaInterattiva
         caption={`${titolo}: l'intervento è l'intestazione di riga, le voci di SR-01 le colonne (scegli quali con Colonne)`}
         righe={righe}
-        colonne={colonne(totale, valori, altroScelto)}
+        colonne={colonne(totale, valori)}
         chiaveRiga={(r) => r.codiceIntervento}
         testoRicerca={(r) => `${r.codiceIntervento} ${descrizioneIntervento(valori?.interventi, r.codiceIntervento) ?? ''}`}
         segnapostoRicerca="Cerca per codice o descrizione dell'intervento"
         notaRicerca={NOTA_FILE}
         etichettaRiga={(r) => `Apri l'anteprima dell'intervento ${r.codiceIntervento}`}
         onRiga={(r) => onRiga(r.codiceIntervento)}
-        righePiede={piede(totale, altroScelto)}
+        righePiede={piede(totale)}
         strumenti={<PulsantiScarica oggetto={`la tabella ${titolo}`} scaricamenti={scaricamenti} />}
       />
       {nota && <p className="small mt-2 mb-0">{nota}</p>}
