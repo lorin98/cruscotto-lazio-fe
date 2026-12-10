@@ -78,16 +78,6 @@
           "gating": "hide-by-role",
           "grant": "csr.tx-0029.read",
           "operationId": "TX-0029"
-        },
-        {
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0031.read",
-          "operationId": "TX-0031"
-        },
-        {
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0032.read",
-          "operationId": "TX-0032"
         }
       ],
       "component": "src/pages/procedurale/interventi/page.tsx",
@@ -98,9 +88,7 @@
         "csr.tx-0026.read",
         "csr.tx-0027.read",
         "csr.tx-0028.read",
-        "csr.tx-0029.read",
-        "csr.tx-0031.read",
-        "csr.tx-0032.read"
+        "csr.tx-0029.read"
       ]
     },
     {
@@ -198,39 +186,6 @@
         },
         {
           "gating": "hide-by-role",
-          "grant": "csr.tx-0031.read",
-          "operationId": "TX-0031"
-        },
-        {
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0032.read",
-          "operationId": "TX-0032"
-        }
-      ],
-      "component": "src/pages/procedurale/sottofasi/page.tsx",
-      "flow": "sottofasi",
-      "path": "/procedurale/sottofasi",
-      "visibility": [
-        "csr.tx-0024.read",
-        "csr.tx-0025.read",
-        "csr.tx-0031.read",
-        "csr.tx-0032.read"
-      ]
-    },
-    {
-      "actions": [
-        {
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0024.read",
-          "operationId": "TX-0024"
-        },
-        {
-          "gating": "hide-by-role",
-          "grant": "csr.tx-0025.read",
-          "operationId": "TX-0025"
-        },
-        {
-          "gating": "hide-by-role",
           "grant": "csr.tx-0029.read",
           "operationId": "TX-0029"
         }
@@ -265,7 +220,7 @@
     {
       "manifest_hash_match": true,
       "path": "handover/openapi-procedurale.json",
-      "sha256": "sha256:b7724d1635d4ce377a1ddc4a2b4cc534794d2c8fece8e3efcd94ed8b9e07077d",
+      "sha256": "sha256:80e1a34487c08623cf8d4d6c004d941abaefaf98c7ebf9963a854bac21a22a1b",
       "slice": "procedurale"
     }
   ]
