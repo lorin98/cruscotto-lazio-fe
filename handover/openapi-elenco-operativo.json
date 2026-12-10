@@ -179,6 +179,13 @@
       "DomandaElenco": {
         "description": "Una domanda dell'elenco operativo (D-03)",
         "properties": {
+          "adaDetermina": {
+            "description": "ADA di riferimento della determina aperta piu' recente (RF023), come la scrive l'atto; diversa dall'ente delegato della domanda dello scarico SIAN",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "ammesso": {
             "$ref": "#/components/schemas/Importo",
             "description": "Importo ammesso della domanda",
@@ -228,6 +235,20 @@
           "codiceIntervento": {
             "type": "string"
           },
+          "compartoCodice": {
+            "description": "Codice del comparto della domanda (RF022)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compartoDescrizione": {
+            "description": "Descrizione del comparto della domanda (RF022)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "cuaa": {
             "description": "CUAA del beneficiario, in chiaro (OP-033)",
             "type": [
@@ -237,6 +258,28 @@
           },
           "denominazione": {
             "description": "Denominazione del beneficiario, in chiaro (OP-033)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "determinaCodice": {
+            "description": "Codice della determina aperta piu' recente della domanda (RF020, D-03 Rev. 6); null senza determina aperta",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "determinaData": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalDate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Data della determina aperta piu' recente (RF020)",
             "type": [
               "string",
               "null"
@@ -271,9 +314,21 @@
               "null"
             ]
           },
+          "provinciaDetermina": {
+            "description": "Provincia di appartenenza della determina aperta piu' recente (RF023), come la scrive l'atto; diversa dalla provincia della domanda dello scarico SIAN",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "recuperato": {
             "$ref": "#/components/schemas/Importo",
             "description": "Recuperato (recuperi correnti); NON_VALORIZZATO se un recupero corrente non ha l'importo",
+            "type": "object"
+          },
+          "responsabileProcedimento": {
+            "$ref": "#/components/schemas/ResponsabileProcedimento",
+            "description": "Responsabile del procedimento della determina aperta piu' recente (RF023, OP-008): NON_VALORIZZATO se la determina non lo porta o non c'e', NON_ESPOSTO ai profili senza l'area procedurale",
             "type": "object"
           },
           "richiesto": {
@@ -2242,7 +2297,7 @@
             ]
           }
         ],
-        "summary": "TX-0056 in CSV o XLSX (esportazione, D-09): al piu' 2.173 righe (50.000 celle su 23 colonne, NFR-06), oltre 400 DATO_NON_VALIDO",
+        "summary": "TX-0056 in CSV o XLSX (esportazione, D-09): al piu' 1.666 righe (50.000 celle su 30 colonne, NFR-06), oltre 400 DATO_NON_VALIDO",
         "tags": [
           "ElencoOperativo"
         ]

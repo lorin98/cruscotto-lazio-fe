@@ -6,7 +6,7 @@
     {
       "slice": "procedurale",
       "path": "handover/openapi-procedurale.json",
-      "sha256": "sha256:b7724d1635d4ce377a1ddc4a2b4cc534794d2c8fece8e3efcd94ed8b9e07077d",
+      "sha256": "sha256:80e1a34487c08623cf8d4d6c004d941abaefaf98c7ebf9963a854bac21a22a1b",
       "manifest_hash_match": true
     }
   ],

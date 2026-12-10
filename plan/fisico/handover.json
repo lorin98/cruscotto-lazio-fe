@@ -24,9 +24,9 @@
     {
       "slice": "elenco-operativo",
       "spec_path": "handover/openapi-elenco-operativo.json",
-      "spec_sha256": "sha256:fac0e1c17e70c94e3e5be0c846ab7e1a0245f64315723decb2f6988c3e057d6a",
+      "spec_sha256": "sha256:54d2f0c47e3be3ea2aa1d5db180a2c95d61f1ecf31babfb48a20344ee7f67273",
       "manifest_path": "handover/slices/elenco-operativo/manifest.json",
-      "manifest_openapi_hash": "sha256:fac0e1c17e70c94e3e5be0c846ab7e1a0245f64315723decb2f6988c3e057d6a",
+      "manifest_openapi_hash": "sha256:54d2f0c47e3be3ea2aa1d5db180a2c95d61f1ecf31babfb48a20344ee7f67273",
       "manifest_hash_match": true,
       "backend_gates_ok": true
     }

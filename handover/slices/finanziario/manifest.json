@@ -29,7 +29,7 @@
       "ownership": "finanziario",
       "path": "./datamodel/finanziario-decisions.json",
       "role": "migration",
-      "sha256": "sha256:4b219d821b1189b89a6ef9b9f5e4e2fc229ee15501957d87eedbfe5cde17ada2",
+      "sha256": "sha256:2752e892e8d7237a87e317e569c09899d274717e94eb00159341fde4b5e5b019",
       "step": "step2-datamodel"
     },
     {
@@ -45,7 +45,7 @@
       "ownership": "finanziario",
       "path": "./acceptance/finanziario-scenarios.json",
       "role": "application",
-      "sha256": "sha256:0961e0c92e595f15f372ea665c498d6d80b51db8a69bb3cc7c5b313cee94c35b",
+      "sha256": "sha256:4de29b8e8cb4a2b376a916b947866ce6a78a4f942dbe24e5544e4e4f7695800b",
       "step": "step5-service"
     },
     {
@@ -84,27 +84,28 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-11-18T08:23:49Z",
-      "approved_hash": "sha256:4b219d821b1189b89a6ef9b9f5e4e2fc229ee15501957d87eedbfe5cde17ada2",
+      "approved_at": "2026-12-10T11:54:51Z",
+      "approved_hash": "sha256:2752e892e8d7237a87e317e569c09899d274717e94eb00159341fde4b5e5b019",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "D-09 Rev. 4 (decisione dell utente del 18/11/2026, note di revisione del 17/11/2026): voci esclusive di TX-0012 (pagate per intero, pagate in parte, da pagare, ammesso e pagato a zero, senza importi) che sommano alle presentate; DomandeSigc con pagateInParte e ammessoEPagatoZero"
+        "D-08 Rev. 1 (export del riepilogo senza la riga dell'Assistenza tecnica con un filtro; richiesta dell'utente del 10/12/2026), approvata dall'utente il 10/12/2026"
       ],
-      "time_to_approve_s": 86
+      "time_to_approve_s": 439
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-11-18T08:23:49Z",
-      "approved_hash": "sha256:0961e0c92e595f15f372ea665c498d6d80b51db8a69bb3cc7c5b313cee94c35b",
+      "approved_at": "2026-12-10T11:54:51Z",
+      "approved_hash": "sha256:4de29b8e8cb4a2b376a916b947866ce6a78a4f942dbe24e5544e4e4f7695800b",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-FI_RESIDUO_PAGAMENTI e SC-FI_RIEPILOGO: per un P4 anche il netto e FUORI_PERIMETRO",
         "SC-FI_STANZIATO_PER_ANNO e SC-FI_FONTI_DI_PROGRAMMA (D-13 Rev. 2, 02/11/2026): anno e intervento senza bandi con stanziato 0.00, /stanziato di due interventi 700.00",
-        "SC-FI_SIGC_DOMANDE (D-09 Rev. 4, 18/11/2026): presentate 6, pagate 2, pagate in parte 1, da pagare 1, ammesso e pagato a zero 1, senza importi 1"
+        "SC-FI_SIGC_DOMANDE (D-09 Rev. 4, 18/11/2026): presentate 6, pagate 2, pagate in parte 1, da pagare 1, ammesso e pagato a zero 1, senza importi 1",
+        "SC-FI_RIEPILOGO aggiornato (D-08 Rev. 1), approvato dall'utente il 10/12/2026"
       ],
-      "time_to_approve_s": 86
+      "time_to_approve_s": 439
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
