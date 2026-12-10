@@ -51,3 +51,15 @@ Esiti gia' misurati (non rilanciarli): tsc ed eslint puliti, vitest 1768/1768 (8
 (gira un gate Maven sul backend e l'app locale e' accesa). Output: `review/delta-note-1012-2026-12-10/<lente>-passata1.json`
 (unico file che puoi scrivere), array di oggetti `{"id","severity":"CRITICO|MAGGIORE|MINORE|COSMETICO","feature","titolo",
 "file","riga","evidenza","fix"}` con id prefissati dalla lente (V, H, A; X per l'antagonista).
+
+## Passata 2 MIRATA (10/12/2026)
+Perimetro: `git diff a751fe9 8daa47a` (correzioni dei finding accettati in `findings-passata1.json`, J1-J24; Judge in
+`judge-passata1.md`). J2 (handover, spec_pins, scenari e manifest) e J8 (residui nel wireframe approvato) sono rinviati per
+procedura: non vanno riaperti, salvo che le correzioni li peggiorino. Un revisore solo: per ogni altro J dire se e' chiuso
+(con l'evidenza su file e riga) e cercare i problemi NUOVI introdotti dalle correzioni (testi visibili, a11y, kit condiviso
+`CardGrafico` e `asseCategorieOrizzontale` usati da altre feature, test che passano per la ragione sbagliata). Esiti gia'
+misurati: tsc ed eslint puliti; vitest dei due file toccati 59/59 e suite intera 1777/1778 prima dell'ultimo allineamento di
+`tests/app-aree.test.tsx` (il test fissava i grant delle sottofasi). Stesse regole della passata 1 (sola lettura, niente
+build, test o dev server). Output: `review/delta-note-1012-2026-12-10/verifica-passata2.json`, array di oggetti {"id": "J<n>"
+oppure "N<n>", "esito": "CHIUSO"|"APERTO" (solo per J), "severity" (solo per N e per un J aperto), "titolo", "file", "riga",
+"evidenza", "fix"}.
