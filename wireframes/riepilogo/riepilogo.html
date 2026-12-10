@@ -34,7 +34,7 @@
           <li><a href="../dotazione-avanzamento/avanzamento.html">Avanzamento</a></li>
           <li><a href="../domande/domande.html">Domande e importi</a></li>
           <li><a href="../sigc/sigc.html">SIGC: domande e importi</a></li>
-          <li><a href="../sigc/riserva.html">Riserva di efficacia</a></li>
+          <li><a href="../sigc/riserva.html">SIGC: Riserva di efficacia</a></li>
           <li><a href="../sigc/verifica-smp.html">Verifica SMP</a></li>
         </ul>
       </li>
@@ -68,6 +68,7 @@
     <section class="ui-card" aria-labelledby="t-riep-tabella">
       <div class="ui-card__testa"><h2 id="t-riep-tabella">Tabella di riepilogo per intervento (RF011)</h2></div>
       <p class="wf-note">Revisione del 18/11/2026 (note di revisione del 17/11/2026, punti 5 e 11): niente avviso sui due impegnati e niente etichetta "(alla dotazione)" accanto all'impegnato cofinanziato FEASR; il valore resta riportato alla dotazione quando la supera (regola invariata).</p>
+      <p class="wf-note">Revisione del 10/12/2026 (richiesta dell'utente, scelta D7): la riga della dotazione dell'Assistenza tecnica c'e' solo senza alcun filtro (nessun intervento, obiettivo o azione portante e "Tutti" nel controllo SIGC); con un filtro qualsiasi, anche SIGC o NO SIGC, la tabella finisce col totale. Stessa regola nel CSV e nell'XLSX (D-08 Rev. 1 del backend).</p>
       <div class="ui-strumenti">
         <label class="form-label" for="t-cerca">Cerca nella tabella</label>
         <input class="form-control" type="search" id="t-cerca" name="t">
@@ -96,7 +97,7 @@
         </tbody>
         <tfoot>
           <tr><th scope="row">Totale (n interventi)</th><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
-          <tr><th scope="row">Dotazione dell'Assistenza tecnica (il filtro SIGC non si applica)</th><td class="ui-num">n,nn</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">Dotazione assistenza tecnica (AT001, intero programma; solo senza filtri)</th><td class="ui-num">n,nn</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         </tfoot>
       </table>
       <nav class="ui-paginazione" aria-label="Pagine della tabella"><button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button></nav>

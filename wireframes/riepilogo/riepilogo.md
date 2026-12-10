@@ -30,7 +30,7 @@ La pagina si apre sulla vista Grafico, come ogni card (richiesta dell'utente del
 tabella del riepilogo; la scelta resta tornando dal dettaglio dell'intervento o dall'elenco operativo (cronologia del
 browser). L'interruttore della card del grafico mostra invece la sua tabella equivalente, con i soli valori del grafico
 (intervento, dotazione, pagamenti netti): e' il canale accessibile del grafico. Totali, dotazione dell'Assistenza tecnica
-(AT001, intero programma: non dipende dai filtri) e link all'elenco operativo stanno nella tabella del riepilogo (vista
+(AT001, intero programma: solo senza filtri, dal 10/12/2026) e link all'elenco operativo stanno nella tabella del riepilogo (vista
 Tabella), come nel flusso approvato il 13/10/2026.
 
 Nella vista Tabella la riga apre il drawer di anteprima; dal drawer si passa al dettaglio dell'intervento. Export CSV con gli stessi filtri e X-Requested-With.
@@ -78,7 +78,7 @@ Dotazione, risorse FEASR, stanziato, impegnato e residui non sono collegati (non
 | pagina | elementi | natura |
 |---|---|---|
 | /finanziario/riepilogo | tabella, grafico e anteprima per intervento | misto (per intervento) |
-| /finanziario/riepilogo | riga Assistenza tecnica | il filtro non si applica |
+| /finanziario/riepilogo | riga Assistenza tecnica | solo senza alcun filtro: con SIGC o NO SIGC (o un altro filtro) non c'e' |
 
 ### Modifiche del flusso
 
@@ -127,3 +127,10 @@ Dotazione, risorse FEASR, stanziato, impegnato e residui non sono collegati (non
   nell'anteprima); il calcolo resta quello di oggi, col tetto alla dotazione per tutti gli interventi (Leonardo: "va bene il
   modo in cui viene calcolato"; chiude il punto aperto A3).
 - Punto 11: esce l'avviso sull'impegnato cofinanziato FEASR diverso dall'impegnato FEASR e non (anche in Dotazione e spesa).
+
+## Revisioni del 10/12/2026 (richieste dell'utente, scelte del 10/12/2026)
+
+- La riga "Dotazione assistenza tecnica (AT001, intero programma)" c'e' solo senza alcun filtro (intervento, obiettivo
+  specifico, generale o di policy, azione portante, SIGC o NO SIGC); con un filtro la tabella finisce col totale. Stessa
+  regola nel CSV e nell'XLSX del riepilogo (D-08 Rev. 1 del backend).
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia".

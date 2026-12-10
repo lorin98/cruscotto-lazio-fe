@@ -33,7 +33,6 @@
           <li><a href="stati-sostegno.html">Stati delle domande di sostegno</a></li>
           <li><a href="stati-pagamento.html" aria-current="page">Stati delle domande di pagamento</a></li>
           <li><a href="../ammesse/ammesse.html">Domande ammesse</a></li>
-          <li><a href="../sottofasi/sottofasi.html">Sottofasi di ammissibilità</a></li>
           <li><a href="../unit-amount/unit-amount.html">Unit Amount</a></li>
           <li><a href="../riepilogo/riepilogo.html">Riepilogo per intervento</a></li>
         </ul>
@@ -129,7 +128,7 @@
         <button class="btn" type="button">Colonne (8)</button> <div class="ui-strumenti" role="group" aria-label="Scarica la tabella Domande di pagamento per intervento e stato"><button class="btn" type="button" aria-label="Scarica la tabella Domande di pagamento per intervento e stato in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica la tabella Domande di pagamento per intervento e stato in XLSX">XLSX</button></div>
       </div>
       <table class="ui-tabella">
-        <caption>Domande di pagamento per intervento e stato: l'intervento e' l'intestazione di riga, i cinque stati e gli altri stati le colonne; clic o Invio su una riga per l'anteprima.</caption>
+        <caption>Domande di pagamento per intervento e stato: l'intervento e' l'intestazione di riga, i cinque stati le colonne; clic o Invio su una riga per l'anteprima.</caption>
         <thead>
           <tr>
             <th scope="col"><button class="btn" type="button">Intervento</button></th>
@@ -140,16 +139,17 @@
             <th scope="col" class="ui-num"><button class="btn" type="button">Da revisionare</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Autorizzazione ente</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Finanziato</button></th>
-            <th scope="col" class="ui-num"><button class="btn" type="button">Altri stati</button></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="ui-riga"><th scope="row">SRD01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">0</td><td>estrazione a campione n</td></tr>
+          <tr class="ui-riga"><th scope="row">SRD01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">0</td></tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Totale (dal backend)</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">0</td><td>estrazione a campione n</td></tr>
+          <tr><th scope="row">Totale (dal backend)</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">0</td></tr>
         </tfoot>
       </table>
+      <p>Solo se ci sono: n domande in stati SIAN fuori dal catalogo di SR-01 (codici, es. SOSPESA n): sono comprese nel totale e nel grafico, non hanno una colonna.</p>
+      <p class="wf-note">Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026), P2: esce la colonna Altri stati (e le colonne per codice a scelta da Colonne). Erano le domande con uno stato SIAN che non e' fra quelli di SR-01; sui dati di oggi sempre vuota. Se ne compaiono, la riga di testo sopra lo dice.</p>
       <p class="ui-fonte">Fonte: TX-0028 (righe e totale). Totali del backend, mai sommati nel browser; intestazioni brevi delle colonne con la descrizione completa di SR-01 nel nome accessibile. CSV e XLSX della tabella: lo stesso file della card (GET /api/procedurale/stati-pagamento/{formato}), con tutte le colonne.</p>
     </section>
     <aside class="ui-drawer" aria-label="Anteprima dell'intervento SRD01">

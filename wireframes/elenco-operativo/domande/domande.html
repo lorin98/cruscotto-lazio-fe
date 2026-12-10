@@ -227,6 +227,10 @@
             <th scope="col"><button class="btn" type="button">Intervento</button></th>
             <th scope="col"><button class="btn" type="button">Anno</button></th>
             <th scope="col"><button class="btn" type="button">Stato SIAN</button></th>
+            <th scope="col">Determina</th>
+            <th scope="col">Data determina</th>
+            <th scope="col">Comparto</th>
+            <th scope="col">Responsabile del procedimento</th>
             <th scope="col"><button class="btn" type="button">Provincia</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Richiesto</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Ammesso</button></th>
@@ -234,14 +238,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="ui-riga"><th scope="row">54230000001</th><td>Pagamento</td><td>RSSMRA80A01H501U</td><td>Azienda agricola Rossi</td><td>SRA01</td><td>2025</td><td>Valido</td><td>Frosinone</td><td class="ui-num">5.000,00</td><td class="ui-num">4.000,00</td><td class="ui-num">2.500,00</td></tr>
-          <tr class="ui-riga"><th scope="row">04230000001</th><td>Sostegno</td><td>01234567890</td><td>Cooperativa Verdi</td><td>SRD01</td><td>2024</td><td>Rilasciato</td><td>Latina</td><td class="ui-num">10.000,00</td><td class="ui-num">8.000,00</td><td class="ui-num">non valorizzato</td></tr>
+          <tr class="ui-riga"><th scope="row">54230000001</th><td>Pagamento</td><td>RSSMRA80A01H501U</td><td>Azienda agricola Rossi</td><td>SRA01</td><td>2025</td><td>Valido</td><td>nessuna determina</td><td>nessuna determina</td><td>non valorizzato</td><td>nessuna determina</td><td>Frosinone</td><td class="ui-num">5.000,00</td><td class="ui-num">4.000,00</td><td class="ui-num">2.500,00</td></tr>
+          <tr class="ui-riga"><th scope="row">04230000001</th><td>Sostegno</td><td>01234567890</td><td>Cooperativa Verdi</td><td>SRD01</td><td>2024</td><td>Rilasciato</td><td>G1</td><td>10/02/2025</td><td>C01 - Cereali</td><td>Funzionario A</td><td>Latina</td><td class="ui-num">10.000,00</td><td class="ui-num">8.000,00</td><td class="ui-num">non valorizzato</td></tr>
         </tbody>
         <tfoot>
-          <tr class="ui-totali"><th scope="row">Totale dell'insieme filtrato (dal server)</th><td>1.284 domande</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
+          <tr class="ui-totali"><th scope="row">Totale dell'insieme filtrato (dal server)</th><td>1.284 domande</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
         </tfoot>
       </table>
       <nav class="ui-paginazione" aria-label="Pagine dei risultati"><span class="ui-pill">Pagina 1 di 52 - 1.284 domande</span> <button class="btn" type="button" aria-label="Pagina precedente">&lsaquo;</button> <button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button> <button class="btn" type="button">3</button> <span>...</span> <button class="btn" type="button">52</button> <button class="btn" type="button" aria-label="Pagina successiva">&rsaquo;</button> <label class="form-label" for="f-dimensione">Domande per pagina</label> <select class="form-select" id="f-dimensione" name="dimensione"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></nav>
+      <p class="wf-note">Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026), P4, P5, P7 (scelta D4): colonne nuove dalla determina aperta piu' recente della domanda (TX-0056, D-03 Rev. 6 del backend): Determina, Data determina, Responsabile del procedimento, Provincia della determina, ADA della determina; in piu' il Comparto della domanda (codice - descrizione). Vista generale: Determina, Data determina, Comparto e Responsabile del procedimento dopo lo Stato SIAN; vista procedurale: tutte e sei; nelle altre viste a scelta da Colonne. Senza determina le celle dicono "nessuna determina"; il responsabile e' "non esposto" per i profili senza l'area procedurale (OP-008). Provincia ed ente delegato dello scarico SIAN restano colonne distinte (sono un altro dato). Le colonne nuove non si ordinano. I file CSV e XLSX hanno sette colonne in piu' (il comparto in codice e descrizione): il limite scende a 1.666 domande.</p>
       <p class="form-text">Domande per pagina: 10, 25, 50 o 100 (la scelta resta nell'indirizzo e non sposta il focus dalla select). Un cambio di pagina porta il focus sul titolo della sezione.</p>
     </section>
     <aside class="ui-drawer" aria-label="Anteprima della domanda 54230000001">
@@ -252,9 +257,12 @@
         <dt>Stato SIAN e area programmazione</dt><dd>Valido - Ammessa</dd>
         <dt>Ancora da pagare</dt><dd>1.500,00 euro</dd>
         <dt>Anomalie</dt><dd>nessuna</dd>
+        <dt>Determina</dt><dd>nessuna determina aperta</dd>
+        <dt>Comparto</dt><dd>non valorizzato</dd>
       </dl>
       <a class="btn btn-primary" href="../dettaglio-domanda/dettaglio-domanda.html">Apri il dettaglio</a>
     </aside>
+    <p class="wf-note">Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026), P7 ("info sulla determina", scelta D5): con una determina l'anteprima ha il blocco Determina (codice e data, stato area programmazione, responsabile del procedimento, provincia e ADA della determina), per esempio "G1 del 10/02/2025 - Ammessa; responsabile Funzionario A; provincia LT, ADA ADA LATINA", e il link "Determine della domanda" alla pagina del procedurale (/procedurale/determine col codice a barre; solo col grant csr.tx-0020.read). Gli importi della determina (RF019) restano nella scheda della domanda. Il comparto (codice e descrizione) e' una voce dell'anteprima.</p>
     <h2>Stato: aggiornamento</h2>
     <div class="ui-aggiornamento" role="status" aria-live="polite">Aggiornamento dei risultati: restano visibili quelli precedenti finche' arrivano i nuovi.</div>
     <p class="form-text">Anche il sinottico e' dichiarato in aggiornamento (aria-busy e "Aggiornamento del sinottico: restano visibili i numeri precedenti finche' arrivano i nuovi."); il piede della tabella dice "in aggiornamento" al posto delle somme dei criteri precedenti.</p>

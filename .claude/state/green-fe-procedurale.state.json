@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "procedurale",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -23,158 +23,123 @@
       "status": "done",
       "gates": {
         "wireframe_panoramica": {
-          "approved_hash": "sha256:7bab43374ff4be639b25c2024b3d296880f6db4d600c599be734199b74960127",
+          "approved_hash": "sha256:899fc7a8f1094e585d8f75898e9812e207e5110a0cf6c933aa194f325857d851",
           "baseline_ref": "./wireframes/procedurale/panoramica",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": []
+          "approved_at": "2026-12-10T11:54:51Z",
+          "time_to_approve_s": 439,
+          "deviations_reviewed": [
+            "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze"
+          ]
         },
         "wireframe_stati": {
-          "approved_hash": "sha256:666e4d185c54a994578478820d4d0eea9debab8e05c46b1e1482bfd5a3791322",
+          "approved_hash": "sha256:cf67bde16e9f96f9644c768ac9c71e3c42a98295f560a1abd9515ae26d4c2c40",
           "baseline_ref": "./wireframes/procedurale/stati",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
+          "approved_at": "2026-12-10T11:54:51Z",
+          "time_to_approve_s": 439,
           "deviations_reviewed": [
-            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella"
+            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella",
+            "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze"
           ]
         },
         "wireframe_ammesse": {
-          "approved_hash": "sha256:6b0e18fe836095b1a8fc5b52a36c85c999f8a52749e6edaa8bfb9ccb845432a7",
+          "approved_hash": "sha256:d3420f1603749c6451765421fe69e872ffe0d2563c7a78c2b4947a80b76df305",
           "baseline_ref": "./wireframes/procedurale/ammesse",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
+          "approved_at": "2026-12-10T11:54:51Z",
+          "time_to_approve_s": 439,
           "deviations_reviewed": [
-            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella"
-          ]
-        },
-        "wireframe_sottofasi": {
-          "approved_hash": "sha256:327ee4626afe3d6cd89214142139a3f9bb38542462262484c067c1b0b5f9f028",
-          "baseline_ref": "./wireframes/procedurale/sottofasi",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": [
-            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella"
+            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella",
+            "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze"
           ]
         },
         "wireframe_riepilogo": {
-          "approved_hash": "sha256:229cc5b96bac06ffda3a72cad7e8dd9ae5ef8ac8d7933c0d2ff2deab069e17f5",
+          "approved_hash": "sha256:14659f2cb795a3d43006e0d5edca421486da42853858f90b8d4f3335fd109f4c",
           "baseline_ref": "./wireframes/procedurale/riepilogo",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
+          "approved_at": "2026-12-10T11:54:51Z",
+          "time_to_approve_s": 439,
           "deviations_reviewed": [
-            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella"
+            "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella",
+            "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze"
           ]
         },
         "wireframe_determine": {
-          "approved_hash": "sha256:e61fb80a776b464c8060a283da8b9d44c791083fc348b56eb565a9cffade87ee",
+          "approved_hash": "sha256:b3b8e177091224d59b5b6c23cbff2676d265bd64d65983c9324b6f78e25477cb",
           "baseline_ref": "./wireframes/procedurale/determine",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": []
+          "approved_at": "2026-12-10T11:54:51Z",
+          "time_to_approve_s": 439,
+          "deviations_reviewed": [
+            "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze"
+          ]
         }
       },
-      "completed_at": "2026-11-01T09:51:25Z",
+      "completed_at": "2026-12-10T11:57:46Z",
       "artifacts": [
         "./plan/procedurale/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T19:07:51Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T19:17:22Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T19:17:28Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T19:17:42Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T19:17:52Z",
       "artifacts": [
         "./src/pages",
         "./plan/procedurale/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T19:17:58Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-18T10:51:56Z",
       "artifacts": [
         "./plan/procedurale/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-11-04T23:23:16Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],

@@ -169,9 +169,7 @@
         "TX-0026",
         "TX-0027",
         "TX-0028",
-        "TX-0029",
-        "TX-0031",
-        "TX-0032"
+        "TX-0029"
       ],
       "reqs": [
         "RF024",
@@ -179,18 +177,14 @@
         "RF026",
         "RF027",
         "RF028",
-        "RF029",
-        "RF031",
-        "RF032"
+        "RF029"
       ],
       "roles": [
         "csr.tx-0024.read",
         "csr.tx-0026.read",
         "csr.tx-0027.read",
         "csr.tx-0028.read",
-        "csr.tx-0029.read",
-        "csr.tx-0031.read",
-        "csr.tx-0032.read"
+        "csr.tx-0029.read"
       ],
       "scope_filters": [
         "territoriale-ada"
@@ -589,64 +583,6 @@
       ]
     },
     {
-      "path": "/procedurale/sottofasi",
-      "kind": "lista",
-      "transactions": [
-        "TX-0024",
-        "TX-0025",
-        "TX-0031",
-        "TX-0032"
-      ],
-      "reqs": [
-        "RF024",
-        "RF025",
-        "RF031",
-        "RF032"
-      ],
-      "roles": [
-        "csr.tx-0024.read",
-        "csr.tx-0025.read",
-        "csr.tx-0031.read",
-        "csr.tx-0032.read"
-      ],
-      "scope_filters": [
-        "territoriale-ada"
-      ],
-      "flow": "sottofasi",
-      "url_params": [
-        {
-          "name": "intervento",
-          "source": "TX-0031.intervento",
-          "multi": true
-        },
-        {
-          "name": "os",
-          "source": "TX-0031.os",
-          "multi": true
-        },
-        {
-          "name": "og",
-          "source": "TX-0031.og",
-          "multi": true
-        },
-        {
-          "name": "op",
-          "source": "TX-0031.op",
-          "multi": true
-        },
-        {
-          "name": "stato",
-          "source": "TX-0031.stato",
-          "multi": true
-        },
-        {
-          "name": "sigc",
-          "source": "TX-0031.sigc"
-        }
-      ],
-      "links": []
-    },
-    {
       "path": "/procedurale/riepilogo",
       "kind": "report",
       "transactions": [
@@ -947,24 +883,6 @@
     },
     {
       "route": "/procedurale/interventi/:codice",
-      "name": "sottofasi (TX-0031, TX-0032): perimetro, tipoDomanda",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofasiAmmissibilita"
-    },
-    {
-      "route": "/procedurale/interventi/:codice",
-      "name": "sottofasi: voci[].fase, voci[].descrizione, voci[].domande (valore, motivo, fonte)",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofaseVoce"
-    },
-    {
-      "route": "/procedurale/interventi/:codice",
-      "name": "sottofasi: voci[].censita e altre[] (codice, descrizione, esito, domande)",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofaseCensita"
-    },
-    {
-      "route": "/procedurale/interventi/:codice",
       "name": "esportazione (D-10 del backend, senza operationId): scheda Stati, card sostegno: CSV, XLSX con intervento=:codice - GET /api/procedurale/stati-sostegno/{formato}",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1stati-sostegno~1{formato}"
@@ -980,18 +898,6 @@
       "name": "esportazione (D-10 del backend, senza operationId): scheda Area programmazione: CSV, XLSX del riepilogo con intervento=:codice - GET /api/procedurale/riepilogo/{formato}",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1riepilogo~1{formato}"
-    },
-    {
-      "route": "/procedurale/interventi/:codice",
-      "name": "esportazione (D-10 del backend, senza operationId): scheda Sottofasi, sostegno: CSV, XLSX con intervento=:codice - GET /api/procedurale/sottofasi-sostegno/{formato}",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1sottofasi-sostegno~1{formato}"
-    },
-    {
-      "route": "/procedurale/interventi/:codice",
-      "name": "esportazione (D-10 del backend, senza operationId): scheda Sottofasi, pagamento: CSV, XLSX con intervento=:codice - GET /api/procedurale/sottofasi-pagamento/{formato}",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1sottofasi-pagamento~1{formato}"
     },
     {
       "route": "/procedurale/interventi/:codice",
@@ -1162,60 +1068,6 @@
       "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1domande-ammesse~1{formato}"
     },
     {
-      "route": "/procedurale/sottofasi",
-      "name": "sostegno (TX-0031) e pagamento (TX-0032): perimetro, tipoDomanda",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofasiAmmissibilita"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "voci[].fase, voci[].descrizione, voci[].domande (valore, motivo, fonte)",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofaseVoce"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "voci[].censita (codice, descrizione, esito, domande), null se non censita",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofaseCensita"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "altre[] (codice, descrizione, esito, domande)",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/SottofaseCensita"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "Dati al (NFR-25 b): ultimiDatiSincronizzati[].flusso, ultimiDatiSincronizzati[].conclusoIl",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/FiltriProcedurali"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "filtri: interventi[], obiettiviSpecifici[], obiettiviGenerali[], obiettiviPolicy[]",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/FiltriProcedurali"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "stati area programmazione: valori[].chiave, valori[].descrizione, valori[].origine",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/components/schemas/StatiAreaProgrammazione"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "esportazione (D-10 del backend, senza operationId): card sostegno: CSV, XLSX - GET /api/procedurale/sottofasi-sostegno/{formato}",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1sottofasi-sostegno~1{formato}"
-    },
-    {
-      "route": "/procedurale/sottofasi",
-      "name": "esportazione (D-10 del backend, senza operationId): card pagamento: CSV, XLSX - GET /api/procedurale/sottofasi-pagamento/{formato}",
-      "provenance": "spec",
-      "source_ref": "openapi-procedurale.json#/paths/~1api~1procedurale~1sottofasi-pagamento~1{formato}"
-    },
-    {
       "route": "/procedurale/riepilogo",
       "name": "filtri: interventi[], obiettiviSpecifici[], obiettiviGenerali[], obiettiviPolicy[]",
       "provenance": "spec",
@@ -1379,10 +1231,10 @@
         "Card della Home (home.html, decisione dell'utente del 26/10/2026): numeri in una lista di definizioni dentro un gruppo con nome ('Il procedurale in cifre'); numero animato letto solo nel valore finale e fermo con prefers-reduced-motion; barra degli interventi attivati nascosta ai lettori di schermo, 'n su m' e percentuale nel testo; contributo assente detto col motivo, mai 0; errore di una lettura detto in una frase senza fermare la Home."
       ],
       "approval": {
-        "approved_hash": "sha256:7bab43374ff4be639b25c2024b3d296880f6db4d600c599be734199b74960127",
+        "approved_hash": "sha256:899fc7a8f1094e585d8f75898e9812e207e5110a0cf6c933aa194f325857d851",
         "baseline_ref": "./wireframes/procedurale/panoramica",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-10T11:54:51Z",
+        "time_to_approve_s": 439,
         "rework_rounds": 0
       }
     },
@@ -1402,10 +1254,10 @@
         "Residuo manuale: leggibilita' della tabella larga (11 voci piu' altri stati) a 320 px con lo scorrimento orizzontale della sola tabella (WCAG 1.4.10), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:666e4d185c54a994578478820d4d0eea9debab8e05c46b1e1482bfd5a3791322",
+        "approved_hash": "sha256:cf67bde16e9f96f9644c768ac9c71e3c42a98295f560a1abd9515ae26d4c2c40",
         "baseline_ref": "./wireframes/procedurale/stati",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-10T11:54:51Z",
+        "time_to_approve_s": 439,
         "rework_rounds": 0
       }
     },
@@ -1423,32 +1275,10 @@
         "Residuo manuale: dimensione dei bersagli dei link 'Apri nell'elenco' nelle celle (WCAG 2.5.8, minimo 24 px), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:6b0e18fe836095b1a8fc5b52a36c85c999f8a52749e6edaa8bfb9ccb845432a7",
+        "approved_hash": "sha256:d3420f1603749c6451765421fe69e872ffe0d2563c7a78c2b4947a80b76df305",
         "baseline_ref": "./wireframes/procedurale/ammesse",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
-        "rework_rounds": 0
-      }
-    },
-    {
-      "name": "sottofasi",
-      "routes": [
-        "/procedurale/sottofasi"
-      ],
-      "wireframe_dir": "wireframes/procedurale/sottofasi",
-      "wcag_notes": [
-        "Barra dei filtri con chip e pannello comune (D-06 Rev. 6): i filtri restringono le domande contate, l'elenco delle sottofasi resta intero; una voce a 0 con i filtri e' detta in testo, distinta dalla voce non censita.",
-        "Le due tabelle (sostegno, pagamento) hanno caption propria; la sottofase non censita e il numero non disponibile sono testo con il motivo, mai una cella vuota.",
-        "Grafico non disponibile (fonte non attiva SOTTOFASI_DOMANDA): la card lo dice in testo e mostra subito la tabella.",
-        "Pill 'Dati al gg/mm/aaaa' (ultimiDatiSincronizzati di TX-0024, la conclusione meno recente fra i flussi): bottone con nome accessibile completo e popover con una voce per flusso; senza acquisizioni concluse e' testo, mai una data vuota.",
-        "Download per formato (PNG, CSV, XLSX) come nel finanziario: un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo (400 oltre 5.000 righe o 50.000 celle: restringere i filtri; 503 ESPORTAZIONE_NON_REGISTRATA). PNG solo per i grafici disegnati, nella vista Grafico.",
-        "Residuo manuale: comprensibilita' della nota 'la voce conta le domande distinte', contrasto della resa finale; axe deferito al gate di step8."
-      ],
-      "approval": {
-        "approved_hash": "sha256:327ee4626afe3d6cd89214142139a3f9bb38542462262484c067c1b0b5f9f028",
-        "baseline_ref": "./wireframes/procedurale/sottofasi",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-10T11:54:51Z",
+        "time_to_approve_s": 439,
         "rework_rounds": 0
       }
     },
@@ -1466,10 +1296,10 @@
         "Residuo manuale: leggibilita' della tabella larga a 320 px (scorrimento della sola tabella, WCAG 1.4.10), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:229cc5b96bac06ffda3a72cad7e8dd9ae5ef8ac8d7933c0d2ff2deab069e17f5",
+        "approved_hash": "sha256:14659f2cb795a3d43006e0d5edca421486da42853858f90b8d4f3335fd109f4c",
         "baseline_ref": "./wireframes/procedurale/riepilogo",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-10T11:54:51Z",
+        "time_to_approve_s": 439,
         "rework_rounds": 0
       }
     },
@@ -1489,10 +1319,10 @@
         "Residuo manuale: ordine di lettura di testata, riquadri e tabella; comprensibilita' di 'stato area programmazione', 'comparto' e del messaggio 'fra quelle che puoi consultare'; contrasto della resa finale"
       ],
       "approval": {
-        "approved_hash": "sha256:e61fb80a776b464c8060a283da8b9d44c791083fc348b56eb565a9cffade87ee",
+        "approved_hash": "sha256:b3b8e177091224d59b5b6c23cbff2676d265bd64d65983c9324b6f78e25477cb",
         "baseline_ref": "./wireframes/procedurale/determine",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-10T11:54:51Z",
+        "time_to_approve_s": 439,
         "rework_rounds": 0
       }
     }
@@ -1570,6 +1400,15 @@
       "id": "OP-PR-14",
       "kind": "altro",
       "detail": "Ingresso alla pagina delle determine dall'elenco operativo (era OP-FIS-08 del fisico): un link dalla scheda della domanda (scheda Determine) verso /procedurale/determine/:codice? lo dichiarerebbe la feature elenco-operativo nel suo uiplan (target_feature procedurale) quando il flusso determine e' approvato; finche' manca, si entra dal menu e si scrive il codice. Il passaggio inverso, dalla pagina delle determine alla scheda della domanda, e' il link scheda-domanda di questa feature (verso una route dell'elenco gia' approvata, nessun pin della slice elenco-operativo). Chiuso il 30/10/2026: link determine-della-domanda dell'elenco operativo (OP-EO-07), visibile con csr.tx-0020.read; porta il tipo della scheda nello state della navigazione e, se la domanda trovata e' dell'altro tipo, questa pagina lo avvisa col link scheda-di-partenza verso la scheda di partenza, visibile con csr.tx-0058.read (decisione D1 dell'utente del 30/10/2026, review step9 EO-01)."
+    },
+    {
+      "id": "OP-PR-15",
+      "kind": "altro",
+      "detail": "Sottofasi di ammissibilita' tolte dall'interfaccia il 10/12/2026 (note di Leonardo/Deloitte del 09/12/2026, punto P6 'togliamo sottofasi di ammissibilita' come sezione'; scelta D6 dell'utente del 10/12/2026: anche la scheda Sottofasi del dettaglio intervento). Escono il flusso sottofasi (rotta /procedurale/sottofasi, voce di menu, testi della card Procedurale della Home) e la scheda del dettaglio (TX-0031 e TX-0032 non sono piu' letture della rotta /procedurale/interventi/:codice). RF031 e RF032 (priorita' should) restano nel pack e le API TX-0031/TX-0032 e i loro export restano nel backend, senza consumatori nel frontend: da riportare a green-spec se il requisito va ritirato.",
+      "blocks": [
+        "TX-0031",
+        "TX-0032"
+      ]
     }
   ]
 }

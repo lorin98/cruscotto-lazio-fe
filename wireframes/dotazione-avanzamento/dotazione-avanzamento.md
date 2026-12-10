@@ -131,3 +131,7 @@ Stanziato (dai bandi), impegnato (dagli import, con la parte stimata) e rettific
   disponibile:" come in tutta l'app (commento di Giulia Cunsolo: scelta dell'utente).
 - Dotazione, punto 11: l'avviso sull'impegnato cofinanziato FEASR esce dalla pagina (e dal Riepilogo); la regola del
   tetto alla dotazione resta (Leonardo: "va bene il modo in cui viene calcolato").
+
+## Revisioni del 10/12/2026 (richiesta dell'utente)
+
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).

@@ -237,3 +237,14 @@ titolo, descrizione), numeri chiave nel corpo, "Entra in Procedurale" nel piede.
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
+
+- P1: "Domande per stato area programmazione" (Panoramica e scheda Area del dettaglio) senza la barra delle domande senza
+  stato, che schiacciava la scala (64.968 domande contro 1.987 della voce piu' alta): il loro numero sta in una riga sotto il
+  grafico, nella vista Tabella e nei file. Etichette in minuscolo a larghezza fissa su al piu' due righe, numero a fine barra,
+  asse con poche tacche; "(fuori catalogo)" al posto di "(stato osservato fuori catalogo)".
+- P3: delta fra importo richiesto e contributo ammesso (RF019) dal backend (TX-0026 deltaRichiestoAmmesso, D-03 Rev. 5): riga
+  nella card Contributo ammesso e terza serie del grafico "Importo richiesto e contributo ammesso per intervento", colonna
+  nella vista Tabella e nei file.
+- P6: niente Sottofasi di ammissibilita' (voce di menu, pagina, scheda del dettaglio, testi della Home).

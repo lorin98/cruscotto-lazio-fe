@@ -168,3 +168,7 @@ Nessun parametro di query: TX-0020 ha solo il codice a barre, nel path.
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
+
+- P6: niente voce "Sottofasi di ammissibilita'" nel menu (unico cambiamento del flusso).

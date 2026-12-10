@@ -131,3 +131,7 @@ verso altri ambiti: la verifica SMP SIGC (TX-0015) e' dell'istituzionale (OP-FE-
   paragrafo sotto la tabella.
 - Punto 10, Importi SIGC: esce il paragrafo sotto la tabella ("Importi della domanda. Ancora da pagare e pagato oltre
   l'ammesso..."); resta il link "Le domande SIGC nell'elenco operativo".
+
+## Revisioni del 10/12/2026 (richiesta dell'utente)
+
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).

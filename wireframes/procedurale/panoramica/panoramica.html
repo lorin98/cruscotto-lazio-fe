@@ -33,7 +33,6 @@
           <li><a href="../stati/stati-sostegno.html">Stati delle domande di sostegno</a></li>
           <li><a href="../stati/stati-pagamento.html">Stati delle domande di pagamento</a></li>
           <li><a href="../ammesse/ammesse.html">Domande ammesse</a></li>
-          <li><a href="../sottofasi/sottofasi.html">Sottofasi di ammissibilità</a></li>
           <li><a href="../riepilogo/riepilogo.html">Riepilogo per intervento</a></li>
           <li><a href="../determine/determine.html">Determine di una domanda</a></li>
         </ul>
@@ -82,7 +81,7 @@
       <section class="ui-kpi" aria-label="Contributo ammesso">
         <p>Contributo ammesso</p>
         <p class="ui-kpi__valore">n,n M euro</p>
-        <p class="ui-barra">su importo richiesto n,n M euro: nn% (solo se entrambi valorizzati); manca il contributo di n interventi (codici, fino a tre): solo se un intervento con domande ammesse non ha il contributo (decisione D1 del 26/10/2026)</p>
+        <p class="ui-barra">su importo richiesto n,n M euro: nn% (solo se entrambi valorizzati); differenza tra richiesto e ammesso n,n M euro (RF019, TX-0026 totale.deltaRichiestoAmmesso; solo se valorizzata); manca il contributo di n interventi (codici, fino a tre): solo se un intervento con domande ammesse non ha il contributo (decisione D1 del 26/10/2026)</p>
       </section>
       <section class="ui-kpi" aria-label="Interventi attivati">
         <p>Interventi attivati</p>
@@ -123,8 +122,9 @@
           <div class="ui-strumenti" role="group" aria-label="Scarica il grafico Domande per stato area programmazione"><button class="btn" type="button" aria-label="Scarica il grafico Domande per stato area programmazione in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica il grafico Domande per stato area programmazione in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica il grafico Domande per stato area programmazione in XLSX">XLSX</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre orizzontali: le dieci voci di RF025 (stato scritto dalle determine PROSA), gli stati osservati fuori catalogo e le domande senza stato (nessuna determina aperta). Clic su una barra: aggiunge il filtro per quello stato alla pagina (chip).</figcaption>
+          <figcaption>Barre orizzontali delle voci con un numero: le dieci voci di RF025 (stato scritto dalle determine PROSA) e gli stati osservati fuori catalogo; le domande senza stato (nessuna determina aperta) non sono una barra. Etichette in minuscolo con la sola iniziale maiuscola, larghezza fissa, a capo su al piu' due righe senza sovrapporsi (oltre: troncate con il testo intero nel tooltip e nel nome accessibile); il numero a fine barra; asse con poche tacche in formato compatto. Clic su una barra: aggiunge il filtro per quello stato alla pagina (chip).</figcaption>
         </figure>
+        <p>n domande senza stato area programmazione (nessuna determina aperta): non disegnate, sono nella vista Tabella e nei file.</p>
         <p class="ui-fonte">Fonte: TX-0029 (totale.statiAreaProgrammazione). La tabella equivalente ha l'azione Apri nell'elenco per ogni voce con domande. Scarica: PNG del grafico; CSV e XLSX del riepilogo (GET /api/procedurale/riepilogo/{formato}: le colonne dello stato area programmazione per intervento).</p>
       </section>
       <section class="ui-card" aria-labelledby="g-importi">
@@ -134,9 +134,10 @@
           <div class="ui-strumenti" role="group" aria-label="Scarica il grafico Importo richiesto e contributo ammesso per intervento"><button class="btn" type="button" aria-label="Scarica il grafico Importo richiesto e contributo ammesso per intervento in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica il grafico Importo richiesto e contributo ammesso per intervento in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica il grafico Importo richiesto e contributo ammesso per intervento in XLSX">XLSX</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre raggruppate con zoom oltre 12 interventi: importo richiesto e contributo ammesso delle domande ammesse. Importo non valorizzato: barra omessa e dichiarata. Clic su una barra: dettaglio procedurale dell'intervento.</figcaption>
+          <figcaption>Barre raggruppate con zoom oltre 12 interventi: importo richiesto, contributo ammesso e differenza tra richiesto e ammesso (RF019, deltaRichiestoAmmesso) delle domande ammesse; la vista Tabella ha la colonna Differenza tra richiesto e ammesso. Importo non valorizzato: barra omessa e dichiarata. Clic su una barra: dettaglio procedurale dell'intervento.</figcaption>
         </figure>
-        <p class="ui-fonte">Fonte: TX-0026 (righe). Importi della determina corrente, altrimenti della domanda negli scarichi SIAN (D-03). Scarica: PNG del grafico; CSV e XLSX dal backend (GET /api/procedurale/domande-ammesse/{formato}: una riga per intervento e la riga dei totali).</p>
+        <p class="ui-fonte">Fonte: TX-0026 (righe). Importi della determina corrente, altrimenti della domanda negli scarichi SIAN (D-03). Scarica: PNG del grafico; CSV e XLSX dal backend (GET /api/procedurale/domande-ammesse/{formato}: una riga per intervento e la riga dei totali, con la colonna Differenza tra richiesto e ammesso).</p>
+        <p class="wf-note">Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026): P3, il delta fra richiesto e ammesso (RF019) nella card Contributo ammesso e come terza serie del grafico; lo calcola il backend (D-03 Rev. 5 di procedurale), anche nei file. P1, il grafico dello stato area programmazione senza la barra delle domande senza stato (il loro numero in una riga sotto) e con le etichette che non si sovrappongono.</p>
       </section>
     </div>
     <p class="wf-note">Download come nel finanziario: un pulsante per formato con la sigla visibile (PNG, CSV, XLSX) e il nome accessibile completo ("Scarica il grafico ... in CSV"). Il PNG e' l'immagine del grafico con l'intestazione di NFR-50 (fonte, filtri, data, ultimo dato sincronizzato, profilo, uso interno), generata nel browser e non registrata in audit. CSV e XLSX sono i file del backend del report della card, con gli stessi filtri e l'header X-Requested-With, registrati in AUDIT_ESPORTAZIONE; un file alla volta, esito in role=status, errore in role=alert col motivo (oltre 5.000 righe o 50.000 celle: restringere i filtri). I KPI non hanno download.</p>
@@ -159,7 +160,7 @@
         <tbody>
           <tr><th scope="row">Ammessa</th><td class="ui-num">n</td><td><a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande con stato area programmazione Ammessa">Apri nell'elenco</a></td></tr>
           <tr><th scope="row">Non ammissibile</th><td class="ui-num">0</td><td>nessuna domanda</td></tr>
-          <tr><th scope="row">Revocata (stato osservato fuori catalogo)</th><td class="ui-num">n</td><td><a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande con stato area programmazione Revocata">Apri nell'elenco</a></td></tr>
+          <tr><th scope="row">Revocata (fuori catalogo)</th><td class="ui-num">n</td><td><a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande con stato area programmazione Revocata">Apri nell'elenco</a></td></tr>
           <tr><th scope="row">Senza stato (nessuna determina aperta)</th><td class="ui-num">n</td><td><a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande senza stato area programmazione">Apri nell'elenco</a></td></tr>
         </tbody>
         <tfoot>

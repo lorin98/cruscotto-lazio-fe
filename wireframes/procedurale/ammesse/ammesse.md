@@ -119,3 +119,10 @@ della determina corrente).
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
+
+- P3: differenza tra importo richiesto e contributo ammesso (RF019, TX-0026 deltaRichiestoAmmesso, calcolata dal backend:
+  D-03 Rev. 5 di procedurale) nella card Contributo ammesso, come terza serie del grafico, colonna della tabella dopo il
+  contributo ammesso, voce dell'anteprima e colonna dei CSV/XLSX.
+- P6: niente voce "Sottofasi di ammissibilita'" nel menu.

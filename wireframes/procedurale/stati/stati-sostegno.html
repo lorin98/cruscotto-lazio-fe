@@ -33,7 +33,6 @@
           <li><a href="stati-sostegno.html" aria-current="page">Stati delle domande di sostegno</a></li>
           <li><a href="stati-pagamento.html">Stati delle domande di pagamento</a></li>
           <li><a href="../ammesse/ammesse.html">Domande ammesse</a></li>
-          <li><a href="../sottofasi/sottofasi.html">Sottofasi di ammissibilità</a></li>
           <li><a href="../unit-amount/unit-amount.html">Unit Amount</a></li>
           <li><a href="../riepilogo/riepilogo.html">Riepilogo per intervento</a></li>
         </ul>
@@ -126,10 +125,10 @@
       <div class="ui-strumenti">
         <label class="form-label" for="t-cerca">Cerca nella tabella</label>
         <input class="form-control" type="search" id="t-cerca" name="t">
-        <button class="btn" type="button">Colonne (13)</button> <div class="ui-strumenti" role="group" aria-label="Scarica la tabella Domande di sostegno per intervento e stato"><button class="btn" type="button" aria-label="Scarica la tabella Domande di sostegno per intervento e stato in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica la tabella Domande di sostegno per intervento e stato in XLSX">XLSX</button></div>
+        <button class="btn" type="button">Colonne (12)</button> <div class="ui-strumenti" role="group" aria-label="Scarica la tabella Domande di sostegno per intervento e stato"><button class="btn" type="button" aria-label="Scarica la tabella Domande di sostegno per intervento e stato in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica la tabella Domande di sostegno per intervento e stato in XLSX">XLSX</button></div>
       </div>
       <table class="ui-tabella">
-        <caption>Domande di sostegno per intervento e stato: l'intervento e' l'intestazione di riga, le voci di SR-01 e gli altri stati le colonne (scegli quali con Colonne); clic o Invio su una riga per l'anteprima.</caption>
+        <caption>Domande di sostegno per intervento e stato: l'intervento e' l'intestazione di riga, le voci di SR-01 le colonne (scegli quali con Colonne); clic o Invio su una riga per l'anteprima.</caption>
         <thead>
           <tr>
             <th scope="col"><button class="btn" type="button">Intervento</button></th>
@@ -139,18 +138,19 @@
             <th scope="col" class="ui-num"><button class="btn" type="button">Rilasciato</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Ricevibile</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Esito positivo su tutte le misure</button></th>
-            <th scope="col" class="ui-num"><button class="btn" type="button">Altri stati</button></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="ui-riga"><th scope="row">SRD01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td><td>nessuno</td></tr>
-          <tr class="ui-riga"><th scope="row">SRA01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">0</td><td class="ui-num">0</td><td>SOSPESA n</td></tr>
+          <tr class="ui-riga"><th scope="row">SRD01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td></tr>
+          <tr class="ui-riga"><th scope="row">SRA01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">0</td><td class="ui-num">0</td></tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Totale (dal backend)</th><td class="ui-num">n</td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td><td>SOSPESA n</td></tr>
+          <tr><th scope="row">Totale (dal backend)</th><td class="ui-num">n</td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td></tr>
         </tfoot>
       </table>
-      <p class="ui-fonte">Fonte: TX-0027 (righe e totale). Gli altri stati sono per codice (una colonna per codice in Colonne; qui riassunti). Totali del backend, mai sommati nel browser. CSV e XLSX della tabella: lo stesso file della card (GET /api/procedurale/stati-sostegno/{formato}), con tutte le colonne, non solo quelle scelte con Colonne.</p>
+      <p>Solo se ci sono: n domande in stati SIAN fuori dal catalogo di SR-01 (codici, es. SOSPESA n): sono comprese nel totale e nel grafico, non hanno una colonna.</p>
+      <p class="wf-note">Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026), P2: esce la colonna Altri stati (e le colonne per codice a scelta da Colonne). Erano le domande con uno stato SIAN che non e' fra quelli di SR-01; sui dati di oggi sempre vuota. Se ne compaiono, la riga di testo sopra lo dice.</p>
+      <p class="ui-fonte">Fonte: TX-0027 (righe e totale). Totali del backend, mai sommati nel browser. CSV e XLSX della tabella: lo stesso file della card (GET /api/procedurale/stati-sostegno/{formato}), con tutte le colonne, non solo quelle scelte con Colonne.</p>
       <nav class="ui-paginazione" aria-label="Pagine della tabella"><button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button></nav>
     </section>
     <aside class="ui-drawer" aria-label="Anteprima dell'intervento SRD01">

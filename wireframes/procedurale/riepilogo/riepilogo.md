@@ -112,3 +112,10 @@ l'intestazione di NFR-50, non registrato in audit) e, come dati, lo stesso file 
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
+
+- P3: colonna "Differenza" (tra richiesto e ammesso, RF019) nella sezione Domande ammesse, dal backend (TX-0029 porta le
+  misure di TX-0026, D-03 Rev. 5 e D-10 Rev. 1 di procedurale); anche nell'anteprima e nei CSV/XLSX.
+- P2: fra le colonne a scelta non ci sono piu' gli altri stati di sostegno e di pagamento (restano nei file e nei totali).
+- P6: niente voce "Sottofasi di ammissibilita'" nel menu.

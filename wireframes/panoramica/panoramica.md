@@ -154,3 +154,7 @@ parte il drill-down.
 - Punto 8, Dotazione per famiglia di intervento: esce "Per obiettivo quando il backend esporra' la gerarchia (OP-FE-07)".
 - Review step9 del 18/11/2026 (J-02): il titolo del grafico e' "Domande SIGC: presentate e stato di pagamento" (prima
   "presentate, pagate e da pagare", che nominava tre voci su sei); la fonte dice "importi della domanda" come la pagina SIGC.
+
+## Revisioni del 10/12/2026 (richiesta dell'utente)
+
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).

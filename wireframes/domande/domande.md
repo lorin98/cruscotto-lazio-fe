@@ -113,3 +113,7 @@ Importo ammesso e Importo stanziato non hanno l'azione (il secondo ha fonte non 
 
 - le due tabelle di Importi per anno (vista Tabella e dettaglio) hanno una sola definizione delle colonne e
   lo stesso testo per un importo assente: "non valorizzato" (il dato non e' presente nella fonte), scelta dell'utente.
+
+## Revisioni del 10/12/2026 (richiesta dell'utente)
+
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).

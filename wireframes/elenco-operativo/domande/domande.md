@@ -35,9 +35,9 @@ Viste per ambito (D-1: cambiano colonne e indicatori, non le righe; resa lato cl
 
 | vista | colonne della tabella | indicatori del sinottico |
 |---|---|---|
-| generale (predefinita) | codice a barre, tipo, CUAA, denominazione, intervento, anno, stato SIAN, provincia, richiesto, ammesso, pagato | domande totali (di cui sostegno e pagamento), beneficiari, riepilogo per stato di pagamento (pagate, pagate parzialmente, da pagare, senza importi, ammesso e pagato a zero), riepilogo degli importi (richiesto, ammesso, pagato, da pagare) |
+| generale (predefinita) | codice a barre, tipo, CUAA, denominazione, intervento, anno, stato SIAN, determina, data determina, comparto, responsabile del procedimento, provincia, richiesto, ammesso, pagato | domande totali (di cui sostegno e pagamento), beneficiari, riepilogo per stato di pagamento (pagate, pagate parzialmente, da pagare, senza importi, ammesso e pagato a zero), riepilogo degli importi (richiesto, ammesso, pagato, da pagare) |
 | finanziario | codice a barre, denominazione, intervento, anno, prima annualita', SIGC, richiesto, ammesso, pagato, ancora da pagare, liquidato, recuperato | richiesto, ammesso, pagato, ancora da pagare (con le domande senza importo), liquidato, recuperato, quota pagata; card per anno di raccolta (barre) |
-| procedurale | codice a barre, tipo, denominazione, intervento, stato SIAN, stato area programmazione, atto di concessione (numero e data), anomalie, ente delegato | domande, presentate, beneficiari; card per stato SIAN |
+| procedurale | codice a barre, tipo, denominazione, intervento, stato SIAN, stato area programmazione, determina, data determina, comparto, responsabile del procedimento, provincia della determina, ADA della determina, atto di concessione (numero e data), anomalie, ente delegato | domande, presentate, beneficiari; card per stato SIAN |
 | fisico | codice a barre, denominazione, intervento, anno, superficie di sostegno, superficie di pagamento | domande, beneficiari; il DTO di sintesi non porta somme di superficie: nessun totale di superficie |
 | istituzionale | codice a barre, tipo, denominazione, intervento, anno, prima annualita', provincia, ente delegato | domande, presentate, beneficiari; card per intervento |
 
@@ -183,3 +183,13 @@ di NFR-06 il backend rifiuta e il messaggio invita a restringere i filtri).
 - Filtro "Importi e pagamento": voci Pagata, Pagata parzialmente, Da pagare, Senza importi, Ammesso e pagato a zero
   (pagamento=PAGATA, PAGATA_IN_PARTE, DA_PAGARE, SENZA_IMPORTI, AMMESSO_E_PAGATO_ZERO), esclusive.
 - P2-06 (debito della review del 04/11): la paginazione del wireframe scrive "1.284 domande" col separatore delle migliaia.
+
+## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
+
+- P4, P5, P7: colonne dalla determina aperta piu' recente (RF020, RF023: Determina, Data determina, Responsabile del
+  procedimento, Provincia della determina, ADA della determina) e Comparto della domanda (RF022), da TX-0056 (D-03 Rev. 6
+  del backend). Vista generale + Determina, Data determina, Comparto, Responsabile; vista procedurale tutte e sei; a scelta
+  da Colonne nelle altre viste. Senza determina: "nessuna determina"; responsabile "non esposto" senza l'area procedurale.
+  Non ordinabili. CSV/XLSX con sette colonne in piu', limite 1.666 domande (D-09 Rev. 3).
+- P7, info sulla determina (D5): blocco Determina nell'anteprima della riga e link "Determine della domanda" (TX-0020).
+

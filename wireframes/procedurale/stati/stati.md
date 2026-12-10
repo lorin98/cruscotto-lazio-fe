@@ -36,7 +36,7 @@ al parametro `azione`.
 
 La tabella per intervento e' il contenuto principale della lista (una riga per intervento selezionato, righe complete nel DTO:
 l'ordinamento e la ricerca sul client sono ammessi; i totali vengono dal campo totale del backend, mai sommati nel browser).
-Gli altri stati (codici SIAN fuori catalogo, es. SOSPESA o l'estrazione a campione) hanno una colonna per codice in Colonne.
+Gli altri stati (codici SIAN fuori catalogo, es. SOSPESA o l'estrazione a campione) non hanno colonne nella tabella (dal 10/12/2026): stanno nel totale e nel grafico, e una riga sotto la tabella li dice solo se ci sono.
 
 ## Download (come nel finanziario)
 
@@ -138,3 +138,11 @@ chiede le domande senza stato (D-04 Rev. 4): la pagina lo dice nella nota del KP
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
+
+- P2: nella tabella per intervento e stato (sostegno e pagamento) esce la colonna "Altri stati" e le colonne per codice in
+  Colonne. Da dove veniva: TX-0027/TX-0028 contano le domande per codice di stato SIAN; "Altri stati" erano i codici che non
+  sono fra gli 11 stati della domanda di sostegno (5 di pagamento) di SR-01. Sui dati di oggi e' sempre vuota ("nessuno").
+  Se compaiono, una riga sotto la tabella li dice; restano nel totale, nel grafico e nei file.
+- P6: niente voce "Sottofasi di ammissibilita'" nel menu.
