@@ -1,4 +1,4 @@
-// fixture.ts — risposte di prova del procedurale nella forma del contratto (TX-0024..TX-0032), per i test dei
+// fixture.ts — risposte di prova del procedurale nella forma del contratto (TX-0024..TX-0029), per i test dei
 // componenti e delle pagine e per il dev server. Le domande sono quelle degli scenari di accettazione del backend
 // (handover/acceptance/procedurale-scenarios.json: SC-PC_FILTRI, SC-PC_AMMESSE, SC-PC_STATI_SOSTEGNO,
 // SC-PC_STATI_PAGAMENTO, SC-PC_FILTRO_STATO, SC-PC_IN_COMPILAZIONE; per le

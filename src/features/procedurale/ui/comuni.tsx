@@ -15,14 +15,13 @@ import type { IdLinkElenco, TestiLink } from '../lib/collegamenti';
 import type { CriteriProcedurali } from '../lib/criteri';
 import type { Perimetro, RigaAmmesse } from '../lib/dto';
 import { pillPerimetro } from '../lib/formato';
-import type { TipoPerimetro } from '../lib/formato';
 import type { ChiaveKpi, KpiProcedurale } from '../lib/kpi';
 import type { VoceDistribuzione } from '../lib/stati';
 import { useLinkElenco } from './navigazione';
 
 /** La pill del perimetro della barra, dalla risposta; niente finche' non e' arrivata. */
-export function PillPerimetro({ perimetro, tipo }: { perimetro: Perimetro | undefined; tipo: TipoPerimetro }) {
-  const testo = pillPerimetro(perimetro, tipo);
+export function PillPerimetro({ perimetro }: { perimetro: Perimetro | undefined }) {
+  const testo = pillPerimetro(perimetro);
   if (!testo) return null;
   return <span className={perimetro === 'ADA' ? 'ui-pill ui-pill--evidenza' : 'ui-pill'}>{testo}</span>;
 }

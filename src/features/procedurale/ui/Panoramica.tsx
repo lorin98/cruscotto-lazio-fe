@@ -110,7 +110,7 @@ function AreaPanoramica({ stato, pagina }: { stato: StatoQuery<Riepilogo>; pagin
         <CardArea
           d={d.totale?.statiAreaProgrammazione}
           titolo={titolo}
-          sottotitolo="Le dieci voci di RF025, gli stati osservati fuori catalogo e le domande senza stato. Clic su una barra: filtra la pagina per quello stato."
+          sottotitolo="Le dieci voci di RF025 e gli stati osservati fuori catalogo; le domande senza stato (nessuna determina aperta) non sono una barra. Clic su una barra: filtra la pagina per quello stato."
           fonte="Fonte: TX-0029 (totale). L'area programmazione non ha domande non rilasciate: il numero coincide con l'elenco. PNG: l'immagine del grafico; CSV e XLSX: l'export del riepilogo coi filtri della pagina."
           onVoce={filtra}
           link={link}
@@ -160,7 +160,7 @@ export function Panoramica() {
   const letture = useLetture(pagina.filtri);
   const { perimetro, codici } = riferimenti(letture);
   return (
-    <PaginaProcedurale pagina={pagina} titolo="Procedurale: panoramica" titoloDocumento="Panoramica - Procedurale" sottotitolo={SOTTOTITOLO} perimetro={perimetro} tipoPerimetro="domande" codiciRisposta={codici}>
+    <PaginaProcedurale pagina={pagina} titolo="Procedurale: panoramica" titoloDocumento="Panoramica - Procedurale" sottotitolo={SOTTOTITOLO} perimetro={perimetro} codiciRisposta={codici}>
       <Contenuto letture={letture} pagina={pagina} />
     </PaginaProcedurale>
   );

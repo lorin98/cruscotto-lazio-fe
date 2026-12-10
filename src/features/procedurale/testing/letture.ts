@@ -1,4 +1,4 @@
-// letture.ts — le letture del procedurale nei test (MSW): TX-0024..TX-0032 (TX-0030 e' del fisico dal 29/10/2026) e
+// letture.ts — le letture del procedurale nei test (MSW): TX-0024..TX-0029 (TX-0030 e' del fisico dal 29/10/2026; le sottofasi sono uscite il 10/12/2026) e
 // TX-0020 (determine di una domanda, dal fisico: le risposte degli scenari per codice, 404 per gli altri, 400 per un codice
 // senza cifre) rispondono come il backend ai parametri della query (le funzioni della fixture calcolano i report dalle domande degli scenari coi filtri intervento, os, og, op e
 // stato), mai lo stesso corpo per ogni query (lezione della review del fisico), e registrano cosa e' stato chiesto; le

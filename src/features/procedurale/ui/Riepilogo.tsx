@@ -90,7 +90,7 @@ export function Riepilogo() {
   const [aperto, setAperto] = useState<string | null>(null);
   const vuoto = <VuotoConFiltri onModifica={() => pagina.apri('vuoto')}>{testoNessunIntervento(conFiltri(pagina.filtri))}</VuotoConFiltri>;
   return (
-    <PaginaProcedurale pagina={pagina} briciola="Riepilogo per intervento" titolo="Procedurale: riepilogo per intervento" titoloDocumento="Riepilogo per intervento - Procedurale" sottotitolo={SOTTOTITOLO} perimetro={stato.data?.perimetro} tipoPerimetro="domande" codiciRisposta={righeRiepilogo(stato.data ?? {}).map(codiceDellaRiga)}>
+    <PaginaProcedurale pagina={pagina} briciola="Riepilogo per intervento" titolo="Procedurale: riepilogo per intervento" titoloDocumento="Riepilogo per intervento - Procedurale" sottotitolo={SOTTOTITOLO} perimetro={stato.data?.perimetro} codiciRisposta={righeRiepilogo(stato.data ?? {}).map(codiceDellaRiga)}>
       <VistaQuery stato={stato} eVuoto={(d) => righeRiepilogo(d).length === 0} vuoto={vuoto}>
         {/* la chiave coi criteri: cambiando i filtri (anche il SIGC) la tabella riparte dalla prima pagina (review X-11) */}
         {(d) => <ContenutoRiepilogo key={ricercaDaCriteri(pagina.filtri)} d={d} pagina={pagina} vista={vista} scegli={scegli} aperto={aperto} setAperto={setAperto} />}

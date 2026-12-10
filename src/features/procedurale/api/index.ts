@@ -55,7 +55,7 @@ export type {
 } from '../../../shared/api/generated/procedurale/aRSCSRBootstrapPostgresAPI.schemas';
 
 /**
- * Criteri dei report per domanda (TX-0026..TX-0029, TX-0031, TX-0032): i cinque filtri ripetibili, gli stessi parametri
+ * Criteri dei report per domanda (TX-0026..TX-0029): i cinque filtri ripetibili, gli stessi parametri
  * in tutte le letture e nei loro export (ui/contratto.ts lo verifica a compilazione).
  */
 export type CriteriReport = Tx0026Params;

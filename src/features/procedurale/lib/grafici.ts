@@ -97,7 +97,8 @@ const CARATTERI_RIGA_AREA = 32;
  */
 export function aDueRighe(testo: string): string {
   const righe: string[] = [];
-  for (const parola of testo.split(' ')) {
+  for (const intera of testo.split(' ')) {
+    const parola = intera.length > CARATTERI_RIGA_AREA ? `${intera.slice(0, CARATTERI_RIGA_AREA - 1)}…` : intera;
     const ultima = righe.at(-1);
     if (ultima !== undefined && ultima.length + 1 + parola.length <= CARATTERI_RIGA_AREA) righe[righe.length - 1] = `${ultima} ${parola}`;
     else righe.push(parola);
@@ -117,9 +118,10 @@ function barreOrizzontali(voci: readonly { etichetta: string; chiave: string; va
     aria: aria(descrizione),
     tooltip: { trigger: 'item', formatter: tooltipDettaglio },
     grid: GRIGLIA_CON_ETICHETTE,
-    xAxis: { type: 'value', min: 0, splitNumber: 3, axisLabel: { hideOverlap: true, formatter: (v: number) => formatNumber(v) } },
-    // l'asse delle categorie di asseCategorieOrizzontale (dall'alto in basso, tutte le etichette), a capo con aDueRighe
-    yAxis: { type: 'category', inverse: true, data: voci.map((v) => v.etichetta), axisLabel: { interval: 0, hideOverlap: false, lineHeight: 14, formatter: (testo: string) => aDueRighe(testo) } },
+    // conteggi: tacche intere (mai 0,5 domande con pochi numeri, review X2)
+    xAxis: { type: 'value', min: 0, minInterval: 1, splitNumber: 3, axisLabel: { hideOverlap: true, formatter: (v: number) => formatNumber(v) } },
+    // l'asse delle categorie del kit (dall'alto in basso, tutte le etichette), a capo con aDueRighe (review H7)
+    yAxis: asseCategorieOrizzontale(voci.map((v) => v.etichetta), aDueRighe),
     series: [
       {
         type: 'bar',
@@ -141,7 +143,11 @@ export function graficoArea(voci: readonly VoceDistribuzione[], titolo: string, 
   if (totale !== undefined) righe.push(['Totale', formatNumber(totale)]);
   const tabella: TabellaEquivalente = { caption: titolo, colonne: ['Stato area programmazione', 'Domande'], righe };
   const disegnate = voci.flatMap((v) => (v.domande === null || v.chiave === SENZA_STATO ? [] : [{ etichetta: v.etichetta, chiave: v.chiave, valore: v.domande }]));
-  if (disegnate.length === 0) return nonDisegnabile('nessuna domanda per stato area programmazione', tabella, []);
+  if (!disegnate.some((v) => v.valore > 0)) {
+    const senza = voci.find((v) => v.chiave === SENZA_STATO)?.domande ?? 0;
+    const motivo = senza > 0 ? `${senza === 1 ? "l'unica domanda è senza" : `tutte le ${formatNumber(senza)} domande sono senza`} stato area programmazione (nessuna determina aperta)` : 'nessuna domanda per stato area programmazione';
+    return nonDisegnabile(motivo, tabella, []);
+  }
   const descrizione = `${titolo}: barre orizzontali per ${plurale(disegnate.length, 'stato', 'stati')}: ${disegnate.map((v) => `${v.etichetta} ${formatNumber(v.valore)}`).join(', ')}.`;
   return { opzioni: barreOrizzontali(disegnate, 'Domande', descrizione), tabella, omessi: [] };
 }

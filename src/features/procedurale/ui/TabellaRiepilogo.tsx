@@ -41,7 +41,7 @@ function colonneAmmesse(criteri: CriteriProcedurali, link: LinkElenco): ColonnaT
     { chiave: 'richiesto', titolo: 'Richiesto', gruppo, nomeEsteso: 'Importo richiesto', valore: (r) => r.ammesse?.importoRichiesto.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.importoRichiesto} />), numerica: true },
     { chiave: 'ammesso', titolo: 'Ammesso', gruppo, nomeEsteso: 'Contributo ammesso', valore: (r) => r.ammesse?.contributoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.contributoAmmesso} />), numerica: true },
     // note del 09/12/2026 (P3): la differenza tra richiesto e ammesso del backend (RF019)
-    { chiave: 'delta', titolo: 'Differenza', gruppo, nomeEsteso: 'Differenza tra richiesto e ammesso', valore: (r) => r.ammesse?.deltaRichiestoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.deltaRichiestoAmmesso} />), numerica: true },
+    { chiave: 'delta', titolo: 'Differenza', gruppo, nomeEsteso: 'Differenza tra richiesto e ammesso (somma per domanda delle sole ammesse con i due importi)', valore: (r) => r.ammesse?.deltaRichiestoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.deltaRichiestoAmmesso} />), numerica: true },
     { chiave: 'perimetro', titolo: 'Perimetro', gruppo, valore: (r) => r.ammesse?.perimetroIntervento ?? null, nascosta: true },
     { chiave: 'attivato', titolo: 'Attivato', gruppo, valore: (r) => (r.ammesse ? siNo(r.ammesse.attivato) : null), nascosta: true },
   ];
@@ -119,7 +119,8 @@ export function AnteprimaRiepilogo({ riga, criteri, onChiudi }: { riga: RigaRiep
           <dl className="ui-dl">
             <div><dt>Domande ammesse</dt><dd><CellaAmmesse r={a} criteri={criteri} link={link} id="elenco-ammesse-riepilogo" /></dd></div>
             <div><dt>Con atto di concessione</dt><dd><CellaConAtto r={a} link={link} id="elenco-con-atto-riepilogo" /></dd></div>
-            <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={a.contributoAmmesso} />{' su richiesto '}<ValoreImporto importo={a.importoRichiesto} />{' (differenza '}<ValoreImporto importo={a.deltaRichiestoAmmesso} />{')'}</dd></div>
+            <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={a.contributoAmmesso} />{' su richiesto '}<ValoreImporto importo={a.importoRichiesto} /></dd></div>
+            <div><dt>Differenza tra richiesto e ammesso</dt><dd><ValoreImporto importo={a.deltaRichiestoAmmesso} /></dd></div>
             <div><dt>Domande di sostegno</dt><dd>{testoConNonRilasciate(riga.statiSostegno)}</dd></div>
             <div><dt>Domande di pagamento</dt><dd>{testoConNonRilasciate(riga.statiPagamento)}</dd></div>
             <div><dt>Senza stato area programmazione</dt><dd>{numero(senzaStatoDi(riga))}</dd></div>

@@ -34,7 +34,6 @@ interface PropsScheda {
   codice: string;
   /** I criteri del dettaglio: l'intervento della route e lo stato dell'indirizzo. */
   criteri: CriteriProcedurali;
-  onModifica: () => void;
 }
 
 /** Come una voce di una distribuzione apre l'elenco: il link dello uiplan, il punto, i testi e quando si apre. */

@@ -49,7 +49,7 @@ export function vociDellArea(d: Distribuzione | undefined): VoceDistribuzione[] 
   const osservati = perCodice(d.altriStati).map((a) => ({
     chiave: a.codice,
     // note del 09/12/2026 (P1): in minuscolo con l'iniziale maiuscola e "(fuori catalogo)", per stare su una riga del grafico
-    etichetta: `${maiuscolaIniziale((a.descrizione ?? a.codice).toLowerCase())} (fuori catalogo)`,
+    etichetta: `${a.descrizione ? maiuscolaIniziale(a.descrizione.toLowerCase()) : a.codice} (fuori catalogo)`,
     domande: a.domande,
     nonRilasciate: 0,
     altro: true,
@@ -91,12 +91,7 @@ export function testoAltriStati(d: Distribuzione | undefined): string {
   return altri.length === 0 ? 'nessuno' : altri.map((a) => `${a.codice} ${formatNumber(a.domande)}`).join('; ');
 }
 
-/** I codici degli altri stati del totale (tutti quelli delle righe), per codice: una colonna a scelta per codice. */
-export function codiciAltriStati(totale: Distribuzione | undefined): string[] {
-  return perCodice(totale?.altriStati ?? []).map((a) => a.codice);
-}
-
-/** Le domande di un altro stato nella distribuzione (0 se l'intervento non ne ha). */
+/** Le domande di un altro stato nella distribuzione (0 se l'intervento non ne ha): la colonna dell'altro stato scelto. */
 export function domandeAltroStato(d: Distribuzione | undefined, codice: string): number {
   return d?.altriStati.find((a) => a.codice === codice)?.domande ?? 0;
 }
@@ -141,7 +136,7 @@ export function notaSenzaStato(voci: readonly VoceDistribuzione[]): string | und
   const senza = voci.find((v) => v.chiave === SENZA_STATO)?.domande ?? 0;
   if (senza <= 0) return undefined;
   const una = senza === 1;
-  return `${plurale(senza, 'domanda', 'domande')} senza stato area programmazione (nessuna determina aperta): ${una ? 'non è una barra del grafico, è' : 'non sono barre del grafico, sono'} nella vista Tabella e nei file.`;
+  return `${plurale(senza, 'domanda', 'domande')} senza stato area programmazione (nessuna determina aperta): ${una ? 'non disegnata, è' : 'non disegnate, sono'} nella vista Tabella e nei file.`;
 }
 
 /**
@@ -149,11 +144,10 @@ export function notaSenzaStato(voci: readonly VoceDistribuzione[]): string | und
  * SR-01 (note del 09/12/2026, P2: la colonna "Altri stati" e' tolta): quante e con quali codici; nessuna riga altrimenti.
  */
 export function notaAltriStati(totale: Distribuzione | undefined): string | undefined {
-  const altri = perCodice(totale?.altriStati ?? []);
+  const altri = totale?.altriStati ?? [];
   if (altri.length === 0) return undefined;
   const n = altri.reduce((s, a) => s + a.domande, 0);
-  const codici = altri.map((a) => `${a.codice} ${formatNumber(a.domande)}`).join('; ');
   const resto = n === 1 ? "è compresa nel totale e nel grafico, non ha una colonna" : 'sono comprese nel totale e nel grafico, non hanno una colonna';
-  return `${plurale(n, 'domanda', 'domande')} in stati SIAN fuori dal catalogo di SR-01 (${codici}): ${resto}.`;
+  return `${plurale(n, 'domanda', 'domande')} ${altri.length === 1 ? 'in uno stato SIAN' : 'in stati SIAN'} fuori dal catalogo di SR-01 (${testoAltriStati(totale)}): ${resto}.`;
 }
 

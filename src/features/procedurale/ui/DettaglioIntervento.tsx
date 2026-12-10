@@ -88,7 +88,7 @@ function righe(codice: string, l: Letture) {
 function KpiDettaglio({ codice, letture, criteri }: { codice: string; letture: Letture; criteri: CriteriProcedurali }) {
   const r = righe(codice, letture);
   const domande = kpiDomandeDellIntervento(r.sostegno, r.pagamento);
-  const kpi = [...(r.ammesse ? kpiDelleAmmesse(r.ammesse, { criteri, link: LINK_KPI, intervento: codice }) : []), ...(domande ? [domande] : [])];
+  const kpi = [...(r.ammesse ? kpiDelleAmmesse(r.ammesse, { criteri, link: LINK_KPI, intervento: codice, senzaDifferenza: true }) : []), ...(domande ? [domande] : [])];
   return kpi.length > 0 ? <TessereKpi kpi={kpi} criteri={criteri} /> : null;
 }
 
@@ -137,7 +137,7 @@ function DatiDelDettaglio({ codice, letture, pagina, criteri, perimetro, scheda,
       <div className="ui-risultati" aria-busy={aggiorna || undefined}>
         <NessunaDomanda codice={codice} letture={letture} pagina={pagina} perimetro={perimetro} />
         <KpiDettaglio codice={codice} letture={letture} criteri={criteri} />
-        <SchedeIntervento codice={codice} criteri={criteri} onModifica={() => pagina.apri('vuoto')} sostegno={letture.sostegno} pagamento={letture.pagamento} scheda={scheda} onScheda={onScheda} />
+        <SchedeIntervento codice={codice} criteri={criteri} sostegno={letture.sostegno} pagamento={letture.pagamento} scheda={scheda} onScheda={onScheda} />
       </div>
     </>
   );
@@ -170,7 +170,7 @@ function BarraDelDettaglio({ pagina, perimetro, codice }: { pagina: PaginaDeiCri
   const destra = (
     <>
       <PillTipoIntervento tipo={tipoIntervento(pagina.valori?.data?.interventi, codice)} />
-      <PillPerimetro perimetro={perimetro} tipo="domande" />
+      <PillPerimetro perimetro={perimetro} />
       {pagina.valori && <PillDatiAl voci={pagina.valori.data?.ultimiDatiSincronizzati} inErrore={pagina.valori.isError} />}
     </>
   );

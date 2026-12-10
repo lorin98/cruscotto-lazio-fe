@@ -1,5 +1,5 @@
 // contratto.ts — controlli STATICI (solo tipi, nessun codice a runtime) fra le forme scritte a mano nei layer puri
-// (lib/dto.ts e i criteri di lib/criteri.ts) e i DTO e i parametri della spec sigillata di TX-0024..TX-0032 (senza TX-0030,
+// (lib/dto.ts e i criteri di lib/criteri.ts) e i DTO e i parametri della spec sigillata di TX-0024..TX-0029 (senza le sottofasi TX-0031 e TX-0032, uscite il 10/12/2026, e senza TX-0030,
 // del fisico dal 29/10/2026) e di TX-0020 (dal fisico): se la spec
 // rinomina un campo o un parametro, la compilazione fallisce invece di mostrare un dato assente in pagina o di mandare un
 // criterio che il backend non legge (come nell'istituzionale, review H10). Sta in ui/ perche' i layer puri non importano

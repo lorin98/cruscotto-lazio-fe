@@ -1,5 +1,5 @@
 // dto.ts — forme minime dei DTO letti dalle funzioni pure del procedurale, con i nomi dei campi del contratto
-// (TX-0024..TX-0032; TX-0030 e' del fisico dal 29/10/2026) e TX-0020 (dal fisico). Sono strutturali (i layer puri non importano dal confine api/): ui/contratto.ts verifica a
+// (TX-0024..TX-0029; TX-0030 e' del fisico dal 29/10/2026, TX-0031 e TX-0032 sono uscite il 10/12/2026) e TX-0020 (dal fisico). Sono strutturali (i layer puri non importano dal confine api/): ui/contratto.ts verifica a
 // compilazione che ogni campo esista nel DTO generato, cosi' un campo rinominato nella spec ferma la compilazione invece
 // di sparire in pagina. I conteggi e gli importi col motivo dell'assenza (ConteggioProcedurale, QuantitaProcedurale,
 // Importo) sono DatoMotivatoLike dell'entity importo: il valore, oppure null col motivo (FONTE_NON_ATTIVA con la fonte

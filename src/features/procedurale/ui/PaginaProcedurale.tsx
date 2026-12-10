@@ -12,7 +12,6 @@ import { testoPerimetro } from '../../../shared/lib';
 import { ContestoIntestazione, PaginaConFiltri, PillDatiAl, useRigheContesto } from '../../../shared/ui';
 import { testiCriteri } from '../lib/criteri';
 import type { Perimetro } from '../lib/dto';
-import type { TipoPerimetro } from '../lib/formato';
 import { PillPerimetro } from './comuni';
 import { useIngressoArea } from './navigazione';
 import { PannelloFiltriProcedurale } from './PannelloFiltriProcedurale';
@@ -28,18 +27,17 @@ interface PropsPaginaProcedurale {
   nota?: ReactNode;
   /** Il perimetro delle risposte della pagina (assente finche' non ne arriva una). */
   perimetro: Perimetro | undefined;
-  tipoPerimetro: TipoPerimetro;
   /** I codici degli interventi della risposta: le voci di Intervento del pannello senza TX-0024. */
   codiciRisposta: readonly string[];
   children: ReactNode;
 }
 
 /** Perimetro e "Dati al", a destra nella barra. */
-function PillDellaBarra({ pagina, perimetro, tipoPerimetro }: Pick<PropsPaginaProcedurale, 'pagina' | 'perimetro' | 'tipoPerimetro'>) {
+function PillDellaBarra({ pagina, perimetro }: Pick<PropsPaginaProcedurale, 'pagina' | 'perimetro'>) {
   const valori = pagina.valori;
   return (
     <>
-      <PillPerimetro perimetro={perimetro} tipo={tipoPerimetro} />
+      <PillPerimetro perimetro={perimetro} />
       {valori && <PillDatiAl voci={valori.data?.ultimiDatiSincronizzati} inErrore={valori.isError} />}
     </>
   );
@@ -51,12 +49,12 @@ function useContesto(pagina: PaginaDeiCriteri, perimetro: Perimetro | undefined)
   return useRigheContesto(criteri, pagina.valori?.data?.ultimiDatiSincronizzati, perimetro ? testoPerimetro(perimetro) : null);
 }
 
-export function PaginaProcedurale({ pagina, briciola, titolo, titoloDocumento, sottotitolo, nota, perimetro, tipoPerimetro, codiciRisposta, children }: PropsPaginaProcedurale) {
+export function PaginaProcedurale({ pagina, briciola, titolo, titoloDocumento, sottotitolo, nota, perimetro, codiciRisposta, children }: PropsPaginaProcedurale) {
   const { filtri, chip, togliTutti, h1, pannello, apri, chiudi, onApplica } = pagina;
   const ingresso = useIngressoArea(filtri);
   const briciole = briciola === undefined ? [{ etichetta: 'Procedurale' }] : [{ etichetta: 'Procedurale', a: ingresso }, { etichetta: briciola }];
   // il controllo del filtro SIGC in ogni report del procedurale (revisioni del 31/10/2026, R01; le determine non lo hanno)
-  const barra = { chip, onApri: () => apri('barra'), onTogliTutti: togliTutti, vuoto: 'Nessun filtro: tutti gli interventi', destra: <PillDellaBarra pagina={pagina} perimetro={perimetro} tipoPerimetro={tipoPerimetro} />, filtroSigc: true };
+  const barra = { chip, onApri: () => apri('barra'), onTogliTutti: togliTutti, vuoto: 'Nessun filtro: tutti gli interventi', destra: <PillDellaBarra pagina={pagina} perimetro={perimetro} />, filtroSigc: true };
   const contesto = useContesto(pagina, perimetro);
   const pannelloFiltri = <PannelloFiltriProcedurale aperto={pannello !== null} forma={pagina.forma} criteri={filtri} valori={pagina.valori} statiArea={pagina.statiArea} codiciRisposta={codiciRisposta} onApplica={onApplica} onChiudi={chiudi} />;
   return (

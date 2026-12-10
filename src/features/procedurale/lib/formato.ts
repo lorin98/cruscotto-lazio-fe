@@ -6,14 +6,15 @@
 import { testoPerimetro } from '../../../shared/lib';
 import type { Perimetro } from './dto';
 
-/** Cosa dichiara la pill del perimetro: le domande dei report (TX-0026..TX-0029; le sottofasi di ammissibilita' (TX-0031, TX-0032) sono uscite con le note del 09/12/2026 (P6)). */
-export type TipoPerimetro = 'domande';
-
-/** La pill del perimetro della barra, dal perimetro della risposta (REGIONALE o ADA del P4); null finche' non e' arrivata. */
-export function pillPerimetro(perimetro: Perimetro | undefined, tipo: TipoPerimetro): string | null {
+/**
+ * La pill del perimetro della barra, dal perimetro della risposta (REGIONALE o ADA del P4); null finche' non e' arrivata. Le
+ * pagine contano domande (TX-0026..TX-0029; le sottofasi, che avevano un perimetro diverso, sono uscite con le note del
+ * 09/12/2026, P6).
+ */
+export function pillPerimetro(perimetro: Perimetro | undefined): string | null {
   if (perimetro === undefined) return null;
   if (perimetro === 'REGIONALE') return `Perimetro: ${testoPerimetro(perimetro)}`;
-  return tipo === 'domande' ? `Perimetro: ${testoPerimetro(perimetro)} (solo le domande della tua ADA)` : null;
+  return `Perimetro: ${testoPerimetro(perimetro)} (solo le domande della tua ADA)`;
 }
 
 /** Il perimetro di una pagina con piu' letture per domanda: quello della prima risposta arrivata (lo stesso per tutte). */
@@ -55,9 +56,12 @@ export const NOTA_NON_RILASCIATE = 'Con il filtro per stato area programmazione 
 /** Sotto il titolo degli stati di pagamento (D-04). */
 export const NOTA_SOLO_CSR_DP = 'Le domande SIGC (ASR2-08, ASR2-20) e le domande minime dei decreti non hanno questi stati e restano fuori.';
 
-/** Regole delle domande ammesse e degli importi (D-03 Rev. 1-4). */
-export const NOTA_AMMESSE =
-  "Domanda ammessa = domanda corrente di qualunque tipo con stato area programmazione Ammessa. Importo richiesto e contributo ammesso: della determina corrente, altrimenti della domanda negli scarichi SIAN; un importo non valorizzato non entra nella somma.";
+/** La regola della differenza tra richiesto e ammesso (D-03 Rev. 5): la calcola il backend (review X4 del 10/12/2026). */
+export const NOTA_DIFFERENZA =
+  "Differenza tra richiesto e ammesso (RF019): la somma, domanda per domanda, delle sole ammesse che hanno i due importi; può essere diversa da richiesto meno ammesso dei totali.";
+
+/** Regole delle domande ammesse e degli importi (D-03 Rev. 1-5). */
+export const NOTA_AMMESSE = `Domanda ammessa = domanda corrente di qualunque tipo con stato area programmazione Ammessa. Importo richiesto e contributo ammesso: della determina corrente, altrimenti della domanda negli scarichi SIAN; un importo non valorizzato non entra nella somma. ${NOTA_DIFFERENZA}`;
 
 /** I file CSV e XLSX sono l'export dell'intero report della card o della tabella (scelta 7 approvata). */
 export const NOTA_FILE = 'I file CSV e XLSX contengono tutto il report coi filtri della pagina (tutte le righe e tutte le colonne), non solo quelle trovate dalla ricerca o scelte con Colonne.';

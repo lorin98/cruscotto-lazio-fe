@@ -112,6 +112,7 @@ function ReportStati({ tipo, d, pagina, voce, onVoce, aperto, onApri }: PropsRep
         scaricamenti={file}
         onRiga={onApri}
         sopra={scelta && <FiltroDellaVoce tipo={tipo} v={scelta} pagina={pagina} onTogli={togliLaVoce} />}
+        altroScelto={scelta?.altro ? scelta.chiave : undefined}
       />
       <AnteprimaStati tipo={tipo} riga={righe.find((r) => r.codiceIntervento === aperto) ?? null} criteri={pagina.filtri} onChiudi={() => onApri(null)} />
     </>
@@ -157,7 +158,7 @@ function PaginaStati({ tipo, stato, pagina }: { tipo: TipoDomanda; stato: StatoQ
   const testi = TESTI[tipo];
   const vuoto = (d: Stati) => <VuotoConFiltri onModifica={() => pagina.apri('vuoto')}>{testoVuoto(testi.vuoto, conFiltri(pagina.filtri), d.perimetro)}</VuotoConFiltri>;
   return (
-    <PaginaProcedurale pagina={pagina} briciola={testi.pagina} titolo={`Procedurale: ${testi.pagina.toLowerCase()}`} titoloDocumento={`${testi.pagina} - Procedurale`} sottotitolo={testi.sottotitolo} nota={tipo === 'PAGAMENTO' ? NOTA_SOLO_CSR_DP : undefined} perimetro={stato.data?.perimetro} tipoPerimetro="domande" codiciRisposta={righeStati(stato.data ?? {}).map((r) => r.codiceIntervento)}>
+    <PaginaProcedurale pagina={pagina} briciola={testi.pagina} titolo={`Procedurale: ${testi.pagina.toLowerCase()}`} titoloDocumento={`${testi.pagina} - Procedurale`} sottotitolo={testi.sottotitolo} nota={tipo === 'PAGAMENTO' ? NOTA_SOLO_CSR_DP : undefined} perimetro={stato.data?.perimetro} codiciRisposta={righeStati(stato.data ?? {}).map((r) => r.codiceIntervento)}>
       {regione}
       {/* la non pertinenza avvolge anche il vuoto e l'errore (review X-10) */}
       <NonPertinente np={np}>

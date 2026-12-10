@@ -1,11 +1,11 @@
 // RiepilogoReport — report RF011 (route /finanziario/riepilogo, TX-0011, flusso riepilogo v2): la tabella di riepilogo per
 // intervento con i nove campi di RF011 nell'ordine del requisito (cerca, ordina, colonne, paginazione, totali), riga che
 // apre l'anteprima laterale e da li' il dettaglio dell'intervento, file CSV e XLSX dal backend con gli stessi filtri, nel piede
-// la dotazione dell'Assistenza tecnica (intero programma, non dipende dai filtri); sotto, il grafico per intervento (clic su
+// la dotazione dell'Assistenza tecnica (intero programma, solo senza alcun filtro: fix del 10/12/2026); sotto, il grafico per intervento (clic su
 // una barra: dettaglio). Ogni cella assente dice il suo motivo; i totali sono "non calcolabile" se manca anche un solo valore
 // (mai somme parziali). Revisioni del 31/10/2026 (R08): pagamenti lordi (col link all'elenco dei pagamenti), rettifiche e
 // "Con rettifiche", le rettifiche nell'anteprima, l'impegnato con la parte stimata e la nota di lettura; l'Assistenza tecnica
-// non prende il filtro SIGC. Revisione del 04/11/2026 (secondo feedback di Leonardo/Deloitte): tutto RF011 in pagina senza
+// non dipende dai filtri, ma dal 10/12/2026 c'e' solo senza filtri (qualunque filtro la toglie, anche SIGC o NO SIGC). Revisione del 04/11/2026 (secondo feedback di Leonardo/Deloitte): tutto RF011 in pagina senza
 // interruttore, prima la tabella e poi il grafico (dotazione, impegnato, pagamenti netti); stimato, lordi, rettifiche e "Con
 // rettifiche" nascoste all'apertura (selettore Colonne). Note di revisione del 17/11/2026 (punti 5 e 11): niente avviso degli
 // impegnati diversi e niente etichetta "(alla dotazione)": il cofinanziato FEASR resta riportato alla dotazione (backend, D-27).

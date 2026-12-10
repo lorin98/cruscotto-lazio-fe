@@ -13,7 +13,7 @@ export interface CriteriProcedurali extends Filtri {
   stato?: string[];
 }
 
-/** Il parametro dello stato area programmazione nell'indirizzo e nelle letture (TX-0026..TX-0029, TX-0031, TX-0032). */
+/** Il parametro dello stato area programmazione nell'indirizzo e nelle letture (TX-0026..TX-0029). */
 export const PARAMETRO_STATO = 'stato';
 export const ETICHETTA_STATO = 'Stato area programmazione';
 

@@ -52,7 +52,7 @@ export function DomandeAmmesse() {
   const [aperto, setAperto] = useState<string | null>(null);
   const vuoto = <VuotoConFiltri onModifica={() => pagina.apri('vuoto')}>{testoNessunIntervento(conFiltri(pagina.filtri))}</VuotoConFiltri>;
   return (
-    <PaginaProcedurale pagina={pagina} briciola="Domande ammesse" titolo="Procedurale: domande ammesse per intervento" titoloDocumento="Domande ammesse - Procedurale" sottotitolo={SOTTOTITOLO} perimetro={stato.data?.perimetro} tipoPerimetro="domande" codiciRisposta={(stato.data?.righe ?? []).map((r) => r.codiceIntervento)}>
+    <PaginaProcedurale pagina={pagina} briciola="Domande ammesse" titolo="Procedurale: domande ammesse per intervento" titoloDocumento="Domande ammesse - Procedurale" sottotitolo={SOTTOTITOLO} perimetro={stato.data?.perimetro} codiciRisposta={(stato.data?.righe ?? []).map((r) => r.codiceIntervento)}>
       {/* la non pertinenza avvolge anche il vuoto e l'errore (review X-10) */}
       <NonPertinente np={np}>
         <VistaQuery stato={stato} eVuoto={(d) => (d.righe ?? []).length === 0} vuoto={vuoto}>

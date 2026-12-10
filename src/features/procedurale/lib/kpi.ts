@@ -82,6 +82,8 @@ interface Contesto {
   intervento?: string;
   /** Gli interventi del totale senza contributo (D1): la panoramica li dice nella nota del contributo. */
   senzaContributo?: readonly string[];
+  /** Senza la differenza tra richiesto e ammesso nella nota del contributo: il dettaglio dell'intervento (wireframe approvato). */
+  senzaDifferenza?: boolean;
 }
 
 const dellIntervento = (codice: string | undefined) => (codice ? ` di ${codice}` : '');
@@ -113,7 +115,7 @@ export function kpiDelleAmmesse(t: TotaleAmmesse, x: Contesto): KpiProcedurale[]
     kpiAmmesse(t, x),
     kpiConAtto(t, x),
     // R09: il compatto col valore pieno accessibile
-    { chiave: 'contributo', etichetta: ETICHETTE_KPI.contributo, ...valoreOAssenza(t.contributoAmmesso, importoBreve), ...pienoDi(t.contributoAmmesso), nota: [notaContributo(t.importoRichiesto, t.contributoAmmesso, t.deltaRichiestoAmmesso), testoSenzaContributo(x.senzaContributo ?? [])].filter(Boolean).join('; ') },
+    { chiave: 'contributo', etichetta: ETICHETTE_KPI.contributo, ...valoreOAssenza(t.contributoAmmesso, importoBreve), ...pienoDi(t.contributoAmmesso), nota: [notaContributo(t.importoRichiesto, t.contributoAmmesso, x.senzaDifferenza ? undefined : t.deltaRichiestoAmmesso), testoSenzaContributo(x.senzaContributo ?? [])].filter(Boolean).join('; ') },
   ];
 }
 
