@@ -57,6 +57,6 @@ e pin dello uiplan del flusso green-fe, dopo il sigillo del backend in questo gi
 
 ## Punteggio
 
-`review-score.sh FULL`: crit 0, magg 2, minori 17, cosmetici 1. Punteggio **18, FAIL**.
+`review-score.sh FULL`: crit 0, magg 2, minori 16, cosmetici 1. Punteggio **21, FAIL**.
 
 Seguono la correzione di tutti i J e la passata 2 mirata.

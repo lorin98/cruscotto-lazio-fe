@@ -935,7 +935,7 @@
           },
           "quotaDaRichiesto": {
             "$ref": "#/components/schemas/Importo",
-            "description": "Parte dell'impegnato rilevato presa dal richiesto (domande ancora in istruttoria): provvisoria",
+            "description": "Parte dell'impegnato rilevato presa dal richiesto (procedimenti aperti: \"Stato Procedimenti\" diverso da CHIUSO e stato avanzamento fuori da quelli configurati come chiusi, D-27 Rev. 2): provvisoria",
             "type": "object"
           },
           "ultimaCampagnaRilevata": {
