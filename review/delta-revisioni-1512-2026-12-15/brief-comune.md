@@ -114,3 +114,27 @@ Output: `review/delta-revisioni-1512-2026-12-15/verifica-passata2.json`. È un a
 - `esito`: "CHIUSO" o "APERTO", solo per i J;
 - `severity`: solo per gli N e per un J ancora aperto;
 - `feature`, `titolo`, `file`, `riga`, `evidenza`, `fix`.
+
+## Passata 3 MIRATA (15/12/2026)
+
+La passata 2 è FAIL 78: sono emersi 7 MINORE e 1 COSMETICO, gli N1-N8 di `verifica-passata2.json`, accettati in
+`judge-passata2.md`. Le correzioni stanno nel commit 122749a, quindi il perimetro è `git diff 29d9552 122749a`.
+
+Revisore unico. Due compiti:
+- per ogni N1-N8, dire se è chiuso, con l'evidenza su file e riga;
+- cercare i problemi NUOVI introdotti da queste correzioni, e solo da queste.
+
+Dove guardare per i problemi nuovi:
+- `percentualeUso`: base, arrotondamento, ripiego sul backend;
+- la coerenza fra riquadri, ultimo punto del grafico e descrizione accessibile;
+- la lettura a una e a due linee, con e senza montante;
+- `QUOTA_NON_RICONOSCIUTA` e la quota grezza;
+- i test nuovi: discriminano davvero?
+
+N4 riapre per il formato lo stesso tema di X5: il file ha due decimali, la pagina uno, come da wireframe. È un punto aperto per
+l'utente, da non segnalare come difetto.
+
+Esiti già misurati, da non rilanciare: tsc ed eslint puliti, vitest 1795/1795.
+
+Output: `review/delta-revisioni-1512-2026-12-15/verifica-passata3.json`, nello stesso formato della passata 2. Per gli N di
+questa passata usa "M<n>".

@@ -1,0 +1,272 @@
+[
+  {
+    "id": "J1",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Solo utilizzi del residuo: la linea e la soglia del 5% restano",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 191,
+    "evidenza": "serieUtilizzo (191-197) disegna sempre linea('RISERVA', punti(q.del5, f.utilizzoDal, f.utilizzoAl), q.s5, ...) con le fasce. Senza utilizzi punti() da' [[dal,0],[al,0]] (184-188) e l'ultimo punto dice 'nessun utilizzo' (192). La soglia s5 e' sempre sulla prima linea (85-92), la legenda nomina due serie (224) e l'asse arriva alla soglia (200-203). Descrizione: 'riserva al 5% nessun utilizzo su ...' (177). Lettura: ', a zero: nessun utilizzo' (244). Il test tests/finanziario-grafici.test.ts:1382-1404 usa il caso realistico (residuo assegnato 1,6 M EUR, nessun utilizzo del 5%) e controlla serie, punti, soglia 4 M EUR, fasce, yAxis.max, descrizione e lettura. Col codice di prima sarebbe fallito: la serie era solo 'Residuo 2%'. Il caso limite del 5% con cumulati assenti e' in N2.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J2",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Test delle finestre con date del backend diverse dal calendario",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": 506,
+    "evidenza": "Lib (506-516): residuoDal 2026-02-01 e residuoAl 2027-12-31, contro un calendario 2026-01-01 / 2026-12-31 per il 2024. Le note attese sono 'utilizzi dal 01/02/2026 al 31/12/2027' e 'previsto: disponibile dal 01/02/2026'. Grafico (tests/finanziario-grafici.test.ts:1325-1350): residuoAl 2027-12-31 (n+3), con fascia e xAxis.max. Pagina (tests/finanziario-ui.test.tsx:1924-1938): residuoAl 2028-12-31 (n+3); la nota dice 'al 31/12/2028' e al 01/07/2028 la finestra non risulta chiusa, mentre col calendario sarebbe chiusa il 31/12/2027. La fine del residuo e' l'unica finestra che dipende da un parametro (D-14 d) ed e' provata in tutti e tre gli strati. Nel grafico utilizzoDal, utilizzoAl e residuoDal coincidono ancora col calendario: e' in N5.",
+    "fix": "Nessuno (vedi N5)."
+  },
+  {
+    "id": "J3",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Residuo ancora disponibile: previsto, finestra chiusa, previsto solo se positivo",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 210,
+    "evidenza": "dateAncoraDisponibile (210-215) da' 'previsto: disponibile dal <residuoDal>' se il residuo e' positivo e oggi < residuoDal, 'finestra del residuo chiusa il <residuoAl>: non più utilizzabile' se oggi > residuoAl, altrimenti null. Lo usano la nota del riquadro (318) e la voce della tabella dei valori (testoAncoraDisponibile 202-207, RiservaReport.tsx:135). 'Previsto' solo per un residuo positivo: kpiRiserva 306 e testoResiduo 192. Test: tests/finanziario-lib.test.ts:518-531, con finestra chiusa, previsto, in mezzo e residuo zero. I dati impossibili di questi test sono in N7.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J4",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Serie del grafico coi nomi dei riquadri",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 96,
+    "evidenza": "La serie si chiama UTILIZZATO_QUOTA[quota]: 'Utilizzato riserva 5%' e 'Utilizzato riserva 2%' (lib/riserva.ts:107). La colonna Quota resta NOME_QUOTA, cioe' 'Riserva 5%' e 'Residuo 2%' (lib/riserva.ts:104, grafico 143). Test: tests/finanziario-grafici.test.ts:1343 e 1393.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J5",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "La percentuale del backend in riquadro e grafico",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 136,
+    "evidenza": "testoPercentuale (136-138) non riarrotonda: 66,67 resta '66,67 %'. etichettaUltimo (grafico 74-77) usa la percentuale del backend (p5 e p2, 133-134) e ricalcola solo se manca. Test: tests/finanziario-lib.test.ts:555-556 e 491 ('105,56 %'); tests/finanziario-grafici.test.ts:1363-1364 ('30,25 %' dal backend, contro il 25 % ricalcolato). Il fix richiesto e' fatto, ma introduce due problemi nuovi, N3 e N4.",
+    "fix": "Nessuno sul punto (vedi N3 e N4)."
+  },
+  {
+    "id": "J6",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Date delle finestre dal backend in tutta la pagina",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 55,
+    "evidenza": "Le fasce di utilizzo e residuo usano f.utilizzoDal/utilizzoAl e f.residuoDal/residuoAl (55-66). xAxis.max e' f.residuoAl (227). fineResiduo e' stata tolta. La lettura prende la data da finestreUtilizzo(anno, m).residuoDal (253-256); RiservaReport.tsx:150 passa l'anno. Il residuo previsto usa le finestre in testoResiduo (lib 188-196, RiservaReport.tsx:133 passa d) e in kpiRiserva (302, 306, 315). Restano sul calendario le date delle fasi: etichette della fase, aiuto del selettore, nota del R17, congelamento. Non sono finestre degli utilizzi e sono fuori dal perimetro del finding.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J7",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Regole della quota in lib/riserva.ts",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 98,
+    "evidenza": "In lib/riserva.ts (98-125) stanno Quota, NOME_QUOTA, UTILIZZATO_QUOTA, quotaDiUtilizzo, nomeQuota e sogliaResiduo. Il grafico li importa (grafici/riserva.ts:30-31), la pagina usa nomeQuota (RiservaReport.tsx:56) e grafici/index.ts non esporta piu' NOME_QUOTA. La sentinella '?' e' in N8.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J8",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Motivo della percentuale assente dai dati",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 267,
+    "evidenza": "senzaPercentualeRiserva (267-270) distingue tre casi: riserva non ancora disponibile, riserva zero, percentuale non disponibile. senzaPercentualeResiduo (273-280) ne distingue quattro: residuo che si assegna al congelamento, percentuale non disponibile con residuo positivo, riserva zero, riserva al 5% utilizzata tutta. Coincide con D-14 c del backend (percentuale null se la base e' null o zero). Test: tests/finanziario-lib.test.ts:538-549 e 574.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J9",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Campi nuovi nello uiplan e controlli di contratto",
+    "file": "uiplan.json",
+    "riga": 1171,
+    "evidenza": "uiplan.json (1171-1230) ha dieci voci nuove per /finanziario/sigc/riserva: gli otto campi di TX-0014 piu' utilizzoProgressivo[].quota e utilizzoProgressivo[].riferimento, senza duplicati (28 campi in tutto). Lo uiplan del finanziario e' quello alla radice: plan/finanziario non esiste. In contratto.ts (63-65) ci sono Contenuta<DatiKpiRiserva, MonitoraggioRiserva>, Contenuta<FinestreUtilizzo, MonitoraggioRiserva> e Uguali sull'enum della quota. Spec pin e .spec-lock restano al passo di handover (V9, rinviato).",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J10",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Riferimento e Quota come testi; colonna 'Importo'",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": 53,
+    "evidenza": "Nella pagina c'e' una TabellaStatica (53-59, 156): Data come intestazione di riga, Riferimento e Quota testuali, Importo e Cumulato con numerica:true. Nella tabella equivalente del grafico le colonne sono 'Importo' e colonneTesto [1, 2] (grafici/riserva.ts:148-150). Nel kit c'e' colonneTesto opzionale (shared/lib/grafici/contratto.ts:13) e TabelleSemplici.tsx:143-165 non cambia il default. La mancanza di test di resa e' in N6.",
+    "fix": "Nessuno (vedi N6)."
+  },
+  {
+    "id": "J11",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Ogni linea parte da zero all'inizio della sua finestra",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 184,
+    "evidenza": "punti() (184-188) mette [dal, 0] in testa se il primo utilizzo non e' prima di dal; serieUtilizzo (194-195) passa utilizzoDal/utilizzoAl al 5% e residuoDal/residuoAl al 2%. Test: tests/finanziario-grafici.test.ts:1352-1354, dove un solo utilizzo del residuo fa un gradino da [2026-01-01, 0]. In quel test le date coincidono col calendario: e' in N5.",
+    "fix": "Nessuno (vedi N5)."
+  },
+  {
+    "id": "J12",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Quota sconosciuta dichiarata",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 159,
+    "evidenza": "quotaDiUtilizzo da' null per un valore che il contratto non conosce (lib 110-113) e nomeQuota scrive 'quota non riconosciuta' (lib 116-119). In tabella la cella non resta vuota (grafico 143-144, pagina RiservaReport.tsx:56). Nel grafico il movimento non c'e' (124-125, 215) ed e' fra le voci omesse: '<data>: quota non riconosciuta, utilizzo fuori dal grafico' (159-160). Test: tests/finanziario-grafici.test.ts:1406-1415, che riga e omessi rendono discriminante.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J13",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Residuo scuro col rombo, nessun colore per indice",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 80,
+    "evidenza": "STILE (80-83): RISERVA ha COLORI.primario #0066cc ed emptyCircle, RESIDUO ha COLORI.scuro #0b2d4e e diamond, con luminanza diversa. L'import di PALETTE e' tolto e la fascia del residuo ha una tinta scura (64). Il test (1356) controlla i simboli; l'asserzione sul colore non e' discriminante (N5).",
+    "fix": "Nessuno (vedi N5)."
+  },
+  {
+    "id": "J14",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Test di pagina degli avvisi e dell'istantanea anteriore",
+    "file": "tests/finanziario-ui.test.tsx",
+    "riga": 1893,
+    "evidenza": "Il test 1893-1922 copre l'avviso 'supera il residuo assegnato', il tono ambra del riquadro del 2% (verde quello del 5%), la nota '125 % ... supera il residuo assegnato' e il valore '-50'. Il test 1940-1950 ripristina la prova positiva dell'istantanea anteriore: dataEstrazione 2026-12-31 e' prima dell'inizio del RESIDUO (2027-01-01) e la pagina lo dice. Entrambi passano per la ragione giusta.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J15",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Percentuale del residuo coerente con l'utilizzato nel test",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": 506,
+    "evidenza": "La frase sbagliata '0 % del residuo ... supera il residuo assegnato' non c'e' piu'. Ora 60 utilizzati su 50 assegnati danno '120 % del residuo (50,00 EUR); ...; supera il residuo assegnato' (506-513). Le asserzioni aggiunte nello stesso blocco reintroducono pero' dati impossibili per D-04 Rev. 3 e D-14: e' in N7.",
+    "fix": "Nessuno sul punto (vedi N7)."
+  },
+  {
+    "id": "J16",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Test di stima R1, ordine dei riquadri, protocollo 'non indicato'",
+    "file": "tests/finanziario-ui.test.tsx",
+    "riga": 1893,
+    "evidenza": "R1: tests/finanziario-lib.test.ts:532-537 ('vengono dal richiesto delle domande con il procedimento aperto'; assente con quota zero). Ordine dei sei riquadri e seconda riga: tests/finanziario-ui.test.tsx:1893-1922 controlla le aria-label nell'ordine del wireframe e i genitori, 4 riquadri in un contenitore e 2 in un altro. Protocollo: src/pages/elenco-operativo/scheda-domanda.test.tsx:225-234 controlla che cell[0] sia 'non indicato'. Il Decreto e' l'intestazione di riga (TabelleScheda.tsx:106-108) e il test precedente ha 'P-1' nella stessa cella.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J17",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Titolo, sezione dei riquadri, fonti e lettura del wireframe",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": 72,
+    "evidenza": "titolo 'Riserva di efficacia (5% e 2%)' (report.ts:118), da cui l'h1 'Finanziario: riserva di efficacia (5% e 2%)' (test finanziario-lib.test.ts:282), come riserva.html:55. Sezione 'Riserva al 5% e residuo al 2%: importi e utilizzi' (72), come riserva.html:89. Fonte del R17 (101) come riserva.html:87, fonte della card (152) come riserva.html:143. La lettura a due linee e' il testo di riserva.html:130 (test 1373-1375). La voce di menu resta 'SIGC: Riserva di efficacia', i test di altre feature sono aggiornati (note-procedurale-20261209.test.tsx:67) e route-manifest.json non ha titoli. La lettura a una linea e' in N1.",
+    "fix": "Nessuno (vedi N1)."
+  },
+  {
+    "id": "J18",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Legenda senza selezione",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 224,
+    "evidenza": "La legenda ha selectedMode: false (224) e c'e' solo con due serie. Test: tests/finanziario-grafici.test.ts:1344.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "J19",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Tabella dei valori: la stessa spiegazione del riquadro",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 202,
+    "evidenza": "testoAncoraDisponibile, se il valore manca, da' testoResiduo(null, ...) (202-204), cioe' 'non ancora calcolato ...: si calcola al congelamento del ...'. La tabella lo usa (RiservaReport.tsx:135). Test: tests/finanziario-ui.test.tsx:1882-1883, dove le due voci danno 2 occorrenze (prima 'non disponibile' ne dava 1), e tests/finanziario-lib.test.ts:530.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "N1",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Lettura del grafico con una sola linea (solo utilizzi del 5%): 'Le linee sono ...: la prima della riserva al 5%' senza una seconda",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 246,
+    "evidenza": "letturaUtilizzoRiserva (239-247) comincia sempre con 'Le linee sono quanto è stato usato, sommato nel tempo: la prima della riserva al 5% (...)'. Senza utilizzi del residuo la seconda parte e' vuota e il testo diventa: 'Le linee sono quanto è stato usato, sommato nel tempo: la prima della riserva al 5% (500,00 €). La linea tratteggiata è la riserva del 5% (500,00 €): ...'. E' il caso piu' comune: ogni anno fino al primo utilizzo del residuo. In quel caso il grafico ha una linea sola e nessuna legenda (serieUtilizzo 191-197; test 1318-1320), e il wireframe riserva.html:132 dice 'Senza utilizzi del residuo c'e' solo la prima linea'. Prima della correzione J17 il testo era 'La linea è quanto della riserva al 5% è stato usato, sommato nel tempo.'. Nessun test copre il caso: page.test.tsx:74 usa la fixture con le due quote, il test a una linea (1302-1321) non legge la lettura e 1424 controlla solo la seconda frase.",
+    "fix": "Con una sola linea, la forma al singolare: 'La linea è quanto della riserva al 5% è stato usato, sommato nel tempo (X). La linea tratteggiata è ...'. Il testo del wireframe solo con due linee. Test della lettura a una linea nella lib e nella pagina, con soli utilizzi RISERVA."
+  },
+  {
+    "id": "N2",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Testi della linea del 5% nei casi limite: l'importo di ripiego chiamato 'riserva al 5%' nella lettura, 'nessun utilizzo' nella descrizione con utilizzi senza cumulato",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 244,
+    "evidenza": "La prima frase usa s5.valore anche quando sogliaRiserva ripiega sull'accumulata: `la prima della riserva al 5%${tra(s5.valore)}` (244). Senza montante o quota il testo diventa 'la prima della riserva al 5% (5,0 M€). La linea tratteggiata è la riserva accumulata (montante o quota non disponibili) (5,0 M€)': lo stesso importo e' chiamato prima riserva al 5% e poi accumulata. E' contro la regola della review V1-09 e della passata 2 (lib/riserva.ts:28-37: mai 'Riserva del 5%' su un altro importo); il test 1424 controlla solo la frase della linea tratteggiata. Secondo caso: descrizioneUtilizzo (177) e l'etichetta (192) decidono 'nessun utilizzo' da q.u5 == null, cioe' dall'ultimo cumulato, e non da del5. Con utilizzi del 5% tutti senza cumulato e utilizzi del 2% presenti, la descrizione accessibile dice 'riserva al 5% nessun utilizzo'. Intanto la tabella li elenca, le voci omesse dicono 'utilizzo cumulato non disponibile' e la lettura dice il contrario (usato5, 243).",
+    "fix": "Mostrare tra(s5.valore) accanto a 'riserva al 5%' solo se la soglia e' la riserva del 5% (montante x quota); altrimenti nominare la riserva accumulata o non dare l'importo. Dire 'nessun utilizzo' solo con del5 vuoto; con utilizzi senza cumulato dire 'utilizzo cumulato non disponibile'. Test dei due casi."
+  },
+  {
+    "id": "N3",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "La percentuale del backend sull'ultimo punto del 5% e' su un'altra base rispetto alla soglia disegnata: '300,00 € (60 % della riserva) ... su riserva del 5% 1.000,00 €'",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 74,
+    "evidenza": "Dopo J5, etichettaUltimo (74-77) e descrizioneUtilizzo (177) usano p5 = percentualeUtilizzoRiserva. Per D-14 c del backend e' importoUtilizzato / congelato (o accumulato) x 100. La soglia tratteggiata del 5% e il 'su riserva del 5% Y' della descrizione sono invece montante x quotaRiserva (sogliaRiserva). Le due basi differiscono nei dati del test di pagina src/pages/finanziario/sigc/riserva/page.test.tsx:61-74: montante 20.000, quindi riserva del 5% 1.000; congelato 500; percentuale 60; ultimo cumulato 300. Lì il grafico scrive '300,00 € (60 % della riserva)' accanto alla soglia 'Riserva del 5% 1.000,00 €', e la descrizione accessibile dice 'riserva al 5% 300,00 € (60 % della riserva) utilizzati su riserva del 5% 1.000,00 €', mentre 300 / 1.000 = 30 %. Prima di J5 la percentuale era sulla soglia disegnata (30 %). Il residuo e' coerente: p2 e s2 stanno entrambi su importoResiduoDisponibile. I test del grafico usano dati con basi uguali (1300 e 1328 senza congelato; fixture con congelato 500 = 5% di 10.000).",
+    "fix": "Nominare la base come fa il riquadro, nell'etichetta e nella descrizione ('60 % della riserva congelata' o 'accumulata'). In alternativa, usare la percentuale del backend solo quando la soglia ha la stessa base e altrimenti ricalcolarla sulla soglia. Test con montante x quota diverso dal congelato."
+  },
+  {
+    "id": "N4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Percentuali con due decimali contro il wireframe approvato ('Percentuale con una cifra decimale')",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 136,
+    "evidenza": "La correzione J5 ha tolto arrotondaPercentuale. Ora testoPercentuale(66.67) da' '66,67 %' (test lib 555-556), il riquadro '105,56 %' (491) e il grafico '30,25 %' (1364). Il wireframe approvato il 15/12 dice 'Percentuale con una cifra decimale' (riserva.html:90), con gli esempi 'nn,n% della riserva' e 'nn,n% del residuo' (105, 117). Le altre card usano la regola del kit, una cifra decimale da 1 % in su (shared/lib/grafici/primitive.ts:39). Anche il ricalcolo di ripiego del grafico (percentuale()) resta a una cifra. Per X5 il Judge ha deciso che allineare la pagina al file 'cambia un artefatto approvato' e va all'utente; il fix di J5 cambia il wireframe approvato senza una nuova approvazione.",
+    "fix": "Decisione dell'utente, come per X5. Strada 1: nuova approvazione della nota del wireframe con due decimali, come il file (D-14 c). Strada 2: una cifra decimale nella pagina come da wireframe, col file a due decimali come gia' succede per le etichette di X5. Registrare la scelta."
+  },
+  {
+    "id": "N5",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Test del grafico non discriminanti per le correzioni J6, J11 e J13",
+    "file": "tests/finanziario-grafici.test.ts",
+    "riga": 1325,
+    "evidenza": "In dueQuote utilizzoDal 2025-07-01, utilizzoAl 2025-12-31 e residuoDal 2026-01-01 coincidono con calendarioRiserva(2024); cambia solo residuoAl. Le asserzioni sulle fasce (1347-1348), sui punti di partenza a zero (1352-1354) e sulla data della lettura 'il 01/01/2026' (1373-1375) passerebbero anche se fasce, punti e letturaSeconda usassero il calendario, che era il difetto J6. Il test J1 (1382-1404) non ha finestre e la pagina (finanziario-ui 1924-1938) cambia solo residuoAl. Anche l'asserzione J13 colore(1) != colore(0) (1357-1358) passerebbe col PALETTE[3] di prima: discrimina solo il simbolo.",
+    "fix": "In dueQuote, finestre diverse dal calendario, per esempio residuoDal '2026-02-01' e utilizzoAl '2025-11-30', con le fasce, i punti e 'il 01/02/2026' attesi. Asserzione del colore del residuo: toBe(COLORI.scuro)."
+  },
+  {
+    "id": "N6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "colonneTesto del kit (TabellaDati) e colonne testuali della pagina senza test di resa",
+    "file": "src/shared/ui/tabella/TabelleSemplici.tsx",
+    "riga": 143,
+    "evidenza": "Il kit condiviso e' cambiato (contratto.ts:13; TabelleSemplici.tsx:143-165) ma tests/shared-ui-kit.test.tsx non ha un test del nuovo ramo: il test di TabellaDati (680-687) copre solo il default. L'unica asserzione di J10 e' g.tabella.colonneTesto toEqual [1, 2] (finanziario-grafici 1371), che passa anche se TabellaDati ignora il campo. Nessun test di pagina controlla che Riferimento e Quota della TabellaStatica (RiservaReport.tsx:53-59) siano senza ui-num. Le altre card non cambiano: senza colonneTesto numerica(i) resta i > 0, e le altre tabelle equivalenti passano tutte da TabellaDati senza il campo.",
+    "fix": "Test del kit: con colonneTesto [1], th e td della colonna 1 senza ui-num e le altre con; senza colonneTesto, nessun cambiamento. Test della pagina sulle classi delle celle Riferimento e Quota nelle due tabelle."
+  },
+  {
+    "id": "N7",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Dati di test impossibili per D-04 Rev. 3 e D-14 fissano 'previsto' su un residuo gia' utilizzato, anche negativo",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": 506,
+    "evidenza": "In conFinestre importoCongelato e' null con importoResiduoDisponibile 50, ma il residuo e' null prima del congelamento (lib/riserva.ts:3-4). C'e' anche importoUtilizzatoResiduo 60 con oggi 2026-01-15, prima di residuoDal 2026-02-01, mentre per D-14 a gli utilizzi RESIDUO partono da residuoDal. Su questi dati il test fissa (514-515) il residuo 'previsto: disponibile dal 01/02/2026' e ancoraDisponibile {valore: -10, nota '...; previsto: disponibile dal 01/02/2026'}: un 'previsto' negativo, con utilizzi fatti prima che la finestra apra. Lo stesso nel test J3 (518-527): d2023 ha gia' 50 utilizzati del residuo, con oggi 2024-10-01 prima di dataEstrazione 2025-12-31 e di residuoDal 2025-01-01, e il test fissa '150,00 € previsto'. E' la stessa classe di J15: il comportamento di dateAncoraDisponibile (210-215) e' fissato solo su dati che non possono esistere.",
+    "fix": "Dati coerenti: congelato valorizzato col residuo, nessun utilizzo del residuo prima di residuoDal, oggi non prima di dataEstrazione. Il caso oltre il residuo (120 %, -10) dopo residuoDal; il 'previsto' con ancora disponibile uguale al residuo."
+  },
+  {
+    "id": "N8",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Sentinella nomeQuota('?') per la quota sconosciuta: null ha due significati",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 143,
+    "evidenza": "La cella e' `p.quota ? nomeQuota(p.quota) : nomeQuota('?')`. In Movimento.quota, dopo quotaDiUtilizzo, null vuol dire 'quota non riconosciuta'. In nomeQuota e quotaDiUtilizzo il null grezzo vuol dire 'RISERVA' (contratto precedente, lib 110-112). La stringa '?' serve solo a ottenere 'quota non riconosciuta'.",
+    "fix": "Esportare una costante QUOTA_NON_RICONOSCIUTA da lib/riserva.ts, o una funzione su Quota | null, e scrivere NOME_QUOTA[p.quota] oppure la costante, senza sentinella."
+  }
+]
