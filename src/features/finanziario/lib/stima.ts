@@ -19,7 +19,7 @@ export function testoStima(s: StimaImpegniLike): string {
   const orizzonte = s.orizzonte == null ? "all'orizzonte del CSR" : `al ${s.orizzonte}`;
   const campagna = s.ultimaCampagnaRilevata == null ? 'nessuna campagna rilevata' : `ultima campagna rilevata ${s.ultimaCampagnaRilevata}`;
   const giorno = s.calcolatoIl ? `calcolato il ${formatDate(s.calcolatoIl)}` : 'data del calcolo non indicata';
-  const richiesto = s.quotaDaRichiesto?.valore != null && s.quotaDaRichiesto.valore !== 0 ? ` Dell'impegnato rilevato, ${importoBreve(s.quotaDaRichiesto.valore)} vengono dal richiesto delle domande ancora in istruttoria: valore provvisorio.` : '';
+  const richiesto = s.quotaDaRichiesto?.valore != null && s.quotaDaRichiesto.valore !== 0 ? ` Dell'impegnato rilevato, ${importoBreve(s.quotaDaRichiesto.valore)} vengono dal richiesto delle domande con il procedimento aperto: valore provvisorio.` : '';
   return `La parte stimata è la media delle annualità rilevate per bando moltiplicata per gli anni residui fino ${orizzonte}; ${campagna}; ${giorno}.${richiesto}`;
 }
 
