@@ -134,7 +134,7 @@ verso altri ambiti: la verifica SMP SIGC (TX-0015) e' dell'istituzionale (OP-FE-
 
 ## Revisioni del 10/12/2026 (richiesta dell'utente)
 
-- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia" (titolo della pagina invariato). Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.
 
 ## Revisioni del 15/12/2026 (mail di Deloitte / Regione Lazio del 14/12/2026, R4a, R4b, R4c; scelta D6 dell'utente del 15/12/2026)
 

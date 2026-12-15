@@ -157,4 +157,4 @@ parte il drill-down.
 
 ## Revisioni del 10/12/2026 (richiesta dell'utente)
 
-- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia" (titolo della pagina invariato). Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.

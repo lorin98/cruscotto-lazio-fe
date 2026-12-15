@@ -133,4 +133,4 @@ Dotazione, risorse FEASR, stanziato, impegnato e residui non sono collegati (non
 - La riga "Dotazione assistenza tecnica (AT001, intero programma)" c'e' solo senza alcun filtro (intervento, obiettivo
   specifico, generale o di policy, azione portante, SIGC o NO SIGC); con un filtro la tabella finisce col totale. Stessa
   regola nel CSV e nell'XLSX del riepilogo (D-08 Rev. 1 del backend).
-- Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia".
+- Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia". Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.
