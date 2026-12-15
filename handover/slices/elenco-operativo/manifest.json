@@ -29,7 +29,7 @@
       "ownership": "elenco-operativo",
       "path": "datamodel/elenco-operativo-decisions.json",
       "role": "migration",
-      "sha256": "sha256:aebbba58b1632679220dafd8a9c36ec35e4d0320c83facf501024b2788fac9dd",
+      "sha256": "sha256:819b1a945ae6b3f45033ae1f46ac4699252fd1ec84fb274483d68705e031c392",
       "step": "step2-datamodel"
     },
     {
@@ -212,26 +212,27 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-12-10T11:54:51Z",
-      "approved_hash": "sha256:aebbba58b1632679220dafd8a9c36ec35e4d0320c83facf501024b2788fac9dd",
+      "approved_at": "2026-12-15T12:12:16Z",
+      "approved_hash": "sha256:819b1a945ae6b3f45033ae1f46ac4699252fd1ec84fb274483d68705e031c392",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "D-03 Rev. 6 e D-09 Rev. 3 (dati della determina e comparto nella riga e nei file; note del 09/12/2026 P4 P5 P7), approvate dall'utente il 10/12/2026"
+        "D-09 Rev. 4 (15/12/2026, R3 della mail Deloitte/Regione del 14/12/2026, scelta D8): colonna Protocollo elenco nell'export dei pagamenti"
       ],
-      "time_to_approve_s": 439
+      "time_to_approve_s": 227
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-12-10T11:54:51Z",
+      "approved_at": "2026-12-15T12:12:16Z",
       "approved_hash": "sha256:4e25baa738ea7912d726880dcd34d53c4b9197e98d9e92b4a9139954ae915fb0",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-EO_SINOTTICO, SC-EO_FILTRI_LIBERI e SC-EO_DRILLDOWN (D-02 Rev. 7, D-05 Rev. 3, 18/11/2026): voci esclusive, PAGATA [P2], PAGATA_IN_PARTE [P1], DA_PAGARE []",
-        "SC-EO_ELENCO, SC-EO_ESPORTA, SC-EO_ESPORTA_LIMITE aggiornati (D-03 Rev. 6, D-09 Rev. 3), approvati dall'utente il 10/12/2026"
+        "SC-EO_ELENCO, SC-EO_ESPORTA, SC-EO_ESPORTA_LIMITE aggiornati (D-03 Rev. 6, D-09 Rev. 3), approvati dall'utente il 10/12/2026",
+        "scenari invariati (riapprovati senza modifiche il 15/12/2026)"
       ],
-      "time_to_approve_s": 439
+      "time_to_approve_s": 227
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",

@@ -15,7 +15,7 @@
         "handover_verified": {
           "approved_hash": "sha256:64794b4d10566a33fcdba2135dc149f46028b8db6bdf16ac5375ed3db7882d93",
           "baseline_ref": "./plan/fisico/handover.json",
-          "approved_at": "2026-12-10T14:18:53Z"
+          "approved_at": "2026-12-15T14:56:37Z"
         }
       }
     },

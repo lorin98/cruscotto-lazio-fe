@@ -15,7 +15,7 @@
         "handover_verified": {
           "approved_hash": "sha256:38aea1399676ba9ad4084e54a33087030f55242a4d791e81cb29b9574eaec0bd",
           "baseline_ref": "./plan/elenco-operativo/handover.json",
-          "approved_at": "2026-12-10T14:18:43Z"
+          "approved_at": "2026-12-15T14:56:28Z"
         }
       }
     },
