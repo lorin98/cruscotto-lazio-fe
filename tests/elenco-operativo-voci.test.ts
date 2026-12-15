@@ -78,9 +78,9 @@ describe('elenco operativo, testi delle schede di sola lettura', () => {
       quotaRegionale: euro(null, 'NON_VALORIZZATO'),
     };
     const voci = Object.fromEntries(vociAnteprimaPagamento(riga));
-    expect(voci['Elenco di liquidazione']).toBe('D84-1, protocollo P-1, tipologia ANTICIPO');
+    expect(voci['Elenco di liquidazione']).toBe('D84-1, protocollo elenco P-1, tipologia ANTICIPO');
     expect(voci['Quote FEASR, nazionale, regionale']).toBe(`${formatEuro(1000)} - ${formatEuro(1050)} - non valorizzato`);
-    expect(Object.fromEntries(vociAnteprimaPagamento({ ...riga, protocollo: null, tipologiaElenco: null }))['Elenco di liquidazione']).toBe('D84-1, protocollo non indicato, tipologia non indicata');
+    expect(Object.fromEntries(vociAnteprimaPagamento({ ...riga, protocollo: null, tipologiaElenco: null }))['Elenco di liquidazione']).toBe('D84-1, protocollo elenco non indicato, tipologia non indicata');
   });
 
   it('badge del perimetro solo se la risposta lo porta (review v1 A-08)', () => {

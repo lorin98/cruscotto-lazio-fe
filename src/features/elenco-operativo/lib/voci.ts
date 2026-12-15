@@ -73,7 +73,7 @@ export function vociAnteprimaPagamento(p: Pagamento): VoceTesto[] {
     ['Domanda', `${etichettaTipo(p.tipoDomanda)} ${p.codiceABarre ?? ''}, intervento ${p.codiceIntervento ?? ''}`],
     ['Esito', etichettaEsito(p.esito, p.domandaCorrente !== false)],
     ['Data di autorizzazione', formatDate(p.dataAutorizzazione) || 'non indicata'],
-    ['Elenco di liquidazione', `${p.decreto ?? ''}, protocollo ${p.protocollo ?? 'non indicato'}, tipologia ${testoTipologia(p)}`],
+    ['Elenco di liquidazione', `${p.decreto ?? ''}, protocollo elenco ${p.protocollo ?? 'non indicato'}, tipologia ${testoTipologia(p)}`],
     ['Decretato', cellaImporto(p.importoDecretato)],
     ['Pagato', cellaImporto(p.importoPagato)],
     ['Quote FEASR, nazionale, regionale', `${cellaImporto(p.quotaFeasr)} - ${cellaImporto(p.quotaNazionale)} - ${cellaImporto(p.quotaRegionale)}`],

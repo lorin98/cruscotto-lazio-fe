@@ -104,6 +104,8 @@ const decretatoOMotivi = (p: PagamentoElenco) =>
 
 const COLONNE_PAGAMENTI: readonly ColonnaStatica<PagamentoElenco>[] = [
   { chiave: 'decreto', titolo: 'Decreto', resa: (p) => p.decreto ?? '' },
+  // R3 della mail di Deloitte / Regione del 14/12/2026: il protocollo della domanda e' il protocollo elenco del decreto, visibile
+  { chiave: 'protocollo', titolo: 'Protocollo elenco', resa: (p) => p.protocollo ?? 'non indicato' },
   { chiave: 'data', titolo: 'Data di autorizzazione', resa: (p) => formatDate(p.dataAutorizzazione) },
   { chiave: 'esito', titolo: 'Esito', resa: (p) => etichettaEsito(p.esito) },
   { chiave: 'decretato', titolo: 'Decretato', resa: decretatoOMotivi, numerica: true },
@@ -111,7 +113,6 @@ const COLONNE_PAGAMENTI: readonly ColonnaStatica<PagamentoElenco>[] = [
   { chiave: 'feasr', titolo: 'Quota FEASR', resa: importoDellaRiga((p) => p.quotaFeasr), numerica: true },
   { chiave: 'nazionale', titolo: 'Quota nazionale', resa: importoDellaRiga((p) => p.quotaNazionale), numerica: true },
   { chiave: 'regionale', titolo: 'Quota regionale', resa: importoDellaRiga((p) => p.quotaRegionale), numerica: true },
-  { chiave: 'protocollo', titolo: 'Protocollo', resa: (p) => p.protocollo ?? 'non indicato', nascosta: true },
   { chiave: 'tipologiaElenco', titolo: 'Tipologia di elenco', resa: (p) => p.tipologiaElenco ?? 'non indicata', nascosta: true },
   { chiave: 'tipologiaPagamento', titolo: 'Tipologia di pagamento', resa: (p) => p.tipologiaPagamento ?? 'non indicata', nascosta: true },
 ];

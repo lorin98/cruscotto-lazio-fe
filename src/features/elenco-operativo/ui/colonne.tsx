@@ -85,7 +85,7 @@ const PAGAMENTI: Record<ColonnaPagamento, Def<PagamentoElenco>> = {
   esito: { titolo: 'Esito', resa: (p) => etichettaEsito(p.esito, p.domandaCorrente !== false) },
   importoDecretato: { titolo: 'Decretato', numerica: true, resa: (p) => cellaImporto(p.importoDecretato) },
   importoPagato: { titolo: 'Pagato', numerica: true, resa: (p) => cellaImporto(p.importoPagato) },
-  protocollo: { titolo: 'Protocollo', resa: (p) => p.protocollo ?? '' },
+  protocollo: { titolo: 'Protocollo elenco', resa: (p) => p.protocollo ?? '' },
   tipologiaElenco: { titolo: 'Tipologia di elenco', resa: (p) => p.tipologiaElenco ?? '' },
   tipologiaPagamento: { titolo: 'Tipologia di pagamento', resa: (p) => p.tipologiaPagamento ?? '' },
   tipoDomanda: { titolo: 'Tipo di domanda', resa: (p) => etichettaTipo(p.tipoDomanda) },
