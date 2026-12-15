@@ -5,7 +5,8 @@
 // Deloitte / Regione Lazio del 14/12/2026, R4; D-14 del backend): due linee, una per quota (utilizzato della riserva al 5% e del
 // residuo al 2%), ognuna dall'inizio della sua finestra a zero, con la sua soglia; la tabella ha riferimento (DGR) e quota. I
 // movimenti senza data restano in tabella ("senza data"). Review step9 del 15/12/2026: la linea del 5% c'e' sempre (a zero senza
-// utilizzi), date e percentuali dal backend, quota sconosciuta dichiarata, legenda senza selezione.
+// utilizzi), date dal backend, quota sconosciuta dichiarata, legenda senza selezione. Passata 2: percentuale dell'ultimo
+// punto come nei riquadri (una cifra decimale, sulla base del backend, nominata), lettura a una linea quando la linea e' una.
 import type { EChartsOption, LineSeriesOption } from 'echarts';
 import {
   COLORI,
@@ -20,19 +21,34 @@ import {
   nonDisegnabile,
   notaOmessi,
   numeroDi,
-  percentuale,
   plurale,
   valoreBreve,
 } from '../../../../shared/lib';
 import type { DatiGrafico } from '../../../../shared/lib';
 import type { RiservaLike } from '../dto';
 import { euroOpzionale } from '../formato';
-import { UTILIZZATO_QUOTA, calendarioRiserva, dataBreve, finestreUtilizzo, nomeQuota, quotaDiUtilizzo, sogliaResiduo, sogliaRiserva } from '../riserva';
+import {
+  QUOTA_NON_RICONOSCIUTA,
+  UTILIZZATO_QUOTA,
+  baseRiserva,
+  calendarioRiserva,
+  dataBreve,
+  finestreUtilizzo,
+  nomeQuota,
+  percentualeUso,
+  quotaDiUtilizzo,
+  riservaDelMontante,
+  sogliaResiduo,
+  sogliaRiserva,
+} from '../riserva';
 import type { Quota } from '../riserva';
 
 interface Movimento {
   data: string;
+  /** La quota riconosciuta; null = un valore che il contratto non conosce (la quota assente e' gia' RISERVA). */
   quota: Quota | null;
+  /** La quota come arriva, per il nome in tabella. */
+  grezza: string | null | undefined;
   riferimento: string;
   importo: number | null;
   cumulato: number | null;
@@ -46,7 +62,7 @@ const riferimentoDi = (p: Utilizzo) => p.riferimento ?? 'non indicato';
 function movimentiDatati(m: RiservaLike): { datati: Movimento[]; senzaData: Utilizzo[] } {
   const movimenti = m.utilizzoProgressivo ?? [];
   const datati = movimenti.flatMap((p): Movimento[] =>
-    p.data ? [{ data: p.data, quota: quotaDiUtilizzo(p.quota), riferimento: riferimentoDi(p), importo: numeroDi(p.importo), cumulato: numeroDi(p.cumulato) }] : [],
+    p.data ? [{ data: p.data, quota: quotaDiUtilizzo(p.quota), grezza: p.quota, riferimento: riferimentoDi(p), importo: numeroDi(p.importo), cumulato: numeroDi(p.cumulato) }] : [],
   );
   return { datati: datati.sort((a, b) => confronta(a.data, b.data)), senzaData: movimenti.filter((p) => !p.data) };
 }
@@ -70,9 +86,8 @@ interface Soglia {
   nome: string;
 }
 
-/** Il testo dell'ultimo punto: il cumulato e la percentuale della quota, quella del backend se c'e' (come riquadri e file). */
-function etichettaUltimo(ultimo: number, soglia: Soglia, di: string, delBackend: number | null): string {
-  const p = delBackend ?? (soglia.valore != null && soglia.valore > 0 ? percentuale(ultimo, soglia.valore) : null);
+/** Il testo dell'ultimo punto: il cumulato e la percentuale dei riquadri, con la sua base (passata 2 N3). */
+function etichettaUltimo(ultimo: number, p: number | null, di: string): string {
   return `${importoBreve(ultimo)}${p == null ? '' : ` (${formatPercentuale(p)} ${di})`}`;
 }
 
@@ -108,7 +123,7 @@ function linea(quota: Quota, punti: Array<[string, number | null]>, s: Soglia, u
 
 const ultimoValore = (punti: Movimento[]) => [...punti].reverse().map((p) => p.cumulato).find((c): c is number => c != null) ?? null;
 
-/** Le due quote del grafico: soglie, movimenti, ultimo cumulato e percentuale del backend di ciascuna. */
+/** Le due quote del grafico: soglie, movimenti, ultimo cumulato e percentuale (come nei riquadri) di ciascuna. */
 interface Quote {
   s5: Soglia;
   s2: Soglia;
@@ -118,21 +133,33 @@ interface Quote {
   u2: number | null;
   p5: number | null;
   p2: number | null;
+  /** La base della percentuale del 5% detta a parole: "della riserva congelata" o "accumulata". */
+  di5: string;
 }
 
 function quote(m: RiservaLike, datati: Movimento[]): Quote {
   const del5 = datati.filter((p) => p.quota === 'RISERVA');
   const del2 = datati.filter((p) => p.quota === 'RESIDUO');
+  const [u5, u2] = [ultimoValore(del5), ultimoValore(del2)];
+  const b5 = baseRiserva(m);
+  const s2 = sogliaResiduo(m);
   return {
     s5: sogliaRiserva(m),
-    s2: sogliaResiduo(m),
+    s2,
     del5,
     del2,
-    u5: ultimoValore(del5),
-    u2: ultimoValore(del2),
-    p5: numeroDi(m.percentualeUtilizzoRiserva),
-    p2: numeroDi(m.percentualeUtilizzoResiduo),
+    u5,
+    u2,
+    p5: u5 == null ? null : percentualeUso(u5, b5.base, numeroDi(m.percentualeUtilizzoRiserva)),
+    p2: u2 == null ? null : percentualeUso(u2, s2.valore, numeroDi(m.percentualeUtilizzoResiduo)),
+    di5: b5.di,
   };
+}
+
+/** Il testo dell'ultimo punto del 5%: senza utilizzi lo dice, con utilizzi senza cumulato tace (passata 2 N2). */
+function ultimoDel5(q: Quote): string {
+  if (q.u5 != null) return etichettaUltimo(q.u5, q.p5, q.di5);
+  return q.del5.length === 0 ? 'nessun utilizzo' : '';
 }
 
 const euroOppure = (v: number | null) => (v == null ? NON_DISPONIBILE : formatEuro(v));
@@ -140,7 +167,7 @@ const euroOppure = (v: number | null) => (v == null ? NON_DISPONIBILE : formatEu
 /** La tabella equivalente: data, riferimento, quota, importo e cumulato della quota; i movimenti senza data in coda. */
 function tabellaUtilizzo(datati: Movimento[], senzaData: Utilizzo[], date: string[], q: Quote) {
   const righe = [
-    ...datati.map((p, k) => [date[k], p.riferimento, p.quota ? nomeQuota(p.quota) : nomeQuota('?'), euroOpzionale(p.importo), euroOpzionale(p.cumulato)]),
+    ...datati.map((p, k) => [date[k], p.riferimento, nomeQuota(p.grezza), euroOpzionale(p.importo), euroOpzionale(p.cumulato)]),
     ...senzaData.map((p) => ['senza data', riferimentoDi(p), nomeQuota(p.quota), euroOpzionale(p.importo), euroOpzionale(p.cumulato)]),
   ];
   return {
@@ -157,7 +184,7 @@ function omessiUtilizzo(datati: Movimento[], senzaData: Utilizzo[], date: string
   return [
     ...(senzaData.length > 0 ? [plurale(senzaData.length, 'movimento senza data', 'movimenti senza data')] : []),
     ...datati.flatMap((p, k) => (p.cumulato == null && p.quota ? [`${date[k]}: utilizzo cumulato ${NON_DISPONIBILE}`] : [])),
-    ...datati.flatMap((p, k) => (p.quota ? [] : [`${date[k]}: quota non riconosciuta, utilizzo fuori dal grafico`])),
+    ...datati.flatMap((p, k) => (p.quota ? [] : [`${date[k]}: ${QUOTA_NON_RICONOSCIUTA}, utilizzo fuori dal grafico`])),
   ];
 }
 
@@ -173,9 +200,10 @@ function descrizioneUtilizzo(q: Quote, date: string[], omessi: string[]): string
   const nome5 = q.s5.nome.toLowerCase().replace(' (montante o quota non disponibili)', '');
   const su5 = q.s5.valore == null ? '' : ` su ${nome5} ${importoBreve(q.s5.valore)}`;
   const su2 = q.s2.valore == null ? '' : ` su ${importoBreve(q.s2.valore)} assegnati`;
+  const senza5 = q.del5.length === 0 ? 'nessun utilizzo' : `utilizzo cumulato ${NON_DISPONIBILE}`;
   const parti = [
-    q.u5 == null ? `riserva al 5% nessun utilizzo${su5}` : `riserva al 5% ${etichettaUltimo(q.u5, q.s5, 'della riserva', q.p5)} utilizzati${su5}`,
-    ...(q.u2 == null ? [] : [`residuo al 2% ${etichettaUltimo(q.u2, q.s2, 'del residuo', q.p2)} utilizzati${su2}`]),
+    q.u5 == null ? `riserva al 5% ${senza5}${su5}` : `riserva al 5% ${etichettaUltimo(q.u5, q.p5, q.di5)} utilizzati${su5}`,
+    ...(q.u2 == null ? [] : [`residuo al 2% ${etichettaUltimo(q.u2, q.p2, 'del residuo')} utilizzati${su2}`]),
   ];
   return `Linee a gradini dell'utilizzo cumulato della riserva dal ${date[0]} al ${date[date.length - 1]}: ${parti.join('; ')}.${notaOmessi(omessi)}`;
 }
@@ -189,10 +217,9 @@ function punti(ms: Movimento[], dal: string, al: string): Array<[string, number 
 
 /** Le linee: la riserva al 5% sempre (a zero senza utilizzi, con le fasce) e il residuo al 2% se ha utilizzi (review step9 J1). */
 function serieUtilizzo(q: Quote, f: Finestre, sfondo: ReturnType<typeof fasce>): LineSeriesOption[] {
-  const ultimo5 = q.u5 == null ? 'nessun utilizzo' : etichettaUltimo(q.u5, q.s5, 'della riserva', q.p5);
   return [
-    linea('RISERVA', punti(q.del5, f.utilizzoDal, f.utilizzoAl), q.s5, ultimo5, sfondo),
-    ...(q.del2.length > 0 ? [linea('RESIDUO', punti(q.del2, f.residuoDal, f.residuoAl), q.s2, q.u2 == null ? '' : etichettaUltimo(q.u2, q.s2, 'del residuo', q.p2))] : []),
+    linea('RISERVA', punti(q.del5, f.utilizzoDal, f.utilizzoAl), q.s5, ultimoDel5(q), sfondo),
+    ...(q.del2.length > 0 ? [linea('RESIDUO', punti(q.del2, f.residuoDal, f.residuoAl), q.s2, q.u2 == null ? '' : etichettaUltimo(q.u2, q.p2, 'del residuo'))] : []),
   ];
 }
 
@@ -232,18 +259,19 @@ export function graficoUtilizzoRiserva(m: RiservaLike, anno: number): DatiGrafic
 }
 
 /**
- * Il testo di lettura sopra il grafico (R18), col testo del wireframe del 15/12/2026: le linee sono gli utilizzi sommati nel
- * tempo, la prima della riserva al 5%, la seconda (se c'e') del residuo al 2% che riparte da zero; ogni linea tratteggiata e' il
- * totale della sua quota. Senza soglia del 5% la lettura non la promette (review M-06).
+ * Il testo di lettura sopra il grafico (R18), col testo del wireframe del 15/12/2026: con due linee, gli utilizzi sommati nel
+ * tempo, la prima della riserva al 5%, la seconda del residuo al 2% che riparte da zero, ogni linea tratteggiata il totale della
+ * sua quota; con una linea sola (nessun utilizzo del residuo) il testo a una linea (passata 2 N1). L'importo della riserva al 5%
+ * si dice solo se e' montante x quota (review V1-09, passata 2 N2). Senza soglia del 5% la lettura non la promette (review M-06).
  */
 export function letturaUtilizzoRiserva(m: RiservaLike, anno?: number): string {
   const s5 = sogliaRiserva(m);
   const datati = (m.utilizzoProgressivo ?? []).filter((p) => p.data);
   const residuo = datati.some((p) => p.quota === 'RESIDUO');
+  if (!residuo) return `La linea è quanto della riserva al 5% è stato usato, sommato nel tempo.${letturaSoglie(s5, false)}`;
   const usato5 = datati.some((p) => quotaDiUtilizzo(p.quota) === 'RISERVA');
-  const prima = `la prima della riserva al 5%${tra(s5.valore)}${usato5 ? '' : ', a zero: nessun utilizzo'}`;
-  const seconda = residuo ? letturaSeconda(m, anno) : '';
-  return `Le linee sono quanto è stato usato, sommato nel tempo: ${prima}${seconda}.${letturaSoglie(s5, residuo)}`;
+  const prima = `la prima della riserva al 5%${tra(riservaDelMontante(m))}${usato5 ? '' : ', a zero: nessun utilizzo'}`;
+  return `Le linee sono quanto è stato usato, sommato nel tempo: ${prima}${letturaSeconda(m, anno)}.${letturaSoglie(s5, true)}`;
 }
 
 /** " (4,0 M€)" o niente se l'importo manca. */
@@ -258,6 +286,7 @@ function letturaSeconda(m: RiservaLike, anno?: number): string {
 /** Le soglie: una per quota con due linee, quella del 5% (o di ripiego) con una; senza soglia la lettura non la promette. */
 function letturaSoglie(s5: Soglia, residuo: boolean): string {
   if (s5.valore == null) return ' La soglia della riserva non è disponibile (mancano montante, quota e riserva accumulata).';
-  const quale = residuo ? 'Ogni linea tratteggiata è il totale della sua quota' : `La linea tratteggiata è la ${s5.nome.toLowerCase()} (${importoBreve(s5.valore)})`;
+  const ripiego = s5.nome.startsWith('Riserva accumulata') ? ` (per la riserva al 5%: ${s5.nome.toLowerCase()}, ${importoBreve(s5.valore)})` : '';
+  const quale = residuo ? `Ogni linea tratteggiata è il totale della sua quota${ripiego}` : `La linea tratteggiata è la ${s5.nome.toLowerCase()} (${importoBreve(s5.valore)})`;
   return ` ${quale}: finché la linea resta sotto, c'è ancora disponibilità; oltre, l'utilizzo la supera.`;
 }

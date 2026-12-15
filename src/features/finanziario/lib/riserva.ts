@@ -6,7 +6,7 @@
 // Date ISO (AAAA-MM-GG): il confronto fra stringhe ISO e' cronologico. Revisioni del 15/12/2026 (mail di Deloitte /
 // Regione Lazio del 14/12/2026, R4; D-14 del backend): gli utilizzi si dividono per data fra la riserva al 5% (dal 01/07 al
 // 31/12 n+1) e il residuo al 2% (dal 01/01/n+2 alla fine del residuo, che viene dal backend), ognuno con la sua percentuale.
-import { centesimi, formatDate, formatEuro, formatPercentuale, importoBreve, maiuscolaIniziale, numeroDi } from '../../../shared/lib';
+import { arrotondaPercentuale, centesimi, formatDate, formatEuro, formatPercentuale, importoBreve, maiuscolaIniziale, numeroDi, percentuale } from '../../../shared/lib';
 import type { RiservaLike } from './dto';
 
 // ---------------------------------------------------------------- montante, riserva 5% e residuo 2% (R17)
@@ -112,10 +112,29 @@ export function quotaDiUtilizzo(q: string | null | undefined): Quota | null {
   return q === 'RISERVA' || q === 'RESIDUO' ? q : null;
 }
 
+/** Il nome di una quota che il contratto non conosce (in tabella e tra le voci omesse dal grafico). */
+export const QUOTA_NON_RICONOSCIUTA = 'quota non riconosciuta';
+
 /** Il nome della quota di un utilizzo; una quota sconosciuta lo dice invece di lasciare la cella vuota. */
 export function nomeQuota(q: string | null | undefined): string {
   const quota = quotaDiUtilizzo(q);
-  return quota ? NOME_QUOTA[quota] : 'quota non riconosciuta';
+  return quota ? NOME_QUOTA[quota] : QUOTA_NON_RICONOSCIUTA;
+}
+
+/**
+ * La percentuale d'uso con una cifra decimale, come dice il wireframe del 15/12/2026 ("nn,n%"), arrotondata una volta sola
+ * dagli importi, sulla stessa base del backend; il dato del backend (due decimali) solo senza importi. Riquadri e grafico
+ * usano questa (review step9 J5, passata 2 N4: niente doppio arrotondamento, niente due decimali contro il wireframe).
+ */
+export function percentualeUso(parte: number | null | undefined, base: number | null | undefined, delBackend: number | null | undefined): number | null {
+  if (parte != null && base != null && base > 0) return percentuale(parte, base);
+  return delBackend == null ? null : arrotondaPercentuale(delBackend);
+}
+
+/** La base della percentuale del 5%, come nel backend: la riserva congelata o, prima del congelamento, l'accumulata. */
+export function baseRiserva(d: { importoCongelato?: number | null; importoAccumulato?: number | null }): { base: number | null; di: string } {
+  const congelata = d.importoCongelato != null;
+  return { base: d.importoCongelato ?? d.importoAccumulato ?? null, di: `della riserva ${congelata ? 'congelata' : 'accumulata'}` };
 }
 
 /** La soglia del residuo al 2%: il residuo assegnato dal backend (D-14), assente se non c'e' o e' zero. */
@@ -129,10 +148,7 @@ export function testoFinestra(dal: string, al: string): string {
   return `utilizzi dal ${formatDate(dal)} al ${formatDate(al)}`;
 }
 
-/**
- * "66,67 % della riserva congelata (2,2 M€)" da una percentuale del backend (0-100, due decimali): mostrata con i suoi due
- * decimali, come nel file scaricato, senza un secondo arrotondamento (review step9 J5).
- */
+/** "66,7 % della riserva congelata (2,2 M€)" da una percentuale gia' arrotondata (percentualeUso). */
 export function testoPercentuale(p: number | null | undefined, di: string, base: number | null | undefined): string | null {
   return p == null || base == null ? null : `${formatPercentuale(p)} ${di} (${importoBreve(base)})`;
 }
@@ -281,15 +297,15 @@ function senzaPercentualeResiduo(d: DatiKpiRiserva, anno: number): string {
 
 /** La nota dell'utilizzato del 5%: percentuale sulla riserva (congelata o accumulata), finestra e superamento. */
 function notaUtilizzato(d: DatiKpiRiserva, f: ReturnType<typeof finestreUtilizzo>, oltre: boolean): string {
-  const congelata = d.importoCongelato != null;
-  const base = d.importoCongelato ?? d.importoAccumulato;
-  const quanto = testoPercentuale(d.percentualeUtilizzoRiserva, `della riserva ${congelata ? 'congelata' : 'accumulata'}`, base) ?? senzaPercentualeRiserva(base);
+  const { base, di } = baseRiserva(d);
+  const quanto = testoPercentuale(percentualeUso(d.importoUtilizzato, base, d.percentualeUtilizzoRiserva), di, base) ?? senzaPercentualeRiserva(base);
   return `${maiuscolaIniziale(quanto)}; ${testoFinestra(f.utilizzoDal, f.utilizzoAl)}${oltre ? '; supera la riserva di questa estrazione' : ''}`;
 }
 
 /** La nota dell'utilizzato del 2%: percentuale sul residuo assegnato, finestra e superamento; senza percentuale dice perché. */
 function notaUtilizzatoResiduo(d: DatiKpiRiserva, anno: number, f: ReturnType<typeof finestreUtilizzo>, oltre: boolean): string {
-  const quanto = testoPercentuale(d.percentualeUtilizzoResiduo, 'del residuo', d.importoResiduoDisponibile) ?? senzaPercentualeResiduo(d, anno);
+  const p = percentualeUso(d.importoUtilizzatoResiduo, d.importoResiduoDisponibile, d.percentualeUtilizzoResiduo);
+  const quanto = testoPercentuale(p, 'del residuo', d.importoResiduoDisponibile) ?? senzaPercentualeResiduo(d, anno);
   return `${maiuscolaIniziale(quanto)}; ${testoFinestra(f.residuoDal, f.residuoAl)}${oltre ? '; supera il residuo assegnato' : ''}`;
 }
 

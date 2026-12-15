@@ -687,6 +687,22 @@ describe('tabelle semplici: regione scorrevole e assenze a capo (N-12)', () => {
     expect(within(regione).getByRole('cell', { name: 'non disponibile (fonte di prova non attiva)' }).classList.contains('ui-num')).toBe(true);
     await expectNoA11yViolations(container);
   });
+
+  // review step9 J10 (passata 2 N6): le colonne dichiarate di testo stanno a sinistra, intestazione compresa; le altre restano numeri
+  it('TabellaDati: colonneTesto allinea a sinistra solo le colonne dichiarate; senza il campo tutto come prima', () => {
+    render(
+      <TabellaDati
+        tabella={{ caption: 'Con testi', colonne: ['Data', 'Riferimento', 'Importo'], colonneTesto: [1], righe: [['01/08/2025', 'DGR n. 1/2025', '1.000,00\u00a0€']] }}
+      />,
+    );
+    const tabella = screen.getByRole('table', { name: 'Con testi' });
+    const classi = (nome: string) => within(tabella).getByRole('columnheader', { name: nome }).classList.contains('ui-num');
+    expect([classi('Data'), classi('Riferimento'), classi('Importo')]).toEqual([false, false, true]);
+    expect(within(tabella).getByRole('cell', { name: 'DGR n. 1/2025' }).classList.contains('ui-num')).toBe(false);
+    expect(within(tabella).getByRole('cell', { name: '1.000,00\u00a0€' }).classList.contains('ui-num')).toBe(true);
+    render(<TabellaDati tabella={{ caption: 'Senza testi', colonne: ['Data', 'Riferimento'], righe: [['01/08/2025', 'DGR n. 2/2025']] }} />);
+    expect(within(screen.getByRole('table', { name: 'Senza testi' })).getByRole('cell', { name: 'DGR n. 2/2025' }).classList.contains('ui-num')).toBe(true);
+  });
 });
 
 describe('blobDaDataUrl (H-25)', () => {

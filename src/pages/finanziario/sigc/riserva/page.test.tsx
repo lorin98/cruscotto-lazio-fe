@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../../shared/api/mock/server';
@@ -72,5 +72,18 @@ describe('Revisioni del 31/10/2026: montante e riserve (R17 forma A) e utilizzo 
     expect(blocco.textContent).toContain("Montante dei pagamenti dell'anno 2025");
     const card = await trovaCard('Utilizzo progressivo cumulato');
     expect(card.textContent).toMatch(/Le linee sono quanto è stato usato, sommato nel tempo: la prima della riserva al 5%/);
+    // tabella degli utilizzi: riferimento e quota sono testi (a sinistra), importo e cumulato numeri (review step9 J10, passata 2 N6)
+    const tabella = screen.getByRole('table', { name: 'Utilizzo progressivo' });
+    const intestazioni = within(tabella).getAllByRole('columnheader');
+    expect(intestazioni.map((c) => [c.textContent, c.classList.contains('ui-num')])).toEqual([
+      ['Data', false],
+      ['Riferimento', false],
+      ['Quota', false],
+      ['Importo', true],
+      ['Cumulato della quota', true],
+    ]);
+    const prima = within(tabella).getAllByRole('row')[1];
+    const celle = [...prima.querySelectorAll('th, td')].map((c) => c.classList.contains('ui-num'));
+    expect(celle).toEqual([false, false, false, true, true]);
   });
 });
