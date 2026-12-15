@@ -83,3 +83,34 @@ server: gira un mvn verify sul backend e l'app locale è accesa.
 Output: `review/delta-revisioni-1512-2026-12-15/<lente>-passata1.json`. È l'unico file che puoi scrivere. Contiene un array
 di oggetti `{"id","severity":"CRITICO|MAGGIORE|MINORE|COSMETICO","feature","titolo","file","riga","evidenza","fix"}`, con
 l'id prefissato dalla lente (V, H, A; X per l'antagonista).
+
+## Passata 2 MIRATA (15/12/2026)
+Perimetro: le correzioni dei finding accettati in `findings-passata1.json` (J1-J19). Il Judge è in `judge-passata1.md`. Il
+commit delle correzioni è 2cdf364: `git diff 2b467bf 2cdf364`.
+
+Revisore unico. Due compiti:
+- per ogni J, dire se è chiuso, con l'evidenza su file e riga;
+- cercare i problemi NUOVI introdotti dalle correzioni.
+
+Dove guardare per i problemi nuovi:
+- il grafico: la linea del 5% sempre presente, i punti di partenza a zero, le percentuali del backend, la legenda senza
+  selezione, il residuo scuro col rombo, la quota sconosciuta;
+- la lettura del wireframe;
+- `lib/riserva.ts`: quote, motivi della percentuale assente, "previsto" e finestra chiusa;
+- il kit condiviso: `colonneTesto` di TabellaEquivalente in TabellaDati, usato da tutte le card;
+- TabellaStatica nella pagina;
+- titolo "(5% e 2%)": menu, briciole, route-manifest e test di altre feature;
+- uiplan: i dieci campi nuovi;
+- i test nuovi: passano per la ragione giusta?
+
+Respinti o rinviati dal Judge, da non riaprire salvo che le correzioni li peggiorino:
+- X5: etichette dell'export decise da D-14 (e), punto aperto per l'utente;
+- V9: spec_pins, che si risolvono col passo di handover.
+
+Esiti già misurati, da non rilanciare: tsc ed eslint puliti; vitest come nel commit. Niente build, test o dev server.
+
+Output: `review/delta-revisioni-1512-2026-12-15/verifica-passata2.json`. È un array di oggetti con questi campi:
+- `id`: "J<n>", oppure "N<n>" per un problema nuovo;
+- `esito`: "CHIUSO" o "APERTO", solo per i J;
+- `severity`: solo per gli N e per un J ancora aperto;
+- `feature`, `titolo`, `file`, `riga`, `evidenza`, `fix`.
