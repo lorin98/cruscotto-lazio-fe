@@ -1,0 +1,112 @@
+[
+  {
+    "id": "N1",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Lettura del grafico con una sola linea: testo al singolare",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 271,
+    "evidenza": "letturaUtilizzoRiserva (267-275) usa la condizione residuo = datati.some(quota === 'RESIDUO'), la stessa della seconda serie (del2.length > 0, riga 222). Senza utilizzi datati del residuo restituisce 'La linea è quanto della riserva al 5% è stato usato, sommato nel tempo.' seguito da letturaSoglie(s5, false), cioè 'La linea tratteggiata è la riserva del 5% (4,0 M€): ...'. Il testo del wireframe (riserva.html:130) si usa solo con due linee (274). Test: tests/finanziario-grafici.test.ts:1322-1324 controlla la frase intera su conMontante: soli utilizzi RISERVA, una serie, nessuna legenda (1320-1321). Col codice di prima ('Le linee sono ...') fallirebbe. Il caso a una linea senza montante è in 1477. Manca il test di pagina a una linea suggerito dal fix (page.test.tsx:74 resta a due linee). La pagina però passa la stringa così com'è (RiservaReport.tsx:150), e il Judge chiedeva solo il testo a una linea. Nota fuori perimetro: la descrizione accessibile comincia sempre con 'Linee a gradini' (208), anche con una linea sola; era così già prima di questo commit.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "N2",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Linea del 5% nei casi limite: niente importo di ripiego chiamato 'riserva al 5%', niente 'nessun utilizzo' con utilizzi senza cumulato",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 273,
+    "evidenza": "Primo caso. La prima frase usa tra(riservaDelMontante(m)) (273): l'importo accanto a 'riserva al 5%' compare solo se è montante x quota. Senza montante o quota, l'importo di ripiego va nella frase delle soglie, col suo nome: ' (per la riserva al 5%: riserva accumulata (montante o quota non disponibili), 5,0 M€)' (289-290). A una linea il nome lo dava già letturaSoglie(s5, false). Secondo caso. descrizioneUtilizzo dice 'nessun utilizzo' solo con del5 vuoto, altrimenti 'utilizzo cumulato non disponibile' (203-205). ultimoDel5 (160-163) e la lettura (usato5, 272) seguono la stessa regola. Test: tests/finanziario-grafici.test.ts:1435-1457. Controlla la lettura senza importo accanto alla riserva al 5%, il ripiego nominato, la descrizione 'riserva al 5% utilizzo cumulato non disponibile su riserva del 5% 4,0 M€' e la voce omessa. Col codice di prima fallirebbe sulla lettura e sulla descrizione. L'asserzione sull'etichetta (1455) non discrimina: vedi M1.",
+    "fix": "Nessuno (vedi M1 e M3)."
+  },
+  {
+    "id": "N3",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Percentuale dell'ultimo punto del 5% come nei riquadri, con la base nominata",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 153,
+    "evidenza": "In quote() (140-157) p5 = percentualeUso(u5, baseRiserva(m).base, backend) e di5 = 'della riserva congelata' o 'accumulata' (lib/riserva.ts:135-138). È la stessa base di D-14 c e di notaUtilizzato (300-301). etichettaUltimo (89-92) e descrizioneUtilizzo (205) scrivono la base: '300,00 € (60 % della riserva congelata)'. Il residuo resta 'del residuo' su s2.valore (154, 206). Test in tests/finanziario-grafici.test.ts. A 1317-1318 montante x quota (4,0 M€) è diverso dall'accumulata (5,0 M€) e l'atteso è '60 % della riserva accumulata', contro il 75 % sulla soglia di prima. A 1363 il backend dà 75 e gli importi 60: vincono gli importi. La parola 'congelata' nel grafico è provata solo per composizione (baseRiserva, test della lib 534). Nota: il numeratore è l'ultimo cumulato (u5), non importoUtilizzato. Coi dati di D-14 (a, b) i due valori coincidono. Nei casi difensivi (ultimo cumulato assente, movimenti senza data) la percentuale si riferisce all'importo scritto accanto. Facoltativo: la descrizione accessibile dà l'importo della soglia (riserva del 5% 1.000,00 €) ma non quello della base (500,00 €). Il Judge chiedeva di nominare la base, e la base è nominata.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "N4",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Percentuali a una cifra decimale come da wireframe, un solo arrotondamento dagli importi, la stessa funzione per riquadri e grafico",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 129,
+    "evidenza": "percentualeUso (129-132). Con parte e base > 0 restituisce percentuale(parte, base): un solo arrotondamento, con la regola del kit (arrotondaPercentuale, shared/lib/grafici/primitive.ts:39-47: una cifra decimale da 1 % in su, due sotto, come nelle altre card). Senza importi usa il dato del backend, arrotondato con la stessa regola. La usano i riquadri: notaUtilizzato (301) con importoUtilizzato e baseRiserva, notaUtilizzatoResiduo (307) con importoUtilizzatoResiduo e importoResiduoDisponibile. La usa anche il grafico (grafici/riserva.ts:153-154). Le basi sono quelle di D-14 c: congelato o accumulato per il 5%, residuo assegnato per il 2%. testoPercentuale (151-154) si limita a formattare. Test: tests/finanziario-lib.test.ts:526-536 (12,3456 dà 12,3, contro il 12,4 che verrebbe dal 12,35 del backend con doppio arrotondamento; ripiego 105,56 dà 105,6; base zero e assenze), 493 ('105,6 %'), finanziario-grafici 1369 ('26,7 %'). Il file scaricato resta a due decimali: è il punto aperto X5, non segnalato.",
+    "fix": "Nessuno (vedi M1 sui test e M2 sui commenti rimasti)."
+  },
+  {
+    "id": "N5",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Test del grafico discriminanti per finestre del backend e colori",
+    "file": "tests/finanziario-grafici.test.ts",
+    "riga": 1411,
+    "evidenza": "Il test nuovo (1411-1433) usa finestre diverse da ogni data del calendario: utilizzoDal 2025-08-01, utilizzoAl 2026-01-31, residuoDal 2026-02-01, residuoAl 2027-01-31. Controlla le fasce di utilizzo e residuo (1427), le partenze a zero [2025-08-01, 0] e [2026-02-01, 0] (1429-1430), xAxis.max (1431) e la lettura 'che riparte da zero il 01/02/2026' (1432). Se fasce, punti o letturaSeconda usassero il calendario (2025-07-01, 2025-12-31, 2026-01-01), ogni asserzione fallirebbe. Per i colori c'è toEqual([COLORI.primario, COLORI.scuro]) (1362), che col PALETTE[3] di prima fallirebbe.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "N6",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "colonneTesto del kit e colonne testuali della pagina con test di resa",
+    "file": "tests/shared-ui-kit.test.tsx",
+    "riga": 692,
+    "evidenza": "Nel test del kit (691-705), con colonneTesto [1] intestazione e cella della colonna 1 non hanno ui-num, mentre l'Importo ce l'ha. Senza il campo, la colonna 1 ha ui-num. Se TabellaDati ignorasse il campo, il test fallirebbe. Nel test di pagina (src/pages/finanziario/sigc/riserva/page.test.tsx:75-87) la TabellaStatica 'Utilizzo progressivo' ha intestazioni e celle della prima riga [false, false, false, true, true]. La tabella equivalente del grafico è coperta per composizione: test del kit più g.tabella.colonneTesto [1, 2] (finanziario-grafici 1376).",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "N7",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Dati coerenti con D-04 Rev. 3 e D-14 nei casi dei riquadri",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": 516,
+    "evidenza": "conFinestre non c'è più. Il caso oltre il residuo (516-524) cade nella finestra: fase RESIDUO, estrazione 2026-06-30, oggi 2026-07-01, congelato 900 col residuo 50, utilizzato 850 sotto il congelato. Dà 120 %, resto -10 e nessun 'previsto' (523-524). Il 'previsto' (543-545) usa primaDelResiduo: estrazione 2024-09-30 nella finestra del 5%, residuo 200 senza utilizzi del residuo, ancora disponibile 200 uguale al residuo, oggi dopo l'estrazione. Anche zero (547) è coerente: 500 utilizzati su 500, residuo 0. d2023 (539) ha oggi dopo l'estrazione e gli utilizzi del residuo nel 2025. L'accumulata è un caso separato (512-513). Resta un dettaglio: in oltre la percentualeUtilizzoRiserva 105,56 viene da d, mentre 850/900 dà 94,4. Nessuna asserzione la usa e la pagina calcola dagli importi, quindi non fissa alcun comportamento.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "N8",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Quota grezza nel movimento e costante unica, senza sentinella",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 170,
+    "evidenza": "Il Movimento porta la quota riconosciuta (quota: Quota | null, riga 49) e quella grezza (grezza, righe 51 e 65). La cella è nomeQuota(p.grezza) (170), come per i movimenti senza data (171) e nella TabellaStatica (RiservaReport.tsx:56). Il null grezzo resta 'Riserva 5%' (contratto precedente); un valore sconosciuto dà QUOTA_NON_RICONOSCIUTA. La costante è una sola (lib/riserva.ts:116) e la usano nomeQuota (121) e le voci omesse (187). Nessuna sentinella. Il test J12 (finanziario-grafici 1459-1468) passa con gli stessi testi.",
+    "fix": "Nessuno."
+  },
+  {
+    "id": "M1",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Test nuovi che non discriminano: la percentuale del residuo presa dagli importi e l'etichetta 'nessun utilizzo' del test N2",
+    "file": "tests/finanziario-grafici.test.ts",
+    "riga": 1368,
+    "evidenza": "(a) Il commento a 1367 dice 'dagli importi, una cifra decimale, un solo arrotondamento'. unDecimale (1368-1369) mette però percentualeUtilizzoResiduo 26.67, e 400.000/1.500.000 fa 26,666...: dagli importi viene 26,7, e arrotondaPercentuale(26.67) del backend dà lo stesso 26,7. Il test passa anche se p2 (grafici/riserva.ts:154) desse la precedenza al backend o ignorasse gli importi (percentualeUso(null, ..., backend)): prova solo che i due decimali non ci sono più. Per il 2% nessun altro test separa importi e backend. Nel grafico, in dueQuote e soloResiduo il backend 25 coincide con gli importi. Nei riquadri succede lo stesso: finanziario-lib 502, 508 e 521 (0 e 120), finanziario-ui 1811, 1903 e 1932 (50, 125 e 25). Per il 5% la precedenza degli importi è invece provata nel grafico (dueQuote, backend 75 contro importi 60, riga 1363). La regola di percentualeUso è provata solo nel test unitario (finanziario-lib 528); il suo collegamento al 2%, nei riquadri e nel grafico, non lo è. (b) Nel test N2, la riga 1455 controlla che l'etichetta dell'ultimo punto del 5% non sia 'nessun utilizzo'. Ma quell'ultimo punto è ['2025-08-01', null]: un array senza label, perché linea() mette l'etichetta solo con v != null (108). L'asserzione legge quindi '' e passerebbe anche col codice di prima, che scriveva 'nessun utilizzo'. Di conseguenza il ramo '' di ultimoDel5 (162) non ha effetti visibili: con u5 null e del5 non vuoto l'ultimo punto è sempre nullo. Il test N2 discrimina solo grazie alla descrizione (1453-1454).",
+    "fix": "(a) In unDecimale usare un dato del backend diverso dagli importi, per esempio percentualeUtilizzoResiduo 30.25 con 400.000 su 1.500.000, atteso '26,7 %'. In alternativa, importi che smascherano il doppio arrotondamento (123.456 su 1.000.000 col backend a 12.35, atteso '12,3 %'). Aggiungere lo stesso controllo alla nota 'Utilizzato riserva 2%' in un test dei riquadri. (b) Togliere l'asserzione di 1455 o sostituirla con una che possa fallire: l'ultimo punto della prima serie è un array senza label. Valutare se il ramo '' di ultimoDel5 serve davvero."
+  },
+  {
+    "id": "M2",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Commenti rimasti dalla decisione J5 ('percentuale del backend coi suoi due decimali') smentiti dalla correzione N4",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": 576,
+    "evidenza": "finanziario-lib.test.ts:576 dice ancora 'la percentuale del backend coi suoi due decimali, come il file: nessun secondo arrotondamento (review step9 J5)'. Sotto ci sono testoPercentuale(66.67) che dà '66,67 %' e testoPercentuale(12.35) che dà '12,35 %' (577-578). Ma i riquadri non mostrano più il dato del backend a due decimali: percentualeUso arrotonda a una cifra partendo dagli importi (lib/riserva.ts:124-132), e il test nuovo a 526-536 afferma il contrario. Le asserzioni restano vere, perché testoPercentuale si limita a formattare. Il commento però descrive un comportamento della pagina che non esiste più. Lo stesso vale per l'intestazione di src/features/finanziario/ui/RiservaReport.tsx:15 ('date e percentuali del backend anche nella tabella dei valori'): la tabella dei valori non ha percentuali, e quelle dei riquadri vengono ora dagli importi. Le due righe non sono nel diff 29d9552..122749a: le ha rese false la correzione N4.",
+    "fix": "Riscrivere il commento di 576, per esempio 'testoPercentuale formatta senza arrotondare: la percentuale arriva gia' arrotondata da percentualeUso'. Usare valori d'esempio a una cifra, oppure lasciarli dicendo che si prova solo il formato. Nell'intestazione di RiservaReport scrivere 'percentuali a una cifra decimale dagli importi, sulla base del backend (passata 2 N4)'."
+  },
+  {
+    "id": "M3",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Ripiego nella lettura a due linee: parentesi annidate e ripiego riconosciuto dal nome mostrato",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 289,
+    "evidenza": "Senza montante o quota e con utilizzi del residuo, la lettura sopra il grafico (sottotitolo della card, RiservaReport.tsx:150) diventa: '... Ogni linea tratteggiata è il totale della sua quota (per la riserva al 5%: riserva accumulata (montante o quota non disponibili), 5,0 M€): finché la linea resta sotto, ...'. Ci sono due livelli di parentesi seguiti dai due punti, e il test fissa proprio questa forma (finanziario-grafici 1446). Il ripiego si riconosce con s5.nome.startsWith('Riserva accumulata') (289), cioè dal testo che sogliaRiserva mostra (lib/riserva.ts:36). Due righe sopra, la stessa funzione decide lo stesso fatto con riservaDelMontante(m) (273). Oggi il test N2 protegge questo legame, ma il criterio è scritto due volte, in due forme diverse.",
+    "fix": "Un solo criterio: passare a letturaSoglie riservaDelMontante(m) == null, oppure aggiungere a sogliaRiserva un campo che dica se è il ripiego. Riscrivere il testo senza parentesi annidate, per esempio ' (per la riserva al 5% la soglia è la riserva accumulata, 5,0 M€: mancano montante o quota)', e aggiornare la riga 1446."
+  }
+]
