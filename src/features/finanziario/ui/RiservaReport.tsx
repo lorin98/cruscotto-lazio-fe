@@ -12,7 +12,8 @@
 // del 14/12/2026, R4; D-14 del backend, wireframe riserva.html): sei riquadri (accumulato, congelato, utilizzato della riserva
 // al 5% con percentuale e finestra, residuo al 2%, utilizzato del residuo con percentuale e finestra, residuo ancora
 // disponibile), utilizzo progressivo a due linee e tabella con riferimento e quota. Review step9 del 15/12/2026: titoli e fonti
-// del wireframe, riferimento e quota come testi (TabellaStatica), date e percentuali del backend anche nella tabella dei valori.
+// del wireframe, riferimento e quota come testi (TabellaStatica), finestre del backend anche nella tabella dei valori; percentuali
+// con una cifra decimale dagli importi, come il wireframe (lib/riserva, percentualeUso).
 import { ValoreImporto } from '../../../entities/importo';
 import { formatDate, importoKpi, testoOpzionale } from '../../../shared/lib';
 import { CardGrafico, Griglia, Kpi, PulsantiScarica, Sezione, TabellaStatica, TabellaVoci, VistaQuery, Vuoto } from '../../../shared/ui';

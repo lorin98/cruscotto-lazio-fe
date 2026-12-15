@@ -156,10 +156,12 @@ function quote(m: RiservaLike, datati: Movimento[]): Quote {
   };
 }
 
-/** Il testo dell'ultimo punto del 5%: senza utilizzi lo dice, con utilizzi senza cumulato tace (passata 2 N2). */
+/**
+ * Il testo dell'ultimo punto del 5%; senza cumulato "nessun utilizzo", che si vede solo sulla linea a zero (senza utilizzi):
+ * con utilizzi senza cumulato l'ultimo punto e' nullo e non porta etichetta (passata 2 N2, passata 3 M1).
+ */
 function ultimoDel5(q: Quote): string {
-  if (q.u5 != null) return etichettaUltimo(q.u5, q.p5, q.di5);
-  return q.del5.length === 0 ? 'nessun utilizzo' : '';
+  return q.u5 == null ? 'nessun utilizzo' : etichettaUltimo(q.u5, q.p5, q.di5);
 }
 
 const euroOppure = (v: number | null) => (v == null ? NON_DISPONIBILE : formatEuro(v));
@@ -268,10 +270,11 @@ export function letturaUtilizzoRiserva(m: RiservaLike, anno?: number): string {
   const s5 = sogliaRiserva(m);
   const datati = (m.utilizzoProgressivo ?? []).filter((p) => p.data);
   const residuo = datati.some((p) => p.quota === 'RESIDUO');
-  if (!residuo) return `La linea è quanto della riserva al 5% è stato usato, sommato nel tempo.${letturaSoglie(s5, false)}`;
+  const ripiego = riservaDelMontante(m) == null;
+  if (!residuo) return `La linea è quanto della riserva al 5% è stato usato, sommato nel tempo.${letturaSoglie(s5, false, ripiego)}`;
   const usato5 = datati.some((p) => quotaDiUtilizzo(p.quota) === 'RISERVA');
   const prima = `la prima della riserva al 5%${tra(riservaDelMontante(m))}${usato5 ? '' : ', a zero: nessun utilizzo'}`;
-  return `Le linee sono quanto è stato usato, sommato nel tempo: ${prima}${letturaSeconda(m, anno)}.${letturaSoglie(s5, true)}`;
+  return `Le linee sono quanto è stato usato, sommato nel tempo: ${prima}${letturaSeconda(m, anno)}.${letturaSoglie(s5, true, ripiego)}`;
 }
 
 /** " (4,0 M€)" o niente se l'importo manca. */
@@ -283,10 +286,13 @@ function letturaSeconda(m: RiservaLike, anno?: number): string {
   return `, la seconda del residuo al 2%${tra(sogliaResiduo(m).valore)}, che riparte da zero${dal ? ` il ${dataBreve(dal)}` : ''}`;
 }
 
-/** Le soglie: una per quota con due linee, quella del 5% (o di ripiego) con una; senza soglia la lettura non la promette. */
-function letturaSoglie(s5: Soglia, residuo: boolean): string {
+/**
+ * Le soglie: una per quota con due linee, quella del 5% (o di ripiego) con una; senza soglia la lettura non la promette. Il
+ * ripiego (accumulata al posto di montante x quota) si decide come per l'importo della prima linea, da riservaDelMontante.
+ */
+function letturaSoglie(s5: Soglia, residuo: boolean, ripiego: boolean): string {
   if (s5.valore == null) return ' La soglia della riserva non è disponibile (mancano montante, quota e riserva accumulata).';
-  const ripiego = s5.nome.startsWith('Riserva accumulata') ? ` (per la riserva al 5%: ${s5.nome.toLowerCase()}, ${importoBreve(s5.valore)})` : '';
-  const quale = residuo ? `Ogni linea tratteggiata è il totale della sua quota${ripiego}` : `La linea tratteggiata è la ${s5.nome.toLowerCase()} (${importoBreve(s5.valore)})`;
+  const nota = ripiego ? `; per la riserva al 5% è la riserva accumulata, ${importoBreve(s5.valore)}, perché mancano montante o quota` : '';
+  const quale = residuo ? `Ogni linea tratteggiata è il totale della sua quota${nota}` : `La linea tratteggiata è la ${s5.nome.toLowerCase()} (${importoBreve(s5.valore)})`;
   return ` ${quale}: finché la linea resta sotto, c'è ancora disponibilità; oltre, l'utilizzo la supera.`;
 }

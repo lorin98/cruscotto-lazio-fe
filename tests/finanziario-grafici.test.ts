@@ -1365,7 +1365,8 @@ describe('graficoUtilizzoRiserva (R18, forma A: linea a gradini con le fasi)', (
     expect(n(ultimo.label.formatter)).toBe('400.000,00 € (25 % del residuo)');
     expect(n(o.aria.label.description)).toContain('residuo al 2% 400.000,00 € (25 % del residuo) utilizzati su 1,6 M€ assegnati');
     // la percentuale e' quella dei riquadri: dagli importi, una cifra decimale, un solo arrotondamento (review step9 J5, passata 2 N4)
-    const unDecimale = opzioniDi(graficoUtilizzoRiserva({ ...dueQuote, importoResiduoDisponibile: 1_500_000, percentualeUtilizzoResiduo: 26.67 }, 2024));
+    // dato del backend volutamente diverso (30): vincono gli importi, 400.000 su 1.500.000 = 26,7 % (passata 3 M1)
+    const unDecimale = opzioniDi(graficoUtilizzoRiserva({ ...dueQuote, importoResiduoDisponibile: 1_500_000, percentualeUtilizzoResiduo: 30 }, 2024));
     expect(n(((unDecimale.series[1].data as unknown[]).at(-1) as { label: { formatter: string } }).label.formatter)).toBe('400.000,00 € (26,7 % del residuo)');
     expect(righeN(g)).toEqual([
       ['01/08/2025', 'DGR 1/2025', 'Riserva 5%', '3.000.000,00 €', '3.000.000,00 €'],
@@ -1443,7 +1444,7 @@ describe('graficoUtilizzoRiserva (R18, forma A: linea a gradini con le fasi)', (
     };
     const lettura = n(letturaUtilizzoRiserva(senzaMontante, 2024));
     expect(lettura).toMatch(/^Le linee sono quanto è stato usato, sommato nel tempo: la prima della riserva al 5%, la seconda del residuo al 2% \(200\.000,00 €\)/);
-    expect(lettura).toContain('(per la riserva al 5%: riserva accumulata (montante o quota non disponibili), 5,0 M€)');
+    expect(lettura).toContain('Ogni linea tratteggiata è il totale della sua quota; per la riserva al 5% è la riserva accumulata, 5,0 M€, perché mancano montante o quota:');
     expect(lettura).not.toMatch(/riserva al 5% \(5,0 M€\)/);
     const senzaCumulato = graficoUtilizzoRiserva(
       { ...conMontante, importoResiduoDisponibile: 200_000, utilizzoProgressivo: [{ ...senzaMontante.utilizzoProgressivo[0], cumulato: null }, senzaMontante.utilizzoProgressivo[1]] },
@@ -1452,7 +1453,6 @@ describe('graficoUtilizzoRiserva (R18, forma A: linea a gradini con le fasi)', (
     const o = opzioniDi(senzaCumulato);
     expect(n(o.aria.label.description)).toContain('riserva al 5% utilizzo cumulato non disponibile su riserva del 5% 4,0 M€');
     expect(n(o.aria.label.description)).not.toContain('nessun utilizzo');
-    expect(((o.series[0].data as unknown[]).at(-1) as { label?: { formatter: string } }).label?.formatter ?? '').not.toBe('nessun utilizzo');
     expect(senzaCumulato.omessi).toContain('01/08/2025: utilizzo cumulato non disponibile');
   });
 

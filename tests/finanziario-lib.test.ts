@@ -533,6 +533,16 @@ describe('kpiRiserva (N-09)', () => {
     expect(testoPercentuale(66.7, 'della riserva', 2224645.48)).toBe(`66,7 % della riserva (${importoBreve(2224645.48)})`);
     expect(baseRiserva({ importoCongelato: 900, importoAccumulato: 1000 })).toEqual({ base: 900, di: 'della riserva congelata' });
     expect(baseRiserva({ importoAccumulato: 1000 })).toEqual({ base: 1000, di: 'della riserva accumulata' });
+    // nei riquadri del 2% gli importi vincono sul dato del backend (qui volutamente diverso): 20 su 50 = 40 % (passata 3 M1)
+    const r = kpiRiserva(
+      { fase: 'RESIDUO', dataEstrazione: '2026-06-30', importoAccumulato: 1000, importoCongelato: 900, importoUtilizzato: 850, importoResiduoDisponibile: 50, importoUtilizzatoResiduo: 20, residuoAncoraDisponibile: 30, percentualeUtilizzoResiduo: 99 },
+      2024,
+      '2026-07-01',
+    );
+    expect(r.utilizzatoResiduo.nota).toMatch(/^40 % del residuo \(/);
+    // senza importi il dato del backend, a una cifra decimale
+    const soloBackend = kpiRiserva({ fase: 'RESIDUO', dataEstrazione: '2026-06-30', importoResiduoDisponibile: 50, percentualeUtilizzoResiduo: 12.35 }, 2024, '2026-07-01');
+    expect(soloBackend.utilizzatoResiduo.nota).toMatch(/^12,4 % del residuo \(/);
   });
   it('R4, review step9 J3: residuo ancora disponibile con le date, previsto solo se positivo, finestra chiusa', () => {
     // anno 2023: congelamento 30/06/2024, utilizzi del 5% nel secondo semestre 2024, residuo nel 2025 (dati coerenti, N7)
@@ -573,9 +583,9 @@ describe('kpiRiserva (N-09)', () => {
     expect(finestreUtilizzo(2024, {})).toEqual({ utilizzoDal: '2025-07-01', utilizzoAl: '2025-12-31', residuoDal: '2026-01-01', residuoAl: '2026-12-31' });
     expect(finestreUtilizzo(2024, { residuoAl: '2027-12-31' }).residuoAl).toBe('2027-12-31');
     expect(testoFinestra('2025-07-01', '2025-12-31')).toBe('utilizzi dal 01/07/2025 al 31/12/2025');
-    // la percentuale del backend coi suoi due decimali, come il file: nessun secondo arrotondamento (review step9 J5)
-    expect(testoPercentuale(66.67, 'della riserva', 2224645.48)).toBe(`66,67 % della riserva (${importoBreve(2224645.48)})`);
-    expect(testoPercentuale(12.35, 'della riserva', 10)).toBe(`12,35 % della riserva (${importoBreve(10)})`);
+    // il testo mostra la percentuale gia' arrotondata da percentualeUso, senza toccarla (passata 2 N4, passata 3 M2)
+    expect(testoPercentuale(66.7, 'della riserva', 2224645.48)).toBe(`66,7 % della riserva (${importoBreve(2224645.48)})`);
+    expect(testoPercentuale(12.3, 'della riserva', 10)).toBe(`12,3 % della riserva (${importoBreve(10)})`);
     expect(testoPercentuale(null, 'della riserva', 10)).toBeNull();
     expect(testoPercentuale(10, 'della riserva', null)).toBeNull();
     expect(utilizzoOltreResiduo({ importoUtilizzatoResiduo: 10, importoResiduoDisponibile: 10 })).toBe(false);
