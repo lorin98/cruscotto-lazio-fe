@@ -130,7 +130,7 @@
     },
     "step8-gate": {
       "status": "done",
-      "completed_at": "2026-12-15T15:10:26Z",
+      "completed_at": "2026-12-15T16:04:51Z",
       "artifacts": [
         "./plan/istituzionale/fe-gate-report.json"
       ],
