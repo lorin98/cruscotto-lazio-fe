@@ -143,13 +143,14 @@ export const SIGC_IMPORTI = {
   pagatoOltreAmmesso: euro(100000),
   domandeSenza: { richiesto: 60, ammesso: 60, pagato: 60 },
 };
-// Riserva come nello scenario SC-FI_RISERVA del backend: anno n = 2025, istantanea estratta il 31/12/2026 (dopo il
-// congelamento del 30/6/2026: congelato e residuo valorizzati), fase calcolata al giorno della consultazione.
+// Riserva come nello scenario SC-FI_RISERVA del backend (D-14, 15/12/2026): anno n = 2025, istantanea estratta il 31/03/2027
+// (dopo il congelamento del 30/6/2026: congelato e residuo valorizzati), due utilizzi della riserva al 5% e uno del residuo
+// al 2%, fase calcolata al giorno della consultazione.
 export const RISERVA = {
   anno: 2025,
   perimetro: 'REGIONALE',
   fase: 'RESIDUO',
-  dataEstrazione: '2026-12-31',
+  dataEstrazione: '2027-03-31',
   dataCongelamento: '2026-06-30',
   montantePagamenti: 10000,
   // revisioni del 31/10/2026 (R17): quote e natura
@@ -162,9 +163,18 @@ export const RISERVA = {
   importoCongelato: 500,
   importoUtilizzato: 300,
   importoResiduoDisponibile: 200,
+  importoUtilizzatoResiduo: 50,
+  residuoAncoraDisponibile: 150,
+  percentualeUtilizzoRiserva: 60,
+  percentualeUtilizzoResiduo: 25,
+  utilizzoDal: '2026-07-01',
+  utilizzoAl: '2026-12-31',
+  residuoDal: '2027-01-01',
+  residuoAl: '2027-12-31',
   regolaN2: nd('REGOLA_N2'),
   utilizzoProgressivo: [
-    { data: '2026-07-15', importo: 100, cumulato: 100 },
-    { data: '2026-09-10', importo: 200, cumulato: 300 },
+    { data: '2026-07-15', quota: 'RISERVA', riferimento: 'DGR 1/2026', importo: 100, cumulato: 100 },
+    { data: '2026-09-10', quota: 'RISERVA', riferimento: 'DGR 2/2026', importo: 200, cumulato: 300 },
+    { data: '2027-02-15', quota: 'RESIDUO', riferimento: 'DGR 1/2027', importo: 50, cumulato: 50 },
   ],
 };

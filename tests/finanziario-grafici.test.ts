@@ -1314,7 +1314,47 @@ describe('graficoUtilizzoRiserva (R18, forma A: linea a gradini con le fasi)', (
     const ultimo = (s.data as unknown[]).at(-1) as { value: unknown; label: { formatter: string } };
     expect(ultimo.value).toEqual(['2025-03-01', 3_000_000]);
     expect(n(ultimo.label.formatter)).toBe('3,0 M€ (75 % della riserva)');
-    expect(n(o.aria.label.description)).toContain('3,0 M€ utilizzati (75 % della riserva); riserva del 5% 4,0 M€.');
+    expect(n(o.aria.label.description)).toContain('riserva al 5% 3,0 M€ (75 % della riserva) utilizzati su riserva del 5% 4,0 M€.');
+    // senza utilizzi del residuo una linea sola, senza legenda
+    expect(o.series).toHaveLength(1);
+    expect((o as { legend?: unknown }).legend).toBeUndefined();
+  });
+
+  it('R4 (15/12/2026): due linee, riserva al 5% e residuo al 2% con le loro soglie; tabella con riferimento e quota', () => {
+    const dueQuote = {
+      ...conMontante,
+      importoResiduoDisponibile: 1_600_000,
+      residuoAl: '2026-12-31',
+      utilizzoProgressivo: [
+        { data: '2025-08-01', quota: 'RISERVA' as const, riferimento: 'DGR 1/2025', importo: 3_000_000, cumulato: 3_000_000 },
+        { data: '2026-04-15', quota: 'RESIDUO' as const, riferimento: 'DGR 1/2026', importo: 400_000, cumulato: 400_000 },
+      ],
+    };
+    const g = graficoUtilizzoRiserva(dueQuote, 2024);
+    const o = opzioniDi(g);
+    controllaAria(o);
+    expect(o.series.map((s) => s.name)).toEqual(['Riserva 5%', 'Residuo 2%']);
+    expect((o as { legend?: unknown }).legend).toBeDefined();
+    expect(o.series[1].markLine?.data[0].yAxis).toBe(1_600_000);
+    // le fasce stanno sulla prima linea sola, l'asse finisce con il residuo del backend
+    expect((o.series[1] as { markArea?: unknown }).markArea).toBeUndefined();
+    expect((o.xAxis as { max?: string }).max).toBe('2026-12-31');
+    const ultimo = (o.series[1].data as unknown[]).at(-1) as { label: { formatter: string } };
+    expect(n(ultimo.label.formatter)).toBe('400.000,00 € (25 % del residuo)');
+    expect(n(o.aria.label.description)).toContain('residuo al 2% 400.000,00 € (25 % del residuo) utilizzati su 1,6 M€ assegnati');
+    expect(righeN(g)).toEqual([
+      ['01/08/2025', 'DGR 1/2025', 'Riserva 5%', '3.000.000,00 €', '3.000.000,00 €'],
+      ['15/04/2026', 'DGR 1/2026', 'Residuo 2%', '400.000,00 €', '400.000,00 €'],
+    ]);
+    expect(g.tabella.colonne).toEqual(['Data', 'Riferimento', 'Quota', 'Importo del movimento', 'Cumulato della quota']);
+    expect(letturaUtilizzoRiserva(dueQuote)).toMatch(/La seconda linea è il residuo al 2%, che riparte da zero il 01\/01; la sua linea tratteggiata è il residuo assegnato \(1,6.M€\)\.$/);
+    // residuo non assegnato (zero): niente soglia del residuo, dichiarato; solo utilizzi del residuo: la linea del 2% con le fasce
+    const senzaResiduo = graficoUtilizzoRiserva({ ...dueQuote, importoResiduoDisponibile: 0, utilizzoProgressivo: [dueQuote.utilizzoProgressivo[1]] }, 2024);
+    const os = opzioniDi(senzaResiduo);
+    expect(os.series.map((s) => s.name)).toEqual(['Residuo 2%']);
+    expect(os.series[0].markLine).toBeUndefined();
+    expect((os.series[0] as { markArea?: { data: unknown[] } }).markArea?.data).toHaveLength(3);
+    expect(senzaResiduo.omessi).toContain('Residuo del 2% non assegnato: soglia del residuo omessa');
   });
 
   it('senza quota: la soglia e la riserva accumulata, chiamata per quello che e (review passata 2); tabella in ordine di data', () => {
@@ -1329,9 +1369,10 @@ describe('graficoUtilizzoRiserva (R18, forma A: linea a gradini con le fasi)', (
     const conMontante = graficoUtilizzoRiserva({ ...riserva, montantePagamenti: 200_000_000, quotaRiserva: 0.05 }, 2024);
     expect(opzioniDi(conMontante).series[0].markLine?.data[0].yAxis).toBe(10_000_000);
     expect(n(conMontante.tabella.caption)).toMatch(/riserva del 5%: 10\.000\.000,00 €/);
+    // un utilizzo senza quota ne' riferimento (contratto precedente) e' della riserva al 5%, riferimento "non indicato"
     expect(righeN(g)).toEqual([
-      ['15/01/2025', '2.000.000,00 €', '2.000.000,00 €'],
-      ['01/03/2025', '1.000.000,00 €', '3.000.000,00 €'],
+      ['15/01/2025', 'non indicato', 'Riserva 5%', '2.000.000,00 €', '2.000.000,00 €'],
+      ['01/03/2025', 'non indicato', 'Riserva 5%', '1.000.000,00 €', '3.000.000,00 €'],
     ]);
   });
 
@@ -1351,7 +1392,7 @@ describe('graficoUtilizzoRiserva (R18, forma A: linea a gradini con le fasi)', (
 
   it('movimento senza data: in coda alla tabella ("senza data") e dichiarato', () => {
     const g = graficoUtilizzoRiserva({ ...riserva, utilizzoProgressivo: [...riserva.utilizzoProgressivo, { data: null, importo: 100_000, cumulato: null }] }, 2024);
-    expect(righeN(g)[2]).toEqual(['senza data', '100.000,00 €', 'non disponibile']);
+    expect(righeN(g)[2]).toEqual(['senza data', 'non indicato', 'Riserva 5%', '100.000,00 €', 'non disponibile']);
     expect(g.omessi).toEqual(['1 movimento senza data']);
   });
 

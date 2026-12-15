@@ -383,7 +383,7 @@
         "type": "string"
       },
       "MonitoraggioRiserva": {
-        "description": "TX-0014: riserva al 5% dell'anno n, regionale",
+        "description": "TX-0014: riserva al 5% e residuo al 2% dell'anno n, regionale",
         "properties": {
           "anno": {
             "format": "int32",
@@ -425,12 +425,18 @@
             ]
           },
           "importoResiduoDisponibile": {
+            "description": "Residuo al 2% assegnato: 2% del montante a riserva congelata e non utilizzata completamente, altrimenti 0; null prima del congelamento",
             "type": [
               "number",
               "null"
             ]
           },
           "importoUtilizzato": {
+            "description": "Utilizzi della riserva al 5% (dal 01/07 al 31/12 dell'anno n+1)",
+            "type": "number"
+          },
+          "importoUtilizzatoResiduo": {
+            "description": "Utilizzi del residuo al 2% (dal 01/01/n+2 alla fine del residuo, residuoAl)",
             "type": "number"
           },
           "montantePagamenti": {
@@ -452,6 +458,20 @@
             ],
             "type": "string"
           },
+          "percentualeUtilizzoResiduo": {
+            "description": "importoUtilizzatoResiduo su importoResiduoDisponibile x 100, due decimali; null se il residuo e' null o zero",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "percentualeUtilizzoRiserva": {
+            "description": "importoUtilizzato su riserva congelata (prima del congelamento: accumulata) x 100, due decimali; null se la riserva e' null o zero",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "perimetro": {
             "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
@@ -470,6 +490,33 @@
           },
           "regolaN2": {
             "$ref": "#/components/schemas/Importo"
+          },
+          "residuoAl": {
+            "$ref": "#/components/schemas/LocalDate",
+            "description": "Ultimo giorno di utilizzo del residuo al 2% (31/12/n+2 con la durata di default)",
+            "type": "string"
+          },
+          "residuoAncoraDisponibile": {
+            "description": "Residuo al 2% meno i suoi utilizzi; negativo se gli utilizzi lo superano; null prima del congelamento",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "residuoDal": {
+            "$ref": "#/components/schemas/LocalDate",
+            "description": "Primo giorno di utilizzo del residuo al 2% (01/01/n+2)",
+            "type": "string"
+          },
+          "utilizzoAl": {
+            "$ref": "#/components/schemas/LocalDate",
+            "description": "Ultimo giorno di utilizzo della riserva al 5% (31/12/n+1)",
+            "type": "string"
+          },
+          "utilizzoDal": {
+            "$ref": "#/components/schemas/LocalDate",
+            "description": "Primo giorno di utilizzo della riserva al 5% (01/07/n+1)",
+            "type": "string"
           },
           "utilizzoProgressivo": {
             "items": {
@@ -940,8 +987,10 @@
         "type": "object"
       },
       "UtilizzoRiserva": {
+        "description": "Utilizzi di un giorno con lo stesso riferimento, con il cumulato della quota",
         "properties": {
           "cumulato": {
+            "description": "Cumulato della quota dall'inizio della sua finestra",
             "type": "number"
           },
           "data": {
@@ -949,6 +998,21 @@
           },
           "importo": {
             "type": "number"
+          },
+          "quota": {
+            "description": "RISERVA = riserva al 5%, RESIDUO = residuo al 2% (dalla data)",
+            "enum": [
+              "RISERVA",
+              "RESIDUO"
+            ],
+            "type": "string"
+          },
+          "riferimento": {
+            "description": "Riferimento del movimento (la DGR); null se manca",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "type": "object"

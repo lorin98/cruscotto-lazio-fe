@@ -1782,7 +1782,7 @@ describe('RiservaReport (TX-0014)', () => {
   });
 
   // V-17: accumulato, congelato, utilizzato e residuo come tessere, sopra la tabella delle voci di contorno
-  it("quattro KPI (accumulato, congelato, utilizzato, residuo) sopra la tabella delle voci, nella sezione dell'anno", async () => {
+  it("sei KPI (riserva al 5% e residuo al 2%, con percentuali e finestre) sopra la tabella delle voci, nella sezione dell'anno", async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2027, 1, 1));
     try {
@@ -1793,15 +1793,23 @@ describe('RiservaReport (TX-0014)', () => {
         importoCongelato: 5000000,
         importoUtilizzato: 3000000,
         importoResiduoDisponibile: 2000000,
+        importoUtilizzatoResiduo: 1000000,
+        residuoAncoraDisponibile: 1000000,
+        percentualeUtilizzoRiserva: 60,
+        percentualeUtilizzoResiduo: 50,
         utilizzoProgressivo: [],
       };
       server.use(rispondi('/api/finanziario/riserva/2025', riserva));
       renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
       const sezione = await screen.findByRole('region', { name: "Riserva di efficacia (5%) dell'anno 2025 (RF014)" });
       const voci = await within(sezione).findByRole('table', { name: /^Riserva dell'anno 2025/ });
-      const KPI = ['Importo accumulato', 'Importo congelato', 'Importo utilizzato', 'Residuo disponibile'];
-      expect(KPI.map(valoreKpi)).toEqual(['5,0 M€', '5,0 M€', '3,0 M€', '2,0 M€']);
+      const KPI = ['Importo accumulato', 'Importo congelato', 'Utilizzato riserva 5%', 'Residuo 2%', 'Utilizzato riserva 2%', 'Residuo 2% ancora disponibile'];
+      expect(KPI.map(valoreKpi)).toEqual(['5,0 M€', '5,0 M€', '3,0 M€', '2,0 M€', '1,0 M€', '1,0 M€']);
       expect(notaKpi('Importo accumulato')).toBe('Fase: residuo (2% del montante, dal 01/01/2027)');
+      // R4a e R4b (mail del 14/12/2026): percentuale d'uso e finestra delle date di ogni quota
+      expect(notaKpi('Utilizzato riserva 5%')).toMatch(/^60 % della riserva congelata \(5,0.M€\); utilizzi dal 01\/07\/2026 al 31\/12\/2026$/);
+      expect(notaKpi('Utilizzato riserva 2%')).toMatch(/^50 % del residuo \(2,0.M€\); utilizzi dal 01\/01\/2027 al 31\/12\/2027$/);
+      expect(notaKpi('Residuo 2% ancora disponibile')).toBe('= residuo 2% meno utilizzato riserva 2%');
       for (const k of KPI) {
         const tessera = within(sezione).getByRole('region', { name: k });
         expect(tessera.compareDocumentPosition(voci) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -1820,22 +1828,30 @@ describe('RiservaReport (TX-0014)', () => {
 
   it('scenario SC-FI_RISERVA: fase di oggi, importi dell estrazione dichiarati, residuo disponibile, utilizzo progressivo', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2027, 1, 1));
+    vi.setSystemTime(new Date(2027, 3, 15));
     try {
       server.use(rispondi('/api/finanziario/riserva/2025', F.RISERVA));
       renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
-      const valori = await screen.findByRole('table', { name: "Riserva dell'anno 2025: valori all'estrazione del 31/12/2026" });
+      const valori = await screen.findByRole('table', { name: "Riserva dell'anno 2025: valori all'estrazione del 31/03/2027" });
       expect(valoreDi(valori, 'Fase (calcolata al giorno della consultazione)')).toBe('residuo (2% del montante, dal 01/01/2027)');
-      expect(screen.getByText(/precedente all'inizio della fase attuale/)).toBeTruthy();
-      expect(valoreDi(valori, 'Residuo disponibile')).toBe('200,00 €');
+      expect(screen.queryByText(/precedente all'inizio della fase attuale/)).toBeNull();
+      expect(valoreDi(valori, 'Utilizzato riserva 5%')).toBe('300,00 €');
+      expect(valoreDi(valori, 'Residuo 2%')).toBe('200,00 €');
+      expect(valoreDi(valori, 'Utilizzato riserva 2%')).toBe('50,00 €');
+      expect(valoreDi(valori, 'Residuo 2% ancora disponibile')).toBe('150,00 €');
       expect(valori.textContent).not.toContain('previsto');
       expect(within(valori).getByText('fonte regola n+2 e vincolo di pagamento entro ottobre non attiva')).toBeTruthy();
       expect(screen.getByText('Regionale: tutte le domande della regione')).toBeTruthy();
-      expect(within(screen.getByRole('table', { name: 'Utilizzo progressivo' })).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['15/07/2026', '10/09/2026']);
+      // R4a: utilizzi con data, riferimento (DGR) e quota; il cumulato riparte col residuo
+      const utilizzo = screen.getByRole('table', { name: 'Utilizzo progressivo' });
+      expect(within(utilizzo).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['15/07/2026', '10/09/2026', '15/02/2027']);
+      expect(within(utilizzo).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Data', 'Riferimento', 'Quota', 'Importo', 'Cumulato della quota']);
+      const ultima = within(utilizzo).getAllByRole('row').at(-1)!;
+      expect(within(ultima).getAllByRole('cell').map((c) => c.textContent?.replace(/\s/g, ' '))).toEqual(['DGR 1/2027', 'Residuo 2%', '50,00 €', '50,00 €']);
       const titolo = 'Utilizzo progressivo cumulato';
       await waitFor(() => expect(graficoDi(titolo).opzioni.length).toBeGreaterThan(0));
       await vediTabella(titolo);
-      expect(screen.getByRole('table', { name: /^Utilizzo progressivo della riserva \(riserva del 5%: 500,00.€\)$/ })).toBeTruthy();
+      expect(screen.getByRole('table', { name: /^Utilizzo progressivo della riserva \(riserva del 5%: 500,00.€; residuo del 2% assegnato: 200,00.€\)$/ })).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }
@@ -1846,13 +1862,26 @@ describe('RiservaReport (TX-0014)', () => {
     vi.setSystemTime(new Date(2026, 4, 10));
     try {
       server.use(
-        rispondi('/api/finanziario/riserva/2025', { ...F.RISERVA, fase: 'ACCUMULO', dataEstrazione: '2026-05-06', importoCongelato: null, importoResiduoDisponibile: null, importoUtilizzato: 600, utilizzoProgressivo: [] }),
+        rispondi('/api/finanziario/riserva/2025', {
+          ...F.RISERVA,
+          fase: 'ACCUMULO',
+          dataEstrazione: '2026-05-06',
+          importoCongelato: null,
+          importoResiduoDisponibile: null,
+          importoUtilizzato: 600,
+          importoUtilizzatoResiduo: 0,
+          residuoAncoraDisponibile: null,
+          percentualeUtilizzoRiserva: 120,
+          percentualeUtilizzoResiduo: null,
+          utilizzoProgressivo: [],
+        }),
       );
       renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
       expect(await screen.findByText('accumulo (dal 01/10/2025 al 30/06/2026)')).toBeTruthy();
       expect(screen.getByText("non ancora congelato all'estrazione del 06/05/2026: si congela al 30/06/2026")).toBeTruthy();
       expect(screen.getByText(/non ancora calcolato .* al congelamento del 30\/06\/2026/)).toBeTruthy();
-      expect(screen.getByText(/L'importo utilizzato supera la riserva/)).toBeTruthy();
+      expect(screen.getByText(/L'utilizzato della riserva al 5% supera la riserva/)).toBeTruthy();
+      expect(screen.queryByText(/L'utilizzato della riserva al 2% supera il residuo/)).toBeNull();
       expect(screen.getByText('Nessun utilizzo registrato.')).toBeTruthy();
       expect(graficiVivi()).toHaveLength(0);
     } finally {

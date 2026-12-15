@@ -116,5 +116,14 @@ export interface RiservaLike {
   quotaResiduo?: number | null;
   naturaRiserva?: string | null;
   naturaResiduo?: string | null;
-  utilizzoProgressivo?: Array<{ data?: string | null; importo?: number | null; cumulato?: number | null }> | null;
+  /**
+   * Revisioni del 15/12/2026 (D-14 del backend, mail Deloitte/Regione del 14/12/2026): utilizzi per quota (RISERVA = 5%,
+   * RESIDUO = 2%) con il riferimento (DGR) e il cumulato della quota.
+   */
+  utilizzoProgressivo?: Array<{ data?: string | null; quota?: 'RISERVA' | 'RESIDUO'; riferimento?: string | null; importo?: number | null; cumulato?: number | null }> | null;
+  /** Residuo al 2% assegnato e i suoi utilizzi, la soglia della seconda linea del grafico (D-14). */
+  importoResiduoDisponibile?: number | null;
+  importoUtilizzatoResiduo?: number | null;
+  /** Fine della finestra del residuo (dal backend: dipende da un parametro), fine dell'asse del grafico. */
+  residuoAl?: string;
 }

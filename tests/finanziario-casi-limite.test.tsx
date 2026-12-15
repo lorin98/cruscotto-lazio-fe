@@ -516,8 +516,10 @@ describe('RiservaReport: casi limite', () => {
     expect(valoreKpi('Importo accumulato')).toBe('Non disponibile');
     expect(notaKpi('Importo accumulato')).toBe("Fase: non iniziata (l'accumulo parte il 01/10/2027)");
     expect(valoreKpi('Importo congelato')).toBe("Non ancora congelato nell'istantanea: si congela al 30/06/2028");
-    expect(valoreKpi('Importo utilizzato')).toBe('Non disponibile');
-    expect(valoreKpi('Residuo disponibile')).toBe("Non ancora calcolato nell'istantanea: si calcola al congelamento del 30/06/2028");
+    expect(valoreKpi('Utilizzato riserva 5%')).toBe('Non disponibile');
+    expect(valoreKpi('Residuo 2%')).toBe("Non ancora calcolato nell'istantanea: si calcola al congelamento del 30/06/2028");
+    expect(valoreKpi('Utilizzato riserva 2%')).toBe('Non disponibile');
+    expect(valoreKpi('Residuo 2% ancora disponibile')).toBe("Non ancora calcolato nell'istantanea: si calcola al congelamento del 30/06/2028");
     expect(screen.queryAllByText(/0,0 M€/)).toHaveLength(0);
   });
 

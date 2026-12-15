@@ -281,15 +281,15 @@ export const handlersEsempio: RequestHandler[] = [
         { status: 404, headers: { 'Content-Type': 'application/problem+json' } },
       );
     }
-    // anno 2024: accumulo dal 1/10/2024 al 30/6/2025, utilizzo dal 1/7/2025 al 31/12/2025, residuo dal 1/1/2026; i
-    // movimenti cadono nella finestra di utilizzo e l'istantanea e' dopo il congelamento (come il backend li produce)
-    const utilizzi = [3.1, 2.4, 4.8, 1.9].map((m, k) => ({ data: `2025-${String(k + 7).padStart(2, '0')}-15`, importo: m * 1e6 }));
+    // anno 2024: accumulo dal 1/10/2024 al 30/6/2025, utilizzo dal 1/7/2025 al 31/12/2025, residuo dal 1/1/2026 al
+    // 31/12/2026; quattro utilizzi della riserva al 5% e uno del residuo al 2% (D-14), istantanea dopo il congelamento
+    const utilizzi = [3.1, 2.4, 4.8, 1.9].map((m, k) => ({ data: `2025-${String(k + 7).padStart(2, '0')}-15`, quota: 'RISERVA' as const, riferimento: `DGR n. ${k + 1}/2025`, importo: m * 1e6 }));
     let cumulato = 0;
     return HttpResponse.json({
       perimetro: PERIMETRO,
       anno,
       fase: 'RESIDUO',
-      dataEstrazione: '2025-11-30',
+      dataEstrazione: '2026-04-30',
       dataCongelamento: '2025-06-30',
       montantePagamenti: 410e6,
       // revisioni del 31/10/2026 (R17): quote e natura della riserva e del residuo
@@ -301,8 +301,19 @@ export const handlersEsempio: RequestHandler[] = [
       importoCongelato: 20.5e6,
       importoUtilizzato: 12.2e6,
       importoResiduoDisponibile: 8.2e6,
+      importoUtilizzatoResiduo: 3.1e6,
+      residuoAncoraDisponibile: 5.1e6,
+      percentualeUtilizzoRiserva: 59.51,
+      percentualeUtilizzoResiduo: 37.8,
+      utilizzoDal: '2025-07-01',
+      utilizzoAl: '2025-12-31',
+      residuoDal: '2026-01-01',
+      residuoAl: '2026-12-31',
       regolaN2: fna('REGOLA_N2'),
-      utilizzoProgressivo: utilizzi.map((u) => ({ ...u, cumulato: (cumulato += u.importo) })),
+      utilizzoProgressivo: [
+        ...utilizzi.map((u) => ({ ...u, cumulato: (cumulato += u.importo) })),
+        { data: '2026-04-15', quota: 'RESIDUO', riferimento: 'DGR n. 1/2026', importo: 3.1e6, cumulato: 3.1e6 },
+      ],
     });
   }),
 ];

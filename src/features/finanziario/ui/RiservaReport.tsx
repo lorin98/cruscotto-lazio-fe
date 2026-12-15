@@ -8,7 +8,10 @@
 // riserva accumulata come riferimento, voci di contorno in tabella. Revisioni del 31/10/2026, forme A scelte dall'utente il
 // 01/11/2026: R17 blocco "Montante e riserve" (montante in alto, riserva del 5% e residuo del 2% in due riquadri col badge
 // Consuntivo o Previsione), R18 linea a gradini con le fasi, la soglia della riserva e il testo di lettura sopra. Il filtro
-// SIGC non si applica (F4): la pagina non ha la barra dei filtri.
+// SIGC non si applica (F4): la pagina non ha la barra dei filtri. Revisioni del 15/12/2026 (mail di Deloitte / Regione Lazio
+// del 14/12/2026, R4; D-14 del backend, wireframe riserva.html): sei riquadri (accumulato, congelato, utilizzato della riserva
+// al 5% con percentuale e finestra, residuo al 2%, utilizzato del residuo con percentuale e finestra, residuo ancora
+// disponibile), utilizzo progressivo a due linee e tabella con riferimento e quota.
 import { ValoreImporto } from '../../../entities/importo';
 import { formatDate, importoKpi, testoOpzionale } from '../../../shared/lib';
 import { CardGrafico, Griglia, Kpi, PulsantiScarica, Sezione, TabellaRighe, TabellaVoci, VistaQuery, Vuoto } from '../../../shared/ui';
@@ -17,8 +20,8 @@ import { esportaRiserva, rispostaRiservaAssente, useRiserva } from '../api';
 import type { MonitoraggioRiserva, UtilizzoRiserva } from '../api';
 import { scaricamentiDati } from './esportazioni';
 import { euroOpzionale } from '../lib/formato';
-import { graficoUtilizzoRiserva, letturaUtilizzoRiserva } from '../lib/grafici';
-import { NATURA_RISERVA, aiutoRiserva, etichettaFaseRiserva, istantaneaAnteriore, kpiRiserva, noteQuoteRiserva, riservaDelMontante, testoCongelato, testoQuota, testoResiduo, utilizzoOltreRiserva, valoreResiduo } from '../lib/riserva';
+import { NOME_QUOTA, graficoUtilizzoRiserva, letturaUtilizzoRiserva } from '../lib/grafici';
+import { NATURA_RISERVA, aiutoRiserva, etichettaFaseRiserva, istantaneaAnteriore, kpiRiserva, noteQuoteRiserva, riservaDelMontante, testoCongelato, testoQuota, testoResiduo, utilizzoOltreResiduo, utilizzoOltreRiserva, valoreResiduo } from '../lib/riserva';
 import type { ValoreKpiRiserva } from '../lib/riserva';
 import { PerimetroSezione } from './comuni';
 import { SelettoreAnno } from './SelettoreAnno';
@@ -30,23 +33,35 @@ function oggiIso(): string {
 }
 
 const COLONNE_UTILIZZO: Colonna<UtilizzoRiserva>[] = [
+  ['Riferimento', (u) => u.riferimento ?? 'non indicato'],
+  ['Quota', (u) => NOME_QUOTA[u.quota ?? 'RISERVA']],
   ['Importo', (u) => euroOpzionale(u.importo)],
-  ['Cumulato', (u) => euroOpzionale(u.cumulato)],
+  ['Cumulato della quota', (u) => euroOpzionale(u.cumulato)],
 ];
 
 // forma compatta col valore pieno accessibile (R09)
 const importo = (v: ValoreKpiRiserva) => importoKpi(v.valore);
 
-/** I quattro valori della riserva come KPI; un valore che non c'e' ancora dice quando ci sara' (lib/riserva, kpiRiserva). */
+/**
+ * I sei valori della riserva come KPI (wireframe riserva.html del 15/12/2026): riserva al 5% (accumulato, congelato,
+ * utilizzato) e residuo al 2% (assegnato, utilizzato, ancora disponibile); un valore che non c'e' ancora dice quando ci sara'
+ * (lib/riserva, kpiRiserva).
+ */
 function KpiRiserva({ d, anno }: { d: MonitoraggioRiserva; anno: number }) {
   const k = kpiRiserva(d, anno, oggiIso());
   return (
-    <Griglia colonne={4}>
-      <Kpi etichetta="Importo accumulato" icona="it-card" tono="scuro" {...importo(k.accumulato)} assente={k.accumulato.assente} nota={k.accumulato.nota} />
-      <Kpi etichetta="Importo congelato" icona="it-presentation" tono="blu" {...importo(k.congelato)} assente={k.congelato.assente} nota={k.congelato.nota} />
-      <Kpi etichetta="Importo utilizzato" icona="it-chart-line" tono={k.utilizzato.oltreRiserva ? 'ambra' : 'verde'} {...importo(k.utilizzato)} assente={k.utilizzato.assente} nota={k.utilizzato.nota} />
-      <Kpi etichetta="Residuo disponibile" icona="it-calendar" tono="ambra" {...importo(k.residuo)} assente={k.residuo.assente} nota={k.residuo.nota} />
-    </Griglia>
+    <>
+      <Griglia colonne={4}>
+        <Kpi etichetta="Importo accumulato" icona="it-card" tono="scuro" {...importo(k.accumulato)} assente={k.accumulato.assente} nota={k.accumulato.nota} />
+        <Kpi etichetta="Importo congelato" icona="it-presentation" tono="blu" {...importo(k.congelato)} assente={k.congelato.assente} nota={k.congelato.nota} />
+        <Kpi etichetta="Utilizzato riserva 5%" icona="it-chart-line" tono={k.utilizzato.oltreRiserva ? 'ambra' : 'verde'} {...importo(k.utilizzato)} assente={k.utilizzato.assente} nota={k.utilizzato.nota} />
+        <Kpi etichetta="Residuo 2%" icona="it-calendar" tono="ambra" {...importo(k.residuo)} assente={k.residuo.assente} nota={k.residuo.nota} />
+      </Griglia>
+      <Griglia>
+        <Kpi etichetta="Utilizzato riserva 2%" icona="it-chart-line" tono={k.utilizzatoResiduo.oltreResiduo ? 'ambra' : 'verde'} {...importo(k.utilizzatoResiduo)} assente={k.utilizzatoResiduo.assente} nota={k.utilizzatoResiduo.nota} />
+        <Kpi etichetta="Residuo 2% ancora disponibile" icona="it-calendar" tono="scuro" {...importo(k.ancoraDisponibile)} assente={k.ancoraDisponibile.assente} nota={k.ancoraDisponibile.nota} />
+      </Griglia>
+    </>
   );
 }
 
@@ -79,7 +94,10 @@ function ValoriRiserva({ d, anno }: { d: MonitoraggioRiserva; anno: number }) {
         </p>
       )}
       {utilizzoOltreRiserva(d) && (
-        <div className="alert alert-warning my-2">{"L'importo utilizzato supera la riserva (congelata o, prima del congelamento, accumulata) di questa estrazione."}</div>
+        <div className="alert alert-warning my-2">{"L'utilizzato della riserva al 5% supera la riserva (congelata o, prima del congelamento, accumulata) di questa estrazione."}</div>
+      )}
+      {utilizzoOltreResiduo(d) && (
+        <div className="alert alert-warning my-2">{"L'utilizzato della riserva al 2% supera il residuo assegnato (zero se la riserva al 5% è stata utilizzata tutta o non è ancora congelata)."}</div>
       )}
       <MontanteERiserve d={d} anno={anno} />
       <KpiRiserva d={d} anno={anno} />
@@ -92,8 +110,10 @@ function ValoriRiserva({ d, anno }: { d: MonitoraggioRiserva; anno: number }) {
           { etichetta: 'Montante dei pagamenti', valore: euroOpzionale(d.montantePagamenti) },
           { etichetta: 'Importo accumulato', valore: euroOpzionale(d.importoAccumulato) },
           { etichetta: 'Importo congelato', valore: testoCongelato(d.importoCongelato, anno, estrazione) },
-          { etichetta: 'Importo utilizzato', valore: euroOpzionale(d.importoUtilizzato) },
-          { etichetta: 'Residuo disponibile', valore: testoResiduo(d.importoResiduoDisponibile, anno, estrazione, oggiIso()) },
+          { etichetta: 'Utilizzato riserva 5%', valore: euroOpzionale(d.importoUtilizzato) },
+          { etichetta: 'Residuo 2%', valore: testoResiduo(d.importoResiduoDisponibile, anno, estrazione, oggiIso()) },
+          { etichetta: 'Utilizzato riserva 2%', valore: euroOpzionale(d.importoUtilizzatoResiduo) },
+          { etichetta: 'Residuo 2% ancora disponibile', valore: euroOpzionale(d.residuoAncoraDisponibile) },
           { etichetta: 'Regola n+2', valore: <ValoreImporto importo={d.regolaN2} /> },
         ]}
       />

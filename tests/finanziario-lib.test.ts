@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // la route-table e' del progetto (piu' feature, ADR 0028): qui solo le route del finanziario, dai path del suo uiplan
 import { ROTTE_FINANZIARIO } from './rotte-finanziario';
-import { ariaSort, conColonna, didascalia, formatDate, formatEuro, formatPercentuale, versoSuccessivo } from '../src/shared/lib';
+import { ariaSort, conColonna, didascalia, formatDate, formatEuro, formatPercentuale, importoBreve, versoSuccessivo } from '../src/shared/lib';
 import { assenzaInFrase, descriviAssenza, descriviImporto, etichettaFonte, testoConNota, testoMotivato } from '../src/entities/importo';
 import {
   CHIAVI_FILTRO,
@@ -36,6 +36,7 @@ import {
   calendarioRiserva,
   dataBreve,
   etichettaFaseRiserva,
+  finestreUtilizzo,
   inizioFase,
   istantaneaAnteriore,
   kpiRiserva,
@@ -43,7 +44,10 @@ import {
   riservaDelMontante,
   testoCongelato,
   testoQuota,
+  testoFinestra,
+  testoPercentuale,
   testoResiduo,
+  utilizzoOltreResiduo,
   utilizzoOltreRiserva,
   valoreResiduo,
   valoreRiserva,
@@ -341,6 +345,7 @@ describe('riserva: calendario, fase di oggi, importi dell istantanea', () => {
       inizioUtilizzo: '2026-07-01',
       fineUtilizzo: '2026-12-31',
       inizioResiduo: '2027-01-01',
+      fineResiduo: '2027-12-31',
     });
     expect(calendarioRiserva(2029).inizioResiduo).toBe('2031-01-01');
   });
@@ -455,7 +460,7 @@ describe('R17: montante, riserva del 5% e residuo del 2% (review V1-09, V1-14)',
     expect([testoQuota(0.05, 'x'), testoQuota(0.025, 'x'), testoQuota(null, '5%')]).toEqual(['5%', '2,5%', '5%']);
     const note = noteQuoteRiserva(2025, m);
     expect(note.riserva).toBe('= 5% x montante; congelata il 30/06/2026: da quella data il valore è consuntivo, prima è una previsione');
-    expect(note.residuo).toMatch(/^= 2% x montante; consuntivo dall'inizio della fase di residuo \(01\/01\/2027\), prima è una previsione\. Il residuo disponibile/);
+    expect(note.residuo).toMatch(/^= 2% x montante; consuntivo dall'inizio della fase di residuo \(01\/01\/2027\), prima è una previsione\. Il residuo 2% qui sotto/);
   });
 });
 
@@ -463,16 +468,53 @@ describe('kpiRiserva (N-09)', () => {
   const ANNO = 2024;
   const inizioResiduo = calendarioRiserva(ANNO).inizioResiduo;
   it('valori presenti: niente assenze; utilizzo oltre la riserva segnalato; residuo previsto prima dell inizio della fase', () => {
-    const d = { fase: 'UTILIZZO' as FaseRiserva, dataEstrazione: '2025-06-30', importoAccumulato: 1000, importoCongelato: 900, importoUtilizzato: 950, importoResiduoDisponibile: 50 };
+    const d = {
+      fase: 'UTILIZZO' as FaseRiserva,
+      dataEstrazione: '2025-06-30',
+      importoAccumulato: 1000,
+      importoCongelato: 900,
+      importoUtilizzato: 950,
+      importoResiduoDisponibile: 50,
+      importoUtilizzatoResiduo: 0,
+      residuoAncoraDisponibile: 50,
+      percentualeUtilizzoRiserva: 105.56,
+      percentualeUtilizzoResiduo: 0,
+    };
     const k = kpiRiserva(d, ANNO, '2025-07-01');
     expect(k.accumulato).toEqual({ valore: 1000, nota: `Fase: ${etichettaFaseRiserva('UTILIZZO', ANNO)}` });
     expect(k.congelato).toEqual({ valore: 900, nota: undefined });
-    expect(k.utilizzato).toEqual({ valore: 950, nota: 'Supera la riserva di questa estrazione', oltreRiserva: utilizzoOltreRiserva(d) });
+    // R4b (15/12/2026): percentuale sulla riserva congelata e finestra degli utilizzi del 5% (dal calendario: il contratto non le porta)
+    expect(k.utilizzato).toEqual({
+      valore: 950,
+      nota: `105,6 % della riserva congelata (${importoBreve(900)}); utilizzi dal 01/07/2025 al 31/12/2025; supera la riserva di questa estrazione`,
+      oltreRiserva: utilizzoOltreRiserva(d),
+    });
     expect(k.utilizzato.oltreRiserva).toBe(true);
     expect(k.residuo.valore).toBe(50);
-    expect(k.residuo.nota).toBe(`Previsto: disponibile dal ${dataBreve(inizioResiduo)}`);
+    expect(k.residuo.nota).toBe(`Assegnato se la riserva al 5% non è utilizzata tutta; previsto: disponibile dal ${dataBreve(inizioResiduo)}`);
     // dal primo giorno della fase il residuo non e' piu' "previsto"
-    expect(kpiRiserva(d, ANNO, inizioResiduo).residuo.nota).toBeUndefined();
+    expect(kpiRiserva(d, ANNO, inizioResiduo).residuo.nota).toBe('Assegnato se la riserva al 5% non è utilizzata tutta');
+    // R4c: il riquadro del 2% con percentuale e finestra, e il residuo ancora disponibile
+    expect(k.utilizzatoResiduo).toEqual({ valore: 0, nota: `0 % del residuo (${importoBreve(50)}); utilizzi dal 01/01/2026 al 31/12/2026`, oltreResiduo: false });
+    expect(k.ancoraDisponibile).toEqual({ valore: 50, nota: '= residuo 2% meno utilizzato riserva 2%' });
+    // le finestre del backend vincono sul calendario; prima del congelamento la percentuale e' sull'accumulata
+    const conFinestre = kpiRiserva({ ...d, importoCongelato: null, utilizzoAl: '2025-12-31', residuoAl: '2027-12-31', importoUtilizzatoResiduo: 60 }, ANNO, '2026-02-01');
+    expect(conFinestre.utilizzato.nota).toMatch(/^105,6 % della riserva accumulata/);
+    expect(conFinestre.utilizzatoResiduo.nota).toBe(`0 % del residuo (${importoBreve(50)}); utilizzi dal 01/01/2026 al 31/12/2027; supera il residuo assegnato`);
+    expect(conFinestre.utilizzatoResiduo.oltreResiduo).toBe(true);
+  });
+  it('R4 (15/12/2026): finestre, percentuali e utilizzo oltre il residuo', () => {
+    expect(finestreUtilizzo(2024, {})).toEqual({ utilizzoDal: '2025-07-01', utilizzoAl: '2025-12-31', residuoDal: '2026-01-01', residuoAl: '2026-12-31' });
+    expect(finestreUtilizzo(2024, { residuoAl: '2027-12-31' }).residuoAl).toBe('2027-12-31');
+    expect(testoFinestra('2025-07-01', '2025-12-31')).toBe('utilizzi dal 01/07/2025 al 31/12/2025');
+    expect(testoPercentuale(66.67, 'della riserva', 2224645.48)).toBe(`66,7 % della riserva (${importoBreve(2224645.48)})`);
+    expect(testoPercentuale(null, 'della riserva', 10)).toBeNull();
+    expect(testoPercentuale(10, 'della riserva', null)).toBeNull();
+    expect(utilizzoOltreResiduo({ importoUtilizzatoResiduo: 10, importoResiduoDisponibile: 10 })).toBe(false);
+    expect(utilizzoOltreResiduo({ importoUtilizzatoResiduo: 10.01, importoResiduoDisponibile: 10 })).toBe(true);
+    // senza residuo assegnato (non congelata) qualunque utilizzo del residuo lo supera, come l'avviso del backend
+    expect(utilizzoOltreResiduo({ importoUtilizzatoResiduo: 1, importoResiduoDisponibile: null })).toBe(true);
+    expect(utilizzoOltreResiduo({ importoUtilizzatoResiduo: 0, importoResiduoDisponibile: null })).toBe(false);
   });
   it('valori assenti: ogni KPI dice perche, con l iniziale maiuscola, come la tabella delle voci', () => {
     const d = { fase: 'ACCUMULO' as FaseRiserva, dataEstrazione: '2024-06-30' };
@@ -480,9 +522,24 @@ describe('kpiRiserva (N-09)', () => {
     expect(k.accumulato).toEqual({ valore: null, assente: 'Non disponibile', nota: `Fase: ${etichettaFaseRiserva('ACCUMULO', ANNO)}` });
     const congelato = testoCongelato(null, ANNO, d.dataEstrazione);
     expect(k.congelato.assente).toBe(`${congelato.charAt(0).toUpperCase()}${congelato.slice(1)}`);
-    expect(k.utilizzato).toEqual({ valore: null, assente: 'Non disponibile', nota: undefined, oltreRiserva: false });
+    expect(k.utilizzato).toEqual({
+      valore: null,
+      assente: 'Non disponibile',
+      nota: 'Percentuale non calcolabile: riserva zero o non disponibile; utilizzi dal 01/07/2025 al 31/12/2025',
+      oltreRiserva: false,
+    });
     const residuo = testoResiduo(null, ANNO, d.dataEstrazione, '2024-07-01');
     expect(k.residuo.assente).toBe(`${residuo.charAt(0).toUpperCase()}${residuo.slice(1)}`);
-    expect(k.residuo.nota).toBeUndefined();
+    expect(k.residuo.nota).toBe('Assegnato se la riserva al 5% non è utilizzata tutta');
+    expect(k.utilizzatoResiduo).toEqual({
+      valore: null,
+      assente: 'Non disponibile',
+      nota: 'Percentuale non calcolabile: il residuo si assegna al congelamento del 30/06/2025; utilizzi dal 01/01/2026 al 31/12/2026',
+      oltreResiduo: false,
+    });
+    expect(k.ancoraDisponibile.assente).toBe(k.residuo.assente);
+    // residuo assegnato zero (riserva al 5% utilizzata tutta): la percentuale del 2% non si calcola e lo dice
+    const zero = kpiRiserva({ ...d, importoResiduoDisponibile: 0, importoUtilizzatoResiduo: 0 }, ANNO, '2026-02-01');
+    expect(zero.utilizzatoResiduo.nota).toMatch(/^Percentuale non calcolabile: nessun residuo assegnato \(riserva al 5% utilizzata tutta\)/);
   });
 });
