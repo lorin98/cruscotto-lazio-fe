@@ -27,7 +27,7 @@ predefinito", "Scarica CSV", "Scarica XLSX" e "Colonne"; sotto la paginazione co
 clic va sul titolo della sezione delle righe. Le colonne scelte restano tornando dalla scheda della domanda.
 
 Colonne: decreto, data di autorizzazione, codice a barre, CUAA, denominazione, intervento, esito (con "domanda chiusa" in
-testo quando `domandaCorrente` e' falso), decretato, pagato; a scelta dal bottone Colonne: protocollo, tipologia di elenco e
+testo quando `domandaCorrente` e' falso), decretato, pagato; a scelta dal bottone Colonne: protocollo elenco, tipologia di elenco e
 di pagamento, tipo di domanda, quote FEASR, nazionale e regionale, motivi di esclusione. Ordinabili (D-04): decreto, data di
 autorizzazione, codice a barre, denominazione, intervento, pagato, decretato.
 
@@ -139,3 +139,9 @@ Esportazione: "Scarica CSV" e "Scarica XLSX" con gli stessi filtri e ordinamento
 - Nei testi non si usa "riga/righe" per i pagamenti: "pagamenti" ed "Elenco dei pagamenti" (titolo della sezione, sinottico "Pagamenti: pagati / esclusi", conteggi, totale, "Pagamenti per pagina", anteprima, nota dei file, filtro vuoto).
 - "Ordinati per Pagato, decrescente" (concordato con "pagamenti"), aggiunta dopo l'approvazione delle 14:36Z: flusso da riapprovare.
 - Paginazione: "Pagamenti per pagina" anche nel wireframe (prima "Righe per pagina") e il totale al singolare con un solo risultato ("1 pagamento"): review step9 del 04/11/2026 (J-17, J-20).
+
+## Revisioni del 15/12/2026 (mail di Deloitte / Regione Lazio del 14/12/2026, R3; scelta D8 dell'utente del 15/12/2026)
+
+- La colonna a scelta "Protocollo" si chiama "Protocollo elenco", come il campo dei decreti (il protocollo della domanda e'
+  il protocollo elenco del decreto); anche nell'anteprima della riga ("protocollo elenco P-123") e nel file scaricato (D-09
+  Rev. 4 del backend). Il dato non cambia.

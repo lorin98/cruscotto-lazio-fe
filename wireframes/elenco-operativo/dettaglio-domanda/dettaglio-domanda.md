@@ -125,3 +125,9 @@ della spec di TX-0058.
 ## Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte, decisioni dell'utente)
 
 - Tabella "Pagamenti della domanda (elenchi di liquidazione)" e "Per un pagamento escluso", senza "righe".
+
+## Revisioni del 15/12/2026 (mail di Deloitte / Regione Lazio del 14/12/2026, R3; scelta D8 dell'utente del 15/12/2026)
+
+- Tabella dei pagamenti della scheda: la colonna "Protocollo elenco" (prima "Protocollo", nascosta) e' visibile di
+  partenza, subito dopo il decreto; senza protocollo la cella dice "non indicato". Tipologia di elenco e di pagamento restano
+  a scelta dal bottone Colonne.

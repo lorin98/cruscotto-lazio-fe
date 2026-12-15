@@ -135,3 +135,16 @@ verso altri ambiti: la verifica SMP SIGC (TX-0015) e' dell'istituzionale (OP-FE-
 ## Revisioni del 10/12/2026 (richiesta dell'utente)
 
 - Menu: la voce "Riserva di efficacia" diventa "SIGC: Riserva di efficacia" (titolo della pagina invariato).
+
+## Revisioni del 15/12/2026 (mail di Deloitte / Regione Lazio del 14/12/2026, R4a, R4b, R4c; scelta D6 dell'utente del 15/12/2026)
+
+- Riserva di efficacia (RF014, TX-0014, D-14 del backend): gli utilizzi si dividono per data fra la riserva al 5% (dal 01/07
+  al 31/12 dell'anno n+1) e il residuo al 2% (dal 01/01 al 31/12 dell'anno n+2; la fine viene dal backend, `residuoAl`).
+- Riquadri dei movimenti: accumulato, congelato, "Utilizzato riserva 5%" (con la percentuale sulla riserva congelata o,
+  prima del congelamento, accumulata, e la finestra delle date), "Residuo 2%" (la quota assegnata, come il vecchio
+  "Residuo disponibile"); sotto "Utilizzato riserva 2%" (con la percentuale sul residuo e la finestra) e "Residuo 2% ancora
+  disponibile" (residuo meno utilizzato del residuo). Senza percentuale (riserva o residuo zero o non ancora calcolati) la
+  nota lo dice; un utilizzo oltre la quota resta segnalato in ambra.
+- Utilizzo progressivo: due linee a gradini, una per quota (la seconda riparte da zero il 01/01/n+2), con due soglie
+  tratteggiate; la tabella ha Data, Riferimento (la DGR, "non indicato" se manca), Quota, Importo e Cumulato della quota.
+  Il file scaricato ha le stesse colonne.

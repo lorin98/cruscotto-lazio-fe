@@ -1698,10 +1698,10 @@
         "Il link alle determine dice nel testo dove porta, area compresa ('nell'area Procedurale'): scopo chiaro dal solo testo (WCAG 2.4.4), cambio di area annunciato prima del clic"
       ],
       "approval": {
-        "approved_hash": "sha256:e415df4471388d608fa1bdbb23879422732cdf8bb57cb98d3b71dda3a1ed00ed",
+        "approved_hash": "sha256:16652b9136c066f22ffd8606e2b423227d91fe61bf01e5bcb9867e4451206438",
         "baseline_ref": "./wireframes/elenco-operativo/dettaglio-domanda",
-        "approved_at": "2026-11-04T14:36:02Z",
-        "time_to_approve_s": 79,
+        "approved_at": "2026-12-15T12:12:16Z",
+        "time_to_approve_s": 227,
         "rework_rounds": 0
       }
     },
@@ -1720,10 +1720,10 @@
         "La riga di una domanda chiusa dice in testo 'domanda chiusa' (non solo col colore) e non offre il link al dettaglio"
       ],
       "approval": {
-        "approved_hash": "sha256:b746e2906f75ad4382a99f0be3c1ed8b9393191be19c72bf10e9c1fe880ba98b",
+        "approved_hash": "sha256:1cd5f9524fc39883330568d35a2bfd487a35da3dee47d52d6e092fccfbfa8a6c",
         "baseline_ref": "./wireframes/elenco-operativo/pagamenti",
-        "approved_at": "2026-11-04T22:06:16Z",
-        "time_to_approve_s": 4757,
+        "approved_at": "2026-12-15T12:12:16Z",
+        "time_to_approve_s": 227,
         "rework_rounds": 0
       }
     }
