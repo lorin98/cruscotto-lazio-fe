@@ -1,0 +1,112 @@
+[
+  {
+    "id": "X1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Con i soli utilizzi del residuo il testo di lettura descrive una linea e una soglia del 5% che il grafico non disegna: l'utilizzo del 2% si legge come utilizzo del 5%",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 187,
+    "evidenza": "serieUtilizzo: `const conRiserva = q.del5.length > 0 || q.del2.length === 0` (riga 187). Se nella finestra del 5% non c'e' nessun utilizzo e ce ne sono nel residuo (caso reale: riserva al 5% non usata fra il 01/07 e il 31/12 n+1, quindi residuo assegnato e usato nel n+2), la serie RISERVA non si crea e con lei sparisce la markLine 'Riserva del 5%'. Resta una sola linea viola, senza legenda (`serie.length > 1 ? legend : {}`, riga 218). letturaUtilizzoRiserva (righe 229-239) invece guarda solo sogliaRiserva(m), che col montante c'e' sempre, e scrive: 'La linea e' quanto della riserva al 5% e' stato usato, sommato nel tempo. La linea tratteggiata e' la riserva del 5% (20,5 M€) ... La seconda linea e' il residuo al 2% ...; la sua linea tratteggiata e' il residuo assegnato (8,2 M€).' Due linee e due soglie promesse, una disegnata: chi legge prende la linea viola per l'utilizzo della riserva al 5%. Nello stesso caso massimoAsse (riga 196) porta l'asse fino alla soglia del 5% non disegnata e soglieOmesse (riga 166) non dichiara la soglia del 5% omessa, quindi anche descrizione e omessi tacciono. Il wireframe approvato (riserva.html, figcaption) disegna sempre la prima linea e 'due soglie tratteggiate'; 'Senza utilizzi del residuo c'e' solo la prima linea' presuppone che la prima ci sia sempre. Il test R4 (tests/finanziario-grafici.test.ts, caso senzaResiduo) controlla le serie e le fasce ma non la lettura in questo caso.",
+    "fix": "Disegnare sempre la serie della riserva al 5% (anche senza punti) con la sua soglia e le fasce, togliendo la condizione conRiserva; in alternativa la lettura (e soglieOmesse) si costruiscono dalle serie davvero disegnate. Aggiungere il test della lettura e dell'aria col solo utilizzo del residuo, con residuo assegnato > 0 e = 0."
+  },
+  {
+    "id": "X2",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "'Residuo 2% ancora disponibile' dice disponibile un importo che non lo e' ancora (prima del 01/01/n+2) o non lo e' piu' (dopo residuoAl)",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 250,
+    "evidenza": "kpiRiserva: `ancoraDisponibile: valoreKpi(d.residuoAncoraDisponibile, residuoAssente, '= residuo 2% meno utilizzato riserva 2%')`: nessun riferimento al tempo. (1) Prima della finestra: oggi (15/12/2026) l'anno 2025 e' in fase UTILIZZO. Il riquadro 'Residuo 2%' dice 'previsto: disponibile dal 01/01/2027' (riga 238 e 245); quello accanto mostra lo stesso importo come 'ancora disponibile', anche se puo' ancora azzerarsi se la riserva si usa tutta entro il 31/12 (CalcoloRiserva: residuo 0 se usato >= accumulato). (2) Dopo la finestra: per l'anno 2023, selezionabile (PRIMO_ANNO_CSR = 2023 in lib/filtri.ts), il residuo vale dal 01/01/2025 al 31/12/2025. D-04 Rev. 3 di amministrazione dice che residuoAl e' l'ultimo giorno in cui un utilizzo conta, e dopo il backend lo mette fuori finestra. Il riquadro mostra comunque l'avanzo come 'ancora disponibile', e la fase resta 'residuo (2% del montante, dal 01/01/2025)' senza data di fine (FASI_RISERVA.RESIDUO, riga 117), anche se residuoAl arriva dal backend. (3) Nella tabella dei valori la stessa voce usa euroOpzionale (RiservaReport.tsx:116): prima del congelamento scrive 'non disponibile', mentre il riquadro spiega 'Non ancora calcolato ...: si calcola al congelamento del 30/06/n+1'. (4) Con il residuo assegnato a 0 e oggi prima del 01/01/n+2, testoResiduo (riga 155) scrive '0,00 € previsto: disponibile dal ... se la riserva non e' utilizzata completamente entro il ...', ma lo zero vuol dire proprio che la riserva e' gia' stata usata tutta. In un cruscotto finanziario si legge come una disponibilita' di fondi che non esiste.",
+    "fix": "Mettere nella nota del riquadro (e nella riga della tabella, con la stessa funzione) le date di finestreUtilizzo: prima di residuoDal 'previsto: utilizzabile dal gg/mm/aaaa, si azzera se la riserva al 5% e' usata tutta entro il ...'; dopo residuoAl 'finestra chiusa il gg/mm/aaaa: non piu' utilizzabile' (tono attenuato, oppure etichetta 'Residuo 2% non utilizzato'). Mettere residuoAl nell'etichetta della fase RESIDUO, rendere l'assenza della riga come nel riquadro e non scrivere 'previsto' per un residuo 0. Aggiungere test per le tre date (prima, dentro, dopo la finestra)."
+  },
+  {
+    "id": "X3",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le serie del grafico portano i nomi dei riquadri 'Residuo 2%' e 'Riserva 5%' ma mostrano gli utilizzi: stessa etichetta, due importi diversi",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 35,
+    "evidenza": "NOME_QUOTA = { RISERVA: 'Riserva 5%', RESIDUO: 'Residuo 2%' } fa da `name` delle serie (riga 111), quindi da legenda e da tooltip (`trigger: 'axis'`). Col mock: il tooltip dice 'Residuo 2%: 3,1 M€' mentre il riquadro 'Residuo 2%' dice 8,2 M€ e 'Residuo 2% ancora disponibile' 5,1 M€; il tooltip 'Riserva 5%: 12,2 M€' sta accanto al riquadro 'Riserva di efficacia (5%)' da 20,5 M€. Il testo di lettura ribadisce l'equivoco: 'La seconda linea e' il residuo al 2%' (riga 234). Il wireframe approvato dice 'Le linee sono quanto e' stato usato ...: la prima della riserva al 5%, la seconda del residuo al 2%'. Le etichette approvate per gli stessi importi sono 'Utilizzato riserva 5%' e 'Utilizzato riserva 2%'. Nella tabella degli utilizzi 'Quota: Residuo 2%' funziona come classificazione; nel tooltip lo stesso nome sta accanto a un importo e si legge come il valore del residuo.",
+    "fix": "Chiamare le serie (legenda e tooltip) con le etichette dei riquadri: 'Utilizzato riserva 5%' e 'Utilizzato riserva 2%'. La colonna Quota della tabella puo' restare com'e'. Riscrivere la lettura come il wireframe: '... la seconda e' quanto e' stato usato del residuo al 2%, che riparte da zero ...'. Aggiornare le asserzioni di tests/finanziario-grafici.test.ts."
+  },
+  {
+    "id": "X4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "La percentuale d'uso cambia fra riquadro, grafico e file: il grafico la ricalcola e il riquadro arrotonda due volte",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 91,
+    "evidenza": "La scelta approvata dice che le percentuali vengono dal backend. etichettaUltimo (riga 91) le ricalcola invece nel FE, `percentuale(ultimo, soglia.valore)`, sul cumulato e sulla soglia montante x quota, e lo stesso testo finisce nella descrizione aria (riga 177). Il riquadro usa il valore del backend (due decimali HALF_EVEN, D-14 c) e lo arrotonda di nuovo a un decimale con Math.round (testoPercentuale -> arrotondaPercentuale, lib/riserva.ts:105). Calcolato: utilizzato 2.469.200 € su congelato 20.000.000 € (12,346%). Il backend manda 12.35 e il file lo scrive cosi'; il riquadro mostra '12,4 % della riserva congelata', il grafico '12,3 % della riserva'. Lo scarto capita per ogni valore con la seconda cifra in [x,x45; x,x50), circa uno su venti. Sulla stessa pagina compaiono due percentuali diverse per lo stesso utilizzo, e quella del riquadro e' anche quella sbagliata a un decimale (doppio arrotondamento).",
+    "fix": "Nell'etichetta dell'ultimo punto e nella descrizione del grafico usare percentualeUtilizzoRiserva e percentualeUtilizzoResiduo del backend (l'ultimo cumulato della quota e' l'utilizzato della riga), con la stessa funzione di resa del riquadro. Togliere il doppio arrotondamento: o le due cifre del backend come nel file, o il backend manda gia' un decimale. Test con 12,346%."
+  },
+  {
+    "id": "X5",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Pagina, tabella dei valori ed export della riserva chiamano e mostrano in modo diverso le stesse voci; il wireframe approvato dichiara colonne del file che il file non ha",
+    "file": "wireframes/sigc/sigc.md",
+    "riga": 150,
+    "evidenza": "sigc.md (revisione del 15/12, approvata) dice: 'la tabella ha Data, Riferimento, Quota, Importo e Cumulato della quota. Il file scaricato ha le stesse colonne.' L'export del backend (EsportazioniFinanziario.riserva, ../cruscotto-lazio-be/.../EsportazioniFinanziario.java:139-157) ha invece le colonne 'Voce, Data, Riferimento, Quota, Importo, Percentuale, Cumulato'. Le differenze con la pagina: la voce si chiama 'Utilizzato residuo 2% (dal ... al ...)' (riga 146) e non 'Utilizzato riserva 2%' come nel riquadro e nella tabella dei valori (RiservaReport.tsx:61 e 115); la quota e' '5%'/'2%' e non 'Riserva 5%'/'Residuo 2%' (NOME_QUOTA); 'Cumulato' e non 'Cumulato della quota'. All'inverso, il file porta percentuali e finestre accanto alle voci 'Utilizzato riserva 5%' e 'Utilizzato residuo 2%', mentre la tabella dei valori della pagina (RiservaReport.tsx:113-116) da' solo l'importo. Lo stesso pulsante 'Scarica' sta sulla card del grafico, quindi chi confronta file e tabella trova nomi diversi.",
+    "fix": "Scegliere un nome solo per l'utilizzo del 2%: allineare D-14 (e) ed EsportazioniFinanziario a 'Utilizzato riserva 2%', oppure dichiarare la deviazione. Usare gli stessi nomi di quota ('Riserva 5%'/'Residuo 2%') e 'Cumulato della quota' nel file, oppure correggere la frase di sigc.md. Mettere percentuale e finestra anche nelle voci della tabella dei valori."
+  },
+  {
+    "id": "X6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Titoli e struttura diversi dal wireframe approvato: manca l'intestazione dei sei riquadri e i titoli dicono ancora solo '5%'",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": 103,
+    "evidenza": "riserva.html (approvato il 15/12) mette fra il blocco R17 e i sei riquadri un `<h2>Riserva al 5% e residuo al 2%: importi e utilizzi</h2>`. Nel codice KpiRiserva (riga 103) e' formato da due Griglia senza Sezione ne' titolo, quindi i riquadri delle richieste R4a-R4c e la tabella dei valori non hanno un'intestazione. Navigando per titoli si passa da 'Montante e riserve dell'anno n' (h3) a 'Utilizzo progressivo cumulato' (h3) senza incontrarli (WCAG 1.3.1/2.4.6). La fonte del blocco R17 (riga 82) dice ancora 'Sotto: i movimenti della riserva.'; il wireframe dice 'Sotto: la riserva al 5% e il residuo al 2% con i loro utilizzi.' Il titolo del catalogo resta 'Riserva di efficacia (5%)' (lib/report.ts:118, quindi h1 e titolo del documento), e anche la Sezione (riga 149, 'Riserva di efficacia (5%) dell'anno n (RF014)'). L'h1 del wireframe e' 'Finanziario: riserva di efficacia (5% e 2%)' e la pagina ora ha un riquadro 'Utilizzato riserva 2%' e una seconda linea.",
+    "fix": "Racchiudere i sei riquadri e la tabella dei valori in una Sezione col titolo del wireframe (livello 3 sotto la sezione dell'anno), usare il testo della fonte del wireframe e portare titolo del catalogo e titolo della Sezione a '(5% e 2%)', come l'h1 approvato e il titolo dell'export ('Monitoraggio della riserva di efficacia (5% e 2%)')."
+  },
+  {
+    "id": "X7",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Il residuo che 'riparte da zero' non si vede: un solo utilizzo e' un punto isolato e nessuna linea parte da zero all'apertura della sua finestra",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 185,
+    "evidenza": "I punti di ogni serie sono solo i movimenti, `ms.map((p) => [p.data, p.cumulato])` (riga 185). Con un solo utilizzo del residuo (mock: 15/04/2026, 3,1 M€; fixture SC-FI_RISERVA: 15/02/2027, 50 €) la serie a gradini ha un punto e ECharts disegna un simbolo senza segmento ne' area. La lettura (riga 234) promette 'riparte da zero il 01/01' e la scelta approvata dice 'Il cumulato del residuo riparte da zero', ma sul grafico non c'e' nessuno zero: la linea del 2% comincia al primo importo, e cosi' quella del 5% (comincia al 15/07, non al 01/07). Col tooltip ad asse, prima del primo utilizzo una quota non ha valore, invece di 0.",
+    "fix": "Aprire ogni serie con un punto [utilizzoDal, 0] per il 5% e [residuoDal, 0] per il 2% (date di finestreUtilizzo), senza etichetta e fuori dalla tabella equivalente, cosi' anche un utilizzo solo diventa un gradino da zero. Test: serie del residuo con un solo movimento = due punti, il primo a zero."
+  },
+  {
+    "id": "X8",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Con la legenda nuova, nascondere 'Riserva 5%' toglie anche le fasce delle fasi e la soglia del 5%",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 118,
+    "evidenza": "Le fasce (markArea) stanno sulla prima serie (riga 118 e righe 189-190, 'fasce sulla prima'). Con due serie compare una legenda (riga 218) e nel kit la legenda e' interattiva: nessun `selectedMode: false` in shared/lib/grafici o in shared/ui/grafici. Se si spegne 'Riserva 5%' per guardare il solo residuo, insieme alla linea spariscono le fasce accumulo/utilizzo/residuo (R18 forma A approvata) e la soglia del 5%; la linea del residuo resta senza le fasi che la spiegano. Prima del 15/12 c'era una serie sola e nessuna legenda, quindi l'effetto e' nuovo.",
+    "fix": "Mettere le fasce su una serie dedicata (vuota, silent, fuori dalla legenda) oppure dare alla legenda `selectedMode: false`. Test: le fasce non stanno su una serie che compare nella legenda."
+  },
+  {
+    "id": "X9",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le date delle finestre vengono in parte dal backend e in parte dal calendario del FE; la percentuale assente ha un motivo falso con un backend senza i campi D-14",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 238,
+    "evidenza": "La scelta approvata dice: finestre dal backend, calendario del FE solo se il backend non le manda. Le note di utilizzo usano finestreUtilizzo (backend), ma 'previsto' del riquadro Residuo 2% (righe 234 e 238: `calendarioRiserva(anno).inizioResiduo`), testoResiduo (riga 155), le fasce del grafico (grafici/riserva.ts:65-75: inizioUtilizzo, fineUtilizzo, inizioResiduo del calendario) e la lettura ('riparte da zero il 01/01', riga 234, letterale) ignorano utilizzoDal, utilizzoAl e residuoDal anche quando ci sono. Oggi coincidono perche' nel backend solo residuoAl dipende da un parametro, ma ci sono due fonti per la stessa data. In piu' il ripiego vale per le date e non per le percentuali: con un backend che non manda percentualeUtilizzoRiserva (undefined, contratto precedente: e' il caso per cui esiste il ripiego del calendario) la nota dice 'percentuale non calcolabile: riserva zero o non disponibile' (riga 215) anche con una riserva di 20,5 M€.",
+    "fix": "Usare finestreUtilizzo(anno, d) per 'previsto', per testoResiduo, per le fasce e per la data della lettura. Distinguere `undefined` (campo non fornito: 'percentuale non fornita dal servizio', oppure ricalcolo dichiarato) da `null` (riserva zero o assente: motivo attuale)."
+  },
+  {
+    "id": "X10",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "I dieci campi nuovi di TX-0014 mostrati dalla pagina non sono dichiarati nei fields dello uiplan (stessa mancanza di J3/J4 del 10/12)",
+    "file": "uiplan.json",
+    "riga": 1167,
+    "evidenza": "uiplan-patterns §3 (D-F4-4, fail-closed) chiede che ogni campo mostrato abbia la sua voce in fields[]. Le voci di /finanziario/sigc/riserva finiscono con importoResiduoDisponibile (riga 1143), utilizzoProgressivo[].data/importo/cumulato (righe 1155-1167) e le quote e la natura (fino a riga 1191). grep: zero occorrenze di importoUtilizzatoResiduo, residuoAncoraDisponibile, percentualeUtilizzoRiserva, percentualeUtilizzoResiduo, utilizzoDal, utilizzoAl, residuoDal, residuoAl, utilizzoProgressivo[].quota, utilizzoProgressivo[].riferimento. Tutti compaiono nei riquadri, nelle note, nel grafico o nella tabella. Nel commit 5b9297a ('step1 registrato') lo uiplan cambia solo nell'hash di approvazione. Nel giro del 10/12 la stessa mancanza era stata accettata come J3/J4 e corretta: la procedura non l'ha impedita una seconda volta.",
+    "fix": "Aggiungere le dieci voci (provenance spec, source_ref MonitoraggioRiserva/UtilizzoRiserva) a /finanziario/sigc/riserva. Valutare un controllo nel gate dello step1 che confronti i campi usati da lib/ui con fields[]."
+  },
+  {
+    "id": "X11",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Tabella degli utilizzi: testi allineati a destra e intestazione dell'importo diversa da quella della tabella del grafico",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": 35,
+    "evidenza": "TabellaRighe mette `className=\"ui-num\"` su ogni colonna di valore (shared/ui/tabella/TabelleSemplici.tsx:36 e 48), quindi le colonne nuove 'Riferimento' (DGR) e 'Quota' sono allineate a destra con le cifre tabulari. Nel wireframe approvato sono colonne di testo (ui-num solo su Importo e Cumulato della quota). La stessa colonna si chiama 'Importo' qui (riga 38, come il wireframe) e 'Importo del movimento' nella tabella equivalente del grafico (grafici/riserva.ts:151).",
+    "fix": "Usare per gli utilizzi una tabella del kit che distingue colonne di testo e numeriche (TabellaStatica con `numerica` solo sugli importi) e un'intestazione sola ('Importo', come il wireframe) nelle due tabelle."
+  }
+]

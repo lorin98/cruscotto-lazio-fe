@@ -1,0 +1,102 @@
+[
+  {
+    "id": "H1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Quali linee disegna il grafico della riserva lo decidono cinque funzioni con predicati diversi: con i soli utilizzi del residuo la linea del 5% e la sua soglia spariscono, ma l'asse e il testo di lettura le danno per presenti",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": "187, 196, 218, 229-239",
+    "evidenza": "serieUtilizzo:187 `conRiserva = q.del5.length > 0 || q.del2.length === 0`: senza utilizzi del 5% la serie RISERVA non c'è, e con lei la markLine della soglia del 5%. massimoAsse:196 mette comunque q.s5.valore fra le soglie, quindi l'asse y arriva alla riserva del 5%. La legenda (218) c'è solo con serie.length > 1. letturaUtilizzoRiserva:231-239 non guarda le linee disegnate, decide da `p.quota === 'RESIDUO'` e da `s.valore`. Col caso del test senzaResiduo (finanziario-grafici.test.ts:1352: montante 80 M€ x 0,05, un solo utilizzo del residuo da 400.000 €, residuo assegnato 0) l'asse arriva a 4,0 M€ con una sola linea a 400.000 €, nessuna linea tratteggiata e nessuna legenda. La lettura dice invece 'La linea è quanto della riserva al 5% è stato usato… La linea tratteggiata è la riserva del 5% (4,0 M€)… La seconda linea è il residuo al 2%'. Il caso è reale: CalcoloRiserva.java:65 (D-04 Rev. 2) assegna il residuo proprio quando la riserva al 5% non è usata tutta, quindi anche quando non è usata affatto. Il wireframe approvato prevede il contrario: 'Senza utilizzi del residuo c'è solo la prima linea' (riserva.html:132) e 'due linee … con due soglie tratteggiate' (sigc.md, Revisioni del 15/12). Il test controlla solo series e markArea, non yAxis.max né la lettura. Va contro la regola M-06 ('la lettura non promette ciò che il grafico non disegna').",
+    "fix": "Decidere una volta sola, in quote(), le linee disegnate (per esempio `linee: Quota[]`). serieUtilizzo, massimoAsse, soglieOmesse, descrizioneUtilizzo e letturaUtilizzoRiserva la leggono, e la lettura riceve le stesse Quote invece di ricalcolarle. In alternativa, come dice il wireframe, si tiene sempre la linea del 5%, anche vuota, con la sua soglia. Nel caso 'solo residuo' testare lettura, legenda e yAxis.max."
+  },
+  {
+    "id": "H2",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le finestre del backend si usano solo in parte: fasce, lettura e residuo 'previsto' ricorrono al calendario del FE anche per date che TX-0014 manda",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": "59-76, 234; lib/riserva.ts 60, 234-238, 247; lib/dto.ts 110-129",
+    "evidenza": "Scelta approvata: 'Le finestre … vengono dal backend. Il calendario del FE serve solo se il backend non le manda'. Il codice: (1) fasce() (65-76) prende inizioUtilizzo, fineUtilizzo e inizioResiduo da calendarioRiserva; solo la fine viene da residuoAl, attraverso una fineResiduo() privata (60-62) che ricopia finestreUtilizzo(anno, m).residuoAl di lib/riserva.ts:88-95. RiservaLike (dto.ts:110-129) ha solo residuoAl, non utilizzoDal, utilizzoAl e residuoDal. (2) La lettura scrive a mano 'riparte da zero il 01/01' (234). (3) kpiRiserva (lib/riserva.ts:233-252) calcola f = finestreUtilizzo(anno, d) per le note, ma `previsto` e il suo testo (238, 247) usano calendarioRiserva(anno).inizioResiduo (234): nella stessa funzione la stessa data viene da due fonti. (4) noteQuoteRiserva:60 usa il fineUtilizzo del calendario invece di utilizzoAl. Oggi l'output non è sbagliato: solo la fine del residuo è parametrica (cruscottocsr.riserva.durata-residuo-anni, D-14 (d)). Se il backend sposta le altre date, però, pagina e grafico mostrano date diverse da quelle dei riquadri.",
+    "fix": "Aggiungere utilizzoDal, utilizzoAl e residuoDal a RiservaLike, o fargli estendere FinestreUtilizzo. Calcolare una volta `finestreUtilizzo(anno, m)` e passarla a fasce, all'asse, alla lettura ('riparte da zero il {residuoDal}') e a kpiRiserva (previsto su f.residuoDal). Togliere fineResiduo()."
+  },
+  {
+    "id": "H3",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le regole della quota (tipo, nome, ripieghi, soglia del residuo) sono sparse e ricopiate fra lib/grafici/riserva.ts, lib/riserva.ts e RiservaReport.tsx",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": "32-49, 84-87; ui/RiservaReport.tsx 23, 36-37",
+    "evidenza": "`type Quota = 'RISERVA' | 'RESIDUO'` (32) ripete l'unione scritta a mano in dto.ts:123 e l'enum generato UtilizzoRiservaQuota. Due ripieghi, riferimentoDi (47: 'non indicato') e quotaDi (49: un utilizzo senza quota vale come RISERVA), sono ricopiati inline in RiservaReport.tsx:36-37 (`u.riferimento ?? 'non indicato'`, `NOME_QUOTA[u.quota ?? 'RISERVA']`). NOME_QUOTA è un'etichetta di dominio ma sta nel builder del grafico: la UI la importa da lib/grafici (23) per una tabella che col grafico non c'entra. sogliaResiduo (84-87) sta nel builder, mentre la gemella sogliaRiserva sta in lib/riserva.ts:32-37. Le colonne Riferimento e Quota sono costruite due volte, con due percorsi di codice: tabellaUtilizzo (144-154) e COLONNE_UTILIZZO (RiservaReport.tsx:35-40). Se una regola cambia (per esempio il testo del riferimento mancante), va cambiata in due posti.",
+    "fix": "Esportare da lib/riserva.ts `type QuotaUtilizzo = NonNullable<NonNullable<RiservaLike['utilizzoProgressivo']>[number]['quota']>`, NOME_QUOTA, quotaDi e riferimentoDi, e mettere sogliaResiduo accanto a sogliaRiserva. Il builder e RiservaReport importano da lì."
+  },
+  {
+    "id": "H4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "La percentuale del grafico (ultimo punto e descrizione accessibile) è ricalcolata nel FE, mentre i riquadri usano quella del backend",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": "90-92, 177-178, 186",
+    "evidenza": "etichettaUltimo calcola `percentuale(ultimo, soglia.valore)`: per il 5% l'ultimo cumulato diviso montante x quotaRiserva (sogliaRiserva), per il 2% diviso importoResiduoDisponibile. I riquadri della stessa pagina usano percentualeUtilizzoRiserva e percentualeUtilizzoResiduo del backend (lib/riserva.ts:214, 224; D-14 (c): utilizzato / congelato, o accumulato prima del congelamento, a due decimali HALF_EVEN). Oggi i numeri coincidono: in CalcoloRiserva.java:60-67 vale montante x 0,05 = accumulato = congelato, e l'ultimo cumulato è l'utilizzato. Resta però che lo stesso numero ha due fonti e due arrotondamenti, contro la scelta approvata 'le percentuali vengono dal backend'. Una differenza fra cumulato e utilizzato, o fra soglia e congelato, darebbe due percentuali diverse sulla stessa pagina.",
+    "fix": "Aggiungere percentualeUtilizzoRiserva e percentualeUtilizzoResiduo a RiservaLike e usarle in etichettaUltimo e descrizioneUtilizzo, ricalcolando solo se mancano (contratto precedente)."
+  },
+  {
+    "id": "H5",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "DatiKpiRiserva e FinestreUtilizzo sono forme di TX-0014 scritte a mano fuori da dto.ts, senza il controllo statico di contratto.ts; l'unione della quota non è confrontata con l'enum generato",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": "81-86, 193-204; ui/contratto.ts 60-61; lib/dto.ts 123",
+    "evidenza": "Le due interfacce esportate nuove ripetono campi di RiservaLike (importoResiduoDisponibile, importoUtilizzatoResiduo, residuoAl) e aggiungono percentuali, finestre e residuoAncoraDisponibile. contratto.ts controlla solo RiservaLike e UtilizzoRiserva (60-61), con Contenuta, che confronta solo le chiavi. kpiRiserva(d: DatiKpiRiserva) riceve un MonitoraggioRiserva (RiservaReport.tsx:51) e i campi sono tutti opzionali: se la spec rinomina un campo (per esempio percentualeUtilizzoRiserva), il codice compila e la nota dice 'percentuale non calcolabile'. È proprio il caso che H-24 (v2-iter1) ha chiuso con contratto.ts. Inoltre l'unione `quota?: 'RISERVA' | 'RESIDUO'` (dto.ts:123) non è confrontata con UtilizzoRiservaQuota, come invece si fa per la fase con Uguali (CONTRATTO_FASE, contratto.ts:44): un terzo valore dell'enum sfuggirebbe ai builder.",
+    "fix": "Portare le due forme in dto.ts: RiservaLike coi campi nuovi, oppure DatiKpiRiserva = Pick<RiservaLike, …>. Aggiungere `CONTRATTO_KPI_RISERVA: Contenuta<DatiKpiRiserva, MonitoraggioRiserva>` e `CONTRATTO_QUOTA: Uguali<NonNullable<UtilizzoRiserva['quota']>, QuotaUtilizzo>`."
+  },
+  {
+    "id": "H6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le colonne testuali Riferimento e Quota finiscono in due tabelle del kit che allineano tutto a destra, contro il wireframe e il contratto di TabellaEquivalente",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": "35-40, 137; lib/grafici/riserva.ts 144-153",
+    "evidenza": "La tabella 'Utilizzo progressivo' usa TabellaRighe, che mette ui-num su ogni th e td (TabelleSemplici.tsx:36, 48: 'le altre sono valori a destra'), anche su Riferimento e Quota. tabellaUtilizzo mette le stesse colonne nella TabellaEquivalente, il cui contratto (shared/lib/grafici/contratto.ts:9) dice 'le altre sono valori (allineati a destra)'; TabellaDati (TabelleSemplici.tsx:148, 163) le allinea quindi a destra. Il wireframe approvato (riserva.html:136-140) ha Riferimento e Quota come testo, senza ui-num; solo Importo e Cumulato sono a destra. Il kit ha già TabellaStatica per le tabelle con colonne testuali e numeriche (review v2 H-03).",
+    "fix": "Per la tabella della pagina usare TabellaStatica con `numerica` su Importo e Cumulato della quota. Per la tabella equivalente aggiungere al kit un campo opzionale (per esempio `testuali?: number[]` in TabellaEquivalente, letto da TabellaDati), lasciando invariato il default delle altre feature, oppure dichiarare la deviazione."
+  },
+  {
+    "id": "H7",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Con un solo utilizzo la linea del residuo è un punto isolato: la ripartenza da zero dichiarata dal wireframe non si vede",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": "185, 189-190",
+    "evidenza": "I punti di ogni serie sono solo i movimenti (185). Con un solo utilizzo del residuo la serie ha un solo dato: nel mock, esempio.ts 2026-04-15 da 3,1 M€; nella fixture SC-FI_RISERVA, 2027-02-15 da 50 €. ECharts disegna quindi un simbolo con l'etichetta, senza gradino e senza area: un punto sospeso a metà dell'asse. Il wireframe (sigc.md, Revisioni del 15/12) dice 'la seconda riparte da zero il 01/01/n+2' e la scelta approvata dice 'Il cumulato del residuo riparte da zero': nei dati è vero, nel grafico non si legge. La linea del 5% con un solo utilizzo ha lo stesso difetto.",
+    "fix": "In serieUtilizzo mettere in testa a ogni serie il punto [inizio della finestra, 0]: residuoDal per il 2%, utilizzoDal per il 5%, prese dalle finestre del backend (H2). Il punto va solo nei dati della serie, non in tabella, negli omessi o nella descrizione, e con step 'end' la linea resta a zero fino al primo utilizzo. L'etichetta resta sull'ultimo punto reale. Test: la serie del residuo comincia con [residuoDal, 0]."
+  },
+  {
+    "id": "H8",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Lo uiplan del finanziario non dichiara in fields[] i dieci campi nuovi di TX-0014 mostrati dalla pagina, e pin e spec-lock restano sul contratto che non li ha",
+    "file": "uiplan.json",
+    "riga": "fields (route /finanziario/sigc/riserva), spec_pins; specs/.spec-lock.json 3",
+    "evidenza": "I fields della route della riserva sono 18 (da perimetro a naturaResiduo). Mancano importoUtilizzatoResiduo, residuoAncoraDisponibile, percentualeUtilizzoRiserva, percentualeUtilizzoResiduo, utilizzoDal, utilizzoAl, residuoDal, residuoAl, utilizzoProgressivo[].quota e utilizzoProgressivo[].riferimento, che la pagina mostra tutti (RiservaReport.tsx:36-37, 61-62, 115-116, note dei riquadri). uiplan-patterns §3 chiede la provenance di ogni campo mostrato (fail-closed), e nel giro del 10/12 i campi nuovi dell'elenco erano stati dichiarati (plan/elenco-operativo/uiplan.json:777). Il commit 5b9297a ha toccato solo approved_hash, approved_at e time_to_approve_s. spec_pins e specs/.spec-lock.json restano su sha256:b9289a…, cioè handover/openapi-finanziario.json (ultimo commit be6aa88, 17/11), che non ha nessuno di quei campi (0 occorrenze di percentualeUtilizzoRiserva). specs/openapi-finanziario.json invece è uguale a quello del backend (sha256:69acda…). Il client è quindi generato da una spec non sigillata (orval-pipeline §8). È la classe di J2 del 10/12, rinviata, e questo giro la allarga.",
+    "fix": "Fare handover-refresh dal backend sigillato (contratto, manifest, scenari), poi aggiorna-pin-uiplan e spec-lock, e aggiungere i dieci campi a fields[] con provenance spec prima di registrare step2 e step9. Se resta rinviato, dichiararlo nella chiusura insieme a J2."
+  },
+  {
+    "id": "H9",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Il colore del residuo è preso da PALETTE per indice, e la fascia del residuo è ambra come la soglia del 5% mentre linea e soglia del residuo sono viola",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": "72-74, 95-98",
+    "evidenza": "`RESIDUO: { linea: PALETTE[3], soglia: PALETTE[3] }` è l'unico uso per indice di PALETTE nel repo. PALETTE è l'ordine delle serie del tema (shared/ui/grafici/echarts.ts:28), quindi riordinarla cambia il colore del residuo senza che nessuno se ne accorga. La fascia 'Residuo' (74) è rgba(178, 107, 0, .08), cioè COLORI.attenzione: lo stesso ambra della soglia del 5% (96). Linea e soglia del residuo invece sono viola, per cui la fase del residuo ha il colore della riserva al 5% e non della propria linea. Nella feature ci sono già colori nominati (VERDE_PAGATO in sigc.ts:191, ARANCIO_RETTIFICHE in intervento.ts:25).",
+    "fix": "Definire una costante nominata (per esempio VIOLA_RESIDUO nella feature, oppure un token in COLORI col confronto col tema) e dare alla fascia del residuo lo stesso tono."
+  },
+  {
+    "id": "H10",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Il test delle finestre del backend fissa uno stato impossibile per D-14: '0 % del residuo … supera il residuo assegnato' con residuo assegnato e congelato null",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": "501-504",
+    "evidenza": "`{ ...d, importoCongelato: null, …, importoUtilizzatoResiduo: 60 }` lascia invariati percentualeUtilizzoResiduo: 0 e importoResiduoDisponibile: 50, ma prima del congelamento il backend manda il residuo null (D-14 (b) e (c)). Il test poi fissa la nota '0 % del residuo (50 €); utilizzi dal 01/01/2026 al 31/12/2027; supera il residuo assegnato'. Quello che il test vuole provare (le finestre del backend e la percentuale sull'accumulata) regge, ma i dati contraddicono il contratto e mettono nero su bianco una frase incoerente.",
+    "fix": "Usare dati coerenti: per le finestre, congelato valorizzato con percentualeUtilizzoResiduo 120 e utilizzato 60 su 50; per la percentuale sull'accumulata, residuo null in un caso a parte."
+  }
+]

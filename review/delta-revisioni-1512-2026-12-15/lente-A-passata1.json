@@ -1,0 +1,72 @@
+[
+  {
+    "id": "A1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Solo utilizzi del residuo (riserva al 5% mai usata): la lettura sopra il grafico promette la linea del 5% e la sua soglia tratteggiata, che non vengono disegnate; l'asse arriva a una soglia invisibile e l'omissione non è dichiarata",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 187,
+    "evidenza": "serieUtilizzo (righe 184-192): conRiserva = del5.length > 0 || del2.length === 0. Senza utilizzi RISERVA e con utilizzi RESIDUO la serie del 5% non c'è, e con lei sparisce la markLine della riserva (riga 107: la soglia sta sulla serie). Il caso è realistico: la riserva non usata nella sua finestra lascia il residuo assegnato al 2% (contratto: 'riserva congelata e non utilizzata completamente') e i suoi utilizzi nel n+2. Tre parti però guardano solo q.s5.valore, non la serie disegnata: (1) letturaUtilizzoRiserva (righe 229-240) scrive comunque 'La linea è quanto della riserva al 5% è stato usato [...]. La linea tratteggiata è la riserva del 5% (20,5 M€): finché la linea resta sotto [...]. La seconda linea è il residuo al 2% [...]'. Nel grafico c'è una linea sola, viola, e l'unica linea tratteggiata è quella del residuo. (2) massimoAsse (righe 195-198) mette s5.valore fra le soglie, quindi l'asse y sale fino alla riserva non disegnata e la linea del residuo resta schiacciata in basso. (3) soglieOmesse (righe 164-169) non dichiara la soglia del 5% omessa. Il test del caso (tests/finanziario-grafici.test.ts:1351-1357) controlla solo serie, markLine e fasce, non la lettura né l'asse. Il wireframe approvato (riserva.html, figcaption) prevede 'due soglie tratteggiate' e toglie solo la seconda linea ('Senza utilizzi del residuo c'è solo la prima linea').",
+    "fix": "Disegnare sempre la serie del 5% quando s5.valore != null, anche senza punti (data vuota, oppure il punto [utilizzoDal, 0]), così soglia e fasce restano. In alternativa, ricavare lettura, massimoAsse e soglieOmesse dallo stesso conRiserva di serieUtilizzo. Aggiungere un test con solo utilizzi RESIDUO e residuo > 0 su lettura, max dell'asse e omessi."
+  },
+  {
+    "id": "A2",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "La linea del residuo con un solo utilizzo è un punto isolato: la ripartenza da zero, detta nella lettura e approvata, non si vede",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 185,
+    "evidenza": "punti = ms.map(p => [p.data, p.cumulato]): nessun punto d'ancoraggio a zero all'inizio della finestra. Con step 'end' e un solo dato ECharts disegna il simbolo e l'etichetta e basta: niente gradino, niente area. Con lo scenario del mock (api/mock/esempio.ts, un utilizzo RESIDUO il 2026-04-15) e del fixture (SC-FI_RISERVA, uno il 2027-02-15) la seconda serie è proprio un punto. La lettura dice 'La seconda linea è il residuo al 2%, che riparte da zero il 01/01' (riga 234) e la scelta approvata del 15/12 dice 'Il cumulato del residuo riparte da zero': il grafico non mostra né lo zero né il livello tenuto fino alla fine della finestra. Lo stesso vale per la prima linea dal 01/07, ma lì è un comportamento preesistente.",
+    "fix": "Solo nei dati della serie, non in tabella né in aria: anteporre a ogni linea il punto [inizio della sua finestra, 0] (residuoDal per il 2%, utilizzoDal per il 5%; DatiKpiRiserva/finestreUtilizzo li hanno già). Valutare anche di prolungare l'ultimo cumulato fino a min(dataEstrazione, fine della finestra), così il gradino si legge. Aggiornare il test R4 di finanziario-grafici."
+  },
+  {
+    "id": "A3",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Quota sconosciuta (nuovo valore dell'enum): cella vuota nelle due tabelle, movimento tolto dal grafico senza dirlo, descrizione accessibile che può finire in ': .'",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 49,
+    "evidenza": "quotaDi = p.quota ?? 'RISERVA' copre solo null/undefined. Un valore fuori enum passa così com'è. (1) NOME_QUOTA[p.quota] è undefined: in TabellaDati (righe 146-147) e in COLONNE_UTILIZZO di RiservaReport.tsx:37 la cella Quota esce vuota. (2) quote() (righe 135-139) filtra solo RISERVA e RESIDUO: il movimento non sta in nessuna linea, ma il suo cumulato conta in cumulati (riga 210, quindi il grafico non va in nonDisegnabile) e in massimoAsse. omessiUtilizzo non lo elenca. (3) Se tutti i movimenti hanno una quota ignota, parti è vuoto e descrizioneUtilizzo produce 'Linee a gradini [...] dal X al Y: .'. Lo stesso file tratta un valore ignoto dell'enum come 'non disponibile' per la fase (lib/riserva.ts:122, 'una fase che il contratto non conosce resta non disponibile, non un errore'). Per la quota la stessa regola non c'è.",
+    "fix": "Normalizzare in un punto solo: quota nota oppure 'sconosciuta'. In tabella scrivere 'quota non riconosciuta (<valore>)' (testo React, già sicuro). Fuori dalle linee, metterlo negli omessi ('<data>: quota non riconosciuta, movimento non nel grafico') e lasciarlo fuori da cumulati e massimoAsse. Test con quota: 'ALTRO'."
+  },
+  {
+    "id": "A4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Percentuale assente con base positiva: la nota ne inventa il motivo ('riserva zero', 'nessun residuo assegnato (riserva al 5% utilizzata tutta)')",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 222,
+    "evidenza": "notaUtilizzatoResiduo (righe 220-226): con importoResiduoDisponibile != null e percentualeUtilizzoResiduo null il testo è sempre 'percentuale non calcolabile: nessun residuo assegnato (riserva al 5% utilizzata tutta)', anche con residuo 8,2 M€. Il riquadro accanto 'Residuo 2%' mostra intanto 8,2 M€. Allo stesso modo notaUtilizzato (righe 213-215) scrive 'riserva zero o non disponibile' anche con congelato 20,5 M€. Col backend allineato a D-14 succede solo con base null o zero, ma il FE dichiara di reggere un backend che non manda i campi nuovi: è la scelta approvata ('Il calendario del FE serve solo se il backend non le manda'), applicata in finestreUtilizzo. Con un backend senza percentuali (contratto precedente, o i campi opzionali omessi) la pagina dice una cosa falsa invece di 'non disponibile'.",
+    "fix": "Ricavare il motivo dalla base, non dalla percentuale assente: base null → 'riserva/residuo non ancora calcolati'; base 0 → 'riserva zero' / 'nessun residuo assegnato'; base > 0 e percentuale null → 'percentuale non disponibile'. Aggiungere un caso di test con base positiva e percentuale null."
+  },
+  {
+    "id": "A5",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Riferimento (DGR, testo libero fino a 255 caratteri) e Quota sono resi come colonne numeriche (ui-num: a destra, senza a capo) in tutte e due le tabelle, al contrario del wireframe approvato",
+    "file": "src/shared/ui/tabella/TabelleSemplici.tsx",
+    "riga": 48,
+    "evidenza": "TabellaRighe dà className='ui-num' a ogni intestazione e cella dopo la prima (righe 36 e 48), e lo stesso fa TabellaDati (righe 148 e 163). .ui-num ha 'text-align: right !important; white-space: nowrap' (tema.css:271). Così la colonna Riferimento della tabella 'Utilizzo progressivo' (RiservaReport.tsx:36 e 137) e quella della tabella equivalente del grafico (grafici/riserva.ts:151) sono allineate a destra e non vanno a capo. Il riferimento viene da MOVIMENTORISERVA.RIFERIMENTO VARCHAR(255) del file caricato (backend, Testi.testo: solo strip). Una DGR lunga ('DGR n. 123 del 15/04/2027 - rettifica della DGR n. 45 ...') allarga la tabella in orizzontale anche a 390 px, e intestazione e testo stanno a destra. Il wireframe riserva.html mette Riferimento e Quota in <td> testuali e solo Importo e Cumulato in ui-num. La resa è sicura (testo React, niente HTML): il problema è di lettura e di reflow.",
+    "fix": "Indicare per colonna se è numerica: in TabellaRighe una terza voce opzionale della Colonna ({numerica}), in TabellaEquivalente un elenco delle colonne numeriche. Rendere testuali (allineate a sinistra, a capo consentito, eventualmente overflow-wrap: anywhere) Riferimento e Quota; Importo e Cumulato restano ui-num. Verificare le altre tabelle del kit che usano TabellaRighe o TabellaDati con colonne di testo."
+  },
+  {
+    "id": "A6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le due linee si distinguono solo per tinta (blu #0066cc e viola #7a5cb8, luminanza quasi uguale); senza soglia l'etichetta dell'ultimo punto non dice di quale quota è",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 96,
+    "evidenza": "Il contrasto della seconda serie sul bianco va bene: #7a5cb8 fa circa 5,2:1 (L≈0,153), #0066cc circa 5,6:1 (L≈0,139). Fra loro però le due linee hanno luminanza quasi identica (rapporto ≈1,1). Stesso tratto continuo, stesso step e stesso simbolo (linea(), righe 109-120): in scala di grigi, o con protanopia e deuteranopia (al viola manca la componente rossa e si avvicina al blu), le due linee e i campioni della legenda si confondono. La quota resta scritta solo nell'etichetta dell'ultimo punto, e soltanto se la soglia c'è ed è > 0 (etichettaUltimo, riga 91). Con residuo zero o non assegnato, o con la soglia del 5% non disponibile, l'etichetta è il solo importo ('3,1 M€'). Attenuano il problema le finestre separate nel tempo, le fasce etichettate e la tabella equivalente (WCAG 1.4.1).",
+    "fix": "Dare alla linea del residuo un secondo segno oltre al colore: un simbolo diverso (per esempio symbol 'diamond') o un tratto 'dotted', distinto dal 'dashed' delle soglie. Nell'etichetta dell'ultimo punto mettere sempre il nome della quota ('Residuo 2%: 3,1 M€'), anche senza soglia."
+  },
+  {
+    "id": "A7",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Tabella dei valori: per i due valori nuovi del 2% dice 'non disponibile', mentre il riquadro dice perché mancano",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": 116,
+    "evidenza": "Le voci 'Utilizzato riserva 2%' e 'Residuo 2% ancora disponibile' usano euroOpzionale (righe 115-116), quindi un assente diventa 'non disponibile'. Il riquadro 'Residuo 2% ancora disponibile' dice invece 'Non ancora calcolato all'estrazione del ...: si calcola al congelamento del ...' (kpiRiserva, residuoAssente; tests/finanziario-casi-limite.test.tsx:522). La voce 'Residuo 2%' della stessa tabella usa testoResiduo e dà il motivo. Il test kpiRiserva dichiara lo stesso principio ('ogni KPI dice perche [...] come la tabella delle voci').",
+    "fix": "Per 'Residuo 2% ancora disponibile' usare in tabella lo stesso testo dell'assenza del riquadro (testoResiduo(null, ...) o k.ancoraDisponibile.assente)."
+  }
+]

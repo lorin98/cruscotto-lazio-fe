@@ -1,0 +1,142 @@
+[
+  {
+    "id": "V1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Grafico con i soli utilizzi del residuo: la lettura sopra il grafico descrive una linea della riserva e una soglia del 5% che non sono disegnate",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 187,
+    "evidenza": "Caso: nessun utilizzo nella finestra della riserva al 5% e utilizzi in quella del residuo. Per D-04 Rev. 2 il residuo è assegnato (utilizzato 0 < congelato), quindi è maggiore di zero. In questo caso `conRiserva = q.del5.length > 0 || q.del2.length === 0` è falso e si disegna solo la serie 'Residuo 2%' con la sua soglia. (1) La soglia della riserva al 5% sta sulla serie RISERVA e sparisce. (2) `soglieOmesse` (r. 164-169) non la dichiara, perché s5.valore non è nullo. (3) `massimoAsse` (r. 195-198) scala comunque l'asse fino a s5: per esempio 4,0 M€ contro 400.000 € di utilizzi. (4) Non c'è legenda, perché c'è una sola serie (r. 218). (5) `letturaUtilizzoRiserva` (r. 229-239) guarda solo s5 e la presenza di RESIDUO. Scrive: \"La linea è quanto della riserva al 5% è stato usato [...] La linea tratteggiata è la riserva del 5% (4,0 M€) [...] La seconda linea è il residuo al 2% [...]\". Descrive quindi una prima linea e una soglia che non esistono, e chiama riserva l'unica linea, che è il residuo. Il wireframe approvato dice \"Ogni linea tratteggiata è il totale della sua quota\" e parla di due soglie tratteggiate. Il test del caso (tests/finanziario-grafici.test.ts:1352-1357) usa residuo 0 senza utilizzi del 5% e riserva 4,0 M€: per D-04 Rev. 2 questa combinazione non si verifica. Inoltre il test non verifica la lettura, la legenda né la soglia del 5%.",
+    "fix": "Se la soglia del 5% è nota, disegnarla sempre: con la serie RISERVA anche senza punti, oppure con una markLine del 5% sulla serie disegnata. In alternativa, dichiararla omessa e toglierla dal massimo dell'asse. Mostrare la legenda appena c'è la linea del residuo. Comporre la lettura dalle serie davvero disegnate (se c'è solo il residuo: \"La linea è quanto del residuo al 2% è stato usato...\"). Aggiungere un test con residuo > 0 e soli utilizzi RESIDUO che verifichi lettura, legenda, soglie e massimo dell'asse."
+  },
+  {
+    "id": "V2",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Finestre dal backend: i test che dovrebbero provarlo usano gli stessi valori del calendario, quindi passano anche se il codice ignorasse il backend",
+    "file": "tests/finanziario-grafici.test.ts",
+    "riga": 1327,
+    "evidenza": "Il test R4 dichiara \"l'asse finisce con il residuo del backend\" e passa residuoAl '2026-12-31'. Per l'anno 2024 questa data è proprio calendarioRiserva(2024).fineResiduo. L'asserzione di r. 1341 passerebbe anche se `fineResiduo` (grafici/riserva.ts:60-62) ignorasse m.residuoAl; anche il test precedente fissa max '2026-12-31' senza residuoAl. Nessun test del grafico usa una finestra del residuo diversa da un anno (durata-residuo-anni diverso da 1, D-04 Rev. 3), cioè il solo caso in cui il valore del backend cambia l'asse e la fascia 'Residuo'. Lo stesso vale in tests/finanziario-lib.test.ts:501 (\"le finestre del backend vincono sul calendario\"): utilizzoAl '2025-12-31' coincide col calendario, e utilizzoDal e residuoDal non sono mai passati con un valore diverso (r. 507-508 provano solo residuoAl). Il test UI 'scenario SC-FI_RISERVA' (tests/finanziario-ui.test.tsx:1829) non controlla le percentuali (60, 25) né le finestre della fixture. Il test dei sei KPI (r. 1785) non passa finestre e legge quelle del calendario.",
+    "fix": "Nel test del grafico usare residuoAl '2027-12-31' (anno 2024) e asserire sia il massimo dell'asse sia la fine della fascia 'Residuo'. Per finestreUtilizzo e kpiRiserva passare valori diversi dal calendario per tutte e quattro le date. Nel test SC-FI_RISERVA asserire le note \"60 % della riserva congelata (500,00 €); utilizzi dal 01/07/2026 al 31/12/2026\" e \"25 % del residuo (200,00 €); utilizzi dal 01/01/2027 al 31/12/2027\", con una variante con residuoAl spostato."
+  },
+  {
+    "id": "V3",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Avvisi della pagina della riserva: nessun test UI ne prova la presenza, né l'avviso oltre il residuo (nuovo) né quello dell'istantanea anteriore (prova persa)",
+    "file": "tests/finanziario-ui.test.tsx",
+    "riga": 1884,
+    "evidenza": "Nessun test UI copre l'avviso \"L'utilizzato della riserva al 2% supera il residuo assegnato\" (RiservaReport.tsx:99-101), il tono ambra di 'Utilizzato riserva 2%' (r. 61) né il residuo ancora disponibile negativo, che D-14 (b) ammette. L'unica asserzione UI è l'assenza dell'avviso (r. 1884); `utilizzoOltreResiduo` e `oltreResiduo` sono provati solo nel lib. Se si togliesse il JSX dell'avviso o del tono, la suite resterebbe verde, anche se il wireframe approvato dice \"oltre il residuo: segnalato\" (sigc.md: \"segnalato in ambra\"). Inoltre il riallineamento della fixture (dataEstrazione 2027-03-31) ha tolto l'unica prova UI della presenza dell'avviso \"precedente all'inizio della fase attuale\": in d67edf8 c'era un getByText nel test SC-FI_RISERVA. Ora restano tre sole asserzioni di assenza (finanziario-ui.test.tsx:1837 e 1899, finanziario-casi-limite.test.tsx:507).",
+    "fix": "Aggiungere un test UI con importoUtilizzatoResiduo > importoResiduoDisponibile (anche il caso residuo 0 con riserva usata tutta). Deve verificare l'avviso, la nota \"supera il residuo assegnato\", il tono della tessera e un residuoAncoraDisponibile negativo reso col segno. Ripristinare anche un caso con l'estrazione anteriore all'inizio della fase che asserisca la presenza dell'avviso, per esempio F.RISERVA con dataEstrazione 2026-12-31 consultata il 01/02/2027."
+  },
+  {
+    "id": "V4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Linea del residuo con un solo utilizzo: si vede un punto isolato e la ripartenza da zero dichiarata nella lettura non si vede",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 185,
+    "evidenza": "La serie RESIDUO ha solo i punti degli utilizzi (`punti(q.del2)`) e nessun punto iniziale a zero. Con un solo utilizzo diventa un punto isolato senza gradino: nella foto analisi-2026-12-14/revisioni-finanziario/dopo/07-riserva-2024-card2.png il valore 355.943,28 € è un cerchietto. È il caso di partenza del mock (api/mock/esempio.ts, un solo RESIDUO), della fixture SC-FI_RISERVA e dei dati simulati D9. Il testo sopra il grafico dice \"La seconda linea è il residuo al 2%, che riparte da zero il 01/01\". Il wireframe dice \"Due linee a gradini\" e sigc.md \"la seconda riparte da zero il 01/01/n+2\". La ripartenza da zero però non si vede. Nessun test verifica la forma della linea con un solo utilizzo.",
+    "fix": "Aggiungere alla serie RESIDUO un punto [residuoDal, 0] prima del primo utilizzo, con la finestra del backend. Va solo nel grafico: niente riga in tabella né etichetta. Per coerenza aggiungere [utilizzoDal, 0] alla linea della riserva. Aggiungere un test con un solo utilizzo del residuo che asserisca due punti, il primo a zero."
+  },
+  {
+    "id": "V5",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Riserva zero: la nota dell'utilizzato del 2% dice 'riserva al 5% utilizzata tutta', che è falso; il caso non ha test",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 223,
+    "evidenza": "Con montante 0 (riserva zero), D-04 Rev. 2 dà congelato 0, utilizzato 0 e residuo 0, perché 0 < 0 è falso. Il backend manda percentualeUtilizzoResiduo null. La nota di 'Utilizzato riserva 2%' diventa \"Percentuale non calcolabile: nessun residuo assegnato (riserva al 5% utilizzata tutta)\": è falso, la riserva è zero e non è stata usata. La tessera 'Residuo 2%' mostra 0 € con \"Assegnato se la riserva al 5% non è utilizzata tutta\". Nessun test copre la riserva zero (accumulato o congelato 0). Il lib prova il caso tutto null e il residuo 0 su dati senza congelato (tests/finanziario-lib.test.ts:541-542); la UI non prova nessuno dei due.",
+    "fix": "Distinguere la riserva zero (congelato o accumulato 0) dal residuo zero dovuto alla riserva usata tutta, per esempio con \"nessun residuo: riserva zero\". Aggiungere test lib e UI con montante 0, accumulato 0 e congelato 0."
+  },
+  {
+    "id": "V6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Finestre: tre punti del codice usano ancora il calendario invece delle date del backend",
+    "file": "src/features/finanziario/lib/riserva.ts",
+    "riga": 238,
+    "evidenza": "La scelta approvata è: \"Le finestre e le percentuali vengono dal backend. Il calendario del FE serve solo se il backend non le manda\". Il codice la segue solo in parte. (1) kpiRiserva calcola 'previsto' e la data \"disponibile dal\" del residuo con calendarioRiserva(anno).inizioResiduo (r. 234 e 238) invece di f.residuoDal, che pure calcola a r. 235. (2) Le fasce del grafico (grafici/riserva.ts:65-75) usano inizioUtilizzo, fineUtilizzo e inizioResiduo del calendario; dal backend arriva solo la fine del residuo (residuoAl). (3) La lettura scrive \"riparte da zero il 01/01\" come testo fisso (grafici/riserva.ts:234). Oggi le date coincidono (D-04 Rev. 3), ma la stessa data ha due fonti e i test non se ne accorgerebbero (V2).",
+    "fix": "Passare finestreUtilizzo(anno, m) a fasce(), a kpiRiserva (sia per 'previsto' sia per la data) e alla lettura (formatDate(residuoDal))."
+  },
+  {
+    "id": "V7",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Dati dei test della riserva incoerenti con D-04/D-14: alcuni test fissano come corrette uscite contraddittorie",
+    "file": "tests/finanziario-lib.test.ts",
+    "riga": 501,
+    "evidenza": "(1) `conFinestre` eredita da `d` percentualeUtilizzoResiduo 0 e residuo 50, ma imposta importoUtilizzatoResiduo 60. L'asserzione di r. 503 fissa come corretta la nota \"0 % del residuo (50,00 €); [...]; supera il residuo assegnato\". Il backend manderebbe 120.00; e con importoCongelato null il residuo sarebbe null per D-04. Nella stessa riga, percentualeUtilizzoRiserva 105,56 sull'accumulata 1000 con utilizzato 950 (sarebbe 95,00). (2) Nei grafici (finanziario-grafici.test.ts:1352) residuo 0 con soli utilizzi del residuo e riserva di 4,0 M€: combinazione impossibile per D-04 Rev. 2 (vedi V1). (3) In finanziario-ui.test.tsx:1896 il caso 'residuo previsto' estende la nuova F.RISERVA con un'estrazione del 30/09/2026. La pagina mostra così un utilizzo del residuo del 15/02/2027 e 'Utilizzato riserva 2%' 50 € al 25 %, prima che la finestra del residuo cominci. I test passano, ma documentano combinazioni che il contratto non produce.",
+    "fix": "Rendere i dati coerenti con D-04 e D-14: percentuali ricalcolate, residuo null senza congelato. Nel caso 'previsto' azzerare gli utilizzi e i campi del residuo. Valutare un helper che costruisca una risposta TX-0014 coerente da pochi parametri (montante, utilizzi per quota, data di estrazione)."
+  },
+  {
+    "id": "V8",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Provenance per campo mancante nell'uiplan per i dieci campi nuovi di TX-0014 mostrati nella pagina della riserva",
+    "file": "uiplan.json",
+    "riga": 1137,
+    "evidenza": "La field provenance di /finanziario/sigc/riserva si ferma ai campi di prima (importoUtilizzato, importoResiduoDisponibile, utilizzoProgressivo[].data/importo/cumulato, quote e natura). Mancano dieci campi che il commit 15528ba mostra nei riquadri, nelle note, nel grafico e nelle tabelle: importoUtilizzatoResiduo, residuoAncoraDisponibile, percentualeUtilizzoRiserva, percentualeUtilizzoResiduo, utilizzoDal, utilizzoAl, residuoDal, residuoAl, utilizzoProgressivo[].quota e utilizzoProgressivo[].riferimento. Il diff dello uiplan cambia solo il blocco di approvazione. È lo stesso tipo di difetto di V3/V4 del 10/12.",
+    "fix": "Aggiungere le dieci voci con provenance spec e source_ref MonitoraggioRiserva (e UtilizzoRiserva per quota e riferimento)."
+  },
+  {
+    "id": "V9",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "spec_pins dell'uiplan ancora sul contratto di prima: il client è generato da specs/ nuove, l'handover non è riallineato",
+    "file": "uiplan.json",
+    "riga": 9,
+    "evidenza": "spec_pins[0].sha256 vale sha256:b9289a70… e corrisponde a handover/openapi-finanziario.json. specs/openapi-finanziario.json, da cui è rigenerato il client, ha sha256 69acda8a…, identico a ../cruscotto-lazio-be/openapi/openapi-finanziario.json (campi nuovi di TX-0014 e descrizione J5 di quotaDaRichiesto). È lo stesso punto procedurale di J2 del 10/12, allora rinviato.",
+    "fix": "Dopo il sigillo del backend, riallineare l'handover e gli spec_pins (handover-refresh) prima di chiudere lo step9; altrimenti dichiararlo rinviato come J2."
+  },
+  {
+    "id": "V10",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "R1 (D-27 Rev. 2): il nuovo testo della stima non compare in nessun test né nel mock",
+    "file": "src/features/finanziario/lib/stima.ts",
+    "riga": 22,
+    "evidenza": "Il commit 878dfa1 cambia solo la frase \"vengono dal richiesto delle domande con il procedimento aperto: valore provvisorio\" e non tocca test. Nessun test chiama testoStima con quotaDaRichiesto valorizzato: nei test non c'è nessuna occorrenza di testoStima né di quotaDaRichiesto. Il mock la tiene a euro(0) (api/mock/esempio.ts:95) e la fixture non la porta. La frase quindi non viene resa né nei test né in sviluppo.",
+    "fix": "Aggiungere un test unitario di testoStima con quotaDaRichiesto > 0 (frase con \"procedimento aperto\") e con 0 e null (frase assente). Facoltativo: un valore non zero nel mock di sviluppo."
+  },
+  {
+    "id": "V11",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Ordine dei sei riquadri e seconda riga (scelte approvate) non verificati dal test UI",
+    "file": "tests/finanziario-ui.test.tsx",
+    "riga": 1806,
+    "evidenza": "L'ordine dei riquadri (accumulato, congelato, utilizzato 5%, residuo 2%) e la seconda riga (utilizzato 2%, ancora disponibile) sono scelte approvate il 15/12: \"nell'ordine\" e \"in una seconda riga\". Il test però legge i KPI per nome (KPI.map(valoreKpi)) e controlla solo che precedano la tabella delle voci. Due riquadri scambiati, o tutti e sei in una sola griglia, lascerebbero il test verde.",
+    "fix": "Asserire l'ordine nel DOM delle sei regioni KPI e che le ultime due stiano in una griglia distinta, dopo le prime quattro."
+  },
+  {
+    "id": "V12",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Percentuale dell'ultimo punto del grafico ricalcolata nel FE invece di usare quella del backend: può differire dai riquadri",
+    "file": "src/features/finanziario/lib/grafici/riserva.ts",
+    "riga": 90,
+    "evidenza": "`etichettaUltimo` e la descrizione accessibile calcolano percentuale(ultimo, soglia). Non usano percentualeUtilizzoRiserva e percentualeUtilizzoResiduo, che il contratto ora porta e che i riquadri usano (\"le percentuali vengono dal backend\"). Il doppio arrotondamento (due decimali HALF_EVEN nel backend, poi una cifra nel FE) può mostrare due numeri diversi sulla stessa pagina. Esempio: utilizzato 599.451 € su 1.000.000 €. Il backend manda 59,95 e il riquadro mostra \"60 %\"; il grafico mostra \"59,9 %\". Il caso è raro.",
+    "fix": "Usare la percentuale del backend per l'ultimo punto di ciascuna quota (l'ultimo cumulato è l'utilizzato della quota) e ricalcolarla solo se il backend la manda null. Aggiungere RiservaLike.percentualeUtilizzo*."
+  },
+  {
+    "id": "V13",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Protocollo elenco nella scheda: nessun test della cella 'non indicato' prescritta dal wireframe",
+    "file": "src/pages/elenco-operativo/scheda-domanda.test.tsx",
+    "riga": 195,
+    "evidenza": "Il wireframe approvato dettaglio-domanda (revisione del 15/12) dice: \"senza protocollo la cella dice 'non indicato'\". La colonna ora è visibile di partenza (TabelleScheda.tsx:108), ma è provata solo con P-1 (r. 208 e 222). Nessun test copre il pagamento senza protocollo nella scheda; l'anteprima dell'elenco invece è coperta da elenco-operativo-voci.test.ts:83.",
+    "fix": "Aggiungere alla scheda un caso con protocollo null che asserisca \"non indicato\" nella colonna 'Protocollo elenco'."
+  },
+  {
+    "id": "V14",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Testi visibili della pagina della riserva non allineati al wireframe approvato del 15/12",
+    "file": "src/features/finanziario/ui/RiservaReport.tsx",
+    "riga": 82,
+    "evidenza": "(1) La fonte del blocco R17 dice ancora \"Sotto: i movimenti della riserva.\"; il wireframe dice \"Sotto: la riserva al 5% e il residuo al 2% con i loro utilizzi.\". (2) Nella tabella equivalente del grafico la colonna si chiama \"Importo del movimento\" (grafici/riserva.ts:151); il wireframe dice \"Importo\". (3) Il titolo del wireframe \"Riserva al 5% e residuo al 2%: importi e utilizzi\" non è reso: da aggiungere solo se lo si considera normativo.",
+    "fix": "Allineare i testi al wireframe, oppure dichiarare la deviazione."
+  }
+]
