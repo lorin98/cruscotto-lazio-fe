@@ -33,7 +33,7 @@ import type {
   RiservaLike,
 } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
-import type { FaseRiserva } from '../lib/riserva';
+import type { DatiKpiRiserva, FaseRiserva, FinestreUtilizzo, Quota } from '../lib/riserva';
 import type { StimaImpegniLike } from '../lib/stima';
 
 type Uguali<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -59,3 +59,7 @@ export const CONTRATTO_RESIDUO_PAGAMENTI: Contenuta<ResiduoSuPagamentiLike, Resi
 export const CONTRATTO_DISTRIBUZIONE: Contenuta<DistribuzioneDotazioneLike, DistribuzioneDotazione> = true;
 export const CONTRATTO_RISERVA: Contenuta<RiservaLike, MonitoraggioRiserva> = true;
 export const CONTRATTO_UTILIZZO: Contenuta<NonNullable<RiservaLike['utilizzoProgressivo']>[number], UtilizzoRiserva> = true;
+// revisioni del 15/12/2026 (D-14; review step9 J9): i riquadri, le finestre e la quota scritti a mano contro il DTO generato
+export const CONTRATTO_KPI_RISERVA: Contenuta<DatiKpiRiserva, MonitoraggioRiserva> = true;
+export const CONTRATTO_FINESTRE: Contenuta<FinestreUtilizzo, MonitoraggioRiserva> = true;
+export const CONTRATTO_QUOTA: Uguali<NonNullable<UtilizzoRiserva['quota']>, Quota> = true;

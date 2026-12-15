@@ -1756,7 +1756,7 @@ describe('RiservaReport (TX-0014)', () => {
     renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
     const vuoto = await screen.findByText('Nessuna riserva calcolata per il 2025. Scegli un altro anno.');
     expect(vuoto.closest('[role]')?.getAttribute('role')).toBe('status');
-    expect(within(screen.getByRole('region', { name: "Riserva di efficacia (5%) dell'anno 2025 (RF014)" })).getByText(/^Nessuna riserva calcolata/)).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: "Riserva di efficacia (5% e 2%) dell'anno 2025 (RF014)" })).getByText(/^Nessuna riserva calcolata/)).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     // per un anno mai calcolato nessun pulsante di download: il backend risponderebbe 404 anche all'export
     expect(screen.queryByRole('group', { name: 'Scarica i dati della riserva 2025' })).toBeNull();
@@ -1801,7 +1801,7 @@ describe('RiservaReport (TX-0014)', () => {
       };
       server.use(rispondi('/api/finanziario/riserva/2025', riserva));
       renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
-      const sezione = await screen.findByRole('region', { name: "Riserva di efficacia (5%) dell'anno 2025 (RF014)" });
+      const sezione = await screen.findByRole('region', { name: "Riserva di efficacia (5% e 2%) dell'anno 2025 (RF014)" });
       const voci = await within(sezione).findByRole('table', { name: /^Riserva dell'anno 2025/ });
       const KPI = ['Importo accumulato', 'Importo congelato', 'Utilizzato riserva 5%', 'Residuo 2%', 'Utilizzato riserva 2%', 'Residuo 2% ancora disponibile'];
       expect(KPI.map(valoreKpi)).toEqual(['5,0 M€', '5,0 M€', '3,0 M€', '2,0 M€', '1,0 M€', '1,0 M€']);
@@ -1879,11 +1879,71 @@ describe('RiservaReport (TX-0014)', () => {
       renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
       expect(await screen.findByText('accumulo (dal 01/10/2025 al 30/06/2026)')).toBeTruthy();
       expect(screen.getByText("non ancora congelato all'estrazione del 06/05/2026: si congela al 30/06/2026")).toBeTruthy();
-      expect(screen.getByText(/non ancora calcolato .* al congelamento del 30\/06\/2026/)).toBeTruthy();
+      // residuo e residuo ancora disponibile non ancora calcolati: la stessa spiegazione nelle due voci (review step9 J19)
+      expect(screen.getAllByText(/non ancora calcolato .* al congelamento del 30\/06\/2026/)).toHaveLength(2);
       expect(screen.getByText(/L'utilizzato della riserva al 5% supera la riserva/)).toBeTruthy();
       expect(screen.queryByText(/L'utilizzato della riserva al 2% supera il residuo/)).toBeNull();
       expect(screen.getByText('Nessun utilizzo registrato.')).toBeTruthy();
       expect(graficiVivi()).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('review step9 J14 e J16: utilizzo oltre il residuo in ambra col resto negativo; i sei riquadri nell ordine del wireframe, gli ultimi due sotto', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 3, 15));
+    try {
+      server.use(rispondi('/api/finanziario/riserva/2025', { ...F.RISERVA, importoUtilizzatoResiduo: 250, residuoAncoraDisponibile: -50, percentualeUtilizzoResiduo: 125 }));
+      renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
+      expect(await screen.findByText(/L'utilizzato della riserva al 2% supera il residuo assegnato/)).toBeTruthy();
+      expect(screen.queryByText(/L'utilizzato della riserva al 5% supera la riserva/)).toBeNull();
+      expect(screen.getByRole('region', { name: 'Utilizzato riserva 2%' }).querySelector('.ui-tono-ambra')).toBeTruthy();
+      expect(screen.getByRole('region', { name: 'Utilizzato riserva 5%' }).querySelector('.ui-tono-verde')).toBeTruthy();
+      expect(notaKpi('Utilizzato riserva 2%')).toMatch(/^125 % del residuo \(200,00.€\); utilizzi dal 01\/01\/2027 al 31\/12\/2027; supera il residuo assegnato$/);
+      expect(valoreKpi('Residuo 2% ancora disponibile')).toMatch(/^-50/);
+      const sezione = screen.getByRole('region', { name: 'Riserva al 5% e residuo al 2%: importi e utilizzi' });
+      const riquadri = within(sezione).getAllByRole('region');
+      expect(riquadri.map((r) => r.getAttribute('aria-label'))).toEqual([
+        'Importo accumulato',
+        'Importo congelato',
+        'Utilizzato riserva 5%',
+        'Residuo 2%',
+        'Utilizzato riserva 2%',
+        'Residuo 2% ancora disponibile',
+      ]);
+      const genitori = riquadri.map((r) => r.parentElement);
+      expect(new Set(genitori.slice(0, 4)).size).toBe(1);
+      expect(new Set(genitori.slice(4)).size).toBe(1);
+      expect(genitori[0]).not.toBe(genitori[4]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('review step9 J2: le finestre del backend vincono sul calendario anche nella pagina (residuo fino al 31/12/2028)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2028, 6, 1));
+    try {
+      server.use(rispondi('/api/finanziario/riserva/2025', { ...F.RISERVA, residuoAl: '2028-12-31' }));
+      renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
+      await screen.findByRole('region', { name: 'Utilizzato riserva 2%' });
+      expect(notaKpi('Utilizzato riserva 5%')).toMatch(/^60 % della riserva congelata \(500,00.€\); utilizzi dal 01\/07\/2026 al 31\/12\/2026$/);
+      expect(notaKpi('Utilizzato riserva 2%')).toMatch(/^25 % del residuo \(200,00.€\); utilizzi dal 01\/01\/2027 al 31\/12\/2028$/);
+      // con la finestra del residuo ancora aperta il residuo ancora disponibile non e' "chiuso"
+      expect(notaKpi('Residuo 2% ancora disponibile')).toBe('= residuo 2% meno utilizzato riserva 2%');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('review step9 J14: istantanea estratta prima dell inizio della fase attuale: la pagina lo dice', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 1, 1));
+    try {
+      server.use(rispondi('/api/finanziario/riserva/2025', { ...F.RISERVA, dataEstrazione: '2026-12-31' }));
+      renderConQuery(<RiservaReport anno={2025} onCambiaAnno={nessunaAzione} />);
+      expect(await screen.findByText(/precedente all'inizio della fase attuale/)).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }

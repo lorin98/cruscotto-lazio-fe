@@ -6,7 +6,7 @@
 // Date ISO (AAAA-MM-GG): il confronto fra stringhe ISO e' cronologico. Revisioni del 15/12/2026 (mail di Deloitte /
 // Regione Lazio del 14/12/2026, R4; D-14 del backend): gli utilizzi si dividono per data fra la riserva al 5% (dal 01/07 al
 // 31/12 n+1) e il residuo al 2% (dal 01/01/n+2 alla fine del residuo, che viene dal backend), ognuno con la sua percentuale.
-import { arrotondaPercentuale, centesimi, formatDate, formatEuro, formatPercentuale, importoBreve, maiuscolaIniziale, numeroDi } from '../../../shared/lib';
+import { centesimi, formatDate, formatEuro, formatPercentuale, importoBreve, maiuscolaIniziale, numeroDi } from '../../../shared/lib';
 import type { RiservaLike } from './dto';
 
 // ---------------------------------------------------------------- montante, riserva 5% e residuo 2% (R17)
@@ -95,14 +95,46 @@ export function finestreUtilizzo(n: number, d: FinestreUtilizzo) {
   };
 }
 
+// ---------------------------------------------------------------- quote degli utilizzi (D-14; review step9 J7, J12)
+
+/** Le due quote della riserva dell'anno n: il 5% (riserva) e il 2% (residuo). */
+export type Quota = 'RISERVA' | 'RESIDUO';
+
+/** Il nome della quota nelle tabelle (colonna Quota). */
+export const NOME_QUOTA: Record<Quota, string> = { RISERVA: 'Riserva 5%', RESIDUO: 'Residuo 2%' };
+
+/** Il nome della linea degli utilizzi di ogni quota nel grafico: come i riquadri (review step9 J4). */
+export const UTILIZZATO_QUOTA: Record<Quota, string> = { RISERVA: 'Utilizzato riserva 5%', RESIDUO: 'Utilizzato riserva 2%' };
+
+/** La quota di un utilizzo: senza quota (contratto precedente) e' della riserva al 5%; un valore che il contratto non conosce, null. */
+export function quotaDiUtilizzo(q: string | null | undefined): Quota | null {
+  if (q == null) return 'RISERVA';
+  return q === 'RISERVA' || q === 'RESIDUO' ? q : null;
+}
+
+/** Il nome della quota di un utilizzo; una quota sconosciuta lo dice invece di lasciare la cella vuota. */
+export function nomeQuota(q: string | null | undefined): string {
+  const quota = quotaDiUtilizzo(q);
+  return quota ? NOME_QUOTA[quota] : 'quota non riconosciuta';
+}
+
+/** La soglia del residuo al 2%: il residuo assegnato dal backend (D-14), assente se non c'e' o e' zero. */
+export function sogliaResiduo(m: { importoResiduoDisponibile?: number | null }): { valore: number | null; nome: string } {
+  const r = numeroDi(m.importoResiduoDisponibile);
+  return { valore: r != null && r > 0 ? r : null, nome: 'Residuo del 2% assegnato' };
+}
+
 /** "utilizzi dal 01/07/2025 al 31/12/2025". */
 export function testoFinestra(dal: string, al: string): string {
   return `utilizzi dal ${formatDate(dal)} al ${formatDate(al)}`;
 }
 
-/** "66,7 % della riserva congelata (2,2 M€)" da una percentuale del backend (0-100, due decimali). */
+/**
+ * "66,67 % della riserva congelata (2,2 M€)" da una percentuale del backend (0-100, due decimali): mostrata con i suoi due
+ * decimali, come nel file scaricato, senza un secondo arrotondamento (review step9 J5).
+ */
 export function testoPercentuale(p: number | null | undefined, di: string, base: number | null | undefined): string | null {
-  return p == null || base == null ? null : `${formatPercentuale(arrotondaPercentuale(p))} ${di} (${importoBreve(base)})`;
+  return p == null || base == null ? null : `${formatPercentuale(p)} ${di} (${importoBreve(base)})`;
 }
 
 /** Data ISO nei testi e nelle fasce della riserva, in gg/mm/aaaa come ogni data del cruscotto: 2025-10-01 -> "01/10/2025". */
@@ -149,13 +181,37 @@ export function testoCongelato(v: number | null | undefined, n: number, dataEstr
   return v == null ? `non ancora congelato ${alla(dataEstrazione)}: si congela al ${dataBreve(calendarioRiserva(n).congelamento)}` : formatEuro(v);
 }
 
-export function testoResiduo(v: number | null | undefined, n: number, dataEstrazione: string | null | undefined, oggi: string): string {
+/**
+ * Il residuo al 2% nella tabella dei valori: "previsto" (con la data) prima della sua finestra se e' positivo; le date vengono dal
+ * backend (finestre di TX-0014) o, senza, dal calendario (review step9 J3, J6).
+ */
+export function testoResiduo(v: number | null | undefined, n: number, dataEstrazione: string | null | undefined, oggi: string, finestre: FinestreUtilizzo = {}): string {
   const c = calendarioRiserva(n);
+  const f = finestreUtilizzo(n, finestre);
   if (v == null) return `non ancora calcolato ${alla(dataEstrazione)}: si calcola al congelamento del ${dataBreve(c.congelamento)}`;
-  if (oggi < c.inizioResiduo) {
-    return `${formatEuro(v)} previsto: disponibile dal ${dataBreve(c.inizioResiduo)} se la riserva non è utilizzata completamente entro il ${dataBreve(c.fineUtilizzo)}`;
+  if (v > 0 && oggi < f.residuoDal) {
+    return `${formatEuro(v)} previsto: disponibile dal ${dataBreve(f.residuoDal)} se la riserva non è utilizzata completamente entro il ${dataBreve(f.utilizzoAl)}`;
   }
   return formatEuro(v);
+}
+
+/**
+ * Il residuo ancora disponibile (residuo meno i suoi utilizzi, D-14) con le date: previsto prima della finestra del residuo,
+ * non piu' utilizzabile dopo la sua fine; assente come il residuo (review step9 J3, J19).
+ */
+export function testoAncoraDisponibile(d: DatiKpiRiserva, n: number, oggi: string): string {
+  const v = d.residuoAncoraDisponibile;
+  if (v == null) return testoResiduo(null, n, d.dataEstrazione, oggi, d);
+  const date = dateAncoraDisponibile(d, n, oggi);
+  return date ? `${formatEuro(v)} ${date}` : formatEuro(v);
+}
+
+/** "previsto: disponibile dal ..." prima della finestra del residuo, "finestra del residuo chiusa il ..." dopo la fine, null in mezzo. */
+function dateAncoraDisponibile(d: DatiKpiRiserva, n: number, oggi: string): string | null {
+  const f = finestreUtilizzo(n, d);
+  if ((d.importoResiduoDisponibile ?? 0) > 0 && oggi < f.residuoDal) return `previsto: disponibile dal ${dataBreve(f.residuoDal)}`;
+  if (oggi > f.residuoAl) return `finestra del residuo chiusa il ${dataBreve(f.residuoAl)}: non più utilizzabile`;
+  return null;
 }
 
 /** Vero se l'utilizzato del residuo supera il residuo al 2% assegnato (zero se non ancora assegnato), come l'avviso del backend. */
@@ -207,21 +263,33 @@ function valoreKpi(valore: number | null | undefined, assente: () => string, not
   return valore == null ? { valore: null, assente: assente(), nota } : { valore, nota };
 }
 
+/** Perche' manca la percentuale del 5%, dai dati: riserva non ancora calcolata, riserva zero o dato non fornito (review step9 J8). */
+function senzaPercentualeRiserva(base: number | null | undefined): string {
+  if (base == null) return 'percentuale non calcolabile: riserva non ancora disponibile';
+  return base === 0 ? 'percentuale non calcolabile: riserva zero' : 'percentuale non disponibile';
+}
+
+/** Perche' manca la percentuale del 2%: residuo non ancora assegnato, riserva zero, riserva al 5% utilizzata tutta o dato non fornito. */
+function senzaPercentualeResiduo(d: DatiKpiRiserva, anno: number): string {
+  const r = d.importoResiduoDisponibile;
+  if (r == null) return `percentuale non calcolabile: il residuo si assegna al congelamento del ${dataBreve(calendarioRiserva(anno).congelamento)}`;
+  if (r > 0) return 'percentuale non disponibile';
+  return (d.importoCongelato ?? d.importoAccumulato) === 0
+    ? 'percentuale non calcolabile: riserva zero'
+    : 'percentuale non calcolabile: nessun residuo assegnato (riserva al 5% utilizzata tutta)';
+}
+
 /** La nota dell'utilizzato del 5%: percentuale sulla riserva (congelata o accumulata), finestra e superamento. */
 function notaUtilizzato(d: DatiKpiRiserva, f: ReturnType<typeof finestreUtilizzo>, oltre: boolean): string {
   const congelata = d.importoCongelato != null;
-  const quanto =
-    testoPercentuale(d.percentualeUtilizzoRiserva, `della riserva ${congelata ? 'congelata' : 'accumulata'}`, d.importoCongelato ?? d.importoAccumulato) ??
-    'percentuale non calcolabile: riserva zero o non disponibile';
+  const base = d.importoCongelato ?? d.importoAccumulato;
+  const quanto = testoPercentuale(d.percentualeUtilizzoRiserva, `della riserva ${congelata ? 'congelata' : 'accumulata'}`, base) ?? senzaPercentualeRiserva(base);
   return `${maiuscolaIniziale(quanto)}; ${testoFinestra(f.utilizzoDal, f.utilizzoAl)}${oltre ? '; supera la riserva di questa estrazione' : ''}`;
 }
 
-/** La nota dell'utilizzato del 2%: percentuale sul residuo assegnato, finestra e superamento; senza residuo dice perché. */
+/** La nota dell'utilizzato del 2%: percentuale sul residuo assegnato, finestra e superamento; senza percentuale dice perché. */
 function notaUtilizzatoResiduo(d: DatiKpiRiserva, anno: number, f: ReturnType<typeof finestreUtilizzo>, oltre: boolean): string {
-  const r = d.importoResiduoDisponibile;
-  const senza =
-    r == null ? `percentuale non calcolabile: il residuo si assegna al congelamento del ${dataBreve(calendarioRiserva(anno).congelamento)}` : 'percentuale non calcolabile: nessun residuo assegnato (riserva al 5% utilizzata tutta)';
-  const quanto = testoPercentuale(d.percentualeUtilizzoResiduo, 'del residuo', r) ?? senza;
+  const quanto = testoPercentuale(d.percentualeUtilizzoResiduo, 'del residuo', d.importoResiduoDisponibile) ?? senzaPercentualeResiduo(d, anno);
   return `${maiuscolaIniziale(quanto)}; ${testoFinestra(f.residuoDal, f.residuoAl)}${oltre ? '; supera il residuo assegnato' : ''}`;
 }
 
@@ -231,11 +299,11 @@ function notaUtilizzatoResiduo(d: DatiKpiRiserva, anno: number, f: ReturnType<ty
  * finestre nelle note, residuo "previsto" fino al 1/1/n+2.
  */
 export function kpiRiserva(d: DatiKpiRiserva, anno: number, oggi: string): KpiRiserva {
-  const inizioResiduo = calendarioRiserva(anno).inizioResiduo;
   const f = finestreUtilizzo(anno, d);
   const oltreRiserva = utilizzoOltreRiserva(d);
   const oltreResiduo = utilizzoOltreResiduo(d);
-  const previsto = d.importoResiduoDisponibile != null && oggi < inizioResiduo;
+  // "previsto" solo per un residuo positivo, prima della sua finestra (review step9 J3)
+  const previsto = (d.importoResiduoDisponibile ?? 0) > 0 && oggi < f.residuoDal;
   const residuoAssente = () => maiuscolaIniziale(testoResiduo(null, anno, d.dataEstrazione, oggi));
   return {
     accumulato: valoreKpi(d.importoAccumulato, () => 'Non disponibile', `Fase: ${etichettaFaseRiserva(d.fase, anno)}`),
@@ -244,9 +312,9 @@ export function kpiRiserva(d: DatiKpiRiserva, anno: number, oggi: string): KpiRi
     residuo: valoreKpi(
       d.importoResiduoDisponibile,
       residuoAssente,
-      `Assegnato se la riserva al 5% non è utilizzata tutta${previsto ? `; previsto: disponibile dal ${dataBreve(inizioResiduo)}` : ''}`,
+      `Assegnato se la riserva al 5% non è utilizzata tutta${previsto ? `; previsto: disponibile dal ${dataBreve(f.residuoDal)}` : ''}`,
     ),
     utilizzatoResiduo: { ...valoreKpi(d.importoUtilizzatoResiduo, () => 'Non disponibile', notaUtilizzatoResiduo(d, anno, f, oltreResiduo)), oltreResiduo },
-    ancoraDisponibile: valoreKpi(d.residuoAncoraDisponibile, residuoAssente, '= residuo 2% meno utilizzato riserva 2%'),
+    ancoraDisponibile: valoreKpi(d.residuoAncoraDisponibile, residuoAssente, ['= residuo 2% meno utilizzato riserva 2%', dateAncoraDisponibile(d, anno, oggi)].filter(Boolean).join('; ')),
   };
 }

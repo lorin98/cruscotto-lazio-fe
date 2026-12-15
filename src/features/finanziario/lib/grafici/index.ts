@@ -9,4 +9,4 @@ export { VOCI_DOMANDE_SIGC, graficoDomandeSigc, graficoImportiSigc } from './sig
 export { ANNUALITA_DOMANDE, COLONNE_IMPORTI_PER_ANNO, IMPORTI_PER_ANNO, TITOLO_ANNO_DI_RACCOLTA, TITOLO_SENZA_AMMESSO, graficoDomandePerAnno, graficoImportiPerAnno } from './domande';
 export { MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE, MOTIVO_STANZIATO_OLTRE_DOTAZIONE, SOTTOTITOLO_GAUGE_PAGAMENTI, TITOLO_GAUGE_PAGAMENTI, graficoPagatoNetto, graficoPartiImporto, graficoQuotaFeasr, graficoSankey, sottotitoloFlusso } from './avanzamento';
 export { graficoBarreIntervento, sottotitoloBarreIntervento, vociIntervento } from './intervento';
-export { NOME_QUOTA, graficoUtilizzoRiserva, letturaUtilizzoRiserva } from './riserva';
+export { graficoUtilizzoRiserva, letturaUtilizzoRiserva } from './riserva';

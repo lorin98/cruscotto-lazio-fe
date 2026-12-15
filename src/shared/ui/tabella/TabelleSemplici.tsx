@@ -138,14 +138,15 @@ export function TabellaStatica<T>({ caption, colonne, righe, chiaveRiga }: { cap
   );
 }
 
-/** Tabella equivalente di un grafico: la prima colonna e' l'intestazione di riga, le altre sono valori. */
+/** Tabella equivalente di un grafico: la prima colonna e' l'intestazione di riga, le altre sono valori (o testi, se dichiarate). */
 export function TabellaDati({ tabella }: { tabella: TabellaEquivalente }) {
+  const numerica = (i: number) => i > 0 && !tabella.colonneTesto?.includes(i);
   return (
     <Contenitore caption={tabella.caption}>
       <thead>
         <tr>
           {tabella.colonne.map((c, i) => (
-            <th key={c} scope="col" className={i ? 'ui-num' : undefined}>
+            <th key={c} scope="col" className={numerica(i) ? 'ui-num' : undefined}>
               {c}
             </th>
           ))}
@@ -160,7 +161,7 @@ export function TabellaDati({ tabella }: { tabella: TabellaEquivalente }) {
                   {v}
                 </th>
               ) : (
-                <td key={i} className="ui-num">
+                <td key={i} className={numerica(i) ? 'ui-num' : undefined}>
                   {v}
                 </td>
               ),

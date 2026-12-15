@@ -124,6 +124,12 @@ export interface RiservaLike {
   /** Residuo al 2% assegnato e i suoi utilizzi, la soglia della seconda linea del grafico (D-14). */
   importoResiduoDisponibile?: number | null;
   importoUtilizzatoResiduo?: number | null;
-  /** Fine della finestra del residuo (dal backend: dipende da un parametro), fine dell'asse del grafico. */
+  /** Le finestre degli utilizzi dal backend (D-14 d): la fine del residuo dipende da un parametro ed e' la fine dell'asse. */
+  utilizzoDal?: string;
+  utilizzoAl?: string;
+  residuoDal?: string;
   residuoAl?: string;
+  /** Percentuali d'uso del backend (0-100, due decimali), le stesse dei riquadri e del file (review step9 J5). */
+  percentualeUtilizzoRiserva?: number | null;
+  percentualeUtilizzoResiduo?: number | null;
 }

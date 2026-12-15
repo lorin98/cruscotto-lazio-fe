@@ -11,17 +11,34 @@
 // SIGC non si applica (F4): la pagina non ha la barra dei filtri. Revisioni del 15/12/2026 (mail di Deloitte / Regione Lazio
 // del 14/12/2026, R4; D-14 del backend, wireframe riserva.html): sei riquadri (accumulato, congelato, utilizzato della riserva
 // al 5% con percentuale e finestra, residuo al 2%, utilizzato del residuo con percentuale e finestra, residuo ancora
-// disponibile), utilizzo progressivo a due linee e tabella con riferimento e quota.
+// disponibile), utilizzo progressivo a due linee e tabella con riferimento e quota. Review step9 del 15/12/2026: titoli e fonti
+// del wireframe, riferimento e quota come testi (TabellaStatica), date e percentuali del backend anche nella tabella dei valori.
 import { ValoreImporto } from '../../../entities/importo';
 import { formatDate, importoKpi, testoOpzionale } from '../../../shared/lib';
-import { CardGrafico, Griglia, Kpi, PulsantiScarica, Sezione, TabellaRighe, TabellaVoci, VistaQuery, Vuoto } from '../../../shared/ui';
-import type { Colonna, Scaricamento } from '../../../shared/ui';
+import { CardGrafico, Griglia, Kpi, PulsantiScarica, Sezione, TabellaStatica, TabellaVoci, VistaQuery, Vuoto } from '../../../shared/ui';
+import type { ColonnaStatica, Scaricamento } from '../../../shared/ui';
 import { esportaRiserva, rispostaRiservaAssente, useRiserva } from '../api';
 import type { MonitoraggioRiserva, UtilizzoRiserva } from '../api';
 import { scaricamentiDati } from './esportazioni';
 import { euroOpzionale } from '../lib/formato';
-import { NOME_QUOTA, graficoUtilizzoRiserva, letturaUtilizzoRiserva } from '../lib/grafici';
-import { NATURA_RISERVA, aiutoRiserva, etichettaFaseRiserva, istantaneaAnteriore, kpiRiserva, noteQuoteRiserva, riservaDelMontante, testoCongelato, testoQuota, testoResiduo, utilizzoOltreResiduo, utilizzoOltreRiserva, valoreResiduo } from '../lib/riserva';
+import { graficoUtilizzoRiserva, letturaUtilizzoRiserva } from '../lib/grafici';
+import {
+  NATURA_RISERVA,
+  aiutoRiserva,
+  etichettaFaseRiserva,
+  istantaneaAnteriore,
+  kpiRiserva,
+  nomeQuota,
+  noteQuoteRiserva,
+  riservaDelMontante,
+  testoAncoraDisponibile,
+  testoCongelato,
+  testoQuota,
+  testoResiduo,
+  utilizzoOltreResiduo,
+  utilizzoOltreRiserva,
+  valoreResiduo,
+} from '../lib/riserva';
 import type { ValoreKpiRiserva } from '../lib/riserva';
 import { PerimetroSezione } from './comuni';
 import { SelettoreAnno } from './SelettoreAnno';
@@ -32,11 +49,13 @@ function oggiIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const COLONNE_UTILIZZO: Colonna<UtilizzoRiserva>[] = [
-  ['Riferimento', (u) => u.riferimento ?? 'non indicato'],
-  ['Quota', (u) => NOME_QUOTA[u.quota ?? 'RISERVA']],
-  ['Importo', (u) => euroOpzionale(u.importo)],
-  ['Cumulato della quota', (u) => euroOpzionale(u.cumulato)],
+// riferimento (testo libero della DGR) e quota sono testi, a sinistra; importi a destra (review step9 J10)
+const COLONNE_UTILIZZO: ColonnaStatica<UtilizzoRiserva>[] = [
+  { chiave: 'data', titolo: 'Data', resa: (u) => formatDate(u.data) || 'senza data' },
+  { chiave: 'riferimento', titolo: 'Riferimento', resa: (u) => u.riferimento ?? 'non indicato' },
+  { chiave: 'quota', titolo: 'Quota', resa: (u) => nomeQuota(u.quota) },
+  { chiave: 'importo', titolo: 'Importo', resa: (u) => euroOpzionale(u.importo), numerica: true },
+  { chiave: 'cumulato', titolo: 'Cumulato della quota', resa: (u) => euroOpzionale(u.cumulato), numerica: true },
 ];
 
 // forma compatta col valore pieno accessibile (R09)
@@ -50,7 +69,7 @@ const importo = (v: ValoreKpiRiserva) => importoKpi(v.valore);
 function KpiRiserva({ d, anno }: { d: MonitoraggioRiserva; anno: number }) {
   const k = kpiRiserva(d, anno, oggiIso());
   return (
-    <>
+    <Sezione titolo="Riserva al 5% e residuo al 2%: importi e utilizzi" livello={3}>
       <Griglia colonne={4}>
         <Kpi etichetta="Importo accumulato" icona="it-card" tono="scuro" {...importo(k.accumulato)} assente={k.accumulato.assente} nota={k.accumulato.nota} />
         <Kpi etichetta="Importo congelato" icona="it-presentation" tono="blu" {...importo(k.congelato)} assente={k.congelato.assente} nota={k.congelato.nota} />
@@ -61,7 +80,7 @@ function KpiRiserva({ d, anno }: { d: MonitoraggioRiserva; anno: number }) {
         <Kpi etichetta="Utilizzato riserva 2%" icona="it-chart-line" tono={k.utilizzatoResiduo.oltreResiduo ? 'ambra' : 'verde'} {...importo(k.utilizzatoResiduo)} assente={k.utilizzatoResiduo.assente} nota={k.utilizzatoResiduo.nota} />
         <Kpi etichetta="Residuo 2% ancora disponibile" icona="it-calendar" tono="scuro" {...importo(k.ancoraDisponibile)} assente={k.ancoraDisponibile.assente} nota={k.ancoraDisponibile.nota} />
       </Griglia>
-    </>
+    </Sezione>
   );
 }
 
@@ -79,7 +98,7 @@ function MontanteERiserve({ d, anno }: { d: MonitoraggioRiserva; anno: number })
         <Kpi etichetta={`Riserva di efficacia (${testoQuota(d.quotaRiserva, '5%')})`} badge={NATURA_RISERVA[d.naturaRiserva ?? '']} icona="it-presentation" tono="blu" {...euro(riserva)} assente={riserva === null ? 'Non calcolabile: manca il montante o la quota' : undefined} nota={note.riserva} />
         <Kpi etichetta={`Residuo (${testoQuota(d.quotaResiduo, '2%')})`} badge={NATURA_RISERVA[d.naturaResiduo ?? '']} icona="it-calendar" tono="ambra" {...euro(residuo)} assente={residuo === null ? 'Non calcolabile: manca il montante o la quota' : undefined} nota={note.residuo} />
       </Griglia>
-      <p className="ui-fonte">Fonte: TX-0014 (montante dei pagamenti, quote e natura della riserva e del residuo). Sotto: i movimenti della riserva.</p>
+      <p className="ui-fonte">Fonte: TX-0014 (montante dei pagamenti, quote e natura della riserva e del residuo). Sotto: la riserva al 5% e il residuo al 2% con i loro utilizzi.</p>
     </Sezione>
   );
 }
@@ -111,9 +130,9 @@ function ValoriRiserva({ d, anno }: { d: MonitoraggioRiserva; anno: number }) {
           { etichetta: 'Importo accumulato', valore: euroOpzionale(d.importoAccumulato) },
           { etichetta: 'Importo congelato', valore: testoCongelato(d.importoCongelato, anno, estrazione) },
           { etichetta: 'Utilizzato riserva 5%', valore: euroOpzionale(d.importoUtilizzato) },
-          { etichetta: 'Residuo 2%', valore: testoResiduo(d.importoResiduoDisponibile, anno, estrazione, oggiIso()) },
+          { etichetta: 'Residuo 2%', valore: testoResiduo(d.importoResiduoDisponibile, anno, estrazione, oggiIso(), d) },
           { etichetta: 'Utilizzato riserva 2%', valore: euroOpzionale(d.importoUtilizzatoResiduo) },
-          { etichetta: 'Residuo 2% ancora disponibile', valore: euroOpzionale(d.residuoAncoraDisponibile) },
+          { etichetta: 'Residuo 2% ancora disponibile', valore: testoAncoraDisponibile(d, anno, oggiIso()) },
           { etichetta: 'Regola n+2', valore: <ValoreImporto importo={d.regolaN2} /> },
         ]}
       />
@@ -128,13 +147,13 @@ function UtilizzoProgressivo({ d, anno, scaricamenti }: { d: MonitoraggioRiserva
     <>
       <CardGrafico
         titolo="Utilizzo progressivo cumulato"
-        sottotitolo={letturaUtilizzoRiserva(d)}
+        sottotitolo={letturaUtilizzoRiserva(d, anno)}
         dati={graficoUtilizzoRiserva(d, anno)}
-        fonte="Fonte: TX-0014, movimenti della riserva"
+        fonte={'Fonte: TX-0014 (utilizzi con data, riferimento, quota, importo e cumulato della quota). Un utilizzo senza riferimento dice "non indicato".'}
         livello={3}
         scaricamenti={scaricamenti}
       />
-      <TabellaRighe caption="Utilizzo progressivo" intestazione="Data" chiave={(u) => formatDate(u.data) || 'senza data'} colonne={COLONNE_UTILIZZO} righe={utilizzi} />
+      <TabellaStatica caption="Utilizzo progressivo" colonne={COLONNE_UTILIZZO} righe={utilizzi} chiaveRiga={(u, k) => `${k}-${u.data ?? 'senza data'}`} />
     </>
   );
 }
@@ -146,7 +165,7 @@ function Riserva({ anno }: { anno: number }) {
   const dati = scaricamentiDati(`Riserva di efficacia ${anno}`, 'riserva', (formato) => esportaRiserva(anno, formato));
   // i file solo con la riserva caricata: per un anno mai calcolato il backend risponde 404 anche all'export
   return (
-    <Sezione titolo={`Riserva di efficacia (5%) dell'anno ${anno} (RF014)`} strumenti={stato.data && <PulsantiScarica oggetto={`i dati della riserva ${anno}`} scaricamenti={dati} />}>
+    <Sezione titolo={`Riserva di efficacia (5% e 2%) dell'anno ${anno} (RF014)`} strumenti={stato.data && <PulsantiScarica oggetto={`i dati della riserva ${anno}`} scaricamenti={dati} />}>
       <VistaQuery stato={stato} errorePersonalizzato={assente}>
         {(d) => (
           <>

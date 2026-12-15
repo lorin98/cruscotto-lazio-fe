@@ -222,6 +222,17 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
     expect(celle).toEqual(['P-1', '30/06/2025', 'Esclusa', 'Motivi di esclusione: M01, M02', '-', '-', '-', '-']);
   });
 
+  // R3 (D-09 Rev. 4, review step9 J16): un elenco senza protocollo dice "non indicato", non lascia la cella vuota
+  it('pagamento senza protocollo elenco: "non indicato" nella colonna dopo il decreto', async () => {
+    const riga = PAGINA_PAGAMENTI.righe?.[0];
+    servi(TUTTI, { ...DETTAGLIO, pagamenti: [{ ...riga, protocollo: null }] });
+    apri('/elenco-operativo/domande/PAGAMENTO/54230000001');
+    await screen.findByRole('heading', { level: 1, name: 'COOPERATIVA VERDI' });
+    await userEvent.click(screen.getByRole('tab', { name: 'Pagamenti (1)' }));
+    const tabella = await screen.findByRole('table', { name: 'Pagamenti della domanda (elenchi di liquidazione correnti)' });
+    expect(within(within(tabella).getAllByRole('row')[1]).getAllByRole('cell')[0].textContent).toBe('non indicato');
+  });
+
   it('Determine: la differenza fra richiesto e ammesso; ADA, provincia, comparto e spese a scelta', async () => {
     servi();
     apri('/elenco-operativo/domande/PAGAMENTO/54230000001');

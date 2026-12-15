@@ -9,6 +9,8 @@ export interface TabellaEquivalente {
   /** La prima colonna e' l'intestazione di riga; le altre sono valori (allineati a destra). */
   colonne: string[];
   righe: string[][];
+  /** Indici delle colonne di testo (allineate a sinistra, vanno a capo), es. un riferimento libero; di default nessuna. */
+  colonneTesto?: readonly number[];
 }
 
 export interface DatiGrafico {

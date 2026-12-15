@@ -1170,6 +1170,66 @@
     },
     {
       "route": "/finanziario/sigc/riserva",
+      "name": "importoUtilizzatoResiduo",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "residuoAncoraDisponibile",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "percentualeUtilizzoRiserva",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "percentualeUtilizzoResiduo",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "utilizzoDal",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "utilizzoAl",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "residuoDal",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "residuoAl",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "utilizzoProgressivo[].quota",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
+      "name": "utilizzoProgressivo[].riferimento",
+      "provenance": "spec",
+      "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"
+    },
+    {
+      "route": "/finanziario/sigc/riserva",
       "name": "quotaRiserva",
       "provenance": "spec",
       "source_ref": "openapi-finanziario.json#/components/schemas/MonitoraggioRiserva"

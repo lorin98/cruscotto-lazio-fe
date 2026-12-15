@@ -64,7 +64,7 @@ describe('F2: la voce di menu della riserva dice l ambito SIGC', () => {
   it('"SIGC: Riserva di efficacia" nel menu, il titolo della pagina resta', () => {
     const riserva = voceDi(PERCORSI_FINANZIARIO.riserva);
     expect(riserva?.voceMenu).toBe('SIGC: Riserva di efficacia');
-    expect(riserva?.titolo).toBe('Riserva di efficacia (5%)');
+    expect(riserva?.titolo).toBe('Riserva di efficacia (5% e 2%)');
   });
 });
 
