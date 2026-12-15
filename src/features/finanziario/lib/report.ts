@@ -116,8 +116,9 @@ export const REPORT_FINANZIARIO: VoceReport[] = [
   {
     percorso: PERCORSI.riserva,
     titolo: 'Riserva di efficacia (5% e 2%)',
-    // richiesta dell'utente del 10/12/2026: la voce del menu dice che la riserva e' dell'ambito SIGC (titolo invariato)
-    voceMenu: 'SIGC: Riserva di efficacia',
+    // richiesta dell'utente del 10/12/2026: la voce del menu dice che la riserva e' dell'ambito SIGC (titolo invariato); dal
+    // 15/12/2026, su sua richiesta, "riserva" con l'iniziale minuscola
+    voceMenu: 'SIGC: riserva di efficacia',
     sottotitolo: "Accumulato, congelato, utilizzato e residuo della riserva per l'anno scelto.",
     grant: [G.riserva],
   },

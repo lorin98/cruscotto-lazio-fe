@@ -1,7 +1,7 @@
 // Note del 09/12/2026 sull'ambito procedurale e fix del finanziario (scelte dell'utente del 10/12/2026): P1 grafico dello stato
 // area programmazione senza la barra delle domande senza stato, P2 niente colonna "Altri stati", P3 differenza tra richiesto e
 // ammesso (RF019), P4/P5/P7 determina, comparto e responsabile nell'elenco delle domande, P6 niente sottofasi; F1 la dotazione
-// AT001 nel riepilogo solo senza filtri, F2 la voce di menu "SIGC: Riserva di efficacia".
+// AT001 nel riepilogo solo senza filtri, F2 la voce di menu "SIGC: riserva di efficacia" (iniziale minuscola dal 15/12/2026, richiesta dell'utente).
 import { describe, expect, it } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -61,9 +61,9 @@ describe('F1: la dotazione AT001 nel riepilogo finanziario solo senza alcun filt
 });
 
 describe('F2: la voce di menu della riserva dice l ambito SIGC', () => {
-  it('"SIGC: Riserva di efficacia" nel menu, il titolo della pagina resta', () => {
+  it('"SIGC: riserva di efficacia" nel menu, il titolo della pagina resta', () => {
     const riserva = voceDi(PERCORSI_FINANZIARIO.riserva);
-    expect(riserva?.voceMenu).toBe('SIGC: Riserva di efficacia');
+    expect(riserva?.voceMenu).toBe('SIGC: riserva di efficacia');
     expect(riserva?.titolo).toBe('Riserva di efficacia (5% e 2%)');
   });
 });
