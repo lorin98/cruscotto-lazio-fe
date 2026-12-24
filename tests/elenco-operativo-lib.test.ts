@@ -7,6 +7,7 @@ import {
   conFiltro,
   conPagina,
   conValore,
+  conValori,
   criteriDaRicerca,
   criteriEsportazione,
   criteriSinottico,
@@ -66,6 +67,7 @@ import {
   graficoRipartizione,
   nomeAnnualita,
   nomeVoce,
+  notaSenzaImportoDelleVoci,
   voceDelCodice,
 } from '../src/features/elenco-operativo/lib/grafici';
 import { righeTranche } from '../src/features/elenco-operativo/lib/voci';
@@ -666,6 +668,18 @@ describe('revisioni della riunione del 18/12/2026: annualità, tranche (funzioni
     expect(voceDelCodice(voci, codiceVoceAnnualita(voci[3]))).toBe(voci[3]);
     expect(nomeAnnualita('SENZA')).toBe("senza annualità (NO SIGC: solo l'anno)");
     expect(graficoAnnoAnnualita([]).opzioni).toBeNull();
+  });
+
+  it('i filtri di una voce per anno e annualità insieme, e la nota delle domande senza importo (review step9 J23)', () => {
+    const filtri = [
+      { nome: 'anno' as const, valore: '2025' },
+      { nome: 'numeroAnnualita' as const, valore: '2' },
+    ];
+    expect(conValori({ pagina: ['3'] }, filtri)).toEqual({ anno: ['2025'], numeroAnnualita: ['2'] });
+    expect(conValori({ anno: ['2024'] }, filtri)).toEqual({ anno: ['2024', '2025'], numeroAnnualita: ['2'] });
+    expect(conValori({ anno: ['2025'], numeroAnnualita: ['2'] }, filtri)).toBeNull();
+    expect(notaSenzaImportoDelleVoci(SINOTTICO.perAnnoAnnualita ?? [])).toBe("Somme delle domande con l'importo: senza importo richiesto 12, ammesso 40, pagato 99");
+    expect(notaSenzaImportoDelleVoci([{ anno: '2025', annualita: '1', richiesto: { senzaValore: 0 } }])).toBeUndefined();
   });
 
   it("le annualità del grafico nell'ordine canonico e con un colore fisso, anche se il primo anno ha solo 1 e senza (review step9 J14)", () => {

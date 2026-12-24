@@ -27,6 +27,7 @@ import {
   nomeAnno,
   nomeAnnualita,
   nomeVoce,
+  notaSenzaImportoDelleVoci,
   voceDelCodice,
 } from '../lib/grafici';
 import type { Ripartizione } from '../lib/grafici';
@@ -257,13 +258,6 @@ function TabellaAnnoAnnualita({ voci, onFiltra }: { voci: readonly VoceAnnoAnnua
   return <TabellaStatica caption={tabella.caption} colonne={colonne} righe={righe} chiaveRiga={({ voce }) => codiceVoceAnnualita(voce)} />;
 }
 
-/** Quante domande non hanno un importo nelle voci della card: la nota sotto la tabella, solo se serve. */
-function notaSenzaImporto(voci: readonly VoceAnnoAnnualita[]): string | undefined {
-  const conta = (campo: 'richiesto' | 'ammesso' | 'pagato') => voci.reduce((s, v) => s + (v[campo]?.senzaValore ?? 0), 0);
-  const parti = (['richiesto', 'ammesso', 'pagato'] as const).flatMap((c) => (conta(c) > 0 ? [`${c} ${formatNumber(conta(c))}`] : []));
-  return parti.length > 0 ? `Somme delle domande con l'importo: senza importo ${parti.join(', ')}` : undefined;
-}
-
 /**
  * Domande per anno di raccolta e annualita' (revisioni della riunione del 18/12/2026, F3; perAnnoAnnualita di TX-0057, D-05
  * Rev. 4 del backend): barre impilate e la vista Tabella di partenza; il clic, o "Filtra", aggiunge anno e numero di
@@ -286,7 +280,7 @@ function CardAnnoAnnualita({ sinottico, onFiltra }: { sinottico: SinotticoElenco
       }
       dati={dati}
       fonte="Fonte: TX-0057 (perAnnoAnnualita). Pagate: domande pagate per intero o in parte, come nel sinottico (le domande senza importi non contano)."
-      nota={notaSenzaImporto(voci)}
+      nota={notaSenzaImportoDelleVoci(voci)}
       vistaIniziale="tabella"
       onClic={onClic}
       tabella={<TabellaAnnoAnnualita voci={voci} onFiltra={onFiltra} />}

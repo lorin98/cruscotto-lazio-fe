@@ -15,7 +15,7 @@ import { useDomande, useSinottico } from '../api';
 import type { SinotticoElenco } from '../api';
 import { ETICHETTE_FILTRI, valoreLeggibile } from '../lib/chip';
 import { percorsoPagamentiDelleDomande } from '../lib/collegamenti';
-import { conFiltro, conValore, criteriSinottico, unitaElenco } from '../lib/criteri';
+import { conValore, conValori, criteriSinottico, unitaElenco } from '../lib/criteri';
 import type { Criteri, NomeFiltro } from '../lib/criteri';
 import { perimetroDellaRisposta, testoAggregato, testoSomma } from '../lib/formato';
 import { TESTI_RIPARTIZIONE, filtriDellaVoceAnnualita } from '../lib/grafici';
@@ -106,8 +106,8 @@ function useFiltroDalGrafico(i: Interrogazione) {
   // anno o un'annualita' scelti prima restano (valori in alternativa dello stesso filtro, come il clic sugli altri grafici)
   const filtraAnnualita = (v: VoceAnnoAnnualita) => {
     const filtri = filtriDellaVoceAnnualita(v);
-    if (filtri.every((f) => (i.criteriVisti[f.nome] ?? []).includes(f.valore))) return;
-    const criteri = filtri.reduce((c, f) => conFiltro(c, f.nome, [...new Set([...(c[f.nome] ?? []), f.valore])]), i.criteriVisti);
+    const criteri = conValori(i.criteriVisti, filtri);
+    if (criteri === null) return;
     i.applicaRitardato(criteri);
     const ultimo = filtri[filtri.length - 1];
     const testo = `Filtri aggiunti: ${filtri.map((f) => `${ETICHETTE_FILTRI[f.nome]} ${valoreLeggibile(f.nome, f.valore, i.valori?.data)}`).join(', ')}.`;

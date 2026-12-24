@@ -198,6 +198,15 @@ export function conFiltro(criteri: Criteri, nome: NomeFiltro, valori: readonly s
   return out;
 }
 
+/**
+ * Aggiunge piu' filtri insieme (clic su una voce per anno e annualita', review step9 J23): ogni valore si unisce a quelli gia'
+ * scelti dello stesso filtro, si torna alla prima pagina; null se tutti i valori ci sono gia' (niente da applicare).
+ */
+export function conValori(criteri: Criteri, filtri: ReadonlyArray<{ nome: NomeFiltro; valore: string }>): Criteri | null {
+  if (filtri.every((f) => (criteri[f.nome] ?? []).includes(f.valore))) return null;
+  return filtri.reduce((c, f) => conFiltro(c, f.nome, [...(c[f.nome] ?? []), f.valore]), criteri);
+}
+
 /** Aggiunge un valore a un filtro ripetibile (clic su un grafico); si torna alla prima pagina. */
 export function conValore(criteri: Criteri, nome: NomeFiltro, valore: string): Criteri {
   return conFiltro(criteri, nome, [...(criteri[nome] ?? []), valore]);

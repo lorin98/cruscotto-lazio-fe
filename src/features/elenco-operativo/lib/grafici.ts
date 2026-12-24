@@ -22,7 +22,7 @@ import {
 import type { DatiGrafico, DatoSerie, PassoCascata, TabellaEquivalente } from '../../../shared/lib';
 import type { NomeFiltro } from './criteri';
 import type { Domanda, Somma, Voce, VoceAnnoAnnualita } from './dto';
-import { cellaImporto } from './formato';
+import { cellaImporto, testoSenzaImporto } from './formato';
 
 export type Ripartizione = 'perStato' | 'perIntervento' | 'perAnno';
 
@@ -204,6 +204,15 @@ export const codiceVoceAnnualita = (v: VoceAnnoAnnualita) => `${v.anno ?? ANNO_S
 /** La voce di un codice di segmento (vedi codiceVoceAnnualita), se c'e'. */
 export function voceDelCodice(voci: readonly VoceAnnoAnnualita[], codice: string): VoceAnnoAnnualita | undefined {
   return voci.find((v) => codiceVoceAnnualita(v) === codice);
+}
+
+/**
+ * La nota della card per anno e annualita' (review step9 J23): la frase del riepilogo degli importi ({@link testoSenzaImporto})
+ * sulle domande senza richiesto, ammesso o pagato di tutte le voci; undefined se non ce ne sono.
+ */
+export function notaSenzaImportoDelleVoci(voci: readonly VoceAnnoAnnualita[]): string | undefined {
+  const senza = (campo: 'richiesto' | 'ammesso' | 'pagato'): Somma => ({ senzaValore: voci.reduce((s, v) => s + (v[campo]?.senzaValore ?? 0), 0) });
+  return testoSenzaImporto({ richiesto: senza('richiesto'), ammesso: senza('ammesso'), pagato: senza('pagato') });
 }
 
 /** La somma di una voce in tabella: euro, oppure l'assenza col motivo (la nota dice quante domande non l'hanno). */
