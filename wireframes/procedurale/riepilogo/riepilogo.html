@@ -62,14 +62,11 @@
     </nav>
     <div class="ui-titolo">
       <h1>Procedurale: riepilogo per intervento</h1>
-      <p>Grafico per intervento: clic su una barra per il dettaglio; nella vista Tabella tutte le misure procedurali per intervento, da cercare, ordinare, scegliere per sezione e scaricare in CSV o XLSX.</p>
+      <p>Grafico per intervento (clic su una barra per il dettaglio) e, sotto, la tabella di riepilogo con tutte le misure procedurali per intervento, da cercare, ordinare, scegliere per sezione e scaricare in CSV o XLSX.</p>
     </div>
     <p class="wf-note">Ruoli (grant verbatim): csr.tx-0024.read, csr.tx-0025.read, csr.tx-0029.read - Transazioni: TX-0029 (RF029) e i suoi export CSV e XLSX (GET /api/procedurale/riepilogo/{formato}, senza operationId, con X-Requested-With; per csv e' lo stesso indirizzo storico GET /api/procedurale/riepilogo/csv, invariato), TX-0024 e TX-0025 (valori dei filtri e Dati al). Stessi filtri, perimetro e regole dei report dedicati: i numeri coincidono con quelli delle altre pagine (istantanea unica del backend, D-05).</p>
-    <p class="wf-note">Vista iniziale: Grafico, come il riepilogo del finanziario. L'interruttore di pagina "Vista del riepilogo" (Grafico | Tabella) sceglie fra il grafico e la tabella; la scelta resta tornando dal dettaglio dell'intervento o dall'elenco operativo. L'interruttore della card del grafico mostra la sua tabella equivalente (intervento, domande di sostegno, di pagamento, ammesse).</p>
-    <section class="ui-card" aria-labelledby="t-riep">
-      <div class="ui-card__testa"><h2 id="t-riep">Riepilogo per intervento</h2></div>
-      <div class="ui-seg" role="group" aria-label="Vista del riepilogo"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button></div>
-      <section class="ui-card" aria-labelledby="g-riep">
+    <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12, P7, scelta D6): la tabella di riepilogo di RF029 (R-32 della mappatura dei requisiti v0.5, "una tabella di riepilogo di tutti i dati riportati nei grafici") non sta piu' dietro l'interruttore di pagina "Vista del riepilogo": la pagina mostra la card del grafico e, sotto, la card della tabella. L'interruttore esce; resta quello della card del grafico, che mostra la sua tabella equivalente (intervento, domande di sostegno, di pagamento, ammesse). Una sola lettura di TX-0029 per le due card.</p>
+    <section class="ui-card" aria-labelledby="g-riep">
         <div class="ui-card__testa">
           <h2 id="g-riep">Domande per intervento</h2>
           <div class="ui-seg" role="group" aria-label="Vista di Domande per intervento"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button></div>
@@ -79,13 +76,10 @@
           <figcaption>Barre raggruppate con zoom oltre 12 interventi: domande di sostegno, domande di pagamento CSR-DP e domande ammesse per intervento. Clic su una barra: dettaglio procedurale dell'intervento.</figcaption>
         </figure>
         <p class="ui-fonte">Fonte: TX-0029 (righe: statiSostegno.totale, statiPagamento.totale, ammesse.domandeAmmesse). Scarica: PNG del grafico (nel browser, solo nella vista Grafico); CSV e XLSX = il file della tabella di riepilogo (GET /api/procedurale/riepilogo/{formato}).</p>
-      </section>
     </section>
-    <h2>Vista: Tabella</h2>
-    <p class="wf-note">Con il bottone Tabella di "Vista del riepilogo" la tabella prende il posto del grafico nella stessa card. Sezioni di colonne: Domande ammesse (TX-0026), Stato area programmazione, Stati della domanda di sostegno, Stati della domanda di pagamento; Colonne sceglie le sezioni e le voci (predefinite: i totali di ogni sezione).</p>
+    <p class="wf-note">Sezioni di colonne della tabella: Domande ammesse (TX-0026), Stato area programmazione, Stati della domanda di sostegno, Stati della domanda di pagamento; Colonne sceglie le sezioni e le voci (predefinite: i totali di ogni sezione).</p>
     <section class="ui-card" aria-labelledby="t-riep-tabella">
-      <div class="ui-card__testa"><h2 id="t-riep-tabella">Riepilogo per intervento</h2></div>
-      <div class="ui-seg" role="group" aria-label="Vista del riepilogo"><button class="btn" type="button" aria-pressed="false">Grafico</button> <button class="btn" type="button" aria-pressed="true">Tabella</button></div>
+      <div class="ui-card__testa"><h2 id="t-riep-tabella">Riepilogo per intervento: tutte le misure</h2></div>
       <div class="ui-strumenti">
         <label class="form-label" for="t-cerca">Cerca nella tabella</label>
         <input class="form-control" type="search" id="t-cerca" name="t">
@@ -121,9 +115,10 @@
           <tr class="ui-riga"><th scope="row">SRA01</th><td class="ui-num">n <a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande ammesse di SRA01">Apri nell'elenco</a></td><td>non disponibile</td><td>non valorizzato</td><td>non valorizzato</td><td>non valorizzato</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">0</td><td class="ui-num">0</td></tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Totale (dal backend)</th><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">0</td></tr>
+          <tr><th scope="row">Totale</th><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">0</td></tr>
         </tfoot>
       </table>
+      <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12, P4 e P5): la riga del totale si chiama "Totale" e c'e' solo quando la risposta ha almeno due interventi; con un solo intervento (per esempio il filtro su SRA16) coinciderebbe con la sua riga e non si ripete. Mentre si cerca nella tabella l'etichetta resta "Totale" e sopra la tabella compare la nota "Il totale resta quello di tutti gli interventi dei filtri, non solo di quelli cercati", perche' il totale e' quello del backend. Stessa regola nelle tabelle per intervento di stati, domande ammesse e riepilogo.</p>
       <p class="ui-fonte">Fonte: TX-0029 (righe e totale del backend). Con Colonne si aggiungono le voci di ogni sezione (le dieci di RF025 con gli stati osservati, le undici di RF027, le cinque di RF028, perimetro e attivato dell'intervento); valori assenti in testo col motivo. CSV e XLSX (GET /api/procedurale/riepilogo/{formato}): stessi filtri, tutte le sezioni e le voci (non solo le colonne scelte), per sezione la colonna "di cui non rilasciate"; CSV UTF-8 con BOM e punto e virgola, XLSX con i numeri come numeri; intestazione con fonte, filtri, perimetro, data di estrazione, profili e ultimo dato sincronizzato. Oltre 5.000 righe o 50.000 celle il backend risponde 400 e il messaggio invita a restringere i filtri.</p>
       <nav class="ui-paginazione" aria-label="Pagine della tabella"><button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button></nav>
     </section>

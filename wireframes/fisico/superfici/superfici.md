@@ -75,7 +75,7 @@ testo, una lettura di TX-0018 per pagina (nessuna seconda lettura senza filtro):
 
 | dove | risposta senza filtro Campagna | risposta con il filtro Campagna N |
 |---|---|---|
-| colonna Campagna della tabella | "nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o non SIGC)" | "nessuna superficie nella campagna N (non valorizzato)" |
+| colonna Campagna della tabella | "nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o NO SIGC)" | "nessuna superficie nella campagna N (non valorizzato)" |
 | nota degli interventi fuori dai grafici per intervento e della verifica | "SRA29: nessuna superficie in nessuna campagna (...)"; "SRB03: nessuna superficie nella campagna N" se ha superfici in altre campagne della risposta | "SRB02: nessuna superficie nella campagna N (non valorizzato)" |
 | cella breve della tabella equivalente | "non valorizzato" (o "nessuna superficie") | "nessuna superficie (non valorizzato)" |
 | anteprima, intervento senza superfici | "Superfici: nessuna superficie in nessuna campagna (...)" | "Superfici: nessuna superficie nella campagna N (non valorizzato)" |
@@ -287,3 +287,7 @@ descrizione), numeri chiave nel corpo, "Entra in Fisico" nel piede.
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisioni del 24/12/2026
+
+P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.

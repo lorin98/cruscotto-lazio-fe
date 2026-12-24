@@ -42,7 +42,7 @@ Vocabolario del kit UI v2 (ADR 0027): Shell (fascia ente, barra, menu a gruppi, 
 
 - /fisico/output-regionale: Shell > Barra filtri (chip, perimetro regionale, periodo annoInizio-annoFine, "Dati al") >
   Breadcrumb > Titolo > Pannello filtri (valori da TX-0060) > Card tabella "Output per intervento e anno" (interruttore
-  della misura: Programmato | Realizzato SIGC | Realizzato non SIGC cumulativo; cerca, colonne, ordinamento; CSV, XLSX)
+  della misura: Programmato | Realizzato SIGC | Realizzato NO SIGC cumulativo; cerca, colonne, ordinamento; CSV, XLSX)
   con la nota sulle definizioni > Drawer di anteprima della riga (descrizione, indicatore, unita', target, mini grafico
   per anno, Apri il dettaglio) > Stati
 
@@ -82,7 +82,7 @@ grafico del drawer e nel dettaglio.
 | un anno per colonna (annoInizio..annoFine) | righe[].anni[].anno + righe[].anni[].programmato / realizzatoSigc / realizzatoNonSigc (MonitoraggioOutputAnno) | quantita' col motivo, secondo l'interruttore |
 
 Testa della risposta (MonitoraggioOutput): annoInizio e annoFine (barra filtri e colonne), perimetro (sempre REGIONALE),
-realizzatoNonSigcCumulativo (dichiarato nell'etichetta "Realizzato non SIGC (cumulativo)" e nella nota),
+realizzatoNonSigcCumulativo (dichiarato nell'etichetta "Realizzato NO SIGC (cumulativo)" e nella nota),
 ultimiDatiSincronizzati (pill "Dati al"). Gli importi unitari per Unit Amount (righe[].importiUnitari[]) non si mostrano
 in questa pagina: sono nei file CSV e XLSX di TX-0017 e, con output previsto e pagato, nella pagina Unit Amount e nella
 scheda Unit Amount del dettaglio dell'intervento (TX-0030; OP-FIS-15).
@@ -90,13 +90,13 @@ scheda Unit Amount del dettaglio dell'intervento (TX-0030; OP-FIS-15).
 Resa delle assenze nelle celle: badge col testo e nota piccola accanto (kit `AssenzaMotivata`, testi gia' nel kit:
 OP-FIS-13): NON_VALORIZZATO "non valorizzato - il dato non e' presente nella fonte" (per esempio il programmato degli
 interventi senza Unit Amount, D-03; SC-FS_OUTPUT_STRUTTURALE); FONTE_AMBIGUA "non attribuibile - riga presente sia nel
-monitoraggio SIGC sia nel non SIGC" (SC-FS_OUTPUT_AMBIGUO, esempio nel 2027 nelle viste del realizzato).
+monitoraggio SIGC sia nel NO SIGC" (SC-FS_OUTPUT_AMBIGUO, esempio nel 2027 nelle viste del realizzato).
 
 ## Scaricamenti (un pulsante per formato, come nel finanziario)
 
 | dove | formati | contenuto |
 |---|---|---|
-| card della tabella | CSV, XLSX | `GET /api/fisico/output-regionale/{formato}` con gli stessi filtri: per ogni intervento una riga "Output dell'anno" per anno del periodo (programmato, realizzato SIGC, realizzato non SIGC, target e unita') e una riga "Importo unitario" per Unit Amount; intestazione con periodo, filtri, perimetro, ultimo dato sincronizzato per flusso, uso interno; una riga di AUDIT_ESPORTAZIONE per file, area A3 (SC-FS_ESPORTA) |
+| card della tabella | CSV, XLSX | `GET /api/fisico/output-regionale/{formato}` con gli stessi filtri: per ogni intervento una riga "Output dell'anno" per anno del periodo (programmato, realizzato SIGC, realizzato NO SIGC, target e unita') e una riga "Importo unitario" per Unit Amount; intestazione con periodo, filtri, perimetro, ultimo dato sincronizzato per flusso, uso interno; una riga di AUDIT_ESPORTAZIONE per file, area A3 (SC-FS_ESPORTA) |
 
 Nessun PNG in pagina: la pagina non ha grafici (OP-FIS-11); il mini grafico del drawer e' un'anteprima senza
 scaricamento (il grafico per anno con il PNG e' nel dettaglio dell'intervento). I file contengono tutti gli interventi dei
@@ -109,7 +109,7 @@ Pulsanti nascosti se la risposta non ha righe. Errori col motivo in role=alert: 
 
 | pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
 |---|---|---|---|---|---|
-| /fisico/output-regionale (drawer) | Output per anno dell'intervento | mini barre raggruppate per anno (programmato, realizzato SIGC, realizzato non SIGC) con il target come riferimento | TX-0017 (righe[].anni[], righe[].targetFinePeriodo) | nessuno (il drawer ha "Apri il dettaglio": link:dettaglio-intervento-output) | omessi e dichiarati, mai a zero |
+| /fisico/output-regionale (drawer) | Output per anno dell'intervento | mini barre raggruppate per anno (programmato, realizzato SIGC, realizzato NO SIGC) con il target come riferimento | TX-0017 (righe[].anni[], righe[].targetFinePeriodo) | nessuno (il drawer ha "Apri il dettaglio": link:dettaglio-intervento-output) | omessi e dichiarati, mai a zero |
 
 ## Link del flusso (drill-down dichiarati)
 
@@ -158,7 +158,7 @@ stessi parametri vanno all'export `{formato}`. Le voci del pannello: TX-0060 (de
 ## Punti aperti che toccano questo flusso
 
 - OP-FIS-11: nessun grafico fra interventi (unita' diverse); era OP-IS-06 dell'istituzionale.
-- OP-FIS-12: definizioni da confermare (D-03 programmato, D-04 realizzato non SIGC cumulativo); era OP-IS-07.
+- OP-FIS-12: definizioni da confermare (D-03 programmato, D-04 realizzato NO SIGC cumulativo); era OP-IS-07.
 - OP-FIS-13: testi dei motivi FONTE_AMBIGUA e ANNO_NON_CONSERVATO, gia' nel kit (era OP-IS-08), informativo.
 - OP-FIS-15: importi unitari mostrati da TX-0030 e non da TX-0017, informativo.
 - OP-FIS-01, OP-FIS-02, OP-FIS-03: chiusi il 22/10/2026 per le superfici, estesi a questa pagina (voci da TX-0060,
@@ -192,3 +192,7 @@ stessi parametri vanno all'export `{formato}`. Le voci del pannello: TX-0060 (de
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisioni del 24/12/2026
+
+P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.

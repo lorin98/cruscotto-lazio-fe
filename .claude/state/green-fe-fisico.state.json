@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "fisico",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -23,18 +23,22 @@
       "status": "done",
       "gates": {
         "wireframe_superfici": {
-          "approved_hash": "sha256:d642ae588608d0c35430670e46efb4a3f3c6cd49c64b9fb0f6e154269f187921",
+          "approved_hash": "sha256:adc3cd69c141049281bf7f9f49a7027ae9cb67b9adda3cfd71053cc2212ec5db",
           "baseline_ref": "./wireframes/fisico/superfici",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": []
+          "approved_at": "2026-12-24T09:39:25Z",
+          "time_to_approve_s": 37,
+          "deviations_reviewed": [
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+          ]
         },
         "wireframe_output-regionale": {
-          "approved_hash": "sha256:5d85c16182cbc222b548723b50266d7d7c54cfc10cccb3131b9452219a4e88ff",
+          "approved_hash": "sha256:e070c121442ee83eb91045076c1a5739e10f714e97df5ee7ad160354aeed0c43",
           "baseline_ref": "./wireframes/fisico/output-regionale",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": []
+          "approved_at": "2026-12-24T09:39:25Z",
+          "time_to_approve_s": 37,
+          "deviations_reviewed": [
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+          ]
         },
         "wireframe_unit-amount": {
           "approved_hash": "sha256:a55975764e3a33d49bffa6230ffadcba6e4c66f08ad1bd09ae6527bf8c38862a",
@@ -44,115 +48,84 @@
           "deviations_reviewed": []
         },
         "wireframe_intervento": {
-          "approved_hash": "sha256:8912ef454802da00f68e89757c502b5042a1e3a803cb146c310874ee02c5fea7",
+          "approved_hash": "sha256:3a82800617a2553050444b114be9a22a9c066147f270c3970c231bd86a78ab25",
           "baseline_ref": "./wireframes/fisico/intervento",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": []
+          "approved_at": "2026-12-24T09:39:25Z",
+          "time_to_approve_s": 37,
+          "deviations_reviewed": [
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+          ]
         }
       },
-      "completed_at": "2026-11-01T09:51:03Z",
+      "completed_at": "2026-12-24T09:45:19Z",
       "artifacts": [
         "./plan/fisico/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:22:42Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:27:56Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:27:59Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:28:03Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:28:08Z",
       "artifacts": [
         "./src/pages",
         "./plan/fisico/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:28:13Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-15T16:03:18Z",
       "artifacts": [
         "./plan/fisico/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-10T14:38:09Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],

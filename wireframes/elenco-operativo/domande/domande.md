@@ -193,3 +193,60 @@ di NFR-06 il backend rifiuta e il messaggio invita a restringere i filtri).
   Non ordinabili. CSV/XLSX con sette colonne in piu', limite 1.666 domande (D-09 Rev. 3).
 - P7, info sulla determina (D5): blocco Determina nell'anteprima della riga e link "Determine della domanda" (TX-0020).
 
+## Revisioni del 24/12/2026 (riunione del 18/12/2026 e revisione interna del procedurale del 22/12/2026; raccomandazioni accettate dall'utente il 24/12/2026)
+
+Richieste: F3, F4 e F8 della mail di Deloitte del 18/12/2026; P9 e P11 della revisione interna del procedurale del 22/12/2026.
+
+### Annualita' dettagliate (F3)
+
+- Nuova card "Domande per anno di raccolta e annualita'" (TX-0057, `perAnnoAnnualita`, D-05 Rev. 4 del backend):
+  - nelle viste generale e finanziario; nella finanziario prende il posto di "Domande per anno di raccolta";
+  - vista Tabella di partenza: una riga per anno e annualita', con domande, presentate, pagate (pagato maggiore di zero) e le
+    somme di richiesto, ammesso e pagato;
+  - vista Grafico: barre impilate per anno, un segmento per annualita'.
+- Le voci dell'annualita':
+  - il numero della domanda (1a, 2a, 3a...), con la stessa regola del finanziario: campagna meno prima annualita' del bando,
+    piu' uno;
+  - "altre annualita'", solo per le SIGC di cui si sa che non sono la prima ma manca il numero;
+  - "senza annualita' (NO SIGC: solo l'anno)": le NO SIGC non hanno annualita'. Prima si chiamava "non classificate".
+- Per un solo intervento si usa il filtro Intervento, o il clic su "Domande per intervento". Il dettaglio per intervento resta
+  nel report "Domande e importi" del finanziario.
+- Filtro: nel gruppo "Domanda" ci sono i chip del numero di annualita' (1a, 2a, ..., valori di TX-0060) accanto a "Prima",
+  "Altre" e "Senza annualita'". Il chip "Non classificate" si chiama ora "Senza annualita'" e mantiene lo stesso valore
+  (annualita=NON_CLASSIFICATE).
+- Colonna "Annualita'": "1a annualita'", "2a annualita'"..., "altre annualita'", "senza annualita'". Anche nell'anteprima.
+
+| pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
+|---|---|---|---|---|---|
+| /elenco-operativo/domande | Domande per anno di raccolta e annualita' (viste generale e finanziario) | barre impilate + tabella | TX-0057 (perAnnoAnnualita) | aggiunge `anno` e `numeroAnnualita` (`annualita=ALTRE` o `annualita=NON_CLASSIFICATE` per le voci senza numero; anno SENZA compreso) | importi assenti: somma delle domande con l'importo e numero delle domande senza |
+
+| pagina | parametro | fonte | multiplo | obbligatorio |
+|---|---|---|---|---|
+| /elenco-operativo/domande | numeroAnnualita (1-10) | TX-0056.numeroAnnualita | si' | no |
+
+I filtri della domanda comuni ai due elenchi passano da 27 a 28: il link "Vedi i pagamenti di queste domande" porta anche
+`numeroAnnualita`.
+
+### Card Presentate (P9)
+
+Nelle viste procedurale e istituzionale la card "Presentate" ha, a punti elenco, "Di cui:" SIGC: x e NO SIGC: y (per domanda:
+presenza negli scarichi SIGC), al posto della nota "di cui SIGC per domanda". I due numeri sommano alle presentate
+(`presentateNoSigc` di TX-0057).
+
+### Colonne (P11, F4, F8)
+
+- La colonna "SIGC" diventa "SIGC/NO SIGC", coi valori SIGC o NO SIGC (prima si' o no). Il dato e' per domanda: presenza
+  negli scarichi SIGC (D-12 invariata).
+- Tre colonne nuove, a scelta da Colonne e nascoste di partenza in tutte le viste (D-03 Rev. 7 del backend):
+  - "Tipologia di finanziamento": Co-Finanziato, Top-up o Aiuti regionali aggiuntivi; "non indicata" se manca;
+  - "Punteggio dichiarato in autovalutazione";
+  - "Punteggio istruttoria di ammissibilita'".
+
+  I due punteggi vengono dal report CSR-DS. Le domande SIGC e quelle di pagamento non li hanno: la cella dice "non
+  valorizzato".
+- Le colonne nuove non si ordinano.
+- CSV e XLSX:
+  - "Annualita'" al posto di "Prima annualita'", e "SIGC/NO SIGC" al posto di "SIGC";
+  - in fondo, le tre colonne nuove;
+  - con 33 colonne il limite scende a 1.515 domande (D-09 Rev. 5).
+

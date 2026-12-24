@@ -148,3 +148,9 @@ verso altri ambiti: la verifica SMP SIGC (TX-0015) e' dell'istituzionale (OP-FE-
 - Utilizzo progressivo: due linee a gradini, una per quota (la seconda riparte da zero il 01/01/n+2), con due soglie
   tratteggiate; la tabella ha Data, Riferimento (la DGR, "non indicato" se manca), Quota, Importo e Cumulato della quota.
   Il file scaricato ha le stesse colonne.
+
+## Revisioni del 24/12/2026 (mail del 14/12/2026, R5; scelta D7 dell'utente del 24/12/2026)
+
+- SIGC: domande e importi: il filtro anno di raccolta (D-15 del backend) si applica a TX-0012 e TX-0013, cioe' alle domande
+  SIGC delle campagne scelte; il chip dell'anno sta nella barra dei filtri.
+- Riserva di efficacia: invariata. Non ha la barra dei filtri e non usa il filtro anno (ha il suo anno n, D-15 (a)).

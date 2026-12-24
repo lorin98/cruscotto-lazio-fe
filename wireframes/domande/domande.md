@@ -14,13 +14,14 @@
 
 Vocabolario del kit UI v2 (ADR 0027 di green-fe), resa approvata nel prototipo `prototipo/finanziario/`.
 
-- /finanziario/domande: Shell > Barra filtri > Breadcrumb > Titolo > KPI x4 > Card domande per anno (barre impilate) + Card importi per anno (linea) > Stati
+- /finanziario/domande: Shell > Barra filtri > Breadcrumb > Titolo > KPI x4 > Card domande per anno (barre impilate per classe di annualita', interruttore Presentate | Con pagamento, tabella di dettaglio) + Card importi per anno (linea) > Tabella Domande per intervento, anno e annualita' (revisione del 24/12/2026) > Stati
 
 ## Grafici del flusso
 
 | pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
 |---|---|---|---|---|---|
-| /finanziario/domande | Domande per anno di raccolta | barre | TX-0008 | filtra la tabella sull'anno; nella tabella equivalente "Apri nell'elenco" su ogni cella = link:elenco-anno-annualita (elenco-operativo: /elenco-operativo/domande) | riga senza anno: barra a parte |
+| /finanziario/domande | Domande per anno di raccolta | barre impilate per classe di annualita' (1a..5a e oltre, non classificate, NO SIGC: domanda unica), misura presentate o con pagamento | TX-0008 (annualita[]) | filtra la tabella sull'anno; nella tabella equivalente "Apri nell'elenco" su ogni cella = link:elenco-anno-annualita (elenco-operativo: /elenco-operativo/domande) | riga senza anno: barra a parte; classe assente: nessun segmento |
+| /finanziario/domande | Domande per intervento, anno e annualita' | tabella | TX-0008 (perIntervento) | "Apri nell'elenco" su ogni riga = link:elenco-intervento-anno-annualita | importo assente: "non valorizzato" |
 | /finanziario/domande | Importi ammessi e decretati per anno | linea | TX-0010 | nessuno; nella tabella equivalente "Apri nell'elenco" su ogni riga = link:elenco-anno (elenco-operativo: /elenco-operativo/domande) | stanziato: fonte non attiva |
 
 Il decretato viene dagli elenchi di liquidazione, come dice la fonte della card (OP-FE-05).
@@ -40,7 +41,8 @@ questi profili misti esistono; se si', un parametro del backend restringera' l'e
 |---|---|---|---|---|---|
 | /finanziario/domande | elenco-presentate-domande | azione "Apri nell'elenco" del KPI Domande presentate | elenco-operativo: /elenco-operativo/domande | - | presentata=true + filtri correnti |
 | /finanziario/domande | elenco-prima-annualita | azione "Apri nell'elenco" del KPI Di cui prima annualita' | elenco-operativo: /elenco-operativo/domande | - | presentata=true, annualita=PRIMA + filtri correnti |
-| /finanziario/domande | elenco-anno-annualita | azione "Apri nell'elenco" su una cella (anno per annualita') della tabella equivalente di Domande per anno di raccolta | elenco-operativo: /elenco-operativo/domande | - | presentata=true, anno (SENZA per la riga senza anno), annualita della colonna (PRIMA, ALTRE, NON_CLASSIFICATE) + filtri correnti |
+| /finanziario/domande | elenco-anno-annualita | azione "Apri nell'elenco" su una cella (anno per classe di annualita') della tabella equivalente di Domande per anno di raccolta | elenco-operativo: /elenco-operativo/domande | - | presentata=true, anno (SENZA per la riga senza anno), annualita della colonna (numero 1, 2, 3... dal 24/12/2026, NON_CLASSIFICATE; per "NO SIGC: domanda unica" il criterio delle domande di sostegno dell'elenco) + filtri correnti (anno compreso) |
+| /finanziario/domande | elenco-intervento-anno-annualita | azione "Apri nell'elenco" su una riga di Domande per intervento, anno e annualita' | elenco-operativo: /elenco-operativo/domande | - | presentata=true, intervento, anno, annualita come sopra + filtri correnti |
 | /finanziario/domande | elenco-anno | azione "Apri nell'elenco" su una riga (anno) della tabella equivalente di Importi ammessi e decretati per anno | elenco-operativo: /elenco-operativo/domande | - | presentata=true, anno + filtri correnti |
 
 Il clic sulle barre resta quello approvato (filtra la tabella in pagina): l'apertura nell'elenco e' un'azione esplicita
@@ -117,3 +119,26 @@ Importo ammesso e Importo stanziato non hanno l'azione (il secondo ha fonte non 
 ## Revisioni del 10/12/2026 (richiesta dell'utente)
 
 - Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia" (titolo della pagina invariato). Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.
+
+## Revisioni del 24/12/2026 (riunione del 18/12/2026, scelta D7 dell'utente del 24/12/2026)
+
+Fonti: mail di Deloitte del 18/12/2026 ("Panoramica domande: per ogni intervento, va distinto per anno di raccolta il numero
+di domande e gli importi per ogni annualita' (quindi dettagliando l'attuale informazione altre annualita'); per le misure
+NO SIGC che non hanno impegni pluriennali prevedere solo il riferimento dell'anno senza distinzione di annualita'"),
+trascrizione della riunione (punti 9 e 10: annualita' complete, istogramma colorato per annualita'), mail del 14/12/2026 (R5).
+Backend: D-15 e D-16 di finanziario.
+
+- **Domande per anno di raccolta**: barre impilate per classe di annualita' al posto di prima / altre / non classificate:
+  1a, 2a, 3a, 4a, 5a annualita' e oltre, non classificate (SIGC senza numero di annualita'), "NO SIGC: domanda unica"
+  (domande di sostegno). Un colore per classe nell'ordine delle annualita' (scala sequenziale per i numeri, grigio per
+  le non classificate, un colore distinto per la domanda unica), legenda sempre visibile. Interruttore "Presentate | Con
+  pagamento" (con pagamento = almeno un pagamento, anche in parte: non sono le "pagate per intero" della pagina SIGC).
+- **Domande per anno: dettaglio**: una colonna per classe presente con presentate e, fra parentesi, con pagamento; "Apri
+  nell'elenco" in ogni cella con il numero dell'annualita'.
+- **Tabella nuova "Domande per intervento, anno e annualita'"** (TX-0008 perIntervento): presentate, con pagamento,
+  richiesto, ammesso e pagato per intervento, anno e classe; ricerca, ordinamento, 25 righe per pagina, Scarica (CSV e
+  XLSX di TX-0008), "Apri nell'elenco" per riga.
+- I KPI restano; "Di cui prima annualita'" invariato.
+- **Filtro anno di raccolta** (D-15): con anni scelti grafici e tabelle hanno solo quegli anni; KPI Importo stanziato =
+  somma dello stanziato per anno degli anni scelti.
+- La "Panoramica domande" dell'elenco operativo (sinottico) e' del filone elenco: le stesse classi vanno usate li'.

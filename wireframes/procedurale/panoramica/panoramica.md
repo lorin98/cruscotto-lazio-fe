@@ -37,20 +37,18 @@ contenuto reale della feature). Numeri della card, letture e grant della card in
 Vocabolario del kit UI v2 (ADR 0027 di green-fe), lo stesso del finanziario (prototipo approvato `prototipo/finanziario/`).
 
 - /procedurale: Shell > Barra filtri (bottone Filtri, chip, perimetro, pill "Dati al" con il dettaglio per flusso) >
-  Breadcrumb > Titolo > KPI x4 (domande ammesse, con atto di concessione, contributo ammesso, interventi attivati) > Card
-  stati DS (barre impilate) + Card stati DP (barre impilate) > Card stato area programmazione (barre) + Card importi per
-  intervento (barre raggruppate); ogni card con interruttore Grafico | Tabella e i pulsanti PNG, CSV, XLSX > Pannello
-  filtri (TX-0024, TX-0025) > Stati
+  Breadcrumb > Titolo > KPI x5 (domande ammesse, con atto di concessione, importo richiesto, contributo ammesso,
+  interventi attivati) > Card di sintesi degli stati DS + Card di sintesi degli stati DP (testo e pulsante verso la pagina
+  degli stati, revisione del 24/12/2026) > Card stato area programmazione (barre) + Card importi per intervento (barre
+  raggruppate), con interruttore Grafico | Tabella e i pulsanti PNG, CSV, XLSX > Pannello filtri (TX-0024, TX-0025) > Stati
 - /procedurale/interventi/:codice: Shell > Barra filtri (stato area programmazione, perimetro, "Dati al") > Breadcrumb >
-  Testata (codice, descrizione, perimetro, attivato, azioni) > KPI x4 > Schede: Stati delle domande (barre DS e DP) | Area
+  Testata (codice, descrizione, perimetro, attivato, azioni) > KPI x5 > Schede: Stati delle domande (barre DS e DP) | Area
   programmazione (barre) | Sottofasi (tabelle DS e DP, grafico con la fonte attiva) > Stati
 
 ## Grafici del flusso
 
 | pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
 |---|---|---|---|---|---|
-| /procedurale | Domande di sostegno per stato | barre orizzontali impilate (rilasciate, non rilasciate) | TX-0027 (totale) | link:stati-sostegno-panoramica (/procedurale/stati-sostegno) | In compilazione con FONTE_NON_ATTIVA: voce omessa e dichiarata, mai 0 |
-| /procedurale | Domande di pagamento per stato | barre orizzontali impilate | TX-0028 (totale) | link:stati-pagamento-panoramica (/procedurale/stati-pagamento) | come sopra |
 | /procedurale | Domande per stato area programmazione | barre orizzontali | TX-0029 (totale.statiAreaProgrammazione) | filtra la pagina (aggiunge il chip stato); nella tabella equivalente link:elenco-area-programmazione-panoramica (elenco-operativo: /elenco-operativo/domande) | nessuno (conteggi; senza stato e' una voce) |
 | /procedurale | Importo richiesto e contributo ammesso per intervento | barre raggruppate, zoom oltre 12 | TX-0026 (righe) | link:dettaglio-intervento-panoramica (/procedurale/interventi/:codice) | NON_VALORIZZATO: barra omessa e dichiarata |
 | /procedurale/interventi/:codice | Domande di sostegno per stato | barre orizzontali impilate | TX-0027 (riga) | link:elenco-stato-sostegno-intervento (elenco-operativo: /elenco-operativo/domande) | In compilazione senza fonte: omessa, nessun link |
@@ -76,8 +74,6 @@ l'export del report da cui viene:
 
 | card | CSV e XLSX |
 |---|---|
-| Domande di sostegno per stato | GET /api/procedurale/stati-sostegno/{formato} (TX-0027) |
-| Domande di pagamento per stato | GET /api/procedurale/stati-pagamento/{formato} (TX-0028) |
 | Domande per stato area programmazione | GET /api/procedurale/riepilogo/{formato} (TX-0029; per csv e' lo stesso indirizzo storico riepilogo/csv) |
 | Importo richiesto e contributo ammesso per intervento | GET /api/procedurale/domande-ammesse/{formato} (TX-0026) |
 | dettaglio: schede Stati, Area programmazione, Sottofasi | gli stessi export con intervento=:codice e lo stato: stati-sostegno, stati-pagamento, riepilogo, sottofasi-sostegno, sottofasi-pagamento |
@@ -97,8 +93,8 @@ passa all'elenco come `voceProgrammazione`; le azioni portanti non sono un filtr
 | /procedurale | elenco-ammesse-panoramica | Apri nell'elenco del KPI Domande ammesse | elenco-operativo: /elenco-operativo/domande | - | voceProgrammazione=AMMESSA + intervento, os, og, op (solo se il filtro stato e' vuoto o comprende AMMESSA) |
 | /procedurale | elenco-con-atto-panoramica | Apri nell'elenco del KPI Con atto di concessione (solo con la fonte attiva) | elenco-operativo: /elenco-operativo/domande | - | concessione=true, tipo=SOSTEGNO, voceProgrammazione = filtro stato + intervento, os, og, op |
 | /procedurale | elenco-area-programmazione-panoramica | Apri nell'elenco su una voce della tabella equivalente dello stato area programmazione | elenco-operativo: /elenco-operativo/domande | - | voceProgrammazione = chiave della voce (codice osservato, SENZA_STATO) + intervento, os, og, op |
-| /procedurale | stati-sostegno-panoramica | clic sulla card (o una barra) Domande di sostegno per stato | procedurale: /procedurale/stati-sostegno | - | intervento, os, og, op, stato |
-| /procedurale | stati-pagamento-panoramica | clic sulla card (o una barra) Domande di pagamento per stato | procedurale: /procedurale/stati-pagamento | - | intervento, os, og, op, stato |
+| /procedurale | stati-sostegno-panoramica | pulsante "Apri gli stati delle domande di sostegno" della card di sintesi | procedurale: /procedurale/stati-sostegno | - | intervento, os, og, op, stato |
+| /procedurale | stati-pagamento-panoramica | pulsante "Apri gli stati delle domande di pagamento" della card di sintesi | procedurale: /procedurale/stati-pagamento | - | intervento, os, og, op, stato |
 | /procedurale | dettaglio-intervento-panoramica | barra di Importo richiesto e contributo ammesso | procedurale: /procedurale/interventi/:codice | codice | stato |
 | /procedurale/interventi/:codice | panoramica-intervento | bottone "Filtra i report procedurali su questo intervento" | procedurale: /procedurale | - | intervento=:codice, stato |
 | /procedurale/interventi/:codice | elenco-ammesse-intervento | Apri nell'elenco del KPI Domande ammesse | elenco-operativo: /elenco-operativo/domande | - | voceProgrammazione=AMMESSA, intervento=:codice |
@@ -248,3 +244,26 @@ titolo, descrizione), numeri chiave nel corpo, "Entra in Procedurale" nel piede.
   nella card Contributo ammesso e terza serie del grafico "Importo richiesto e contributo ammesso per intervento", colonna
   nella vista Tabella e nei file.
 - P6: niente Sottofasi di ammissibilita' (voce di menu, pagina, scheda del dettaglio, testi della Home).
+
+## Revisioni del 24/12/2026 (revisione interna del procedurale del 22/12)
+
+Fonte: revisione interna dell'ambito procedurale del 22-23/12/2026 (Leonardo con Lavinia e Alessia, Word "Revisione
+cruscotto ambito procedurale_22121016" in `documenti/note-e-richieste/`), piano del 24/12/2026
+(`lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/PIANO-REVISIONI-24122026.md`), scelte D5 e D6 accettate
+dall'utente il 24/12/2026.
+
+- **P1, riquadro "Importo richiesto".** Nella panoramica, nelle domande ammesse e nel dettaglio dell'intervento i KPI di
+  TX-0026 sono cinque: domande ammesse, con atto di concessione, **importo richiesto** (totale.importoRichiesto, o
+  importoRichiesto della riga dell'intervento), contributo ammesso, interventi attivati (nel dettaglio: domande di sostegno).
+  Il sottotitolo del contributo ammesso non ripete piu' il richiesto: "nn% del richiesto" (solo con entrambi valorizzati),
+  poi la differenza fra richiesto e ammesso e gli interventi senza contributo come prima. Nessun dato nuovo: il totale c'era
+  gia' nella risposta. La griglia dei KPI va a capo da sola sotto i 1100 px. La card Procedurale della Home non cambia.
+- **P2, scelta D5: niente grafici per stato nella panoramica.** "Domande di sostegno per stato" e "Domande di pagamento per
+  stato" restano solo nelle pagine degli stati e nel dettaglio dell'intervento (dove mostrano l'intervento). Nella panoramica
+  li sostituiscono due card di sintesi: il totale e il di cui non rilasciate in una frase (TX-0027 e TX-0028, totale) e il
+  pulsante "Apri gli stati delle domande di sostegno" / "... di pagamento" (link stati-sostegno-panoramica e
+  stati-pagamento-panoramica, stessi parametri di prima). Le due card non hanno download: i file sono nelle pagine degli
+  stati. Con la fonte In compilazione non attiva la frase lo dice ("di cui non rilasciate: non disponibile, fonte non
+  attiva"), mai uno 0.
+- **P6.** "NO SIGC" scritto sempre cosi' nei testi visibili, anche nei valori del perimetro dell'intervento (mai NO_SIGC ne'
+  "non SIGC").

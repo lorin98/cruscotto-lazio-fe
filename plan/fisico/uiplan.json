@@ -773,10 +773,10 @@
         "Link 'Apri il dettaglio dell'intervento' nel drawer (30/10/2026): e' un link vero (cambia route), col focus sul titolo del dettaglio dopo il cambio di route; il drawer resta un dialogo con nome e il focus torna all'innesco se si chiude senza navigare"
       ],
       "approval": {
-        "approved_hash": "sha256:d642ae588608d0c35430670e46efb4a3f3c6cd49c64b9fb0f6e154269f187921",
+        "approved_hash": "sha256:adc3cd69c141049281bf7f9f49a7027ae9cb67b9adda3cfd71053cc2212ec5db",
         "baseline_ref": "./wireframes/fisico/superfici",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -794,10 +794,10 @@
         "Residuo manuale: tabella larga a 320 px (scorrimento della sola tabella, 1.4.10), unita' di misura leggibile accanto ai valori, ordine di lettura, contrasto della resa finale; axe deferito a step8"
       ],
       "approval": {
-        "approved_hash": "sha256:5d85c16182cbc222b548723b50266d7d7c54cfc10cccb3131b9452219a4e88ff",
+        "approved_hash": "sha256:e070c121442ee83eb91045076c1a5739e10f714e97df5ee7ad160354aeed0c43",
         "baseline_ref": "./wireframes/fisico/output-regionale",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -836,10 +836,10 @@
         "Residuo manuale: ordine di lettura di testata, KPI e schede; comprensibilita' di DS, DP e 'campagna di riferimento' nei KPI; tabella delle Unit Amount di otto colonne a 320 px (1.4.10); contrasto della resa finale; axe deferito a step8"
       ],
       "approval": {
-        "approved_hash": "sha256:8912ef454802da00f68e89757c502b5042a1e3a803cb146c310874ee02c5fea7",
+        "approved_hash": "sha256:3a82800617a2553050444b114be9a22a9c066147f270c3970c231bd86a78ab25",
         "baseline_ref": "./wireframes/fisico/intervento",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     }

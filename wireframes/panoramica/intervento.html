@@ -140,7 +140,7 @@
           <div class="ui-seg" role="group" aria-label="Vista di Domande per anno di raccolta"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button> <button class="btn" type="button">Scarica</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre impilate: prima annualita', altre annualita', non classificate. La riga senza anno di raccolta e' una barra a parte, dichiarata.</figcaption>
+          <figcaption>Barre impilate per classe di annualita' (revisione del 24/12/2026, D-16 del backend): 1a, 2a, 3a, 4a, 5a annualita' e oltre, poi non classificate (SIGC senza numero di annualita') e "NO SIGC: domanda unica" (domande di sostegno, senza annualita'), un colore per classe con la legenda; l'interruttore "Presentate | Con pagamento" cambia la misura. La riga senza anno di raccolta e' una barra a parte, dichiarata. La tabella equivalente ha anno per classe con presentate, con pagamento, richiesto, ammesso e pagato.</figcaption>
         </figure>
         <p class="ui-fonte">Fonte: TX-0008. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
       </section>
@@ -182,11 +182,15 @@
     </section>
     <section role="tabpanel" aria-label="Tutte le voci">
       <table class="ui-tabella">
-        <caption>Voci finanziarie dell'intervento (RF011), con i valori assenti e il loro motivo</caption>
+        <caption>Voci finanziarie dell'intervento (RF011), con i valori assenti e il loro motivo; righe nuove del 24/12/2026 da D-18 del backend (fonte non attiva finche' manca il dato), poi le azioni dell'intervento (D-17) con domande, impegnato e pagamenti lordi</caption>
         <tbody>
           <tr><th scope="row">Importo stanziato (dai bandi)</th><td class="ui-num">n,nn euro</td></tr>
+          <tr><th scope="row">Top-up della dotazione (Allegato V del PSP)</th><td class="ui-num">n,nn euro</td></tr>
           <tr><th scope="row">Impegnato cofinanziato FEASR</th><td class="ui-num">n,nn euro, di cui stimato n,nn euro</td></tr>
+          <tr><th scope="row">Impegnato: di cui top-up; di cui trascinamenti PSR 2014-2020</th><td class="ui-num">n,nn euro; n,nn euro</td></tr>
           <tr><th scope="row">Pagamenti lordi</th><td class="ui-num">n,nn euro</td></tr>
+          <tr><th scope="row">Pagamenti lordi per quota: FEASR; nazionale; regionale</th><td class="ui-num">n,nn euro; n,nn euro; n,nn euro</td></tr>
+          <tr><th scope="row">Pagamenti lordi: di cui top-up; di cui aiuti regionali aggiuntivi; di cui trascinamenti</th><td class="ui-num">n,nn euro; n,nn euro; n,nn euro</td></tr>
           <tr><th scope="row">Rettifiche</th><td class="ui-num">n,nn euro (con rettifiche: si')</td></tr>
           <tr><th scope="row">Pagamenti al netto delle rettifiche</th><td class="ui-num">n,nn euro</td></tr>
           <tr><th scope="row">Dotazione residua sui pagamenti</th><td class="ui-num">n,nn euro</td></tr>

@@ -2,7 +2,7 @@
 <!-- Wireframe v2 (template dettaglio di green-fe, ADR 0027): dettaglio dell'intervento dell'area istituzionale, composto
      dai due report filtrati sull'intervento (nessuna transazione nuova). Rework del 22/10/2026 dopo il giro G3 del backend
      e la decisione G2; ricomposto il 30/10/2026 per il riallineamento degli ambiti (MIN-20261029): le due verifiche SMP
-     (TX-0016 non SIGC e TX-0015 SIGC) al posto di TX-0016 e TX-0017, passato al fisico. Valori di esempio, nessun dato
+     (TX-0016 NO SIGC e TX-0015 SIGC) al posto di TX-0016 e TX-0017, passato al fisico. Valori di esempio, nessun dato
      reale. -->
 <html lang="it">
 <head>
@@ -35,7 +35,7 @@
       <li><a class="ui-menu__gruppo" href="../../procedurale/panoramica/panoramica.html">Procedurale</a></li>
       <li><a class="ui-menu__gruppo" href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Istituzionale</a>
         <ul class="ui-menu__sub">
-          <li><a href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Verifica SMP non SIGC</a></li>
+          <li><a href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Verifica SMP NO SIGC</a></li>
           <li><a href="../verifica-smp-sigc/verifica-smp-sigc.html">Verifica SMP SIGC</a></li>
         </ul>
       </li>
@@ -62,41 +62,41 @@
       <p class="ui-eyebrow">Istituzionale - intervento SRA01</p>
       <h1>Descrizione dell'intervento (da TX-0060)</h1>
       <p><span class="badge">Perimetro regionale</span></p>
-      <a class="btn btn-primary" href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Verifica SMP non SIGC filtrata su questo intervento</a> <a class="btn" href="../verifica-smp-sigc/verifica-smp-sigc.html">Verifica SMP SIGC filtrata su questo intervento</a>
+      <a class="btn btn-primary" href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Verifica SMP NO SIGC filtrata su questo intervento</a> <a class="btn" href="../verifica-smp-sigc/verifica-smp-sigc.html">Verifica SMP SIGC filtrata su questo intervento</a>
     </section>
-    <p class="wf-note">Ruoli (grant verbatim): csr.tx-0016.read, csr.tx-0015.read - Transazioni: TX-0016 e TX-0015 filtrate su intervento = codice della route (nessuna transazione nuova; TX-0017 e' passato al fisico il 29/10/2026). Ogni scheda compare solo col grant della sua transazione (nel catalogo rev. 4 li hanno insieme p1-dirigente, p2-referente-adg e p3-funzionario-area-ist) e legge i dati solo quando si apre; la scheda SIGC legge solo con un esercizio scelto. Descrizione dell'intervento da TX-0060 dell'elenco operativo (interventi[].descrizione della voce con chiave = codice; csr.tx-0060.read, decisione G2); se TX-0060 non risponde il titolo e' "Intervento SRA01". "Dati al" = ultimiDatiSincronizzati della prima risposta arrivata fra TX-0016 e TX-0015 (stesso elenco). Scheda iniziale: quella della pagina di partenza (con l'esercizio nell'indirizzo e senza l'anno, cioe' arrivando dalla verifica SIGC, la scheda Verifica SMP SIGC; altrimenti la non SIGC); poi la scheda e' stato della pagina.</p>
-    <p class="wf-note">Le due schede non si sommano ne' si sottraggono: periodi diversi (non SIGC: domande e spesa cumulative, avviso e output dell'anno di riferimento del file; SIGC: esercizio n, domande della campagna n-1). Nessun KPI in testa, perche' i numeri dipendono dalla scheda: ogni scheda ha i suoi tre KPI, col periodo detto. L'unita' di misura dell'output, che prima veniva da TX-0017, non e' nelle due verifiche (OP-IS-12): la quantita' si legge con l'indicatore di output.</p>
+    <p class="wf-note">Ruoli (grant verbatim): csr.tx-0016.read, csr.tx-0015.read - Transazioni: TX-0016 e TX-0015 filtrate su intervento = codice della route (nessuna transazione nuova; TX-0017 e' passato al fisico il 29/10/2026). Ogni scheda compare solo col grant della sua transazione (nel catalogo rev. 4 li hanno insieme p1-dirigente, p2-referente-adg e p3-funzionario-area-ist) e legge i dati solo quando si apre; la scheda SIGC legge solo con un esercizio scelto. Descrizione dell'intervento da TX-0060 dell'elenco operativo (interventi[].descrizione della voce con chiave = codice; csr.tx-0060.read, decisione G2); se TX-0060 non risponde il titolo e' "Intervento SRA01". "Dati al" = ultimiDatiSincronizzati della prima risposta arrivata fra TX-0016 e TX-0015 (stesso elenco). Scheda iniziale: quella della pagina di partenza (con l'esercizio nell'indirizzo e senza l'anno, cioe' arrivando dalla verifica SIGC, la scheda Verifica SMP SIGC; altrimenti la NO SIGC); poi la scheda e' stato della pagina.</p>
+    <p class="wf-note">Le due schede non si sommano ne' si sottraggono: periodi diversi (NO SIGC: domande e spesa cumulative, avviso e output dell'anno di riferimento del file; SIGC: esercizio n, domande della campagna n-1). Nessun KPI in testa, perche' i numeri dipendono dalla scheda: ogni scheda ha i suoi tre KPI, col periodo detto. L'unita' di misura dell'output, che prima veniva da TX-0017, non e' nelle due verifiche (OP-IS-12): la quantita' si legge con l'indicatore di output.</p>
     <div class="ui-tabs" role="tablist" aria-label="Sezioni dell'intervento">
-      <button class="btn" type="button" role="tab" aria-selected="true">Verifica SMP non SIGC</button> <button class="btn" type="button" role="tab" aria-selected="false">Verifica SMP SIGC</button>
+      <button class="btn" type="button" role="tab" aria-selected="true">Verifica SMP NO SIGC</button> <button class="btn" type="button" role="tab" aria-selected="false">Verifica SMP SIGC</button>
     </div>
-    <section role="tabpanel" aria-label="Verifica SMP non SIGC">
+    <section role="tabpanel" aria-label="Verifica SMP NO SIGC">
       <form action="#" method="get">
-        <label class="form-label" for="anno">Anno di riferimento del monitoraggio SMP non SIGC</label>
+        <label class="form-label" for="anno">Anno di riferimento del monitoraggio SMP NO SIGC</label>
         <select class="form-select" id="anno" name="anno" aria-describedby="anno-aiuto"><option>Scegli un anno</option><option>aaaa</option></select>
         <p class="form-text" id="anno-aiuto">Obbligatorio, come l'esercizio della scheda SIGC (revisione del 04/11/2026). Vale per indicatori, output e dati dell'avviso; domande e spesa sono cumulative.</p>
         <button class="btn btn-primary" type="submit">Mostra</button>
       </form>
       <div class="ui-vuoto" role="status">Senza anno: "Scegli l'anno di riferimento da consultare." (nessuna lettura di TX-0016).</div>
       <div class="ui-griglia ui-griglia--4">
-        <section class="ui-kpi" aria-label="Domande ricevute non SIGC">
-          <p>Domande ricevute non SIGC</p>
+        <section class="ui-kpi" aria-label="Domande ricevute NO SIGC">
+          <p>Domande ricevute NO SIGC</p>
           <p class="ui-kpi__valore">n</p>
           <p class="ui-barra">TX-0016, cumulative</p>
         </section>
-        <section class="ui-kpi" aria-label="Domande finanziate non SIGC">
-          <p>Domande finanziate non SIGC</p>
+        <section class="ui-kpi" aria-label="Domande finanziate NO SIGC">
+          <p>Domande finanziate NO SIGC</p>
           <p class="ui-kpi__valore">n</p>
           <p class="ui-barra">TX-0016, cumulative</p>
         </section>
-        <section class="ui-kpi" aria-label="Spesa pubblica erogata non SIGC">
-          <p>Spesa pubblica erogata non SIGC</p>
+        <section class="ui-kpi" aria-label="Spesa pubblica erogata NO SIGC">
+          <p>Spesa pubblica erogata NO SIGC</p>
           <p class="ui-kpi__valore">n,n M euro</p>
           <p class="ui-barra">TX-0016, anticipi inclusi, cumulativa</p>
         </section>
       </div>
-      <div class="ui-strumenti"><button class="btn" type="button" aria-label="Scarica la verifica SMP non SIGC dell'intervento SRA01 in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica la verifica SMP non SIGC dell'intervento SRA01 in XLSX">XLSX</button></div>
+      <div class="ui-strumenti"><button class="btn" type="button" aria-label="Scarica la verifica SMP NO SIGC dell'intervento SRA01 in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica la verifica SMP NO SIGC dell'intervento SRA01 in XLSX">XLSX</button></div>
       <table class="ui-tabella">
-        <caption>I dati ASR non SIGC dell'intervento da confrontare con SMP (anno di riferimento aaaa), con i valori assenti e il loro motivo</caption>
+        <caption>I dati ASR NO SIGC dell'intervento da confrontare con SMP (anno di riferimento aaaa), con i valori assenti e il loro motivo</caption>
         <tbody>
           <tr><th scope="row">Avvisi attivati</th><td class="ui-num">n</td></tr>
           <tr><th scope="row">Avvisi chiusi</th><td class="ui-num">n</td></tr>
@@ -115,7 +115,7 @@
           <tr><th scope="row">La dotazione include top-up</th><td>si'</td></tr>
           <tr><th scope="row">Importo top-up</th><td class="ui-num">n,nn euro</td></tr>
           <tr><th scope="row">Output atteso delle domande finanziate</th><td class="ui-num">n (indicatore O.14)</td></tr>
-          <tr><th scope="row">Output erogato (valore del file, cumulativo)</th><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel non SIGC</td></tr>
+          <tr><th scope="row">Output erogato (valore del file, cumulativo)</th><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel NO SIGC</td></tr>
           <tr><th scope="row">Indicatore comune di output</th><td>O.14</td></tr>
           <tr><th scope="row">Indicatore di risultato</th><td><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td></tr>
         </tbody>
@@ -179,7 +179,7 @@
     <h2>Stato: caricamento</h2>
     <div class="ui-skeleton" role="status" aria-live="polite">Caricamento in corso (scheletro della testata e della scheda aperta)</div>
     <h2>Stato: intervento senza dati</h2>
-    <div class="ui-vuoto" role="status">Nessun dato per questo intervento nella verifica SMP (l'Assistenza tecnica AT001 non e' nei report). <a class="btn btn-primary" href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Torna alla verifica SMP non SIGC</a></div>
+    <div class="ui-vuoto" role="status">Nessun dato per questo intervento nella verifica SMP (l'Assistenza tecnica AT001 non e' nei report). <a class="btn btn-primary" href="../verifica-smp-non-sigc/verifica-smp-non-sigc.html">Torna alla verifica SMP NO SIGC</a></div>
     <h2>Stato: nessun dato SIGC per l'esercizio scelto</h2>
     <div class="ui-vuoto" role="status">Nessun dato SIGC per questo intervento nell'esercizio scelto. Scegli un altro esercizio.</div>
     <h2>Stato: errore</h2>

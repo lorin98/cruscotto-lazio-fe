@@ -93,10 +93,10 @@ Retry-After).
 
 | pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
 |---|---|---|---|---|---|
-| /fisico/interventi/:codice | Output programmato e realizzato per anno | barre raggruppate per anno (programmato, realizzato SIGC, realizzato non SIGC cumulativo) con il target di fine periodo come linea di riferimento | TX-0017 (righe[].anni[], targetFinePeriodo) | nessuno | anni senza valore omessi e dichiarati sotto il grafico col motivo (non valorizzato, non attribuibile), mai a zero |
+| /fisico/interventi/:codice | Output programmato e realizzato per anno | barre raggruppate per anno (programmato, realizzato SIGC, realizzato NO SIGC cumulativo) con il target di fine periodo come linea di riferimento | TX-0017 (righe[].anni[], targetFinePeriodo) | nessuno | anni senza valore omessi e dichiarati sotto il grafico col motivo (non valorizzato, non attribuibile), mai a zero |
 | /fisico/interventi/:codice | Superficie DS e DP per campagna | linea | TX-0018 (righe[].campagne[]) | nessuno (la pagina Superfici filtrata ha le card per campagna: link superfici-intervento) | intervento senza superfici (NON_VALORIZZATO): grafico non disegnato, detto in testo, mai a zero |
 
-Il realizzato non SIGC e' cumulativo per anno di riferimento, quello SIGC annuale (D-04 di istituzionale): le barre non si
+Il realizzato NO SIGC e' cumulativo per anno di riferimento, quello SIGC annuale (D-04 di istituzionale): le barre non si
 sommano e la didascalia lo dice. Le superfici di campagne diverse non si sommano (D-01 del fisico).
 
 ## Link del flusso (drill-down dichiarati)
@@ -180,3 +180,7 @@ Nessuno: il codice e' un segmento del percorso (`:codice`), la scheda resta nell
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisioni del 24/12/2026
+
+P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.

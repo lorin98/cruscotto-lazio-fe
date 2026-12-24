@@ -62,7 +62,7 @@
     </nav>
     <div class="ui-titolo">
       <h1>Procedurale: panoramica</h1>
-      <p>Domande ammesse, stati delle domande di sostegno e di pagamento e stato area programmazione degli interventi selezionati.</p>
+      <p>Domande ammesse e importi, sintesi degli stati delle domande di sostegno e di pagamento e stato area programmazione degli interventi selezionati.</p>
     </div>
     <p class="wf-note">Ruoli (grant verbatim): csr.tx-0024.read, csr.tx-0025.read, csr.tx-0026.read, csr.tx-0027.read, csr.tx-0028.read, csr.tx-0029.read - Transazioni: TX-0024 e TX-0025 (valori dei filtri), TX-0026 (KPI e importi per intervento), TX-0027, TX-0028 (stati), TX-0029 (stato area programmazione). Ogni card compare solo con il grant della sua transazione (gate di UX).</p>
     <p class="wf-note">Dati al: ultimiDatiSincronizzati di TX-0024 (giro G3, come la pill del finanziario e dell'elenco): la pill dice la data fino a cui tutti i flussi d'import sono aggiornati (la conclusione meno recente) e, al clic, una voce per flusso con data e ora; senza acquisizioni concluse "Ultimo dato sincronizzato: nessuna acquisizione conclusa", con TX-0024 in errore "non disponibile". E' la stessa data dell'intestazione dei file CSV e XLSX. Il perimetro viene dal campo perimetro di ogni risposta (REGIONALE o ADA).</p>
@@ -78,10 +78,15 @@
         <p class="ui-kpi__valore">non disponibile</p>
         <p class="ui-barra">fonte non attiva: atto di concessione (nessuna domanda del database ha numero o data dell'atto)</p>
       </section>
+      <section class="ui-kpi" aria-label="Importo richiesto">
+        <p>Importo richiesto</p>
+        <p class="ui-kpi__valore">n,n M euro</p>
+        <p class="ui-barra">delle domande ammesse: contributo richiesto nelle determine, altrimenti importo richiesto SIAN (TX-0026 totale.importoRichiesto)</p>
+      </section>
       <section class="ui-kpi" aria-label="Contributo ammesso">
         <p>Contributo ammesso</p>
         <p class="ui-kpi__valore">n,n M euro</p>
-        <p class="ui-barra">su importo richiesto n,n M euro: nn% (solo se entrambi valorizzati); differenza tra richiesto e ammesso n,n M euro (RF019, TX-0026 totale.deltaRichiestoAmmesso; solo se valorizzata); manca il contributo di n interventi (codici, fino a tre): solo se un intervento con domande ammesse non ha il contributo (decisione D1 del 26/10/2026)</p>
+        <p class="ui-barra">nn% del richiesto (solo se entrambi valorizzati); differenza tra richiesto e ammesso n,n M euro (RF019, TX-0026 totale.deltaRichiestoAmmesso; solo se valorizzata); manca il contributo di n interventi (codici, fino a tre): solo se un intervento con domande ammesse non ha il contributo (decisione D1 del 26/10/2026)</p>
       </section>
       <section class="ui-kpi" aria-label="Interventi attivati">
         <p>Interventi attivati</p>
@@ -91,29 +96,20 @@
     </div>
     <p class="wf-note">Con la fonte attiva (almeno un atto nel database) il KPI Domande con atto di concessione mostra il numero (domande di sostegno con numero o data dell'atto nel report CSR-DS) e l'azione Apri nell'elenco (link elenco-con-atto-panoramica: concessione=true, tipo=SOSTEGNO). Con la fonte non attiva l'azione non c'e': l'elenco risponderebbe 400. L'azione del KPI Domande ammesse (link elenco-ammesse-panoramica: voceProgrammazione=AMMESSA) c'e' solo se il filtro per stato e' vuoto o comprende Ammessa.</p>
     <div class="ui-griglia ui-griglia--2">
-      <section class="ui-card" aria-labelledby="g-sostegno">
-        <div class="ui-card__testa">
-          <h2 id="g-sostegno">Domande di sostegno per stato</h2>
-          <div class="ui-seg" role="group" aria-label="Vista di Domande di sostegno per stato"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button></div>
-          <div class="ui-strumenti" role="group" aria-label="Scarica il grafico Domande di sostegno per stato"><button class="btn" type="button" aria-label="Scarica il grafico Domande di sostegno per stato in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica il grafico Domande di sostegno per stato in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica il grafico Domande di sostegno per stato in XLSX">XLSX</button></div>
-        </div>
-        <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre orizzontali impilate: le undici voci di SR-01 nell'ordine del backend, poi gli altri stati per codice; ogni barra divide le domande rilasciate da quelle non ancora rilasciate (di cui non rilasciate). In compilazione con fonte non attiva: voce omessa e dichiarata sotto. Clic sulla card o su una barra: pagina degli stati delle domande di sostegno.</figcaption>
-        </figure>
-        <p class="ui-fonte">Fonte: TX-0027 (totale). La tabella equivalente mostra voce, domande e di cui non rilasciate. Scarica: PNG del grafico (disegnato nel browser, solo nella vista Grafico); CSV e XLSX dal backend (GET /api/procedurale/stati-sostegno/{formato} con i filtri correnti: una riga per intervento e stato, poi il totale).</p>
+      <section class="ui-card" aria-labelledby="s-sostegno">
+        <div class="ui-card__testa"><h2 id="s-sostegno">Stati delle domande di sostegno</h2></div>
+        <p>n domande di sostegno, di cui n non ancora rilasciate (in compilazione o stampate).</p>
+        <a class="btn btn-primary" href="../stati/stati-sostegno.html">Apri gli stati delle domande di sostegno</a>
+        <p class="ui-fonte">Fonte: TX-0027 (totale.totale, totale.domandeNonRilasciate). Il grafico per stato e la tabella per intervento sono nella pagina degli stati.</p>
       </section>
-      <section class="ui-card" aria-labelledby="g-pagamento">
-        <div class="ui-card__testa">
-          <h2 id="g-pagamento">Domande di pagamento per stato</h2>
-          <div class="ui-seg" role="group" aria-label="Vista di Domande di pagamento per stato"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button></div>
-          <div class="ui-strumenti" role="group" aria-label="Scarica il grafico Domande di pagamento per stato"><button class="btn" type="button" aria-label="Scarica il grafico Domande di pagamento per stato in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica il grafico Domande di pagamento per stato in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica il grafico Domande di pagamento per stato in XLSX">XLSX</button></div>
-        </div>
-        <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre orizzontali impilate: i cinque stati di SR-01 della domanda di pagamento (CSR-DP), poi gli altri stati per codice, con il di cui non rilasciate. Le domande SIGC non hanno questi stati e restano fuori. Clic sulla card o su una barra: pagina degli stati delle domande di pagamento.</figcaption>
-        </figure>
-        <p class="ui-fonte">Fonte: TX-0028 (totale). La tabella equivalente mostra voce, domande e di cui non rilasciate. Scarica: PNG del grafico; CSV e XLSX dal backend (GET /api/procedurale/stati-pagamento/{formato}, filtri correnti).</p>
+      <section class="ui-card" aria-labelledby="s-pagamento">
+        <div class="ui-card__testa"><h2 id="s-pagamento">Stati delle domande di pagamento</h2></div>
+        <p>n domande di pagamento (CSR-DP), di cui n non ancora rilasciate; le domande SIGC non hanno questi stati.</p>
+        <a class="btn btn-primary" href="../stati/stati-pagamento.html">Apri gli stati delle domande di pagamento</a>
+        <p class="ui-fonte">Fonte: TX-0028 (totale.totale, totale.domandeNonRilasciate). Il grafico per stato e la tabella per intervento sono nella pagina degli stati.</p>
       </section>
     </div>
+    <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12, P2, scelta D5): i grafici "Domande di sostegno per stato" e "Domande di pagamento per stato" non sono piu' nella panoramica, perche' ripetevano quelli delle pagine degli stati. Restano due card di sintesi col totale e il di cui non rilasciate, in testo, e il pulsante verso la pagina. Senza il grant della transazione la card non compare; con la fonte In compilazione non attiva la frase dice "di cui non rilasciate: non disponibile (fonte non attiva)".</p>
     <div class="ui-griglia ui-griglia--2">
       <section class="ui-card" aria-labelledby="g-area">
         <div class="ui-card__testa">

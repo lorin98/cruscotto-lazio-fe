@@ -32,9 +32,10 @@ Vocabolario del kit UI v2 (ADR 0027 di green-fe), lo stesso della scheda della d
 
 - /procedurale/determine/:codice?: Shell (menu Procedurale, voce "Determine di una domanda") > Breadcrumb (Home >
   Procedurale > Determine di una domanda > Domanda) > Card "Cerca le determine di una domanda" (modulo role=search: codice
-  a barre, Cerca) > Testata (tipo della domanda, corrente o chiusa, numero di determine, perimetro, "Apri la scheda della
-  domanda") > KPI x4 (determina corrente, determine con riga aperta, da dove vengono stato area programmazione e
-  comparto) > Card tabella "Determine con riga aperta" > Stati
+  a barre, Cerca) > Testata (tipo della domanda, "non piu' negli scarichi SIAN" se chiusa, numero di determine valide,
+  perimetro, "Apri la scheda della domanda") > KPI x2 (numero di determine, determina attuale) > "Determine valide, dalla
+  piu' recente": una card per determina (data e codice nel titolo, badge della tipologia e "Determina attuale" sulla
+  prima, campi della tipologia, "Da questa determina la domanda prende") > Stati (revisione del 24/12/2026)
 
 Niente barra dei filtri, pill "Dati al" e download: TX-0020 non ha parametri di query, non porta `ultimiDatiSincronizzati`
 e non ha un endpoint di export (e' una scheda, come TX-0058 dell'elenco). Il perimetro, che nelle altre pagine del
@@ -47,7 +48,9 @@ procedurale sta nella barra dei filtri, qui e' un badge della testata, come nell
 | codiceABarre, tipoDomanda, domandaChiusa | DetermineDomanda | titolo, badge del tipo, badge "Domanda chiusa" |
 | perimetro (REGIONALE, ADA) | DetermineDomanda | badge "Perimetro: regionale" o "Perimetro: ADA, domande della tua area" |
 | corrente.valore (codice, data), corrente.motivo | DeterminaCorrente, DeterminaDellaDomanda | KPI Determina corrente; NON_VALORIZZATO detto in testo |
-| elenco[] (codice, data, fonteStatoAreaProgrammazione, fonteComparto) | DeterminaDellaDomanda | tabella, KPI "Determine con riga aperta" e i due KPI "da" |
+| elenco[] (codice, data, fonteStatoAreaProgrammazione, fonteComparto) | DeterminaDellaDomanda | card delle determine, KPI "Numero di determine"; la riga "Da questa determina la domanda prende" |
+| elenco[].tipologia, statoAssegnato, contributoRichiesto, contributoAmmesso, responsabileProcedimento, adaRiferimento | DeterminaDellaDomanda (D-13 del backend) | badge della tipologia e campi della card secondo la tipologia |
+| protocolloAgea, dataPresentazione | DetermineDomanda (D-13 del backend) | campi delle card di presentazione e di presentazione e istruttoria |
 
 ## Grafici del flusso
 
@@ -172,3 +175,52 @@ Nessun parametro di query: TX-0020 ha solo il codice a barre, nel path.
 ## Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026)
 
 - P6: niente voce "Sottofasi di ammissibilita'" nel menu (unico cambiamento del flusso).
+
+## Revisioni del 24/12/2026 (revisione interna del procedurale del 22/12)
+
+Fonte: revisione interna dell'ambito procedurale del 22-23/12/2026 (Leonardo con Lavinia e Alessia, Word "Revisione
+cruscotto ambito procedurale_22121016" in `documenti/note-e-richieste/`), piano del 24/12/2026
+(`lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/PIANO-REVISIONI-24122026.md`), scelte D5 e D6 accettate
+dall'utente il 24/12/2026.
+
+**P8: determine a card, senza termini tecnici.** La revisione chiede di spiegare o togliere "determine con riga aperta",
+"determina corrente" e "domanda corrente", di mostrare numero, codice e data delle determine ("determine valide", "determina
+attuale") e di trasformare l'elenco in card per determina con data, codice, tipologia e i campi della tipologia.
+
+- **Testi.** "Determina corrente" diventa "determina attuale" (la piu' recente fra le valide: data, poi codice);
+  "determine con riga aperta" diventa "determine valide" (una determina e' valida per la domanda finche' la sua riga non e'
+  stata ritirata o sostituita da un caricamento successivo); il badge "Domanda corrente" esce, e al posto di "Domanda chiusa:
+  non e' piu' nelle fonti SIAN" la testata dice "Domanda non piu' negli scarichi SIAN". I nomi del contratto
+  (`corrente`, `domandaChiusa`) non cambiano.
+- **KPI.** Due: "Numero di determine" (determine valide) e "Determina attuale" (codice; data e tipologia nel sottotitolo).
+  Escono "Stato area programmazione da" e "Comparto da": lo dice ogni card.
+- **Card.** Una per determina, dalla piu' recente, in una griglia a due colonne (una sotto i 1100 px). Titolo "Codice del
+  gg/mm/aaaa"; badge della tipologia in testo ("Determina di presentazione", "Determina di istruttoria", "Determina di
+  presentazione e istruttoria", "Determina di ammissibilita'", "Altro atto: <stati>"); sulla prima il badge "Determina
+  attuale". Campi:
+
+  | tipologia | campi |
+  |---|---|
+  | presentazione | data di presentazione, protocollo AGEA, importo richiesto |
+  | istruttoria | importo richiesto, responsabile del procedimento, ADA di riferimento |
+  | presentazione e istruttoria | data di presentazione, protocollo AGEA, importo richiesto, responsabile del procedimento (incaricato dell'istruttoria) |
+  | ammissibilita' | esito istruttorio (lo stato assegnato alla domanda), importo richiesto, importo ammesso |
+  | altro atto | stato assegnato alla domanda, importo richiesto, importo ammesso |
+
+  In ogni card, se la domanda prende da quella determina lo stato area programmazione o il comparto, la riga "Da questa
+  determina la domanda prende" lo dice (con il valore); altrimenti la riga non c'e'.
+- **Tipologia** (D-13 del backend): si ricava dagli stati area programmazione che la determina assegna alle sue righe valide,
+  di tutte le domande. Con almeno un esito (ammessa, ammissibile ma non finanziabile, non ammissibile) = ammissibilita';
+  altrimenti presentate e in istruttoria = presentazione e istruttoria; solo presentate = presentazione; solo in istruttoria
+  = istruttoria; nessuno di questi (solo decadenze, rinunce, annullamenti, rettifiche, o nessuno stato) = altro atto. Esempi
+  reali della revisione: G06301 presentazione, G16950 istruttoria, G01285 presentazione e istruttoria, G09005 ammissibilita'.
+- **Dati.** Importi, responsabile e ADA vengono dalla riga della domanda nella determina (DETERMINADOMANDA). Data di
+  presentazione e protocollo AGEA vengono dalla domanda, cioe' dal report CSR-DS ("Data Protocollo Sian Ds" e "Num
+  Protocollo Sian Ds", per esempio AGEA.ASR.2024.1500770): sono campi nuovi della domanda, conservati dall'acquisizione SIAN
+  (V30). Un campo senza valore si dice in testo: "non indicato nella determina" per importi, responsabile e ADA; "non
+  disponibile" per data e protocollo (domande di pagamento, domande non rilasciate, o fonte non ancora caricata).
+- **Stati** invariati salvo i testi: senza codice, domanda dell'altro tipo, nessuna determina valida ("Nessuna determina
+  valida per la domanda N: la domanda non e' in nessuna determina caricata, o le sue righe sono state ritirate"), domanda non
+  piu' negli scarichi, perimetro ADA, caricamento (scheletro di testata e card), non trovata, errore.
+- **WCAG.** Tipologia e "attuale" in testo nei badge, non solo colore; titoli delle card come intestazioni h2 con id, una
+  lista di definizioni per i campi; ordine di lettura: modulo, testata, KPI, card dalla piu' recente.

@@ -1599,10 +1599,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:4efb89eb32af7b2ca428e041269c70e47bf0f39a3d7897e4a27a0a5d9eddfc39",
+        "approved_hash": "sha256:b4db1f42c737b08634181ceac4dede5219a262faf1940cc48cee45b10d0b2fe0",
         "baseline_ref": "./wireframes/panoramica",
-        "approved_at": "2026-12-15T15:54:16Z",
-        "time_to_approve_s": 17,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1620,10 +1620,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:dc986023cd0b129d3d4aece20b6ee0c90e745274d007538f38b3f09744681951",
+        "approved_hash": "sha256:cf4fa85d85df48c26bdf8a248663adf7ce8cbcc3655bfbf3fa09ec34a6aa32bb",
         "baseline_ref": "./wireframes/riepilogo",
-        "approved_at": "2026-12-15T15:54:16Z",
-        "time_to_approve_s": 17,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1641,10 +1641,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:a2026235fd73a82ae0897b076ee6536d743c332d2de06a1c3259c9b172729d67",
+        "approved_hash": "sha256:c718a3e1340f6e406a2a96d8fde57f2c1df33ea52a20cb15b8ba24418245685d",
         "baseline_ref": "./wireframes/dotazione-avanzamento",
-        "approved_at": "2026-12-15T15:54:16Z",
-        "time_to_approve_s": 17,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1661,10 +1661,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:1ac6b2daa93aa8ad2754aa03c5270e4b81775c2d59a0752599171f919caa32c1",
+        "approved_hash": "sha256:1c25b1aeca59c48c115acd0f4527d1629a584fe7004c9beca47defde098042f3",
         "baseline_ref": "./wireframes/domande",
-        "approved_at": "2026-12-15T15:54:16Z",
-        "time_to_approve_s": 17,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1683,10 +1683,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:300c7a98387df1ab100a880cc8b22c713373a8a921bb6a3c9cd7ae01c5ec7593",
+        "approved_hash": "sha256:fd096083b73fec14d79c2ee97429e3402f04ec28c8a21913cbfbbc137f7c64c8",
         "baseline_ref": "./wireframes/sigc",
-        "approved_at": "2026-12-15T15:54:16Z",
-        "time_to_approve_s": 17,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     }

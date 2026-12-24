@@ -146,3 +146,21 @@ chiede le domande senza stato (D-04 Rev. 4): la pagina lo dice nella nota del KP
   sono fra gli 11 stati della domanda di sostegno (5 di pagamento) di SR-01. Sui dati di oggi e' sempre vuota ("nessuno").
   Se compaiono, una riga sotto la tabella li dice; restano nel totale, nel grafico e nei file.
 - P6: niente voce "Sottofasi di ammissibilita'" nel menu.
+
+## Revisioni del 24/12/2026 (revisione interna del procedurale del 22/12)
+
+Fonte: revisione interna dell'ambito procedurale del 22-23/12/2026 (Leonardo con Lavinia e Alessia, Word "Revisione
+cruscotto ambito procedurale_22121016" in `documenti/note-e-richieste/`), piano del 24/12/2026
+(`lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/PIANO-REVISIONI-24122026.md`), scelte D5 e D6 accettate
+dall'utente il 24/12/2026.
+
+- **P4 e P5, riga del totale.** Nelle tabelle "Domande di sostegno per intervento e stato" e "Domande di pagamento per
+  intervento e stato" la riga del totale si chiama "Totale" (non piu' "Totale (dal backend, tutti gli interventi dei
+  filtri)") e compare solo se la risposta ha almeno due interventi: con un solo intervento (filtro su un intervento, o un
+  solo intervento con domande) coinciderebbe con la sua riga. Mentre si cerca nella tabella l'etichetta resta "Totale" e
+  compare la nota "Il totale resta quello di tutti gli interventi dei filtri, non solo di quelli cercati", perche' il totale e'
+  quello del backend. I file CSV e XLSX non
+  cambiano (la riga del totale c'e' sempre, come nell'export del backend).
+- **P3 (solo risposta).** Una domanda puo' essere stampata ma non rilasciata: nel SIAN "stampata" viene prima di "firmata" e
+  "rilasciata", quindi le domande stampate sono fra le non rilasciate (come quelle in compilazione), che restano fuori
+  dall'elenco operativo. Nessuna modifica.

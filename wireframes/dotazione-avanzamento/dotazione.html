@@ -61,7 +61,7 @@
     </nav>
     <div class="ui-titolo">
       <h1>Finanziario: dotazione e spesa per intervento</h1>
-      <p>Dotazione, impegnato, pagamenti e quota FEASR per intervento.</p>
+      <p>Dotazione, top-up, impegnato, pagamenti e quota FEASR per intervento.</p>
     </div>
     <p class="wf-note">Ruoli (grant verbatim): csr.tx-0002.read, csr.tx-0003.read - Transazioni: TX-0002 (RF002), TX-0003 (RF003). R14, R21 e X3: tolti la card del contributo ambientale e, dalla tabella della spesa pubblica (RF002), le colonne contributo ambientale, quota Stato, quota Regione e vincolo LEADER. Restano dotazione, quota FEASR, pagamenti e impegnato (di cui stimato).</p>
     <p class="wf-note">Revisione del 18/11/2026 (note di revisione del 17/11/2026, punto 11): l'avviso sull'impegnato cofinanziato FEASR diverso dall'impegnato FEASR e non esce dalla pagina e dal Riepilogo per intervento; la regola del tetto alla dotazione resta invariata.</p>
@@ -73,19 +73,25 @@
           <div class="ui-seg" role="group" aria-label="Vista di Dotazione, impegnato e pagamenti per intervento"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button> <button class="btn" type="button">Scarica</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre raggruppate (36 interventi, tutte le etichette, R02): dotazione spesa pubblica, impegnato di spesa pubblica (uguale al cofinanziato FEASR e non) e pagamenti totali. Clic: dettaglio dell'intervento. In perimetro ADA la dotazione regionale non si affianca ai pagamenti dell'area.</figcaption>
+          <figcaption>Barre raggruppate (36 interventi, tutte le etichette, R02): dotazione spesa pubblica, impegnato di spesa pubblica (uguale al cofinanziato FEASR e non) e pagamenti totali. Revisione del 24/12/2026 (D-18): la barra della dotazione prosegue col segmento tratteggiato "Top-up" (risorse aggiuntive dell'Allegato V del PSP); nella barra dell'impegnato e in quella dei pagamenti il segmento "di cui top-up" e' evidenziato con lo stesso tratteggio; l'impegnato ha anche il segmento "di cui trascinamenti PSR 2014-2020". Il tooltip dice tutti gli importi. Un intervento senza top-up non ha il segmento; senza fonte del top-up la legenda dice "Top-up: fonte non attiva (Allegato V del PSP)". Clic: dettaglio dell'intervento. In perimetro ADA la dotazione regionale non si affianca ai pagamenti dell'area.</figcaption>
         </figure>
+        <table class="ui-tabella">
+          <caption>Tabella equivalente: per intervento dotazione, top-up, impegnato con di cui top-up, di cui trascinamenti e di cui stimato, pagamenti con di cui top-up</caption>
+          <thead><tr><th scope="col">Intervento</th><th scope="col">Dotazione spesa pubblica</th><th scope="col">Top-up</th><th scope="col">Impegnato</th><th scope="col">di cui top-up</th><th scope="col">di cui trascinamenti</th><th scope="col">di cui stimato</th><th scope="col">Pagamenti totali</th><th scope="col">di cui top-up</th></tr></thead>
+          <tbody><tr><th scope="row">SRA03</th><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr></tbody>
+        </table>
+        <p class="wf-note">Filtro anno di raccolta (D-15): dotazione e top-up sono del periodo ("non dipende dall'anno", nella legenda e nell'intestazione delle due colonne); impegnato e pagamenti sono degli anni scelti; "di cui trascinamenti" e' "non calcolabile con il filtro anno" (i trascinamenti non hanno campagna).</p>
         <p class="ui-fonte">Fonte: TX-0002. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
       </section>
       <section class="ui-card" aria-labelledby="g-quota">
         <div class="ui-card__testa">
-          <h2 id="g-quota">Quota FEASR e non FEASR della dotazione</h2>
-          <div class="ui-seg" role="group" aria-label="Vista di Quota FEASR e non FEASR della dotazione"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button> <button class="btn" type="button">Scarica</button></div>
+          <h2 id="g-quota">Quota FEASR, non FEASR e top-up</h2>
+          <div class="ui-seg" role="group" aria-label="Vista di Quota FEASR, non FEASR e top-up"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button> <button class="btn" type="button">Scarica</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--ciambella">
-          <figcaption>Ciambella a due parti (R05): ogni etichetta con l'importo e sotto la percentuale ("n,n M euro / 40,70%"), al centro il totale della dotazione selezionata; cambiando i filtri si leggono subito gli importi. Solo se entrambe valorizzate e non negative; altrimenti 'grafico non disponibile' con il motivo.</figcaption>
+          <figcaption>Ciambella (R05) a tre parti dal 24/12/2026 (D-18): quota FEASR, quota non FEASR e top-up (tratteggiato, se presente); ogni etichetta con l'importo e sotto la percentuale ("n,n M euro / 40,70%") sul totale delle risorse; al centro "Totale risorse n,n M euro" e sotto "dotazione n,n M euro + top-up n,n M euro". Senza top-up negli interventi selezionati la ciambella resta a due parti col totale della dotazione; senza la fonte del top-up la nota sotto dice "Top-up: fonte non attiva (Allegato V del PSP)". Solo se le parti sono valorizzate e non negative; altrimenti 'grafico non disponibile' con il motivo. Il filtro anno non si applica (programma: "non dipende dall'anno").</figcaption>
         </figure>
-        <p class="ui-fonte">Fonte: TX-0003. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
+        <p class="ui-fonte">Fonte: TX-0003 (dotazione, quote, importoTopUp, totaleRisorse). La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
       </section>
     </div>
     <h2>Stato: caricamento</h2>

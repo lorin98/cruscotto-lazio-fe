@@ -11,7 +11,7 @@ Ricomposto il 30/10/2026 per il riallineamento degli ambiti (decisione dell'uten
 `cruscotto-lazio-spec/decisioni/MIN-20261029-riallineamento-ambiti.md`; pack 1.4.0, spec sha256:e29f8ac4..., catalogo
 rev. 4): TX-0017 (output regionale) e' passato al fisico e TX-0015 (verifica SMP SIGC) e' arrivato nell'istituzionale.
 Il dettaglio compone ora le due verifiche SMP filtrate sull'intervento (scelta di disegno 2 del dossier, opzione
-raccomandata): schede "Verifica SMP non SIGC" (TX-0016, invariata) e "Verifica SMP SIGC" (TX-0015, nuova). Tolti: la
+raccomandata): schede "Verifica SMP NO SIGC" (TX-0016, invariata) e "Verifica SMP SIGC" (TX-0015, nuova). Tolti: la
 scheda "Output per anno" (grafico per anno e target, TX-0017), la scheda "Importi unitari" (TX-0017), il KPI del target
 di fine periodo, il pulsante "Output regionale filtrato su questo intervento", l'unita' di misura accanto alle quantita'
 (OP-IS-12). I tre KPI di TX-0016 passano dentro la loro scheda e la scheda SIGC ha i suoi tre.
@@ -24,7 +24,7 @@ di fine periodo, il pulsante "Output regionale filtrato su questo intervento", l
 
 Perche' una route di dettaglio (uiplan-patterns 6): i due report dell'area hanno righe dello stesso oggetto, l'intervento;
 il dettaglio compone gli stessi report filtrati su `intervento = :codice`, senza transazioni nuove. Le due verifiche sono
-le due meta' dello stesso confronto con SMP - Data Platform (RF015 per i dati SIGC, RF016 per i non SIGC): il dettaglio
+le due meta' dello stesso confronto con SMP - Data Platform (RF015 per i dati SIGC, RF016 per i NO SIGC): il dettaglio
 le mette una accanto all'altra per lo stesso intervento, ognuna col suo periodo, senza sommarle. Il percorso
 `/istituzionale/interventi/:codice` e' distinto da `/finanziario/interventi/:codice` (dettaglio finanziario, altri grant).
 
@@ -43,7 +43,7 @@ Vocabolario del kit UI v2 (ADR 0027): Shell (fascia ente, barra, menu a gruppi, 
 
 - /istituzionale/interventi/:codice: Shell > Barra dei riferimenti (perimetro regionale, "Dati al") > Breadcrumb >
   Testata (codice, descrizione da TX-0060, perimetro regionale; pulsanti verso le due verifiche filtrate sull'intervento) >
-  Schede: "Verifica SMP non SIGC" (selettore dell'anno di riferimento, KPI x3, le 20 voci di TX-0016; CSV, XLSX) e
+  Schede: "Verifica SMP NO SIGC" (selettore dell'anno di riferimento, KPI x3, le 20 voci di TX-0016; CSV, XLSX) e
   "Verifica SMP SIGC" (selettore dell'esercizio, KPI x3, riferimenti e le 20 voci di TX-0015; CSV, XLSX) > Stati
 
 Nessun filtro nella barra (nessun pannello): il dettaglio e' gia' filtrato sull'intervento; la barra porta solo perimetro
@@ -51,11 +51,11 @@ e "Dati al" (`ultimiDatiSincronizzati` della prima risposta arrivata fra TX-0016
 SC-IS_ULTIMO_DATO). L'anno di riferimento e l'esercizio stanno nelle loro schede (url_params anno ed esercizio).
 
 Nessun KPI in testa, a differenza di prima: i numeri dipendono dalla scheda (periodi diversi) e un KPI "dell'intervento"
-mescolerebbe dati non SIGC cumulativi e dati SIGC dell'esercizio. Nessun grafico: ogni scheda e' una riga di un report
+mescolerebbe dati NO SIGC cumulativi e dati SIGC dell'esercizio. Nessun grafico: ogni scheda e' una riga di un report
 (un valore per dato), e il grafico per anno dell'output e' andato con TX-0017 nel fisico.
 
 Scheda iniziale: quella della pagina di partenza. Con l'esercizio nell'indirizzo e senza l'anno (arrivo dalla verifica
-SIGC, link:dettaglio-intervento-smp-sigc) si apre "Verifica SMP SIGC"; altrimenti "Verifica SMP non SIGC". Poi la scheda
+SIGC, link:dettaglio-intervento-smp-sigc) si apre "Verifica SMP SIGC"; altrimenti "Verifica SMP NO SIGC". Poi la scheda
 attiva e' stato della pagina (non e' un parametro della spec). Ogni scheda c'e' solo col grant della sua transazione
 (gate di UX) e legge solo quando si apre; senza esercizio la scheda SIGC chiede di sceglierlo e non legge.
 
@@ -74,7 +74,7 @@ TX-0017) stanno nelle voci di ogni scheda, perche' dipendono dall'anno o dall'es
 - Ultimo dato sincronizzato: ultimiDatiSincronizzati[].flusso e .conclusoIl (VerificaSmpNonSigc e VerificaSmp).
 - Descrizione dell'intervento: interventi[].chiave e .descrizione di TX-0060
   (openapi-elenco-operativo.json#/components/schemas/ValoriFiltriElenco).
-- KPI della scheda non SIGC: domandeRicevute, domandeFinanziate, spesaErogata (TX-0016, cumulative). KPI della scheda
+- KPI della scheda NO SIGC: domandeRicevute, domandeFinanziate, spesaErogata (TX-0016, cumulative). KPI della scheda
   SIGC: domandeRicevute, domandeFinanziate (campagna n-1), spesaErogataCampagnaPrecedente (pagata nell'esercizio)
   (TX-0015). Valori della riga, nessuna somma ne' quota calcolata.
 - Tolti con TX-0017: annoInizio, annoFine, realizzatoNonSigcCumulativo, unitaMisura, targetFinePeriodo, annoTarget,
@@ -84,7 +84,7 @@ TX-0017) stanno nelle voci di ogni scheda, perche' dipendono dall'anno o dall'es
 
 | scheda | formati | contenuto |
 |---|---|---|
-| Verifica SMP non SIGC | CSV, XLSX | `GET /api/istituzionale/verifica-smp-non-sigc/{formato}?intervento=<codice>&anno=<anno scelto>`: la riga dell'intervento con i 20 dati |
+| Verifica SMP NO SIGC | CSV, XLSX | `GET /api/istituzionale/verifica-smp-non-sigc/{formato}?intervento=<codice>&anno=<anno scelto>`: la riga dell'intervento con i 20 dati |
 | Verifica SMP SIGC | CSV, XLSX | `GET /api/istituzionale/verifica-smp-sigc/{formato}?intervento=<codice>&esercizio=<esercizio scelto>`: la riga dell'intervento con i 20 dati; pulsanti nascosti senza esercizio |
 
 Nessun PNG: il dettaglio non ha piu' grafici. Ogni file e' registrato in AUDIT_ESPORTAZIONE; errori col motivo in
@@ -100,10 +100,10 @@ role=alert (503 ESPORTAZIONE_NON_REGISTRATA, CAPACITA_ESAURITA, TEMPO_SCADUTO, c
 
 | pagina | link (id) | innesco | arrivo (feature: route) | parametri di path | query |
 |---|---|---|---|---|---|
-| /istituzionale/interventi/:codice | verifica-smp-intervento | pulsante della testata "Verifica SMP non SIGC filtrata su questo intervento" (con csr.tx-0016.read) | istituzionale: /istituzionale/verifica-smp-non-sigc | - | intervento = :codice, anno (se scelto) |
+| /istituzionale/interventi/:codice | verifica-smp-intervento | pulsante della testata "Verifica SMP NO SIGC filtrata su questo intervento" (con csr.tx-0016.read) | istituzionale: /istituzionale/verifica-smp-non-sigc | - | intervento = :codice, anno (se scelto) |
 | /istituzionale/interventi/:codice | verifica-smp-sigc-intervento | pulsante della testata "Verifica SMP SIGC filtrata su questo intervento" (con csr.tx-0015.read) | istituzionale: /istituzionale/verifica-smp-sigc | - | intervento = :codice, esercizio (se scelto) |
-| /istituzionale/interventi/:codice | elenco-ricevute-intervento | "Apri nell'elenco" sulla voce Domande ricevute della scheda non SIGC | elenco-operativo: /elenco-operativo/domande | - | tipo=SOSTEGNO, intervento = :codice |
-| /istituzionale/interventi/:codice | elenco-spesa-intervento | "Apri nei pagamenti" sulla voce Spesa erogata della scheda non SIGC | elenco-operativo: /elenco-operativo/pagamenti | - | esito=PAGATA, sigc=false, intervento = :codice |
+| /istituzionale/interventi/:codice | elenco-ricevute-intervento | "Apri nell'elenco" sulla voce Domande ricevute della scheda NO SIGC | elenco-operativo: /elenco-operativo/domande | - | tipo=SOSTEGNO, intervento = :codice |
+| /istituzionale/interventi/:codice | elenco-spesa-intervento | "Apri nei pagamenti" sulla voce Spesa erogata della scheda NO SIGC | elenco-operativo: /elenco-operativo/pagamenti | - | esito=PAGATA, sigc=false, intervento = :codice |
 
 Arrivi nel dettaglio: link:dettaglio-intervento-smp (flusso verifica-smp-non-sigc, con l'anno) e
 link:dettaglio-intervento-smp-sigc (flusso verifica-smp-sigc, con l'esercizio). Tolto il link
@@ -123,7 +123,7 @@ approvata: scelta di disegno 2 del dossier).
 ## Stati resi (obbligatori)
 
 - vuoto: intervento senza righe nella verifica SMP (per esempio AT001, che i report escludono) con "Torna alla verifica
-  SMP non SIGC"; scheda SIGC senza esercizio ("Scegli l'esercizio finanziario da consultare.", nessuna lettura); scheda
+  SMP NO SIGC"; scheda SIGC senza esercizio ("Scegli l'esercizio finanziario da consultare.", nessuna lettura); scheda
   SIGC senza riga per l'esercizio scelto ("Nessun dato SIGC per questo intervento nell'esercizio scelto")
 - caricamento: scheletro della testata e della scheda aperta, `role="status"` + `aria-live="polite"`; le schede leggono
   solo quando si aprono
@@ -187,4 +187,8 @@ approvata: scelta di disegno 2 del dossier).
 
 ## Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte, decisioni dell'utente)
 
-- Scheda non SIGC dell'intervento: anno di riferimento obbligatorio, come nella pagina Verifica SMP non SIGC.
+- Scheda NO SIGC dell'intervento: anno di riferimento obbligatorio, come nella pagina Verifica SMP NO SIGC.
+
+## Revisioni del 24/12/2026
+
+P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.

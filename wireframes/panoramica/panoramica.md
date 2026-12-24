@@ -158,3 +158,51 @@ parte il drill-down.
 ## Revisioni del 10/12/2026 (richiesta dell'utente)
 
 - Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia" (titolo della pagina invariato). Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.
+
+## Revisioni del 24/12/2026 (riunione del 18/12/2026 e mail del 14/12/2026, scelte D3, D4 e D7 dell'utente del 24/12/2026)
+
+Fonti: mail di Deloitte del 18/12/2026 (riepilogo della riunione), mail di Deloitte / Regione Lazio del 14/12/2026 (R5),
+piano `lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/PIANO-REVISIONI-24122026.md`. Backend: D-15..D-18 di
+finanziario (da approvare insieme a queste bozze).
+
+### Pannello dei filtri (kit, tutti gli ambiti che usano il pannello del programma)
+
+- **Famiglia di intervento (F1, scelta D3)**: nel gruppo Intervento le voci sono raggruppate per famiglia (prefisso del
+  codice: SRA, SRB, SRC, SRD, SRE, SRG, SRH); in testa a ogni famiglia la casella "Tutta la famiglia SRA (n interventi)"
+  sceglie o toglie tutti i suoi interventi, con lo stato misto se ne e' scelta solo una parte. Nessun parametro nuovo: la
+  scelta resta intervento=..., quindi vale per tutte le pagine, i file e il drill-down verso l'elenco, senza toccare il
+  backend. La ricerca filtra anche le famiglie. Nota nel pannello: la famiglia non coincide con SIGC / NO SIGC.
+- **Barra**: con tutti gli interventi di una famiglia un solo chip "Famiglia SRA: tutti gli interventi (n)", la cui x li
+  toglie tutti; con una parte restano i chip dei singoli interventi.
+- Il gruppo e il chip valgono dove c'e' il pannello comune (finanziario, fisico, istituzionale, procedurale); l'elenco
+  operativo ha il suo pannello (filone elenco).
+
+### Filtro "Anno di raccolta" (R5, scelta D7; D-15 del backend): solo nel finanziario
+
+- Gruppo nuovo del pannello del finanziario, dopo l'azione portante: chip degli anni di TX-0001 (anniRaccolta), piu' anni in
+  alternativa; parametro `anno` nell'indirizzo, conservato fra le pagine del finanziario.
+- Anno = campagna della domanda; per le domande di sostegno NO SIGC l'anno di rilascio. Filtra domande, importi delle
+  domande, pagamenti e impegnato (il 2027 ha solo la stima). Non filtra i dati di programma: dotazione, quote FEASR, top-up,
+  stanziato del periodo, che dicono "non dipende dall'anno".
+- Con un anno scelto residui, rettifiche e pagamenti al netto delle rettifiche sono "non calcolabile con il filtro anno"
+  (il motivo del backend), anche nei file. Nella panoramica: "Impegnato sulla dotazione" e "Pagato lordo sulla dotazione"
+  non calcolabili, la dotazione del periodo.
+- La riserva di efficacia non usa il filtro (ha il suo anno n): la pagina lo dice se nell'indirizzo c'e' un anno.
+- Il dettaglio dell'intervento resta senza filtri (F5): mostra tutto il periodo.
+- Drill-down verso l'elenco operativo: l'anno scelto passa come `anno` (parametro gia' dell'elenco); se il link porta gia'
+  un anno (cella di un anno), vale quello della cella.
+
+### Dettaglio dell'intervento
+
+- "Domande per anno di raccolta" (TX-0008, D-16): barre impilate per classe di annualita' (1a, 2a, 3a, 4a, 5a e oltre, non
+  classificate, "NO SIGC: domanda unica"), interruttore "Presentate | Con pagamento", tabella equivalente con presentate, con
+  pagamento, richiesto, ammesso e pagato. Il link elenco-anno-intervento porta l'annualita' col numero (parametro dell'elenco
+  operativo aggiunto dal filone elenco).
+- "Tutte le voci": top-up della dotazione, impegnato di cui top-up e di cui trascinamenti, pagamenti lordi per quota (FEASR,
+  nazionale, regionale) e di cui top-up, aiuti regionali aggiuntivi e trascinamenti (D-18), poi le azioni dell'intervento
+  (D-17). Ogni voce assente col suo motivo (fonte non attiva finche' il filone dati non carica la fonte).
+
+### Panoramica
+
+- Box dell'impegnato: "di cui stimato" e "di cui trascinamenti" (D-18).
+- Il resto invariato; la treemap "Dotazione per famiglia" resta il raggruppamento per famiglia della dotazione.

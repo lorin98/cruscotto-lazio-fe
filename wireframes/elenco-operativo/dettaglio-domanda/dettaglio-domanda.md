@@ -131,3 +131,37 @@ della spec di TX-0058.
 - Tabella dei pagamenti della scheda: la colonna "Protocollo elenco" (prima "Protocollo", nascosta) e' visibile di
   partenza, subito dopo il decreto; senza protocollo la cella dice "non indicato". Tipologia di elenco e di pagamento restano
   a scelta dal bottone Colonne.
+
+## Revisioni del 24/12/2026 (riunione del 18/12/2026 e revisione interna del procedurale del 22/12/2026; raccomandazioni accettate dall'utente il 24/12/2026)
+
+Richieste: F4 e F8 della mail di Deloitte del 18/12/2026; M1 e M2 della trascrizione della riunione; P12 della revisione
+interna del procedurale del 22/12/2026. I dati vengono tutti da TX-0058 (D-06 Rev. 3 del backend), sempre in una sola
+lettura.
+
+- **Testata.** Il badge dell'annualita' dice il numero ("Campagna 2025, 1a annualita'"), oppure "altre annualita'" o "senza
+  annualita'" per una NO SIGC.
+- **Sintesi, card "Dati della domanda".** Quattro voci in piu':
+  - "Tipologia di finanziamento": Co-Finanziato, Top-up o Aiuti regionali aggiuntivi; "non indicata" se manca;
+  - i due punteggi del report CSR-DS, cioe' autovalutazione e istruttoria di ammissibilita'. Se mancano dice "non
+    valorizzato", come per le domande SIGC e quelle di pagamento;
+  - "Domanda rettificata" (M2): il codice della domanda che questa rettifica. E' un link solo se la domanda e' consultabile,
+    cioe' corrente e nel perimetro; altrimenti c'e' il codice con "non consultabile", senza dire perche' (come il 404 della
+    scheda). Se la domanda non ne rettifica nessuna, la voce dice "nessuna";
+  - "Rettificata da": le domande del perimetro che indicano questa come rettificata, con il link; senza nessuna, "nessuna
+    domanda".
+- **Sintesi, nuova card "Pagato per tranche"** (M1).
+  - Una tabella per tipologia di pagamento dei decreti: anticipo, acconti (SAL), saldo, piu' le altre tipologie presenti e
+    "tipologia non indicata". Per ognuna il numero dei pagamenti con esito Pagata e il pagato, poi il totale.
+  - Anticipo, acconti e saldo ci sono sempre, anche a zero: il backend li manda solo se presenti, il frontend completa con
+    gli zeri.
+  - Per una domanda di sostegno contano anche i pagamenti delle domande di pagamento collegate, correnti e nel perimetro:
+    le NO SIGC sono pagate sulle domande di pagamento. Per una domanda di pagamento il totale e' il liquidato.
+  - Senza pagamenti la card dice "Nessun pagamento per questa domanda".
+- **Scheda Determine** (P12). "Spesa imponibile" e "Spesa imponibile ammessa" sono visibili di partenza, in fondo; ADA,
+  provincia e comparto restano a scelta.
+- **Scheda Pagamenti** (F4). "Tipologia di finanziamento" e' visibile di partenza dopo l'Esito ("non indicata" se manca).
+  "Programmazione" e' a scelta: PSP Programmazione 2023/2027 oppure PSP - Trascinamenti PSR 2014/2020.
+
+| pagina | link (id) | innesco | arrivo (feature: route) | parametri di path | query |
+|---|---|---|---|---|---|
+| /elenco-operativo/domande/:tipo/:codiceABarre | domanda-rettificata | codice della domanda rettificata (solo se consultabile) e codici delle domande che la rettificano | elenco-operativo: /elenco-operativo/domande/:tipo/:codiceABarre | tipo, codiceABarre | la ricerca di partenza, come le domande collegate |

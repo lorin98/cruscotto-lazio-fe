@@ -1677,10 +1677,10 @@
         "Grafici del sinottico con la tabella equivalente; il clic su una barra aggiunge il filtro (chip) e lo annuncia"
       ],
       "approval": {
-        "approved_hash": "sha256:da3707fefc252f5164230e907df8ae5263f2580dbc79c880c5b2a14f349cb503",
+        "approved_hash": "sha256:2f85ae68ca5988eae832090757b1ec8cd84322c7fd4b0bcfc99315bc1c3923f8",
         "baseline_ref": "./wireframes/elenco-operativo/domande",
-        "approved_at": "2026-12-10T11:54:51Z",
-        "time_to_approve_s": 439,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1698,10 +1698,10 @@
         "Il link alle determine dice nel testo dove porta, area compresa ('nell'area Procedurale'): scopo chiaro dal solo testo (WCAG 2.4.4), cambio di area annunciato prima del clic"
       ],
       "approval": {
-        "approved_hash": "sha256:16652b9136c066f22ffd8606e2b423227d91fe61bf01e5bcb9867e4451206438",
+        "approved_hash": "sha256:9c4b5e7201a3ee3ba3a25939f8d76cbfa6a98ba427b1ff64ee32adf9cf0b1af0",
         "baseline_ref": "./wireframes/elenco-operativo/dettaglio-domanda",
-        "approved_at": "2026-12-15T12:12:16Z",
-        "time_to_approve_s": 227,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1720,10 +1720,10 @@
         "La riga di una domanda chiusa dice in testo 'domanda chiusa' (non solo col colore) e non offre il link al dettaglio"
       ],
       "approval": {
-        "approved_hash": "sha256:1cd5f9524fc39883330568d35a2bfd487a35da3dee47d52d6e092fccfbfa8a6c",
+        "approved_hash": "sha256:4200abee10dd968d4a96545fb187b18dea9674b8d8fe071d12dc736f833a63dd",
         "baseline_ref": "./wireframes/elenco-operativo/pagamenti",
-        "approved_at": "2026-12-15T12:12:16Z",
-        "time_to_approve_s": 227,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     }

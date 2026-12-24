@@ -9,23 +9,23 @@
 | route | kind | pattern | grant (verbatim dal catalogo) |
 |---|---|---|---|
 | /finanziario/dotazione | report | report v2 (KPI, grafici, tabella interattiva) | csr.tx-0002.read, csr.tx-0003.read |
-| /finanziario/avanzamento | report | report v2 (KPI, grafici, tabella interattiva) | csr.tx-0004.read, csr.tx-0005.read, csr.tx-0006.read, csr.tx-0007.read |
+| /finanziario/avanzamento | report | report v2 (KPI, grafici, tabella interattiva) | csr.tx-0004.read, csr.tx-0005.read, csr.tx-0006.read, csr.tx-0007.read (dal 24/12/2026 anche csr.tx-0003.read, facoltativo: solo per la nota del top-up quando l'impegnato supera la dotazione) |
 
 ## Component tree (per pagina)
 
 Vocabolario del kit UI v2 (ADR 0027 di green-fe), resa approvata nel prototipo `prototipo/finanziario/`.
 
-- /finanziario/dotazione: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > Card dotazione e pagamenti (barre) + Card quota FEASR (ciambella con importi e totale) > Stati
-- /finanziario/avanzamento: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > KPI x4 (stanziato dai bandi, impegnato con la parte stimata, pagato lordo, dotazione residua sui pagamenti) > Card distribuzione dotazione spesa pubblica (sankey, a tutta larghezza) > Nota di lettura dell'impegnato > Card RF004-RF007 (quattro ciambelle) > Card residuo sui pagamenti per intervento con le rettifiche (tabella, pannello laterale del dettaglio) > Stati
+- /finanziario/dotazione: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > Card dotazione e pagamenti (barre con top-up e di cui) + Card quota FEASR, non FEASR e top-up (ciambella con importi e totale delle risorse) > Stati
+- /finanziario/avanzamento: Shell > Barra filtri (controllo SIGC) > Breadcrumb > Titolo > KPI x4 (stanziato dai bandi, impegnato con la parte stimata e i trascinamenti, pagato lordo, dotazione) > KPI x4 dei rapporti (revisione del 24/12/2026) > Card distribuzione dotazione spesa pubblica (sankey, a tutta larghezza) > Nota di lettura dell'impegnato > Card RF004-RF007 (quattro ciambelle) > Card residuo sui pagamenti per intervento con le rettifiche (tabella, pannello laterale del dettaglio) > Stati
 
 ## Grafici del flusso
 
 | pagina | grafico | tipo | dati (transazione) | clic | valori assenti |
 |---|---|---|---|---|---|
-| /finanziario/dotazione | Dotazione e pagamenti per intervento | barre | TX-0002 | dettaglio dell'intervento | perimetro ADA: dotazione regionale non affiancata |
-| /finanziario/dotazione | Quota FEASR e non FEASR | ciambella (importo e percentuale nelle etichette, totale al centro) | TX-0003 | nessuno | 'grafico non disponibile' con il motivo |
-| /finanziario/avanzamento | Distribuzione dotazione spesa pubblica | sankey a tutta larghezza (pagato sopra, da pagare sotto) | TX-0005, TX-0006, TX-0007 | nessuno | ramo con fonte assente non disegnato, dichiarato; impegnato oltre la dotazione: 'grafico non disponibile' con la causa |
-| /finanziario/avanzamento | Stanziato, impegnato, pagato e residui | 4 ciambelle (importo e percentuale, totale al centro) | TX-0004..TX-0007 | nessuno | ciambella con un termine assente non disegnata, motivo; RF004 e RF006 con stanziato o impegnato oltre la dotazione: 'grafico non disponibile' con la causa |
+| /finanziario/dotazione | Dotazione e pagamenti per intervento | barre (dotazione + top-up; impegnato con di cui top-up e di cui trascinamenti; pagamenti con di cui top-up) | TX-0002 | dettaglio dell'intervento | perimetro ADA: dotazione regionale non affiancata; top-up senza fonte: dichiarato nella legenda |
+| /finanziario/dotazione | Quota FEASR, non FEASR e top-up | ciambella (importo e percentuale nelle etichette, totale delle risorse al centro) | TX-0003 | nessuno | 'grafico non disponibile' con il motivo; senza top-up a due parti |
+| /finanziario/avanzamento | Distribuzione dotazione spesa pubblica | sankey a tutta larghezza (pagato sopra, da pagare sotto) | TX-0005, TX-0006, TX-0007 | nessuno | ramo con fonte assente non disegnato, dichiarato; impegnato oltre la dotazione: nodo 'Oltre la dotazione' e nota con l'eccedenza (24/12/2026) |
+| /finanziario/avanzamento | Stanziato, impegnato, pagato e residui | 4 ciambelle (importo e percentuale, totale al centro) | TX-0004..TX-0007 | nessuno | ciambella con un termine assente non disegnata, motivo; RF004 e RF006 con stanziato o impegnato oltre la dotazione: barra impilata dotazione + oltre la dotazione (24/12/2026) |
 | /finanziario/avanzamento | Dotazione residua sui pagamenti per intervento | tabella | TX-0007 (interventi[], fonteRettifiche) | "Si': n rettifiche" apre il dettaglio delle rettifiche | rettifiche non caricate: fonte non attiva |
 
 Stanziato (dai bandi), impegnato (dagli import, con la parte stimata) e rettifiche hanno ora una fonte; se manca, le card lo dicono con il motivo, mai uno zero. Quote Stato e Regione e vincolo LEADER non esistono piu' (R21, X3).
@@ -135,3 +135,36 @@ Stanziato (dai bandi), impegnato (dagli import, con la parte stimata) e rettific
 ## Revisioni del 10/12/2026 (richiesta dell'utente)
 
 - Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia" (titolo della pagina invariato). Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.
+
+## Revisioni del 24/12/2026 (riunione del 18/12/2026 e mail del 14/12/2026, scelta D7 dell'utente del 24/12/2026)
+
+Fonti: mail di Deloitte del 18/12/2026 ("Sezione Dotazione e spesa: nel grafico Quota FEASR e NON FEASR aggiungere importo
+TOP-UP se presente; nel grafico Dotazione, impegnato e pagamenti per intervento evidenziare la quota dell'impegnato col
+TOP-UP"; "Trascinamenti ... devono andare ad aggiungersi come importi all'impegnato"), trascrizione della riunione (punti 13,
+14 e 15), mail del 14/12/2026 (R5). Backend: D-15 e D-18 di finanziario.
+
+### Dotazione e spesa
+
+- **Quota FEASR, non FEASR e top-up**: ciambella a tre parti quando gli interventi selezionati hanno top-up (Allegato V del
+  PSP, colonna BILANCIO); al centro il totale delle risorse (dotazione + top-up), sotto la scomposizione. Senza top-up resta
+  a due parti; senza la fonte la nota "Top-up: fonte non attiva (Allegato V del PSP)".
+- **Dotazione, impegnato e pagamenti per intervento**: barra della dotazione con il segmento tratteggiato del top-up;
+  impegnato e pagamenti con il "di cui top-up" evidenziato dallo stesso tratteggio; impegnato anche col "di cui
+  trascinamenti PSR 2014-2020". Tabella equivalente con le colonne nuove.
+- Filtro anno: dotazione, quote e top-up "non dipende dall'anno"; impegnato e pagamenti degli anni scelti; di cui
+  trascinamenti "non calcolabile con il filtro anno".
+
+### Avanzamento
+
+- **Rapporti** (punto 14): quattro box sotto i primi quattro, stanziato sulla dotazione, impegnato sulla dotazione, pagato
+  sull'impegnato, pagato (netto delle rettifiche) sulla dotazione; ognuno uguale alla percentuale della sua ciambella,
+  calcolato dalle letture gia' fatte, una cifra decimale.
+- **Impegnato o stanziato oltre la dotazione** (punto 15): niente piu' "grafico non disponibile". Nel Sankey un nodo in
+  ingresso "Oltre la dotazione" accanto alla dotazione, tutta impegnata; RF006 e RF004 diventano una barra impilata
+  dotazione (100%) + oltre la dotazione (importo e percentuale, colore di avviso). Nota: "L'impegnato supera la dotazione di
+  n,n M euro (+nn,n%): l'eccedenza e' coperta da top-up e risorse regionali; top-up degli interventi selezionati n,n M euro"
+  (TX-0003; senza il suo grant la nota non nomina il top-up).
+- Box dell'impegnato con "di cui trascinamenti".
+- **Filtro anno**: "Pagato sull'impegnato" e la ciambella RF005 restano; Sankey, RF004, RF006, RF007 e gli altri tre rapporti
+  "non calcolabile con il filtro anno" con la tabella equivalente dei valori disponibili; nella tabella RF007 per intervento
+  rettifiche, netto e residuo col motivo del backend (D-15 (d)).

@@ -118,6 +118,7 @@
           <tr><th scope="row">Totale</th><td class="ui-num">n</td><td class="ui-num">n</td><td></td></tr>
         </tfoot>
       </table>
+      <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12, P4 e P5): la riga del totale si chiama "Totale" e c'e' solo quando la risposta ha almeno due interventi; con un solo intervento (per esempio il filtro su SRA16) coinciderebbe con la sua riga e non si ripete. Mentre si cerca nella tabella l'etichetta resta "Totale" e sopra la tabella compare la nota "Il totale resta quello di tutti gli interventi dei filtri, non solo di quelli cercati", perche' il totale e' quello del backend. Stessa regola nelle tabelle per intervento di stati, domande ammesse e riepilogo.</p>
       <p class="ui-fonte">Fonte: TX-0027 (totale). Link elenco-stato-sostegno: statoSostegno = nome della voce (es. RILASCIATO) o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento, os, og, op correnti. Con la fonte delle non rilasciate attiva In compilazione e' un numero (0 per gli interventi senza) e il link apre la sua parte rilasciata. Una voce con zero domande rilasciate non ha il link.</p>
     </section>
     <section class="ui-card" aria-labelledby="t-interventi">
@@ -145,7 +146,7 @@
           <tr class="ui-riga"><th scope="row">SRA01 - descrizione</th><td class="ui-num">n</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0</td><td class="ui-num">0</td><td class="ui-num">0</td></tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Totale (dal backend)</th><td class="ui-num">n</td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td></tr>
+          <tr><th scope="row">Totale</th><td class="ui-num">n</td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n</td><td class="ui-num">0</td><td class="ui-num">n</td></tr>
         </tfoot>
       </table>
       <p>Solo se ci sono: n domande in stati SIAN fuori dal catalogo di SR-01 (codici, es. SOSPESA n): sono comprese nel totale e nel grafico, non hanno una colonna.</p>

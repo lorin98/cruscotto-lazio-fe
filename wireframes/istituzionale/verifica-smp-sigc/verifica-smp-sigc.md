@@ -8,7 +8,7 @@ Flusso NUOVO del 30/10/2026 per il riallineamento degli ambiti (decisione dell'u
 `cruscotto-lazio-spec/decisioni/MIN-20261029-riallineamento-ambiti.md`, A-1, A-4, A-5): TX-0015 (RF015) e' dell'ambito
 istituzionale. La pagina viene da `wireframes/sigc/verifica-smp.html` del finanziario (HEAD e0f6cb7, flusso sigc
 approvato il 21/10/2026, sha256:bff0fa0c...) e dal codice attuale (`VerificaSmpReport`), adattata al contratto nuovo
-(spec istituzionale sha256:e29f8ac4..., pack 1.4.0) e resa come la verifica SMP non SIGC della stessa area. Cosa cambia
+(spec istituzionale sha256:e29f8ac4..., pack 1.4.0) e resa come la verifica SMP NO SIGC della stessa area. Cosa cambia
 rispetto alla pagina del finanziario:
 
 - route `/istituzionale/verifica-smp-sigc` (la vecchia `/finanziario/sigc/verifica-smp` non resta come alias: A-4);
@@ -19,7 +19,7 @@ rispetto alla pagina del finanziario:
 - filtri (intervento, OS, OG, OP, azione) nell'indirizzo come `url_params` della spec, con le voci da TX-0060 (G2),
   ed esercizio nell'indirizzo; prima la route del finanziario non dichiarava parametri;
 - clic su barra o riga verso il dettaglio dell'intervento dell'istituzionale (prima quello del finanziario);
-- frase sotto il titolo verso la verifica SMP non SIGC (link reciproci, scelta di disegno 1 del dossier);
+- frase sotto il titolo verso la verifica SMP NO SIGC (link reciproci, scelta di disegno 1 del dossier);
 - grant `csr.tx-0015.read`: p1-dirigente, p2-referente-adg, p3-funzionario-area-ist (catalogo rev. 4; prima anche P4 e P5).
 
 ## Route del flusso
@@ -33,7 +33,7 @@ stesso grant, senza operationId, con X-Requested-With) e TX-0060 dell'elenco ope
 (`GET /api/elenco-operativo/filtri`, csr.tx-0060.read: lo hanno p1, p2 e p3-funzionario-area-ist, cioe' tutti i profili
 con csr.tx-0015.read; decisione G2). TX-0060 (RA006) e' fra le transazioni della route con la slice elenco-operativo
 pinnata nell'handover; la visibilita' della route resta il solo csr.tx-0015.read e la lettura dei valori e' un'azione
-col controllo di csr.tx-0060.read (step6), come nella verifica non SIGC.
+col controllo di csr.tx-0060.read (step6), come nella verifica NO SIGC.
 
 ## Component tree (per pagina)
 
@@ -42,16 +42,16 @@ Vocabolario del kit UI v2 (ADR 0027): Shell (fascia ente, barra, menu a gruppi, 
 [Tabella interattiva (+ Totali dal server)] > [Drawer di anteprima] > [Schede] > Stati.
 
 - /istituzionale/verifica-smp-sigc: Shell > Barra filtri (chip, perimetro regionale, esercizio, "Dati al") > Breadcrumb >
-  Titolo (con la frase verso la verifica SMP non SIGC) > Pannello filtri (valori da TX-0060) > Selettore dell'esercizio
+  Titolo (con la frase verso la verifica SMP NO SIGC) > Pannello filtri (valori da TX-0060) > Selettore dell'esercizio
   (obbligatorio, pulsante Mostra) > Riferimenti della risposta (esercizio, anno delle domande, pagamenti senza data,
   perimetro) > Card spesa erogata nella campagna precedente per intervento (barre; PNG, CSV, XLSX) > Card tabella delle
   21 colonne (cerca, colonne, ordinamento; CSV, XLSX) con le note sulle definizioni > Stati
 
-Stessa resa della verifica SMP non SIGC: nessun KPI (i dati sono per intervento), selettore d'anno con Mostra, una card a
+Stessa resa della verifica SMP NO SIGC: nessun KPI (i dati sono per intervento), selettore d'anno con Mostra, una card a
 barre, la tabella dei dati con l'intervento come intestazione di riga, i si'/no come colonne di testo, il clic su barra o
 riga che apre il dettaglio dell'intervento, un pulsante per formato. Differenze dovute al contratto: l'esercizio di
 TX-0015 e' obbligatorio (senza, la pagina chiede di sceglierlo e non legge) ed e' l'esercizio finanziario n (16/10/n-1 -
-15/10/n, domande dell'anno n-1), non l'anno di riferimento del file SMP non SIGC.
+15/10/n, domande dell'anno n-1), non l'anno di riferimento del file SMP NO SIGC.
 
 Esercizi proposti dal selettore: quelli del periodo CSR dal 2023 al 2030 (regola n+2 per l'esercizio), come nel
 finanziario (costante del frontend; la spec accetta 2000-2100). Un esercizio valido gia' nell'indirizzo resta
@@ -60,7 +60,7 @@ selezionabile. L'esercizio non ha un valore predefinito, come nel finanziario.
 ## Barra dei filtri e "Dati al"
 
 - "Dati al gg/mm/aaaa": campo `ultimiDatiSincronizzati[]` (flusso, conclusoIl) della risposta di TX-0015, provenance spec
-  (`openapi-istituzionale.json#/components/schemas/VerificaSmp`), stessa pill della verifica non SIGC (`PillDatiAl`): la
+  (`openapi-istituzionale.json#/components/schemas/VerificaSmp`), stessa pill della verifica NO SIGC (`PillDatiAl`): la
   data fino a cui tutti i flussi sono aggiornati (la conclusione meno recente) e nel popover una voce per flusso d'import.
   Elenco vuoto: "Ultimo dato sincronizzato: nessuna acquisizione conclusa". Senza esercizio (nessuna lettura) e in
   caricamento la pill non si mostra; con la lettura in errore "non disponibile". La stessa data e' nell'intestazione dei
@@ -78,7 +78,7 @@ selezionabile. L'esercizio non ha un valore predefinito, come nel finanziario.
 | Obiettivo di policy | op | obiettiviPolicy[] (testo della gerarchia) |
 | Azione portante | azione | azioniPortanti[].chiave (id numerico) + descrizione; con legameAzioniDisponibile = falso il gruppo dice che non e' disponibile |
 
-Stesse regole della verifica non SIGC e dei report del finanziario (FiltriQuery): voci dello stesso filtro in
+Stesse regole della verifica NO SIGC e dei report del finanziario (FiltriQuery): voci dello stesso filtro in
 alternativa (O), filtri diversi insieme (E), filtri nell'indirizzo. Gli stessi cinque filtri restano passando dal menu o
 dalla frase sotto il titolo all'altra verifica dell'area; l'esercizio no. Se TX-0060 non risponde, i filtri
 dell'indirizzo restano chip rimovibili e il report si legge lo stesso.
@@ -145,7 +145,7 @@ Stesso grafico della pagina del finanziario (`graficoSmp`): cambia solo la desti
 | pagina | link (id) | innesco | arrivo (feature: route) | parametri di path | query |
 |---|---|---|---|---|---|
 | /istituzionale/verifica-smp-sigc | dettaglio-intervento-smp-sigc | barra del grafico, clic o Invio su una riga | istituzionale: /istituzionale/interventi/:codice | codice | esercizio (il dettaglio si apre sulla scheda Verifica SMP SIGC) |
-| /istituzionale/verifica-smp-sigc | verifica-smp-non-sigc | link "Verifica SMP non SIGC" nella frase sotto il titolo (con csr.tx-0016.read) | istituzionale: /istituzionale/verifica-smp-non-sigc | - | intervento, os, og, op, azione (i filtri correnti) |
+| /istituzionale/verifica-smp-sigc | verifica-smp-non-sigc | link "Verifica SMP NO SIGC" nella frase sotto il titolo (con csr.tx-0016.read) | istituzionale: /istituzionale/verifica-smp-non-sigc | - | intervento, os, og, op, azione (i filtri correnti) |
 
 Nessun link verso l'elenco operativo, come nel finanziario: i dati sono per esercizio e campagna n-1 e l'elenco non li
 riproduce. Nessun link verso il finanziario: la pagina non e' piu' li' e il dettaglio finanziario dell'intervento resta
@@ -162,14 +162,14 @@ raggiungibile dal menu del finanziario a chi ne ha i grant.
 | /istituzionale/verifica-smp-sigc | op | TX-0015.op | si' | no |
 | /istituzionale/verifica-smp-sigc | azione | TX-0015.azione | si' | no |
 
-L'esercizio non e' `required` nello uiplan perche' la route si apre anche senza (dal menu e dalla verifica non SIGC, che
+L'esercizio non e' `required` nello uiplan perche' la route si apre anche senza (dal menu e dalla verifica NO SIGC, che
 non puo' tradurre il suo anno in un esercizio): la pagina chiede l'esercizio e non chiama TX-0015 finche' manca. Gli
 stessi parametri vanno all'export `{formato}` (stessi nomi nella spec).
 
 ## Stati resi (obbligatori)
 
 - esercizio non scelto: "Scegli l'esercizio finanziario da consultare.", nessuna lettura (anche arrivando dalla verifica
-  non SIGC coi soli filtri)
+  NO SIGC coi soli filtri)
 - vuoto: "Nessun dato SIGC per l'esercizio e i filtri scelti" con "Modifica i filtri" (mai schermo bianco)
 - caricamento: scheletro delle card, `role="status"` + `aria-live="polite"`; letture al piu' due alla volta
 - valori dei filtri non disponibili (TX-0060 in errore): `role="status"`, chip dell'indirizzo invariati, Riprova
@@ -191,7 +191,7 @@ stessi parametri vanno all'export `{formato}` (stessi nomi nella spec).
   role=status, errore in role=alert.
 - Pill "Dati al": bottone col nome accessibile completo ("Ultimo dato sincronizzato: dati al ... per tutti i flussi.
   Mostra il dettaglio per flusso") e popover con le voci per flusso.
-- RESIDUO umano da verificare qui: ordine di lettura (filtri, titolo con la frase verso la verifica non SIGC, esercizio,
+- RESIDUO umano da verificare qui: ordine di lettura (filtri, titolo con la frase verso la verifica NO SIGC, esercizio,
   riferimenti, grafico, tabella), didascalia del grafico, comprensibilita' delle etichette delle colonne e delle note
   sulle definizioni, testi lunghi delle assenze nelle celle, contrasto della resa finale (il low-fi non fa fede sul colore).
 
@@ -230,3 +230,7 @@ stessi parametri vanno all'export `{formato}` (stessi nomi nella spec).
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisioni del 24/12/2026
+
+P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.

@@ -96,7 +96,10 @@
         <summary>Domanda</summary>
         <button class="ui-toggle-chip" type="button" aria-pressed="false">Sostegno</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">Pagamento</button>
         <button class="ui-toggle-chip" type="button" aria-pressed="false">Solo presentate</button>
-        <button class="ui-toggle-chip" type="button" aria-pressed="false">Prima annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">Altre annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">Non classificate</button>
+        <button class="ui-toggle-chip" type="button" aria-pressed="false">Prima annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">Altre annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">Senza annualita'</button>
+        <p class="form-text">Numero di annualita' (dalla 2a in poi al posto di un solo "altre annualita'"):</p>
+        <button class="ui-toggle-chip" type="button" aria-pressed="false">1a annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="true">2a annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">3a annualita'</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">4a annualita'</button>
+        <p class="form-text">"Senza annualita'": le domande NO SIGC, che non hanno annualita' (conta solo l'anno di raccolta), e le SIGC senza il dato. I numeri sono quelli presenti fra le domande del tuo perimetro (TX-0060).</p>
       </details>
       <details class="ui-gruppo-filtro">
         <summary>Anno di raccolta</summary>
@@ -206,7 +209,42 @@
           <p class="ui-fonte">Fonte: TX-0057 (perIntervento). La tabella equivalente mostra gli stessi valori.</p>
         </section>
       </div>
-      <p class="ui-fonte">Fonte: SinotticoElenco di TX-0057 sull'intero insieme filtrato (non sulla pagina). Domande per anno di raccolta (perAnno) nella vista finanziario.</p>
+      <section class="ui-card" aria-labelledby="g-annualita">
+        <div class="ui-card__testa">
+          <h2 id="g-annualita">Domande per anno di raccolta e annualita'</h2>
+          <div class="ui-seg" role="group" aria-label="Vista di Domande per anno di raccolta e annualita'"><button class="btn" type="button" aria-pressed="false">Grafico</button> <button class="btn" type="button" aria-pressed="true">Tabella</button></div>
+        </div>
+        <p class="form-text">Per ogni anno di raccolta, le domande di ogni annualita': presentate, pagate e importi. Per un solo intervento: filtro Intervento, o clic su una barra di Domande per intervento. Clic su un segmento, o "Filtra" nella vista Tabella: aggiunge anno e annualita'.</p>
+        <figure class="ui-grafico ui-grafico--barre">
+          <figcaption>Barre impilate: una barra per anno di raccolta, un segmento colorato per annualita' (1a, 2a, 3a, ... , altre senza numero, senza annualita'). Le domande NO SIGC stanno nel segmento "senza annualita' (NO SIGC: solo l'anno)".</figcaption>
+        </figure>
+        <table class="ui-tabella">
+          <caption>Domande per anno di raccolta e annualita' (vista Tabella della card): una riga per anno e annualita' dell'insieme filtrato</caption>
+          <thead><tr><th scope="col">Anno di raccolta</th><th scope="col">Annualita'</th><th scope="col" class="ui-num">Domande</th><th scope="col" class="ui-num">Presentate</th><th scope="col" class="ui-num">Pagate</th><th scope="col" class="ui-num">Richiesto</th><th scope="col" class="ui-num">Ammesso</th><th scope="col" class="ui-num">Pagato</th><th scope="col">Filtro</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2024</th><td>1a annualita'</td><td class="ui-num">310</td><td class="ui-num">310</td><td class="ui-num">288</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td><button class="btn" type="button">Filtra per 2024, 1a annualita'</button></td></tr>
+            <tr><th scope="row">2025</th><td>1a annualita'</td><td class="ui-num">402</td><td class="ui-num">402</td><td class="ui-num">190</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td><button class="btn" type="button">Filtra per 2025, 1a annualita'</button></td></tr>
+            <tr><th scope="row">2025</th><td>2a annualita'</td><td class="ui-num">281</td><td class="ui-num">281</td><td class="ui-num">97</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td><button class="btn" type="button">Filtra per 2025, 2a annualita'</button></td></tr>
+            <tr><th scope="row">2025</th><td>senza annualita' (NO SIGC: solo l'anno)</td><td class="ui-num">291</td><td class="ui-num">210</td><td class="ui-num">16</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td class="ui-num">n,n M euro</td><td><button class="btn" type="button">Filtra per 2025, senza annualita'</button></td></tr>
+          </tbody>
+        </table>
+        <p class="form-text">Pagate: domande con un importo pagato (pagate per intero o in parte). Importi: somme delle domande che li hanno; sotto la tabella, solo se serve, quante domande non hanno l'importo. Le righe sommano alle domande totali.</p>
+        <p class="ui-fonte">Fonte: TX-0057 (perAnnoAnnualita). La tabella equivalente mostra gli stessi valori.</p>
+      </section>
+      <p class="wf-note">Revisione del 24/12/2026 (riunione del 18/12/2026, richiesta F3 della mail di Deloitte): la card "Domande per anno di raccolta e annualita'" sta nelle viste generale e finanziario (nella finanziario al posto di "Domande per anno di raccolta"), con la vista Tabella di partenza. L'annualita' e' il numero della domanda (campagna meno prima annualita' del bando, piu' uno: la stessa regola del finanziario); "altre annualita'" resta solo per le domande SIGC di cui si sa che non sono la prima ma manca il numero. Il clic aggiunge anno e numero di annualita' (numeroAnnualita), oppure annualita=ALTRE o annualita=NON_CLASSIFICATE per le due voci senza numero.</p>
+      <div class="ui-griglia ui-griglia--4">
+        <section class="ui-kpi" aria-label="Presentate">
+          <p>Presentate</p>
+          <p class="ui-kpi__valore">1.203</p>
+          <p class="ui-barra">Di cui:</p>
+          <ul>
+            <li>SIGC: 872</li>
+            <li>NO SIGC: 331</li>
+          </ul>
+        </section>
+      </div>
+      <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12/2026, P9): nelle viste procedurale e istituzionale la card "Presentate" ha, a punti elenco, "Di cui:" SIGC e NO SIGC (per domanda: presenza negli scarichi SIGC), al posto della sola nota "di cui SIGC per domanda". I due numeri sommano alle presentate (presentateNoSigc di TX-0057, D-05 Rev. 4 del backend).</p>
+      <p class="ui-fonte">Fonte: SinotticoElenco di TX-0057 sull'intero insieme filtrato (non sulla pagina).</p>
     </section>
     <section class="ui-card" aria-labelledby="t-elenco" aria-busy="false">
       <div class="ui-card__testa"><h2 id="t-elenco">Elenco delle domande</h2></div>
@@ -248,12 +286,13 @@
       <nav class="ui-paginazione" aria-label="Pagine dei risultati"><span class="ui-pill">Pagina 1 di 52 - 1.284 domande</span> <button class="btn" type="button" aria-label="Pagina precedente">&lsaquo;</button> <button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button> <button class="btn" type="button">3</button> <span>...</span> <button class="btn" type="button">52</button> <button class="btn" type="button" aria-label="Pagina successiva">&rsaquo;</button> <label class="form-label" for="f-dimensione">Domande per pagina</label> <select class="form-select" id="f-dimensione" name="dimensione"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></nav>
       <p class="wf-note">Revisione del 10/12/2026 (note del 09/12/2026 sull'ambito procedurale, scelte dell'utente del 10/12/2026), P4, P5, P7 (scelta D4): colonne nuove dalla determina aperta piu' recente della domanda (TX-0056, D-03 Rev. 6 del backend): Determina, Data determina, Responsabile del procedimento, Provincia della determina, ADA della determina; in piu' il Comparto della domanda (codice - descrizione). Vista generale: Determina, Data determina, Comparto e Responsabile del procedimento dopo lo Stato SIAN; vista procedurale: tutte e sei; nelle altre viste a scelta da Colonne. Senza determina le celle dicono "nessuna determina"; il responsabile e' "non esposto" per i profili senza l'area procedurale (OP-008). Provincia ed ente delegato dello scarico SIAN restano colonne distinte (sono un altro dato). Le colonne nuove non si ordinano. I file CSV e XLSX hanno sette colonne in piu' (il comparto in codice e descrizione): il limite scende a 1.666 domande.</p>
       <p class="form-text">Domande per pagina: 10, 25, 50 o 100 (la scelta resta nell'indirizzo e non sposta il focus dalla select). Un cambio di pagina porta il focus sul titolo della sezione.</p>
+      <p class="wf-note">Revisione del 24/12/2026 (riunione del 18/12/2026, F3, F4, F8; revisione interna del procedurale del 22/12/2026, P11): (a) la colonna "SIGC" diventa "SIGC/NO SIGC" e dice SIGC o NO SIGC per domanda (prima si' o no); (b) la colonna "Annualita'" dice il numero (1a annualita', 2a annualita', ...), "altre annualita'" se manca il numero di una SIGC non alla prima, "senza annualita'" per le NO SIGC; (c) tre colonne nuove a scelta da Colonne, nascoste di partenza in tutte le viste: "Tipologia di finanziamento" (Co-Finanziato, Top-up, Aiuti regionali aggiuntivi; "non indicata" senza il dato), "Punteggio dichiarato in autovalutazione" e "Punteggio istruttoria di ammissibilita'" (dal report CSR-DS: le domande SIGC e quelle di pagamento non li hanno, "non valorizzato"). Non si ordinano. I file CSV e XLSX hanno "Annualita'" e "SIGC/NO SIGC" e in fondo le tre colonne nuove: il limite scende a 1.515 domande (D-03 Rev. 7 e D-09 Rev. 5 del backend).</p>
     </section>
     <aside class="ui-drawer" aria-label="Anteprima della domanda 54230000001">
       <h2>Anteprima: 54230000001</h2>
       <dl>
         <dt>Beneficiario</dt><dd>Azienda agricola Rossi (RSSMRA80A01H501U)</dd>
-        <dt>Intervento e anno</dt><dd>SRA01 - 2025, prima annualita'</dd>
+        <dt>Intervento e anno</dt><dd>SRA01 - 2025, 1a annualita' (SIGC)</dd>
         <dt>Stato SIAN e area programmazione</dt><dd>Valido - Ammessa</dd>
         <dt>Ancora da pagare</dt><dd>1.500,00 euro</dd>
         <dt>Anomalie</dt><dd>nessuna</dd>

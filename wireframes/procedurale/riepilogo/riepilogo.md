@@ -8,7 +8,7 @@
 
 | route | kind | pattern | grant (verbatim dal catalogo) |
 |---|---|---|---|
-| /procedurale/riepilogo | report | report v2 (interruttore di pagina Grafico / Tabella, card grafico, tabella interattiva, export CSV e XLSX, drawer) | csr.tx-0024.read, csr.tx-0025.read, csr.tx-0029.read |
+| /procedurale/riepilogo | report | report v2 (card grafico e, sotto, tabella interattiva, export CSV e XLSX, drawer) | csr.tx-0024.read, csr.tx-0025.read, csr.tx-0029.read |
 
 Stessa resa del riepilogo del finanziario (riapprovato il 21/10/2026, vista iniziale Grafico).
 
@@ -17,10 +17,10 @@ Cambiato il 22/10/2026 (giro G3 del backend): pill "Dati al" da TX-0024; CSV e X
 
 ## Component tree (per pagina)
 
-- /procedurale/riepilogo: Shell > Barra filtri (con la pill "Dati al") > Breadcrumb > Titolo > Card riepilogo per
-  intervento (interruttore di pagina "Vista del riepilogo" Grafico | Tabella; vista Grafico: card del grafico a barre con il
-  suo interruttore Grafico | Tabella equivalente e i pulsanti PNG, CSV, XLSX; vista Tabella: cerca, Colonne per sezione, CSV,
-  XLSX, ordinamento, intestazioni di gruppo, totali dal backend, paginazione) > Drawer di anteprima > Stati
+- /procedurale/riepilogo: Shell > Barra filtri (con la pill "Dati al") > Breadcrumb > Titolo > Card del grafico a barre
+  "Domande per intervento" (interruttore Grafico | Tabella equivalente e pulsanti PNG, CSV, XLSX) > Card della tabella
+  "Riepilogo per intervento: tutte le misure" (cerca, Colonne per sezione, CSV, XLSX, ordinamento, intestazioni di gruppo,
+  totali dal backend, paginazione) > Drawer di anteprima > Stati (revisione del 24/12/2026: niente interruttore di pagina)
 
 ## Grafici del flusso
 
@@ -119,3 +119,21 @@ l'intestazione di NFR-50, non registrato in audit) e, come dati, lo stesso file 
   misure di TX-0026, D-03 Rev. 5 e D-10 Rev. 1 di procedurale); anche nell'anteprima e nei CSV/XLSX.
 - P2: fra le colonne a scelta non ci sono piu' gli altri stati di sostegno e di pagamento (restano nei file e nei totali).
 - P6: niente voce "Sottofasi di ammissibilita'" nel menu.
+
+## Revisioni del 24/12/2026 (revisione interna del procedurale del 22/12)
+
+Fonte: revisione interna dell'ambito procedurale del 22-23/12/2026 (Leonardo con Lavinia e Alessia, Word "Revisione
+cruscotto ambito procedurale_22121016" in `documenti/note-e-richieste/`), piano del 24/12/2026
+(`lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/PIANO-REVISIONI-24122026.md`), scelte D5 e D6 accettate
+dall'utente il 24/12/2026.
+
+- **P7, scelta D6: tabella RF029 sotto il grafico.** La revisione chiede "la tabella di riepilogo del R-32 (RF029)". R-32
+  della mappatura dei requisiti v0.5 e' RF029, "una tabella di riepilogo di tutti i dati riportati nei grafici", e la
+  tabella c'era gia', ma dietro l'interruttore di pagina "Vista del riepilogo" con vista iniziale Grafico, quindi non si
+  vedeva aprendo la pagina. L'interruttore esce: la pagina mostra la card del grafico e, sotto, la card della tabella, sempre.
+  La card del grafico conserva il suo interruttore Grafico | Tabella equivalente. Una sola lettura di TX-0029; nessuna
+  modifica del backend. La scelta della vista non e' piu' uno stato della pagina nella cronologia.
+- **Riga del totale** "Totale" (non piu' "Totale (dal backend)") e solo con almeno due interventi, come nelle tabelle degli
+  stati (P4).
+- **P6.** Perimetro dell'intervento come "SIGC" o "NO SIGC" anche nella tabella, nell'anteprima e nei file (D-14 del
+  backend).

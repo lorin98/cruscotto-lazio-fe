@@ -134,3 +134,24 @@ Dotazione, risorse FEASR, stanziato, impegnato e residui non sono collegati (non
   specifico, generale o di policy, azione portante, SIGC o NO SIGC); con un filtro la tabella finisce col totale. Stessa
   regola nel CSV e nell'XLSX del riepilogo (D-08 Rev. 1 del backend).
 - Menu: la voce "Riserva di efficacia" diventa "SIGC: riserva di efficacia". Il 15/12/2026, su richiesta dell utente, "riserva" ha l iniziale minuscola.
+
+## Revisioni del 24/12/2026 (riunione del 18/12/2026, scelte D4 e D7 dell'utente del 24/12/2026)
+
+Fonti: mail di Deloitte del 18/12/2026 ("Nella lista interventi prevedere le singole azioni (es: 29.1 e 29.2)";
+trascinamenti nell'impegnato; tipologia di finanziamento e top-up), trascrizione della riunione (punti 6, 11, 12 e 13),
+mail del 14/12/2026 (R5). Backend: D-15, D-17 e D-18 di finanziario.
+
+- **Righe d'azione** (D-17, scelta D4): bottone "Mostra le azioni (n)" nella cella dell'intervento; sotto la riga le
+  azioni (SRA29.1, SRA29.2...) e "Senza azione o non attribuibile" (impegnato senza azione; domande NO SIGC o SIGC con righe ASR2-20 su piu azioni), rientrate, con domande presentate, i due impegnati (di cui stimato) e
+  pagamenti lordi. Dotazione, quota FEASR, stanziato, top-up, rettifiche, netto e residui: "solo per intervento". Le righe
+  d'azione non entrano nel totale e seguono il loro intervento nell'ordinamento e nella ricerca (la ricerca trova anche il
+  codice dell'azione). Il CSV ha le righe "SRA29.1 (azione)" dopo l'intervento. L'anteprima elenca le azioni.
+- **Colonne nuove** (D-18), nel selettore e nascoste all'apertura: Top-up della dotazione; Impegnato di cui top-up;
+  Impegnato di cui trascinamenti; Pagamenti lordi di cui trascinamenti; Pagato quota FEASR, quota nazionale, quota
+  regionale; Di cui top-up; Di cui aiuti regionali aggiuntivi. Le nove colonne di RF011 restano le prime e nell'ordine del
+  requisito; l'anteprima e il CSV hanno tutte le colonne.
+- **Filtro anno** (D-15): programma del periodo con "non dipende dall'anno" nell'intestazione; netto delle rettifiche e
+  residui "non calcolabile con il filtro anno"; la riga dell'Assistenza tecnica c'e' solo senza filtri (anno compreso,
+  D-08 Rev. 1).
+- Grafico per intervento invariato (dotazione, impegnato, pagamenti netti); con il filtro anno i pagamenti netti non sono
+  calcolabili e il grafico mostra i pagamenti lordi dichiarandolo nel sottotitolo.

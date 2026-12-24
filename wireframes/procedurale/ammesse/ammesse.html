@@ -78,10 +78,15 @@
         <p class="ui-kpi__valore">non disponibile</p>
         <p class="ui-barra">fonte non attiva: atto di concessione (nessuna domanda del database ha numero o data dell'atto)</p>
       </section>
+      <section class="ui-kpi" aria-label="Importo richiesto">
+        <p>Importo richiesto</p>
+        <p class="ui-kpi__valore">n,n M euro</p>
+        <p class="ui-barra">delle domande ammesse (TX-0026 totale.importoRichiesto)</p>
+      </section>
       <section class="ui-kpi" aria-label="Contributo ammesso">
         <p>Contributo ammesso</p>
         <p class="ui-kpi__valore">n,n M euro</p>
-        <p class="ui-barra">su importo richiesto n,n M euro: nn% (solo se entrambi valorizzati); differenza tra richiesto e ammesso n,n M euro (RF019, TX-0026 totale.deltaRichiestoAmmesso; solo se valorizzata)</p>
+        <p class="ui-barra">nn% del richiesto (solo se entrambi valorizzati); differenza tra richiesto e ammesso n,n M euro (RF019, TX-0026 totale.deltaRichiestoAmmesso; solo se valorizzata)</p>
       </section>
       <section class="ui-kpi" aria-label="Interventi attivati">
         <p>Interventi attivati</p>
@@ -136,14 +141,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="ui-riga"><th scope="row">SRD01 - descrizione</th><td>SIGC no</td><td>si'</td><td class="ui-num">n <a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande ammesse di SRD01">Apri nell'elenco</a></td><td>non disponibile</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
-          <tr class="ui-riga"><th scope="row">SRA01 - descrizione</th><td>SIGC si'</td><td>si'</td><td class="ui-num">n <a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande ammesse di SRA01">Apri nell'elenco</a></td><td>non disponibile</td><td>non valorizzato</td><td>non valorizzato</td><td>non valorizzato</td></tr>
+          <tr class="ui-riga"><th scope="row">SRD01 - descrizione</th><td>NO SIGC</td><td>si'</td><td class="ui-num">n <a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande ammesse di SRD01">Apri nell'elenco</a></td><td>non disponibile</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
+          <tr class="ui-riga"><th scope="row">SRA01 - descrizione</th><td>SIGC</td><td>si'</td><td class="ui-num">n <a class="btn" href="../../elenco-operativo/domande/domande.html" aria-label="Apri nell'elenco operativo le n domande ammesse di SRA01">Apri nell'elenco</a></td><td>non disponibile</td><td>non valorizzato</td><td>non valorizzato</td><td>non valorizzato</td></tr>
           <tr class="ui-riga"><th scope="row">SRD02 - descrizione</th><td>non valorizzato</td><td>no</td><td class="ui-num">0</td><td>non disponibile</td><td class="ui-num">0,00</td><td class="ui-num">0,00</td><td class="ui-num">0,00</td></tr>
         </tbody>
         <tfoot>
           <tr><th scope="row">Totale (n interventi del perimetro ufficiale, n attivati)</th><td></td><td></td><td class="ui-num">n</td><td>non disponibile</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
         </tfoot>
       </table>
+      <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12, P4 e P5): la riga del totale si chiama "Totale" e c'e' solo quando la risposta ha almeno due interventi; con un solo intervento (per esempio il filtro su SRA16) coinciderebbe con la sua riga e non si ripete. Mentre si cerca nella tabella l'etichetta resta "Totale" e sopra la tabella compare la nota "Il totale resta quello di tutti gli interventi dei filtri, non solo di quelli cercati", perche' il totale e' quello del backend. Stessa regola nelle tabelle per intervento di stati, domande ammesse e riepilogo.</p>
       <p class="ui-fonte">Fonte: TX-0026 (righe e totale del backend). Con atto di concessione: numero e Apri nell'elenco (link elenco-con-atto-riga) con la fonte attiva, "non disponibile (fonte non attiva: atto di concessione)" senza; mai 0 al posto del motivo. Perimetro = INTERVENTO.PERIMETRO; attivato = almeno una domanda di sostegno corrente nell'universo filtrato. CSV e XLSX: GET /api/procedurale/domande-ammesse/{formato} con i filtri correnti, una riga per intervento e la riga dei totali; un dato assente porta nella cella il motivo e la fonte attesa (es. FONTE_NON_ATTIVA ATTO_CONCESSIONE).</p>
       <nav class="ui-paginazione" aria-label="Pagine della tabella"><button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button></nav>
     </section>

@@ -7,7 +7,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Verifica SMP non SIGC - Istituzionale - Cruscotto CSR 2023-2027</title>
+<title>Verifica SMP NO SIGC - Istituzionale - Cruscotto CSR 2023-2027</title>
 <link rel="stylesheet" href="wireframe.css">
 </head>
 <body>
@@ -35,7 +35,7 @@
       <li><a class="ui-menu__gruppo" href="../../procedurale/panoramica/panoramica.html">Procedurale</a></li>
       <li><a class="ui-menu__gruppo" href="verifica-smp-non-sigc.html">Istituzionale</a>
         <ul class="ui-menu__sub">
-          <li><a href="verifica-smp-non-sigc.html" aria-current="page">Verifica SMP non SIGC</a></li>
+          <li><a href="verifica-smp-non-sigc.html" aria-current="page">Verifica SMP NO SIGC</a></li>
           <li><a href="../verifica-smp-sigc/verifica-smp-sigc.html">Verifica SMP SIGC</a></li>
         </ul>
       </li>
@@ -58,12 +58,12 @@
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="../../panoramica/panoramica.html">Home</a></li>
         <li class="breadcrumb-item"><a href="verifica-smp-non-sigc.html">Istituzionale</a></li>
-        <li class="breadcrumb-item" aria-current="page">Verifica SMP non SIGC</li>
+        <li class="breadcrumb-item" aria-current="page">Verifica SMP NO SIGC</li>
       </ol>
     </nav>
     <div class="ui-titolo">
-      <h1>Istituzionale: verifica SMP non SIGC</h1>
-      <p>I dati dei file ASR non SIGC per intervento, da confrontare con SMP - Data Platform.</p>
+      <h1>Istituzionale: verifica SMP NO SIGC</h1>
+      <p>I dati dei file ASR NO SIGC per intervento, da confrontare con SMP - Data Platform.</p>
       <p>La stessa verifica per i dati SIGC, per esercizio finanziario e con gli stessi filtri: <a href="../verifica-smp-sigc/verifica-smp-sigc.html">Verifica SMP SIGC</a>.</p>
     </div>
     <p class="wf-note">Filtro SIGC: pagina di soli dati NO SIGC. Con il filtro SIGC le card restano visibili come non pertinenti, con il badge "Non pertinente al filtro SIGC" e il motivo "Riguarda solo gli interventi NO SIGC": corpo in grigio e non interattivo, niente Scarica, dati letti senza il filtro. Con Tutti o NO SIGC la pagina e' come sotto.</p>
@@ -90,7 +90,7 @@
       <button class="btn" type="button">Azzera</button> <button class="btn btn-primary" type="button">Applica i filtri</button>
     </aside>
     <form action="#" method="get">
-      <label class="form-label" for="anno">Anno di riferimento del monitoraggio SMP non SIGC</label>
+      <label class="form-label" for="anno">Anno di riferimento del monitoraggio SMP NO SIGC</label>
       <select class="form-select" id="anno" name="anno" aria-describedby="anno-aiuto"><option>Scegli un anno</option><option>aaaa</option></select>
       <p class="form-text" id="anno-aiuto">Obbligatorio, come l'esercizio della verifica SMP SIGC (revisione del 04/11/2026: niente anno predefinito). Vale per indicatori, output e dati dell'avviso; domande e spesa sono cumulative (tutte le domande correnti).</p>
       <button class="btn btn-primary" type="submit">Mostra</button>
@@ -107,10 +107,10 @@
         <div class="ui-card__testa">
           <h2 id="g-spesa">Spesa pubblica erogata per intervento (anticipi inclusi)</h2>
           <div class="ui-seg" role="group" aria-label="Vista di Spesa pubblica erogata per intervento"><button class="btn" type="button" aria-pressed="true">Grafico</button> <button class="btn" type="button" aria-pressed="false">Tabella</button></div>
-          <div class="ui-strumenti"><button class="btn" type="button" aria-label="Scarica il grafico Spesa pubblica erogata per intervento in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP non SIGC in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP non SIGC in XLSX">XLSX</button></div>
+          <div class="ui-strumenti"><button class="btn" type="button" aria-label="Scarica il grafico Spesa pubblica erogata per intervento in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP NO SIGC in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP NO SIGC in XLSX">XLSX</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre con zoom: spesa pubblica erogata non SIGC per intervento, anticipi inclusi, al lordo dei recuperi. Gli interventi senza valore sono omessi ed elencati sotto il grafico col motivo. Clic su una barra: dettaglio dell'intervento.</figcaption>
+          <figcaption>Barre con zoom: spesa pubblica erogata NO SIGC per intervento, anticipi inclusi, al lordo dei recuperi. Gli interventi senza valore sono omessi ed elencati sotto il grafico col motivo. Clic su una barra: dettaglio dell'intervento.</figcaption>
         </figure>
         <p class="ui-fonte">Fonte: TX-0016 (domande e spesa cumulative). La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati. PNG: l'immagine del grafico disegnata nel browser, con l'intestazione (fonte, filtri, data di estrazione, ultimo dato sincronizzato, profilo, uso interno), non registrata in audit come nel finanziario. CSV e XLSX: i dati del report scritti dal backend con gli stessi filtri e anno, registrati in AUDIT_ESPORTAZIONE.</p>
       </section>
@@ -120,11 +120,11 @@
         <label class="form-label" for="s-cerca">Cerca nella tabella</label>
         <input class="form-control" type="search" id="s-cerca" name="s">
         <button class="btn" type="button">Colonne (21)</button>
-        <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP non SIGC in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP non SIGC in XLSX">XLSX</button>
+        <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP NO SIGC in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica i dati della verifica SMP NO SIGC in XLSX">XLSX</button>
       </div>
       <p class="form-text">I file CSV e XLSX contengono tutti gli interventi dei filtri e tutte le 21 colonne, non solo quelli trovati dalla ricerca o le colonne scelte.</p>
       <table class="ui-tabella">
-        <caption>Verifica SMP non SIGC: l'intervento e' l'intestazione di riga; un dato mancante dice il motivo, mai uno 0 o un "no" inventati. Altre colonne con Colonne (21).</caption>
+        <caption>Verifica SMP NO SIGC: l'intervento e' l'intestazione di riga; un dato mancante dice il motivo, mai uno 0 o un "no" inventati. Altre colonne con Colonne (21).</caption>
         <thead>
           <tr>
             <th scope="col"><button class="btn" type="button">Intervento</button></th>
@@ -144,11 +144,11 @@
           <tr class="ui-riga"><th scope="row">SRD01</th><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n,nn euro</td><td class="ui-num">n <a href="../../elenco-operativo/domande/domande.html">Apri nell'elenco</a></td><td class="ui-num">n,nn euro <a href="../../elenco-operativo/pagamenti/pagamenti.html">Apri nei pagamenti</a></td><td>no</td><td>si'</td><td class="ui-num">n,nn euro</td><td class="ui-num">n (cumulativo)</td></tr>
           <tr class="ui-riga"><th scope="row">SRA01</th><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num">0</td><td class="ui-num">0,00 euro</td><td><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td></tr>
           <tr class="ui-riga"><th scope="row">SRD04</th><td class="ui-num"><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td class="ui-num"><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td class="ui-num"><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td class="ui-num"><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td class="ui-num">n <a href="../../elenco-operativo/domande/domande.html">Apri nell'elenco</a></td><td class="ui-num">n,nn euro <a href="../../elenco-operativo/pagamenti/pagamenti.html">Apri nei pagamenti</a></td><td><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td class="ui-num"><span class="badge">non disponibile per l'anno scelto</span> l'avviso porta i dati del file piu' recente</td><td class="ui-num">n (cumulativo)</td></tr>
-          <tr class="ui-riga"><th scope="row">SRA16</th><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n,nn euro</td><td class="ui-num">n <a href="../../elenco-operativo/domande/domande.html">Apri nell'elenco</a></td><td class="ui-num">n,nn euro <a href="../../elenco-operativo/pagamenti/pagamenti.html">Apri nei pagamenti</a></td><td>si'</td><td>si'</td><td class="ui-num">n,nn euro</td><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel non SIGC</td></tr>
+          <tr class="ui-riga"><th scope="row">SRA16</th><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n</td><td class="ui-num">n,nn euro</td><td class="ui-num">n <a href="../../elenco-operativo/domande/domande.html">Apri nell'elenco</a></td><td class="ui-num">n,nn euro <a href="../../elenco-operativo/pagamenti/pagamenti.html">Apri nei pagamenti</a></td><td>si'</td><td>si'</td><td class="ui-num">n,nn euro</td><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel NO SIGC</td></tr>
         </tbody>
       </table>
       <nav class="ui-paginazione" aria-label="Pagine della tabella"><button class="btn" type="button" aria-current="page">1</button></nav>
-      <p class="ui-fonte">Definizioni del backend: domande ricevute = domande di sostegno correnti (non SIGC per costruzione), contate anche senza importo richiesto ma escluse dal valore; finanziate = importo ammesso maggiore di zero; pagate = pratiche con un saldo pagato, solo saldate al 100% (definizione da confermare con ARSIAL); spesa erogata = pagamenti non SIGC con esito Pagata, anticipi inclusi, al lordo dei recuperi; output erogato = valore del file non SIGC, cumulativo per anno di riferimento (da confermare con ARSIAL e AGEA).</p>
+      <p class="ui-fonte">Definizioni del backend: domande ricevute = domande di sostegno correnti (NO SIGC per costruzione), contate anche senza importo richiesto ma escluse dal valore; finanziate = importo ammesso maggiore di zero; pagate = pratiche con un saldo pagato, solo saldate al 100% (definizione da confermare con ARSIAL); spesa erogata = pagamenti NO SIGC con esito Pagata, anticipi inclusi, al lordo dei recuperi; output erogato = valore del file NO SIGC, cumulativo per anno di riferimento (da confermare con ARSIAL e AGEA).</p>
     </section>
     <h2>Stato: caricamento</h2>
     <div class="ui-skeleton" role="status" aria-live="polite">Caricamento in corso (scheletro delle card): le letture partono al piu' due alla volta</div>

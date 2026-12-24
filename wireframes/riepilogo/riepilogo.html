@@ -72,8 +72,10 @@
       <div class="ui-strumenti">
         <label class="form-label" for="t-cerca">Cerca nella tabella</label>
         <input class="form-control" type="search" id="t-cerca" name="t">
-        <button class="btn" type="button">Colonne (10 di 14)</button> <button class="btn" type="button">Esporta CSV</button>
+        <button class="btn" type="button">Colonne (10 di 23)</button> <button class="btn" type="button">Esporta CSV</button>
       </div>
+      <p class="wf-note">Revisione del 24/12/2026 (mail di Deloitte del 18/12/2026; D-17 e D-18 del backend). Righe d'azione: un intervento con azioni nei dati ha il bottone "Mostra le azioni (n)" nella prima cella; aperto, sotto la riga compaiono le righe delle azioni (SRA29.1, SRA29.2 e "Senza azione o non attribuibile": NO SIGC, o SIGC con righe su piu azioni), rientrate, con domande presentate, impegnato (di cui stimato) e pagamenti lordi; le colonne di programma (dotazione, quota FEASR, stanziato, top-up), rettifiche, netto e residui hanno "solo per intervento". Le righe d'azione non entrano nel totale (lo fa la riga dell'intervento) e restano sotto il loro intervento quando si ordina. Colonne nuove nel selettore, nascoste all'apertura: Top-up della dotazione; Impegnato di cui top-up; Impegnato di cui trascinamenti; Pagamenti lordi di cui trascinamenti; Pagato quota FEASR, quota nazionale, quota regionale; Di cui top-up; Di cui aiuti regionali aggiuntivi. Le nove colonne di RF011 restano le prime.</p>
+      <p class="wf-note">Filtro anno di raccolta (D-15): dotazione, quota FEASR, stanziato e top-up sono del periodo (intestazione "non dipende dall'anno"); domande, impegnato e pagamenti lordi degli anni scelti; pagamenti al netto delle rettifiche e le due dotazioni residue "non calcolabile con il filtro anno", come nel CSV.</p>
       <p class="wf-note">R08: con la colonna "Con rettifiche" scelta, "Si': n rettifiche" apre nell'anteprima il dettaglio delle rettifiche (azione, progressivo, importo, programmazione, riferimento). Senza file delle rettifiche: rettifiche e netto con "fonte non attiva: rettifiche". Nota di lettura dell'impegnato stimato sopra la tabella (stimaImpegni), solo se c'e' una parte stimata. L'export CSV ha tutte le colonne.</p>
       <table class="ui-tabella">
         <caption>Tabella di riepilogo per intervento (RF011): dotazione, quota FEASR, stanziato, domande presentate, i due impegnati, pagamenti al netto delle rettifiche e le due dotazioni residue. Intestazione ferma scorrendo, 25 interventi per pagina, prima colonna ferma (R12). Clic o Invio su un intervento per l'anteprima.</caption>
@@ -94,6 +96,10 @@
         <tbody>
           <tr class="ui-riga"><th scope="row">SRA01</th><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
           <tr class="ui-riga"><th scope="row">SRA03</th><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
+          <tr class="ui-riga"><th scope="row">SRA29 <button class="btn" type="button" aria-expanded="true">Nascondi le azioni (3)</button></th><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
+          <tr><th scope="row">SRA29.1 (azione)</th><td>solo per intervento</td><td>solo per intervento</td><td>solo per intervento</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td>solo per intervento</td><td>solo per intervento</td><td>solo per intervento</td></tr>
+          <tr><th scope="row">SRA29.2 (azione)</th><td>solo per intervento</td><td>solo per intervento</td><td>solo per intervento</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td>solo per intervento</td><td>solo per intervento</td><td>solo per intervento</td></tr>
+          <tr><th scope="row">Senza azione o non attribuibile</th><td>solo per intervento</td><td>solo per intervento</td><td>solo per intervento</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td>solo per intervento</td><td>solo per intervento</td><td>solo per intervento</td></tr>
         </tbody>
         <tfoot>
           <tr><th scope="row">Totale (n interventi)</th><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
@@ -126,6 +132,11 @@
         <dt>Pagamenti al netto delle rettifiche</dt><dd>n,nn euro</dd>
         <dt>Dotazione residua sugli impegni</dt><dd>n,nn euro</dd>
         <dt>Dotazione residua sui pagamenti</dt><dd>n,nn euro</dd>
+        <dt>Top-up della dotazione</dt><dd>n,nn euro</dd>
+        <dt>Impegnato: di cui top-up; di cui trascinamenti</dt><dd>n,nn euro; n,nn euro</dd>
+        <dt>Pagamenti lordi per quota: FEASR; nazionale; regionale</dt><dd>n,nn euro; n,nn euro; n,nn euro</dd>
+        <dt>Pagamenti lordi: di cui top-up; aiuti regionali aggiuntivi; trascinamenti</dt><dd>n,nn euro; n,nn euro; n,nn euro</dd>
+        <dt>Azioni</dt><dd>SRA29.1: n domande, impegnato n,nn euro, pagamenti n,nn euro; SRA29.2: ...; senza azione: ...</dd>
       </dl>
       <a class="btn btn-primary" href="../panoramica/intervento.html">Apri il dettaglio dell'intervento</a>
     </aside>

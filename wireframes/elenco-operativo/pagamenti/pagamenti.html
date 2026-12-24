@@ -87,7 +87,7 @@
         <button class="ui-toggle-chip" type="button" aria-pressed="false">Sostegno</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">Pagamento</button>
         <label class="form-label" for="f-provincia">Provincia</label>
         <select class="form-select" id="f-provincia" name="provincia"><option>LATINA</option></select>
-        <p class="form-text">Anche anno di raccolta, annualita', stati, ente, atto di concessione, anomalie, esito del pagamento e importi della domanda (scritti all'italiana, 10.000 o 1.500,50: il campo resta come scritto; "Fino a" minore di "Da" non parte).</p>
+        <p class="form-text">Anche anno di raccolta, annualita' (prima, altre, senza annualita' e il numero: 1a, 2a, 3a...), stati, ente, atto di concessione, anomalie, esito del pagamento e importi della domanda (scritti all'italiana, 10.000 o 1.500,50: il campo resta come scritto; "Fino a" minore di "Da" non parte).</p>
       </details>
       <p class="form-text">Si applica mentre scegli (nessun bottone Applica). Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). Valori dei filtri da TX-0060, solo quelli del tuo perimetro.</p>
       <button class="btn" type="button">Azzera</button> <button class="btn btn-primary" type="button">Chiudi</button>
@@ -136,18 +136,20 @@
             <th scope="col"><button class="btn" type="button">Denominazione</button></th>
             <th scope="col"><button class="btn" type="button">Intervento</button></th>
             <th scope="col">Esito</th>
+            <th scope="col">Tipologia di finanziamento</th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Decretato</button></th>
             <th scope="col" class="ui-num"><button class="btn" type="button">Pagato</button></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="ui-riga"><th scope="row">D84-1</th><td>15/06/2025</td><td>54230000001</td><td>RSSMRA80A01H501U</td><td>Azienda agricola Rossi</td><td>SRA01</td><td>Pagata</td><td class="ui-num">2.500,00</td><td class="ui-num">2.500,00</td></tr>
-          <tr class="ui-riga"><th scope="row">D84-1</th><td>15/06/2025</td><td>54230000077</td><td>BNCLCU75B02D612X</td><td>Bianchi Luca</td><td>SRA01</td><td>Pagata - domanda chiusa</td><td class="ui-num">700,00</td><td class="ui-num">700,00</td></tr>
+          <tr class="ui-riga"><th scope="row">D84-1</th><td>15/06/2025</td><td>54230000001</td><td>RSSMRA80A01H501U</td><td>Azienda agricola Rossi</td><td>SRA01</td><td>Pagata</td><td>Co-Finanziato</td><td class="ui-num">2.500,00</td><td class="ui-num">2.500,00</td></tr>
+          <tr class="ui-riga"><th scope="row">D84-1</th><td>15/06/2025</td><td>54230000077</td><td>BNCLCU75B02D612X</td><td>Bianchi Luca</td><td>SRA01</td><td>Pagata - domanda chiusa</td><td>non indicata</td><td class="ui-num">700,00</td><td class="ui-num">700,00</td></tr>
         </tbody>
         <tfoot>
-          <tr class="ui-totali"><th scope="row">Totale dell'insieme filtrato (dal server)</th><td>2.316 pagamenti</td><td></td><td></td><td></td><td></td><td></td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
+          <tr class="ui-totali"><th scope="row">Totale dell'insieme filtrato (dal server)</th><td>2.316 pagamenti</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ui-num">n,nn</td><td class="ui-num">n,nn</td></tr>
         </tfoot>
       </table>
+      <p class="wf-note">Revisione del 24/12/2026 (riunione del 18/12/2026, richiesta F4 della mail di Deloitte): colonna "Tipologia di finanziamento" visibile di partenza dopo l'Esito, col testo del decreto (Co-Finanziato, Top-up, Aiuti regionali aggiuntivi); senza il dato la cella dice "non indicata" (decreti caricati prima dell'aggiornamento). A scelta dal bottone Colonne anche "Programmazione" (PSP Programmazione 2023/2027 oppure PSP - Trascinamenti PSR 2014/2020: cosi' si vedono i pagamenti dei trascinamenti). Le due colonne non si ordinano. I file CSV e XLSX hanno le due colonne dopo la tipologia di pagamento: il limite scende a 2.500 pagamenti (D-07 Rev. 3 e D-09 Rev. 5 del backend).</p>
       <nav class="ui-paginazione" aria-label="Pagine dei risultati"><span class="ui-pill">Pagina 1 di 93 - 2.316 pagamenti</span> <button class="btn" type="button" aria-label="Pagina precedente">&lsaquo;</button> <button class="btn" type="button" aria-current="page">1</button> <button class="btn" type="button">2</button> <button class="btn" type="button">3</button> <span>...</span> <button class="btn" type="button">93</button> <button class="btn" type="button" aria-label="Pagina successiva">&rsaquo;</button> <label class="form-label" for="f-dimensione">Pagamenti per pagina</label> <select class="form-select" id="f-dimensione" name="dimensione"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></nav>
       <p class="form-text">Pagamenti per pagina: 10, 25, 50 o 100 (la scelta resta nell'indirizzo e non sposta il focus dalla select). Un cambio di pagina porta il focus sul titolo della sezione.</p>
     </section>
@@ -155,6 +157,7 @@
       <h2>Anteprima: D84-1 - 54230000001</h2>
       <dl>
         <dt>Elenco</dt><dd>D84-1, protocollo elenco P-123, tipologia saldo</dd>
+        <dt>Finanziamento e programmazione</dt><dd>Co-Finanziato - PSP Programmazione 2023/2027</dd>
         <dt>Beneficiario</dt><dd>Azienda agricola Rossi (RSSMRA80A01H501U)</dd>
         <dt>Quote FEASR, nazionale, regionale</dt><dd>1.000,00 - 1.050,00 - 450,00</dd>
         <dt>Motivi di esclusione</dt><dd>nessuno (pagamento con esito Pagata)</dd>

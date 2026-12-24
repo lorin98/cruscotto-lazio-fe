@@ -1065,10 +1065,10 @@
         "Card della Home (home.html, decisione dell'utente del 26/10/2026; tabella a confronto dal rework 2 del 31/10/2026): numeri in una tabella con intestazioni di riga (domande ricevute, finanziate, pagate, spesa pubblica erogata) e di colonna (Non SIGC, SIGC) dentro un gruppo con nome (\"L'istituzionale in cifre\"), trattino della riga senza dato detto ai lettori di schermo, motivi delle assenze sotto la tabella con riga e colonna; numero animato letto solo nel valore finale e fermo con prefers-reduced-motion; barra della spesa sul valore finanziato nascosta ai lettori di schermo, percentuale nel testo; totale di un dato motivato assente in una riga detto 'non disponibile' col motivo, mai una somma parziale; errore detto in una frase senza fermare la Home."
       ],
       "approval": {
-        "approved_hash": "sha256:3ee85d18bf805ec784ec54250413ceaf6a37cd545760be3b13ebf3fb653c3168",
+        "approved_hash": "sha256:04475639930796897596104807ebe00b1f9673ca326e11d68fdef79e9c13d677",
         "baseline_ref": "./wireframes/istituzionale/verifica-smp-non-sigc",
-        "approved_at": "2026-11-04T22:06:16Z",
-        "time_to_approve_s": 4757,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1089,10 +1089,10 @@
         "Residuo manuale: ordine di lettura (filtri, titolo, esercizio, riferimenti, grafico, tabella), comprensibilita' delle note sulle definizioni, testi lunghi delle assenze nelle celle, contrasto della resa finale; axe rinviato allo step8"
       ],
       "approval": {
-        "approved_hash": "sha256:d0af0beb1dc3e14ba71f476259c652db72acafea83269ed43c034f89ff9b9fe4",
+        "approved_hash": "sha256:3a04c74e4018de30d958110877d5b4648158147a730adf56da38f59cf3e04840",
         "baseline_ref": "./wireframes/istituzionale/verifica-smp-sigc",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1112,10 +1112,10 @@
         "Residuo manuale: ordine di lettura di testata e schede; comprensibilita' della differenza di periodo fra le due schede; etichette lunghe delle voci; contrasto della resa finale; axe rinviato allo step8"
       ],
       "approval": {
-        "approved_hash": "sha256:8b80feda30419804511aa9b532565ddff28fb5b103b41c713228a93b3aa01d0d",
+        "approved_hash": "sha256:b61a762dc33fc421cc51cc0602b931934442f716aa2da78a39ca803e64742519",
         "baseline_ref": "./wireframes/istituzionale/intervento",
-        "approved_at": "2026-11-04T14:36:02Z",
-        "time_to_approve_s": 79,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     }

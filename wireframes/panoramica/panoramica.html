@@ -46,12 +46,14 @@
   </nav>
   <main class="ui-main" id="contenuto">
     <div class="ui-filtri" role="region" aria-label="Filtri attivi">
-      <a class="btn btn-primary" href="../panoramica/panoramica.html#pannello-filtri">Filtri (1)</a>
+      <a class="btn btn-primary" href="../panoramica/panoramica.html#pannello-filtri">Filtri (2)</a>
       <div class="ui-seg" role="group" aria-label="Interventi SIGC o NO SIGC"><button class="btn" type="button" aria-pressed="true">Tutti</button> <button class="btn" type="button" aria-pressed="false">SIGC</button> <button class="btn" type="button" aria-pressed="false">NO SIGC</button></div>
-      <span class="ui-chip">Intervento: SRA01 <button class="btn" type="button" aria-label="Togli il filtro Intervento SRA01">x</button></span>
+      <span class="ui-chip">Famiglia SRA: tutti gli interventi (n) <button class="btn" type="button" aria-label="Togli il filtro Famiglia SRA">x</button></span>
+      <span class="ui-chip">Anno di raccolta: 2024 <button class="btn" type="button" aria-label="Togli il filtro Anno di raccolta 2024">x</button></span>
       <span class="ui-pill">Perimetro: regionale (profilo ADA: solo la propria area, non rimovibile)</span>
       <span class="ui-pill">Ultimo dato sincronizzato: gg/mm/aaaa (un valore per ogni flusso di import)</span>
     </div>
+    <p class="wf-note">Revisione del 24/12/2026 (barra dei filtri, comune a tutti gli ambiti): se sono scelti tutti gli interventi di una famiglia la barra mostra un solo chip "Famiglia SRA: tutti gli interventi (n)" al posto di n chip, e la x li toglie tutti; con una parte della famiglia restano i chip dei singoli interventi. Il chip "Anno di raccolta" c'e' solo nelle pagine del finanziario (filtro anno, D-15 del backend), un solo chip per tutti gli anni scelti ("2024, 2025").</p>
     <nav class="breadcrumb-container" aria-label="Percorso">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="../panoramica/panoramica.html">Home</a></li>
@@ -64,6 +66,7 @@
     </div>
     <p class="wf-note">Ruoli (grant verbatim): csr.tx-0001.read, csr.tx-0002.read, csr.tx-0009.read, csr.tx-0012.read, csr.tx-0013.read - Transazioni: TX-0001 (filtri e ultimo dato sincronizzato), TX-0002, TX-0009, TX-0012, TX-0013. Ogni card compare solo con il grant della sua transazione (gate di UX).</p>
     <p class="wf-note">R03: sei box in griglia 3 x 2 a coppie per colonna (Dotazione / Domande presentate, Impegnato / Impegnato sulla dotazione, Pagamenti / Pagato sulla dotazione); 2 colonne sotto ~900 px, 1 sotto 576 px. R09: ogni valore su una riga, formato compatto, valore pieno accessibile e nel suggerimento.</p>
+    <p class="wf-note">Revisione del 24/12/2026, filtro anno di raccolta (D-15): la dotazione resta quella del periodo e il box lo dice ("non dipende dall'anno"); impegnato, pagamenti e domande sono quelli degli anni scelti; "Impegnato sulla dotazione" e "Pagato lordo sulla dotazione" mostrano "non calcolabile con il filtro anno" (programma del periodo contro misure di un anno). Il box dell'impegnato dice anche "di cui trascinamenti n,n M euro" senza filtro anno (D-18).</p>
     <div class="ui-griglia">
       <section class="ui-kpi" aria-label="Dotazione spesa pubblica">
         <p>Dotazione spesa pubblica</p>
@@ -73,7 +76,7 @@
       <section class="ui-kpi" aria-label="Totale impegnato">
         <p>Totale impegnato</p>
         <p class="ui-kpi__valore">n,n M euro</p>
-        <p class="ui-barra">TX-0002; di cui stimato n,n M euro (previsione sui bandi pluriennali SIGC)</p>
+        <p class="ui-barra">TX-0002; di cui stimato n,n M euro (previsione sui bandi pluriennali SIGC); di cui trascinamenti PSR 2014-2020 n,n M euro</p>
       </section>
       <section class="ui-kpi" aria-label="Pagamenti totali (lordi, elenchi di liquidazione)">
         <p>Pagamenti totali (lordi, elenchi di liquidazione)</p>
@@ -160,8 +163,23 @@
         <summary>Intervento</summary>
         <label class="form-label" for="f-cerca">Cerca per codice o descrizione</label>
         <input class="form-control" type="search" id="f-cerca" name="cerca">
-        <label class="ui-opzione" for="f-1"><input type="checkbox" id="f-1" name="intervento"> SRA01 - descrizione dal backend</label>
-        <label class="ui-opzione" for="f-2"><input type="checkbox" id="f-2" name="intervento"> SRD01 - descrizione dal backend</label>
+        <fieldset>
+          <legend>Famiglia SRA</legend>
+          <label class="ui-opzione" for="f-fam-sra"><input type="checkbox" id="f-fam-sra" name="famiglia"> Tutta la famiglia SRA (n interventi)</label>
+          <label class="ui-opzione" for="f-1"><input type="checkbox" id="f-1" name="intervento"> SRA01 - descrizione dal backend</label>
+          <label class="ui-opzione" for="f-1b"><input type="checkbox" id="f-1b" name="intervento"> SRA03 - descrizione dal backend</label>
+        </fieldset>
+        <fieldset>
+          <legend>Famiglia SRD</legend>
+          <label class="ui-opzione" for="f-fam-srd"><input type="checkbox" id="f-fam-srd" name="famiglia"> Tutta la famiglia SRD (n interventi)</label>
+          <label class="ui-opzione" for="f-2"><input type="checkbox" id="f-2" name="intervento"> SRD01 - descrizione dal backend</label>
+        </fieldset>
+        <p class="form-text">La famiglia e' il prefisso del codice (SRA, SRB, SRC, SRD, SRE, SRG, SRH): "Tutta la famiglia" sceglie o toglie in un colpo tutti i suoi interventi, ed e' a meta' (stato misto) quando ne e' scelta solo una parte. La famiglia non coincide con SIGC / NO SIGC: alcune SRA sono NO SIGC, e il controllo SIGC della barra si aggiunge alla scelta. Con la ricerca restano le famiglie che hanno interventi trovati.</p>
+      </details>
+      <details class="ui-gruppo-filtro">
+        <summary>Anno di raccolta</summary>
+        <button class="ui-toggle-chip" type="button" aria-pressed="false">2023</button> <button class="ui-toggle-chip" type="button" aria-pressed="true">2024</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">2025</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">2026</button> <button class="ui-toggle-chip" type="button" aria-pressed="false">2027</button>
+        <p class="form-text">Anni da TX-0001 (anniRaccolta). L'anno e' la campagna della domanda; per le domande di sostegno NO SIGC, che non hanno campagna, l'anno di rilascio. Filtra domande, importi delle domande, pagamenti e impegnato (il 2027 ha solo la stima); non filtra i dati di programma (dotazione, quote FEASR, top-up, stanziato del periodo). Con un anno scelto residui, rettifiche e pagamenti al netto delle rettifiche non sono calcolabili. La riserva di efficacia ha il suo anno e non usa questo filtro. Solo nel pannello del finanziario.</p>
       </details>
       <details class="ui-gruppo-filtro">
         <summary>Obiettivo generale (OG), specifico (OS), di policy (OP)</summary>

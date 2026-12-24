@@ -1231,10 +1231,10 @@
         "Card della Home (home.html, decisione dell'utente del 26/10/2026): numeri in una lista di definizioni dentro un gruppo con nome ('Il procedurale in cifre'); numero animato letto solo nel valore finale e fermo con prefers-reduced-motion; barra degli interventi attivati nascosta ai lettori di schermo, 'n su m' e percentuale nel testo; contributo assente detto col motivo, mai 0; errore di una lettura detto in una frase senza fermare la Home."
       ],
       "approval": {
-        "approved_hash": "sha256:899fc7a8f1094e585d8f75898e9812e207e5110a0cf6c933aa194f325857d851",
+        "approved_hash": "sha256:282b12d4f34881aa96ac2db8d956d9eb45ff753c0dca3d318ad241f8a7271593",
         "baseline_ref": "./wireframes/procedurale/panoramica",
-        "approved_at": "2026-12-10T11:54:51Z",
-        "time_to_approve_s": 439,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1254,10 +1254,10 @@
         "Residuo manuale: leggibilita' della tabella larga (11 voci piu' altri stati) a 320 px con lo scorrimento orizzontale della sola tabella (WCAG 1.4.10), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:cf67bde16e9f96f9644c768ac9c71e3c42a98295f560a1abd9515ae26d4c2c40",
+        "approved_hash": "sha256:7df1c416411ac74fde44164faeae9b1fdb0e2dbb399a8ea55a56c69c51f3f576",
         "baseline_ref": "./wireframes/procedurale/stati",
-        "approved_at": "2026-12-10T11:54:51Z",
-        "time_to_approve_s": 439,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1275,10 +1275,10 @@
         "Residuo manuale: dimensione dei bersagli dei link 'Apri nell'elenco' nelle celle (WCAG 2.5.8, minimo 24 px), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:d3420f1603749c6451765421fe69e872ffe0d2563c7a78c2b4947a80b76df305",
+        "approved_hash": "sha256:6bcb0d7ed80005f5ae4bad99764b511f7f3b2010fb9e8c2eafaa20ba36ff2bc7",
         "baseline_ref": "./wireframes/procedurale/ammesse",
-        "approved_at": "2026-12-10T11:54:51Z",
-        "time_to_approve_s": 439,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1296,10 +1296,10 @@
         "Residuo manuale: leggibilita' della tabella larga a 320 px (scorrimento della sola tabella, WCAG 1.4.10), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:14659f2cb795a3d43006e0d5edca421486da42853858f90b8d4f3335fd109f4c",
+        "approved_hash": "sha256:318d12d1c3674792301f7bc1165144f72e222dd984916b9547dd01f59c5ac839",
         "baseline_ref": "./wireframes/procedurale/riepilogo",
-        "approved_at": "2026-12-10T11:54:51Z",
-        "time_to_approve_s": 439,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     },
@@ -1319,10 +1319,10 @@
         "Residuo manuale: ordine di lettura di testata, riquadri e tabella; comprensibilita' di 'stato area programmazione', 'comparto' e del messaggio 'fra quelle che puoi consultare'; contrasto della resa finale"
       ],
       "approval": {
-        "approved_hash": "sha256:b3b8e177091224d59b5b6c23cbff2676d265bd64d65983c9324b6f78e25477cb",
+        "approved_hash": "sha256:9ac83f1e323d534ddb868687b75256b66937963e4a32a1888f048e0919e98d60",
         "baseline_ref": "./wireframes/procedurale/determine",
-        "approved_at": "2026-12-10T11:54:51Z",
-        "time_to_approve_s": 439,
+        "approved_at": "2026-12-24T09:39:25Z",
+        "time_to_approve_s": 37,
         "rework_rounds": 0
       }
     }

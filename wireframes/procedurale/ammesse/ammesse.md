@@ -126,3 +126,17 @@ della determina corrente).
   D-03 Rev. 5 di procedurale) nella card Contributo ammesso, come terza serie del grafico, colonna della tabella dopo il
   contributo ammesso, voce dell'anteprima e colonna dei CSV/XLSX.
 - P6: niente voce "Sottofasi di ammissibilita'" nel menu.
+
+## Revisioni del 24/12/2026 (revisione interna del procedurale del 22/12)
+
+Fonte: revisione interna dell'ambito procedurale del 22-23/12/2026 (Leonardo con Lavinia e Alessia, Word "Revisione
+cruscotto ambito procedurale_22121016" in `documenti/note-e-richieste/`), piano del 24/12/2026
+(`lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/PIANO-REVISIONI-24122026.md`), scelte D5 e D6 accettate
+dall'utente il 24/12/2026.
+
+- **P6, colonna Perimetro.** I valori sono "SIGC" e "NO SIGC" (non piu' "NO_SIGC", il codice del backend), anche
+  nell'anteprima; un intervento non classificato resta "non valorizzato". Nei file CSV e XLSX la colonna "Perimetro
+  intervento" usa gli stessi testi (D-14 del backend).
+- **P1.** KPI x5 come nella panoramica: "Importo richiesto" (totale.importoRichiesto) prima del contributo ammesso, il cui
+  sottotitolo dice "nn% del richiesto".
+- **Riga del totale** solo con almeno due interventi, come nelle tabelle degli stati (P4).

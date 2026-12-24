@@ -88,7 +88,7 @@
         <p class="ui-barra">TX-0018, su 2 domande di pagamento</p>
       </section>
     </div>
-    <p class="form-text">Campagna di riferimento dei KPI delle superfici: la piu' recente della risposta di TX-0018 (le superfici di campagne diverse non si sommano, D-01). Un intervento senza superfici (non a superficie o non SIGC) ha i tre KPI "non valorizzato", mai zero.</p>
+    <p class="form-text">Campagna di riferimento dei KPI delle superfici: la piu' recente della risposta di TX-0018 (le superfici di campagne diverse non si sommano, D-01). Un intervento senza superfici (non a superficie o NO SIGC) ha i tre KPI "non valorizzato", mai zero.</p>
     <div class="ui-tabs" role="tablist" aria-label="Sezioni dell'intervento">
       <button class="btn" type="button" role="tab" aria-selected="true">Output per anno</button> <button class="btn" type="button" role="tab" aria-selected="false">Superfici per campagna</button> <button class="btn" type="button" role="tab" aria-selected="false">Unit Amount</button>
     </div>
@@ -100,7 +100,7 @@
           <div class="ui-strumenti"><button class="btn" type="button" aria-label="Scarica il grafico Output programmato e realizzato per anno in PNG">PNG</button> <button class="btn" type="button" aria-label="Scarica l'output e gli importi unitari dell'intervento SRA01 in CSV">CSV</button> <button class="btn" type="button" aria-label="Scarica l'output e gli importi unitari dell'intervento SRA01 in XLSX">XLSX</button></div>
         </div>
         <figure class="ui-grafico ui-grafico--barre">
-          <figcaption>Barre raggruppate per anno: programmato, realizzato SIGC, realizzato non SIGC (cumulativo), nell'unita' dell'indicatore; il target di fine periodo e' la linea di riferimento. Gli anni senza valore sono omessi e dichiarati sotto il grafico col motivo. Nessun clic: i valori e la tabella bastano.</figcaption>
+          <figcaption>Barre raggruppate per anno: programmato, realizzato SIGC, realizzato NO SIGC (cumulativo), nell'unita' dell'indicatore; il target di fine periodo e' la linea di riferimento. Gli anni senza valore sono omessi e dichiarati sotto il grafico col motivo. Nessun clic: i valori e la tabella bastano.</figcaption>
         </figure>
         <p class="ui-fonte">Fonte: TX-0017. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati. PNG: immagine del grafico disegnata nel browser con l'intestazione, non registrata in audit; CSV e XLSX: export di TX-0017 con intervento = SRA01 (output per anno e importi unitari), registrato in AUDIT_ESPORTAZIONE.</p>
         <table class="ui-tabella">
@@ -110,13 +110,13 @@
               <th scope="col">Anno</th>
               <th scope="col" class="ui-num">Programmato</th>
               <th scope="col" class="ui-num">Realizzato SIGC</th>
-              <th scope="col" class="ui-num">Realizzato non SIGC (cumulativo)</th>
+              <th scope="col" class="ui-num">Realizzato NO SIGC (cumulativo)</th>
             </tr>
           </thead>
           <tbody>
             <tr><th scope="row">2023</th><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num">400</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td></tr>
             <tr><th scope="row">2024</th><td class="ui-num">500</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td></tr>
-            <tr><th scope="row">2027</th><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel non SIGC</td><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel non SIGC</td></tr>
+            <tr><th scope="row">2027</th><td class="ui-num"><span class="badge">non valorizzato</span> il dato non e' presente nella fonte</td><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel NO SIGC</td><td class="ui-num"><span class="badge">non attribuibile</span> riga presente sia nel monitoraggio SIGC sia nel NO SIGC</td></tr>
           </tbody>
           <tfoot>
             <tr><th scope="row">Target di fine periodo</th><td class="ui-num">1.500 (anno 2029)</td><td></td><td></td></tr>
@@ -153,7 +153,7 @@
             <tr><th scope="row">2024</th><td class="ui-num">1</td><td class="ui-num">1</td><td class="ui-num">5,00</td><td class="ui-num">6,00</td><td class="ui-num">+1,00</td><td class="ui-num">1</td></tr>
           </tbody>
         </table>
-        <div class="ui-vuoto" role="status">Intervento senza superfici (non a superficie o non SIGC, per esempio un intervento strutturale): nessuna superficie in nessuna campagna (non valorizzato).</div>
+        <div class="ui-vuoto" role="status">Intervento senza superfici (non a superficie o NO SIGC, per esempio un intervento strutturale): nessuna superficie in nessuna campagna (non valorizzato).</div>
       </section>
     </section>
     <section role="tabpanel" aria-label="Unit Amount">

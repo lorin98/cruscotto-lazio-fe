@@ -55,7 +55,7 @@
         <li class="breadcrumb-item"><a href="../../panoramica/panoramica.html">Home</a></li>
         <li class="breadcrumb-item"><a href="../panoramica/panoramica.html">Procedurale</a></li>
         <li class="breadcrumb-item"><a href="determine.html">Determine di una domanda</a></li>
-        <li class="breadcrumb-item" aria-current="page">Domanda 54810769585</li>
+        <li class="breadcrumb-item" aria-current="page">Domanda 54810769590</li>
       </ol>
     </nav>
     <section class="ui-card" aria-labelledby="t-cerca">
@@ -68,74 +68,96 @@
       </form>
     </section>
     <section class="ui-hero">
-      <p class="ui-eyebrow">Domanda di pagamento 54810769585 - fonte delle informazioni</p>
-      <h1>Determine della domanda 54810769585</h1>
-      <p><span class="badge">Domanda di pagamento</span> <span class="badge">Domanda corrente</span> <span class="badge">3 determine con riga aperta</span> <span class="badge">Perimetro: regionale</span></p>
+      <p class="ui-eyebrow">Domanda di sostegno 54810769590</p>
+      <h1>Determine della domanda 54810769590</h1>
+      <p><span class="badge">Domanda di sostegno</span> <span class="badge">5 determine valide</span> <span class="badge">Perimetro: regionale</span></p>
       <a class="btn btn-primary" href="../../elenco-operativo/dettaglio-domanda/dettaglio-domanda.html">Apri la scheda della domanda</a>
     </section>
-    <p class="wf-note">Ruoli (grant verbatim): csr.tx-0020.read - Transazioni: TX-0020 (RF020). Una lettura per codice a barre, senza filtri (GET /api/procedurale/domande/{codice}/determina). Il perimetro viene dal campo perimetro della risposta, detto in testo nella testata come nella scheda della domanda dell'elenco operativo: regionale per P1, P2 e il P3 dell'area procedurale; ADA per il P4, che vede solo le domande della sua area. "Apri la scheda della domanda" porta alla scheda della domanda nell'elenco operativo (link scheda-domanda: tipo e codice dalla risposta); si vede solo con il grant csr.tx-0058.read e con la domanda non chiusa.</p>
-    <p class="wf-note">Lo stesso codice a barre puo' essere di una domanda di sostegno e di una di pagamento: la risposta sceglie quella con le determine agganciate (righe aperte) e, a parita', prima la aperta e fra le aperte la domanda di pagamento (D-03 Rev. 3); per il P4 la scelta si fa solo fra le domande della sua area (D-11). La testata dice quale tipo e se la domanda e' chiusa.</p>
-    <p class="wf-note">Niente pill "Dati al" e niente download: TX-0020 non porta l'ultimo dato sincronizzato e non ha export (e' la scheda delle determine di una domanda, non un report, come la scheda TX-0058 dell'elenco). La pagina sta nel menu Procedurale, ultima voce, e nella card Procedurale della Home (riallineamento degli ambiti del 29/10/2026; menu e Home li allinea lo step6).</p>
+    <p class="wf-note">Ruoli (grant verbatim): csr.tx-0020.read - Transazioni: TX-0020 (RF020). Una lettura per codice a barre, senza filtri (GET /api/procedurale/domande/{codice}/determina). Il perimetro viene dal campo perimetro della risposta, detto in testo nella testata: regionale per P1, P2 e il P3 dell'area procedurale; ADA per il P4, che vede solo le domande della sua area. "Apri la scheda della domanda" porta alla scheda della domanda nell'elenco operativo (link scheda-domanda); si vede solo con il grant csr.tx-0058.read e con la domanda ancora negli scarichi SIAN.</p>
+    <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12, P8). Testi: "determina corrente" diventa "determina attuale", "determine con riga aperta" diventa "determine valide"; il badge "Domanda corrente" esce (c'e' solo, quando serve, "Domanda non piu' negli scarichi SIAN"). Una determina e' valida per la domanda finche' la sua riga non e' stata ritirata o sostituita da un caricamento successivo delle determine: le righe ritirate non si elencano. I due riquadri "Stato area programmazione da" e "Comparto da" escono: lo dice ogni riquadro della determina, nella riga "Da questa determina la domanda prende".</p>
     <div class="ui-griglia ui-griglia--4">
-      <section class="ui-kpi" aria-label="Determina corrente">
-        <p>Determina corrente</p>
-        <p class="ui-kpi__valore">G00003</p>
-        <p class="ui-barra">del 30/06/2025 (la piu' recente con riga aperta: data, poi codice)</p>
+      <section class="ui-kpi" aria-label="Numero di determine">
+        <p>Numero di determine</p>
+        <p class="ui-kpi__valore">5</p>
+        <p class="ui-barra">determine valide per la domanda, dalla piu' recente</p>
       </section>
-      <section class="ui-kpi" aria-label="Determine con riga aperta">
-        <p>Determine con riga aperta</p>
-        <p class="ui-kpi__valore">3</p>
-        <p class="ui-barra">le righe chiuse non si elencano</p>
-      </section>
-      <section class="ui-kpi" aria-label="Determina da cui viene lo stato area programmazione">
-        <p>Stato area programmazione da</p>
-        <p class="ui-kpi__valore">G00001</p>
-        <p class="ui-barra">del 10/01/2025</p>
-      </section>
-      <section class="ui-kpi" aria-label="Determina da cui viene il comparto">
-        <p>Comparto da</p>
-        <p class="ui-kpi__valore">G00002</p>
-        <p class="ui-barra">del 30/06/2025</p>
+      <section class="ui-kpi" aria-label="Determina attuale">
+        <p>Determina attuale</p>
+        <p class="ui-kpi__valore">G01005</p>
+        <p class="ui-barra">del 01/10/2025, altro atto (decadenza parziale): la piu' recente (data, poi codice)</p>
       </section>
     </div>
-    <p class="form-text">Un campo della domanda viene dalla determina piu' recente che lo valorizza, che puo' non essere la corrente. Se nessuna determina aperta lo fornisce il riquadro dice "nessuna determina (non valorizzato)".</p>
-    <section class="ui-card" aria-labelledby="t-elenco">
-      <div class="ui-card__testa"><h2 id="t-elenco">Determine con riga aperta, dalla piu' recente</h2></div>
-      <table class="ui-tabella">
-        <caption>Determine da cui la domanda 54810769585 prende le informazioni: codice, data e campi della domanda che ne prendono il valore. Ordine per data, poi per codice, dalla piu' recente.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Codice della determina</th>
-            <th scope="col">Data</th>
-            <th scope="col">Determina corrente</th>
-            <th scope="col">Da qui lo stato area programmazione</th>
-            <th scope="col">Da qui il comparto</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="ui-riga"><th scope="row">G00003</th><td>30/06/2025</td><td>si, corrente</td><td>no</td><td>no</td></tr>
-          <tr class="ui-riga"><th scope="row">G00002</th><td>30/06/2025</td><td>no</td><td>no</td><td>si</td></tr>
-          <tr class="ui-riga"><th scope="row">G00001</th><td>10/01/2025</td><td>no</td><td>si</td><td>no</td></tr>
-        </tbody>
-      </table>
-      <p class="ui-fonte">Fonte: TX-0020 (corrente, elenco). Responsabile, ADA, provincia e contributi delle determine sono nella scheda della domanda (elenco operativo, scheda Determine).</p>
-    </section>
+    <h2>Determine valide, dalla piu' recente</h2>
+    <p class="form-text">Ogni riquadro e' una determina: data, codice e tipologia, poi le informazioni della domanda che dipendono dalla tipologia. La tipologia si ricava dagli stati area programmazione che la determina assegna alle sue domande (tutte, non solo questa): solo presentate = presentazione; solo in istruttoria = istruttoria; presentate e in istruttoria = presentazione e istruttoria; con un esito (ammessa, ammissibile ma non finanziabile, non ammissibile) = ammissibilita'; solo decadenze, rinunce, annullamenti o rettifiche, o nessuno stato = altro atto.</p>
+    <div class="ui-griglia ui-griglia--2">
+      <section class="ui-card" aria-labelledby="d-5">
+        <div class="ui-card__testa"><h2 id="d-5">G01005 del 01/10/2025</h2></div>
+        <p><span class="badge">Determina attuale</span> <span class="badge">Altro atto: decadenza parziale</span></p>
+        <dl>
+          <dt>Stato assegnato alla domanda</dt><dd>Decadenza parziale</dd>
+          <dt>Importo richiesto</dt><dd>30.000,00 euro</dd>
+          <dt>Importo ammesso</dt><dd>20.000,00 euro</dd>
+          <dt>Da questa determina la domanda prende</dt><dd>lo stato area programmazione</dd>
+        </dl>
+      </section>
+      <section class="ui-card" aria-labelledby="d-4">
+        <div class="ui-card__testa"><h2 id="d-4">G01004 del 14/07/2025</h2></div>
+        <p><span class="badge">Determina di ammissibilita'</span></p>
+        <dl>
+          <dt>Esito istruttorio</dt><dd>Ammessa</dd>
+          <dt>Importo richiesto</dt><dd>30.000,00 euro</dd>
+          <dt>Importo ammesso</dt><dd>28.500,00 euro</dd>
+          <dt>Da questa determina la domanda prende</dt><dd>il comparto (Ortofrutta)</dd>
+        </dl>
+      </section>
+      <section class="ui-card" aria-labelledby="d-3">
+        <div class="ui-card__testa"><h2 id="d-3">G01003 del 11/03/2025</h2></div>
+        <p><span class="badge">Determina di istruttoria</span></p>
+        <dl>
+          <dt>Importo richiesto</dt><dd>30.000,00 euro</dd>
+          <dt>Responsabile del procedimento</dt><dd>Nome Cognome</dd>
+          <dt>ADA di riferimento</dt><dd>ADA Lazio Nord</dd>
+        </dl>
+      </section>
+      <section class="ui-card" aria-labelledby="d-2">
+        <div class="ui-card__testa"><h2 id="d-2">G01002 del 04/02/2025</h2></div>
+        <p><span class="badge">Determina di presentazione e istruttoria</span></p>
+        <dl>
+          <dt>Data di presentazione</dt><dd>25/10/2024</dd>
+          <dt>Protocollo AGEA</dt><dd>AGEA.ASR.2024.1500770</dd>
+          <dt>Importo richiesto</dt><dd>30.000,00 euro</dd>
+          <dt>Responsabile del procedimento (incaricato dell'istruttoria)</dt><dd>Nome Cognome</dd>
+        </dl>
+      </section>
+      <section class="ui-card" aria-labelledby="d-1">
+        <div class="ui-card__testa"><h2 id="d-1">G01001 del 10/11/2024</h2></div>
+        <p><span class="badge">Determina di presentazione</span></p>
+        <dl>
+          <dt>Data di presentazione</dt><dd>25/10/2024</dd>
+          <dt>Protocollo AGEA</dt><dd>AGEA.ASR.2024.1500770</dd>
+          <dt>Importo richiesto</dt><dd>30.000,00 euro</dd>
+        </dl>
+      </section>
+    </div>
+    <p class="ui-fonte">Fonte: TX-0020 (determine valide, tipologia, importi, responsabile e ADA della riga della domanda; data di presentazione e protocollo AGEA della domanda, dal report CSR-DS: "Data Protocollo Sian Ds" e "Num Protocollo Sian Ds"). Un campo senza valore si dice in testo: "non indicato nella determina" per importi, responsabile e ADA; "non disponibile" per data e protocollo delle domande che non li hanno (domande di pagamento, domande non rilasciate).</p>
+    <p class="wf-note">Campi per tipologia (P8): presentazione = data di presentazione, protocollo AGEA, importo richiesto; istruttoria = importo richiesto, responsabile del procedimento, ADA; presentazione e istruttoria = data di presentazione, protocollo AGEA, importo richiesto, responsabile del procedimento (incaricato dell'istruttoria); ammissibilita' = esito istruttorio, importo richiesto, importo ammesso; altro atto = stato assegnato, importo richiesto, importo ammesso. In ogni riquadro, se la domanda prende da quella determina lo stato area programmazione o il comparto, la riga "Da questa determina la domanda prende" lo dice; altrimenti la riga non c'e'. Ordine dei riquadri: dalla piu' recente (data, poi codice); il primo ha il badge "Determina attuale". Le tipologie sono dette in testo nel badge, non con il colore.</p>
+    <p class="wf-note">Esempi reali delle tipologie (revisione del 22/12): G06301 presa d'atto delle domande presentate = presentazione; G16950 domande avviate a controllo amministrativo = istruttoria; G01285 domande pervenute e incarico dell'istruttoria = presentazione e istruttoria (vale lo stato dell'istruttoria); G09005 elenco delle domande ammesse = ammissibilita'.</p>
     <h2>Stato: senza codice (ingresso dal menu)</h2>
     <div class="ui-vuoto" role="status">Scrivi il codice a barre di una domanda per vedere da quali determine prende le informazioni.</div>
     <p class="form-text">Senza codice nell'indirizzo (/procedurale/determine) la pagina mostra solo il modulo di ricerca e questo messaggio, senza letture; il titolo della pagina e' "Determine di una domanda".</p>
     <h2>Stato: perimetro ADA (P4)</h2>
-    <p><span class="badge">Domanda di pagamento</span> <span class="badge">Domanda corrente</span> <span class="badge">1 determina con riga aperta</span> <span class="badge">Perimetro: ADA, domande della tua area</span></p>
+    <p><span class="badge">Domanda di pagamento</span> <span class="badge">1 determina valida</span> <span class="badge">Perimetro: ADA, domande della tua area</span></p>
     <p class="form-text">Con perimetro ADA nella risposta la testata lo dice in testo, non solo col colore. Il P4 trova solo le domande della sua area; chi ha anche un profilo regionale con il grant (P1, P2, P3 dell'area procedurale) riceve il perimetro regionale.</p>
     <h2>Stato: domanda dell'altro tipo (arrivo dalla scheda della domanda)</h2>
     <div class="ui-vuoto" role="status">Il codice a barre 34810022870 e' anche di una domanda di pagamento: questa pagina mostra quella domanda, non la domanda di sostegno da cui arrivi. <a href="#contenuto">Apri la scheda della domanda di sostegno, scheda Determine</a></div>
     <p class="form-text">Solo arrivando dal link "Apri le determine della domanda nell'area Procedurale" della scheda dell'elenco operativo: il link porta il tipo della scheda nello state della navigazione (mai nell'indirizzo). Se tipoDomanda della risposta e' diverso, l'avviso sta sopra la testata; il testo e' vero anche quando la domanda di partenza non ha determine aperte (TX-0020 sceglie per prima la domanda con determine aperte). Il link torna alla scheda di partenza aperta sulla scheda Determine (/elenco-operativo/domande/SOSTEGNO/34810022870), visibile con csr.tx-0058.read. Il tipo si legge una volta sola all'arrivo: con lo stesso tipo, senza state (ricarica, Indietro o Avanti, indirizzo condiviso, ricerca dal modulo), dopo una nuova ricerca o un cambio d'utente, nessun avviso.</p>
-    <h2>Stato: nessuna determina aperta</h2>
-    <div class="ui-vuoto" role="status">Nessuna determina aperta per la domanda 54810769585 (non valorizzato): la domanda non prende informazioni da nessuna determina.</div>
-    <h2>Stato: domanda chiusa</h2>
-    <p><span class="badge">Domanda chiusa: non e' piu' nelle fonti SIAN</span></p>
-    <p class="form-text">Con domandaChiusa vero la testata lo dice in testo e non offre "Apri la scheda della domanda" (la scheda risponde solo per le domande correnti); determine ed elenco restano visibili.</p>
+    <h2>Stato: nessuna determina valida</h2>
+    <div class="ui-vuoto" role="status">Nessuna determina valida per la domanda 54810769585: la domanda non e' in nessuna determina caricata, o le sue righe sono state ritirate.</div>
+    <h2>Stato: domanda non piu' negli scarichi SIAN</h2>
+    <p><span class="badge">Domanda non piu' negli scarichi SIAN</span></p>
+    <p class="form-text">Con domandaChiusa vero la testata lo dice in testo e non offre "Apri la scheda della domanda" (la scheda risponde solo per le domande ancora negli scarichi); i riquadri delle determine restano visibili.</p>
     <h2>Stato: caricamento</h2>
-    <div class="ui-skeleton" role="status" aria-live="polite">Caricamento in corso (scheletro della testata, dei riquadri e della tabella)</div>
+    <div class="ui-skeleton" role="status" aria-live="polite">Caricamento in corso (scheletro della testata e dei riquadri)</div>
     <h2>Stato: domanda non trovata</h2>
     <div class="alert alert-danger" role="alert">Domanda non trovata: nessuna domanda con il codice a barre 99999999999 fra quelle che puoi consultare. <a href="#d-codice">Cerca un altro codice</a></div>
     <p class="form-text">Stesso messaggio per una domanda inesistente e, per il P4, per una domanda fuori dalla sua area: il backend risponde 404 con lo stesso corpo e la pagina non li distingue, cosi' non rivela l'esistenza di domande di altre aree.</p>

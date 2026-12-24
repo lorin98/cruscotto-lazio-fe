@@ -8,7 +8,7 @@ Rework del 22/10/2026 sui contratti del giro G3 (spec sha256:b0c069cf...): ultim
 valori dei filtri da TX-0060 (decisione G2), link alla verifica SMP SIGC del finanziario (decisione G4).
 
 Aggiornato il 26/10/2026 con la card Istituzionale della Home (`home.html`, decisione dell'utente del 26/10/2026: totali
-della verifica SMP non SIGC). La pagina della verifica non cambia. Vedi "Card della Home".
+della verifica SMP NO SIGC). La pagina della verifica non cambia. Vedi "Card della Home".
 
 Aggiornato il 26/10/2026 con le decisioni dell'utente sulla review della card (`review/card-home-2026-10-26/judge.md`):
 D3, il riferimento dice che i valori sono cumulativi e l'anno e' quello dell'ultimo file; D2, la cache condivisa fra card e
@@ -19,11 +19,11 @@ Aggiornato il 30/10/2026 per il riallineamento degli ambiti (decisione dell'uten
 rev. 4). TX-0015 (verifica SMP SIGC) e' ora di questa feature (flusso verifica-smp-sigc) e TX-0017 (output regionale) e'
 passato al fisico. Cambia: la frase sotto il titolo porta alla verifica SMP SIGC della stessa area, coi filtri comuni
 (link:verifica-smp-sigc, intra-feature; la decisione G4 del 21/10 e' superata); il menu dell'area ha le voci "Verifica
-SMP non SIGC" e "Verifica SMP SIGC" (non piu' "Output regionale"), e le altre aree sono voci attive (non piu' "presto");
+SMP NO SIGC" e "Verifica SMP SIGC" (non piu' "Output regionale"), e le altre aree sono voci attive (non piu' "presto");
 la card della Home ha descrizione e contenuti nuovi (le due verifiche), con gli stessi numeri. Non cambiano TX-0016, le
 colonne, il grafico, i filtri, i link verso il dettaglio e verso l'elenco.
 
-Rework 2 del 31/10/2026 (richiesta e scelta dell'utente): la card della Home mette i numeri non SIGC e SIGC in una tabella
+Rework 2 del 31/10/2026 (richiesta e scelta dell'utente): la card della Home mette i numeri NO SIGC e SIGC in una tabella
 a confronto, per portarla all'altezza delle altre tre; stessi numeri. Vedi "Tabella a confronto" in "Card della Home". La
 pagina della verifica non cambia.
 
@@ -56,7 +56,7 @@ Stessa resa della verifica SMP SIGC (TX-0015, flusso verifica-smp-sigc di questa
 nessun KPI (i dati sono per intervento), selettore d'anno con Mostra, una card a barre, la tabella dei dati con
 l'intervento come intestazione di riga, i si'/no come colonne di testo, il clic su barra o riga che apre il dettaglio
 dell'intervento, un pulsante per formato. Differenze dovute al contratto: l'anno di TX-0016 e' facoltativo (assente = l'ultimo anno con un file), e' l'anno di riferimento del
-file SMP non SIGC e non l'esercizio finanziario; domande e spesa sono cumulative.
+file SMP NO SIGC e non l'esercizio finanziario; domande e spesa sono cumulative.
 
 ## Barra dei filtri e "Dati al"
 
@@ -120,14 +120,14 @@ sono la proposta di OP-IS-08):
 |---|---|
 | NON_VALORIZZATO | non valorizzato (il dato non e' presente nella fonte) |
 | ANNO_NON_CONSERVATO | non disponibile per l'anno scelto (l'avviso porta i dati del file piu' recente) |
-| FONTE_AMBIGUA | non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC) |
+| FONTE_AMBIGUA | non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC) |
 | FONTE_NON_ATTIVA | non disponibile (fonte ... non attiva): oggi nessun campo di TX-0016 (D-01 Rev. 2) |
 
 Nelle celle della tabella il kit mostra il testo come badge e la nota piccola accanto (`AssenzaMotivata`); la forma fra
 parentesi e' quella delle voci e dei motivi dei grafici (`testoConNota`).
 
 Uno 0 nelle colonne Domande ricevute, finanziate, pagate o in Spesa erogata e' un conteggio vero del backend (per esempio
-un intervento SIGC come SRA01 non ha domande non SIGC), non un'assenza.
+un intervento SIGC come SRA01 non ha domande NO SIGC), non un'assenza.
 
 ## Scaricamenti (un pulsante per formato, come nel finanziario)
 
@@ -159,7 +159,7 @@ o TEMPO_SCADUTO (riprovare dopo Retry-After).
 I due link verso l'elenco valgono per definizione (D-05 del backend), senza uno scenario che lo verifichi: OP-IS-09.
 Non collegati: finanziate, pagate (saldate) e anticipi, che l'elenco non riproduce. Il link verso la verifica SIGC ha
 il suo speculare (link:verifica-smp-non-sigc del flusso verifica-smp-sigc, scelta di disegno 1): le due verifiche
-stanno nella stessa area e hanno gli stessi filtri (FiltriQuery). L'anno di riferimento del file SMP non SIGC non si
+stanno nella stessa area e hanno gli stessi filtri (FiltriQuery). L'anno di riferimento del file SMP NO SIGC non si
 traduce nell'esercizio finanziario di TX-0015 (obbligatorio): la verifica SIGC si apre coi filtri e chiede l'esercizio.
 La frase si rende con csr.tx-0015.read; nel catalogo rev. 4 lo hanno tutti i profili con csr.tx-0016.read
 (p1-dirigente, p2-referente-adg, p3-funzionario-area-ist), quindi oggi la vedono tutti; il controllo resta come gate di
@@ -194,17 +194,17 @@ titolo, descrizione), numeri chiave nel corpo, "Entra in Istituzionale" nel pied
   16/10 di un anno l'ultimo chiuso e' quello dell'anno, prima e' quello dell'anno precedente; la stessa lettura della
   pagina Verifica SMP SIGC aperta con quell'esercizio). Nessuna lettura di TX-0060. TX-0017 (output regionale) e' passato
   al fisico il 29/10/2026.
-- Testi della fascia (aggiornati il 30/10/2026, riallineamento): descrizione "Dati ASR SIGC e non SIGC per intervento,
-  da confrontare con SMP - Data Platform."; contenuti (senza il grant) "Verifica SMP dei dati ASR non SIGC" e "Verifica
-  SMP dei dati ASR SIGC per esercizio finanziario" (prima: non SIGC e output regionale). Li applica lo step6 in
+- Testi della fascia (aggiornati il 30/10/2026, riallineamento): descrizione "Dati ASR SIGC e NO SIGC per intervento,
+  da confrontare con SMP - Data Platform."; contenuti (senza il grant) "Verifica SMP dei dati ASR NO SIGC" e "Verifica
+  SMP dei dati ASR SIGC per esercizio finanziario" (prima: NO SIGC e output regionale). Li applica lo step6 in
   `src/app/aree.ts`.
-- Riferimento (decisione D3 del 26/10/2026): "Non SIGC, valori cumulativi (ultimo file SMP non SIGC: aaaa)" con
+- Riferimento (decisione D3 del 26/10/2026): "NO SIGC, valori cumulativi (ultimo file SMP NO SIGC: aaaa)" con
   l'annoRiferimento della risposta (l'ultimo anno con un file): domande e spesa sono cumulative, l'anno e' quello del
-  file, non dei numeri. Senza file "Non SIGC, valori cumulativi (nessun file SMP non SIGC)", e i numeri restano (domande e
+  file, non dei numeri. Senza file "NO SIGC, valori cumulativi (nessun file SMP NO SIGC)", e i numeri restano (domande e
   spesa vengono dalle pratiche).
 - Numeri: totali di quattro colonne della tabella, sommate fra gli interventi della risposta. Si sommano perche' ogni
   domanda e' una domanda di sostegno corrente di un solo intervento (D-02 Rev. 2) e la spesa erogata sono righe pagate
-  non SIGC; gli interventi SIGC contano 0 (conteggio vero, vedi sopra). La pagina resta senza KPI.
+  NO SIGC; gli interventi SIGC contano 0 (conteggio vero, vedi sopra). La pagina resta senza KPI.
 
 | numero | campo (provenance spec: openapi-istituzionale.json#/components/schemas/VerificaSmpNonSigc) | resa |
 |---|---|---|
@@ -213,7 +213,7 @@ titolo, descrizione), numeri chiave nel corpo, "Entra in Istituzionale" nel pied
 | Spesa erogata sul valore delle domande finanziate | somma di spesaErogata sulla somma di righe[].valoreDomandeFinanziate | percentuale nel testo, barra a passi del 5 % (decorativa, si ferma al 100 %); solo con entrambi i totali completi e il valore finanziato maggiore di 0 |
 | Domande ricevute | somma di righe[].domandeRicevute (sempre valorizzato) | intero, numero animato |
 
-- Blocco SIGC (30/10/2026), sotto il blocco non SIGC, in un gruppo con nome "SIGC, esercizio aaaa"; riferimento "SIGC,
+- Blocco SIGC (30/10/2026), sotto il blocco NO SIGC, in un gruppo con nome "SIGC, esercizio aaaa"; riferimento "SIGC,
   esercizio aaaa (16/10/aaaa-1 - 15/10/aaaa; domande dell'anno aaaa-1)". Totali sommati fra gli interventi con la stessa
   regola (ogni domanda e' di un solo intervento; un dato motivato assente in una riga: "non disponibile" col motivo, mai una
   somma parziale). Nessuna quota: la spesa dell'esercizio comprende campagne anteriori e non si confronta col valore delle
@@ -230,38 +230,38 @@ titolo, descrizione), numeri chiave nel corpo, "Entra in Istituzionale" nel pied
   SMP SIGC non disponibili in questo momento."); con un solo dei due grant si vede solo il suo blocco (oggi i profili sono
   gli stessi).
 - Perimetro: con `perimetro` ADA le etichette dicono "della tua area" (oggi la risposta e' sempre REGIONALE).
-- Stati: caricamento (scheletro al posto dei numeri); errore ("Dati della verifica SMP non SIGC non disponibili in questo
-  momento.": la Home non si ferma, nessun avviso della pagina); nessun file SMP non SIGC (riferimento senza anno, numeri
+- Stati: caricamento (scheletro al posto dei numeri); errore ("Dati della verifica SMP NO SIGC non disponibili in questo
+  momento.": la Home non si ferma, nessun avviso della pagina); nessun file SMP NO SIGC (riferimento senza anno, numeri
   presenti); dato motivato assente in una riga (totale non disponibile col motivo, quota assente); profilo senza
   csr.tx-0016.read (contenuti dell'area; nel catalogo rev. 4 nessun profilo ha csr.tx-0015.read senza csr.tx-0016.read).
 - WCAG: numeri in una lista di definizioni (dt, dd) in un gruppo con nome ("L'istituzionale in cifre"); il numero
   animato e' letto solo nel valore finale e non si anima con prefers-reduced-motion (kit `NumeroAnimato`); la barra e'
   nascosta ai lettori di schermo e la percentuale e' nel testo. RESIDUO umano: ordine di lettura della card, comprensibilita'
-  di "non SIGC" e dell'anno di riferimento, contrasto della resa finale; axe deferito a step8.
+  di "NO SIGC" e dell'anno di riferimento, contrasto della resa finale; axe deferito a step8.
 
 ### Tabella a confronto (rework 2 del 31/10/2026, richiesta e scelta dell'utente)
 
 La card coi due blocchi in colonna era molto piu' alta delle altre tre (8 numeri contro 3-4). L'utente ha scelto, fra
-tabella a confronto, due colonne affiancate e interruttore Non SIGC / SIGC, la tabella. Supera la resa dei due blocchi
+tabella a confronto, due colonne affiancate e interruttore NO SIGC / SIGC, la tabella. Supera la resa dei due blocchi
 descritta sopra; letture, somme, motivi, grant, stati e perimetro restano quelli sopra.
 
 - Un gruppo con nome "L'istituzionale in cifre" con una tabella (caption nascosta "L'istituzionale in cifre: verifica SMP
-  non SIGC e SIGC"): righe Domande ricevute, Domande finanziate, Domande pagate, Spesa pubblica erogata (`th scope=row`),
-  colonne "Non SIGC (cumulativi)" e "SIGC (esercizio aaaa)" (`th scope=col`). Le celle sono i totali di prima: per il SIGC
+  NO SIGC e SIGC"): righe Domande ricevute, Domande finanziate, Domande pagate, Spesa pubblica erogata (`th scope=row`),
+  colonne "NO SIGC (cumulativi)" e "SIGC (esercizio aaaa)" (`th scope=col`). Le celle sono i totali di prima: per il SIGC
   domande pagate e spesa sono quelle dell'esercizio, ricevute e finanziate quelle delle domande dell'anno n-1.
-- "Domande pagate" c'e' solo nella verifica SIGC: nella colonna non SIGC un trattino, ai lettori di schermo "dato non
-  previsto nella verifica non SIGC". Senza il grant SIGC la riga non c'e'.
+- "Domande pagate" c'e' solo nella verifica SIGC: nella colonna NO SIGC un trattino, ai lettori di schermo "dato non
+  previsto nella verifica NO SIGC". Senza il grant SIGC la riga non c'e'.
 - Le colonne restano letture indipendenti: in attesa le celle della colonna hanno lo scheletro (con un solo
   `role="status"` "Caricamento in corso"); in errore dicono "non disponibile" e sotto la tabella va la frase di prima
   ("Dati della verifica SMP SIGC non disponibili in questo momento."). Con un solo grant la tabella ha la sola sua colonna.
 - Un totale non disponibile: la cella dice "non disponibile" e sotto la tabella il motivo con riga e colonna ("Spesa
-  pubblica erogata, non SIGC: <motivo>").
-- Sotto la tabella la barra della spesa non SIGC sul valore finanziato ("Spesa non SIGC sul valore finanziato", stessa
-  regola di prima; senza quota "Spesa non SIGC sul valore finanziato: <motivo>"), poi la nota dei riferimenti, che
+  pubblica erogata, NO SIGC: <motivo>").
+- Sotto la tabella la barra della spesa NO SIGC sul valore finanziato ("Spesa NO SIGC sul valore finanziato", stessa
+  regola di prima; senza quota "Spesa NO SIGC sul valore finanziato: <motivo>"), poi la nota dei riferimenti, che
   sostituisce i due riferimenti di prima e conserva cio' che diceva D3 (valori cumulativi nella colonna, anno dell'ultimo
-  file nella nota): "Non SIGC: ultimo file SMP aaaa. SIGC: dal 16/10/aaaa-1 al 15/10/aaaa, domande dell'anno aaaa-1."
-  (senza file "Non SIGC: nessun file SMP.").
-- Perimetro ADA: l'intestazione della colonna dice "della tua area" ("Non SIGC (cumulativi della tua area)").
+  file nella nota): "NO SIGC: ultimo file SMP aaaa. SIGC: dal 16/10/aaaa-1 al 15/10/aaaa, domande dell'anno aaaa-1."
+  (senza file "NO SIGC: nessun file SMP.").
+- Perimetro ADA: l'intestazione della colonna dice "della tua area" ("NO SIGC (cumulativi della tua area)").
 - Le due colonne si leggono una accanto all'altra ma non si sommano: cumulativi contro esercizio, come dicono intestazioni
   e nota.
 - WCAG: tabella di dati con intestazioni di riga e di colonna (ogni cella si legge con la sua riga e la sua colonna); numero
@@ -299,7 +299,7 @@ descritta sopra; letture, somme, motivi, grant, stati e perimetro restano quelli
 - OP-IS-08: testi dei motivi ANNO_NON_CONSERVATO e FONTE_AMBIGUA.
 - OP-IS-09: link verso l'elenco senza scenario di coincidenza.
 - OP-IS-10 (informativo): TX-0056..TX-0059 della slice elenco-operativo, pinnata per TX-0060, restano dell'elenco.
-- OP-IS-11: card della Home coi totali della verifica SMP non SIGC (decisione dell'utente del 26/10/2026), vedi "Card
+- OP-IS-11: card della Home coi totali della verifica SMP NO SIGC (decisione dell'utente del 26/10/2026), vedi "Card
   della Home"; la monta lo step6 in `src/app/aree.ts`.
 - Chiusi il 22/10/2026: OP-IS-01 (G2, valori da TX-0060), OP-IS-02 (G3, ultimiDatiSincronizzati), OP-IS-03 (G3, export
   CSV e XLSX). OP-IS-04 (G4, link verso la verifica SMP SIGC del finanziario) superato il 29/10/2026 dal riallineamento:
@@ -343,9 +343,13 @@ descritta sopra; letture, somme, motivi, grant, stati e perimetro restano quelli
 ## Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte, decisioni dell'utente)
 
 - Anno di riferimento obbligatorio, senza "Ultimo anno con un file (predefinito)": senza anno la pagina dice "Scegli l'anno di riferimento da consultare." e non legge TX-0016, come l'esercizio della verifica SMP SIGC.
-- Definizioni: "spesa erogata = pagamenti non SIGC con esito Pagata" (non "righe pagate"), aggiunta dopo l'approvazione delle 14:36Z: flusso da riapprovare.
+- Definizioni: "spesa erogata = pagamenti NO SIGC con esito Pagata" (non "righe pagate"), aggiunta dopo l'approvazione delle 14:36Z: flusso da riapprovare.
 - Review step9 del 04/11/2026 (J-10, scelta dell'utente): la pill dice "Anno di riferimento scelto: aaaa", non che il file
   c'e': con l'anno chiesto il backend risponde sempre con quell'anno (annoRiferimento mai null), quindi lo stato "nessun
-  file SMP non SIGC per l'anno scelto" non si puo' riconoscere e esce dal wireframe; senza file gli indicatori, gli output
+  file SMP NO SIGC per l'anno scelto" non si puo' riconoscere e esce dal wireframe; senza file gli indicatori, gli output
   e i dati dell'avviso restano non valorizzati con il loro motivo. Punto aperto verso il backend: annoRiferimento null se
   l'anno scelto non ha un file (poi lo stato potra' tornare).
+
+## Revisioni del 24/12/2026
+
+P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.

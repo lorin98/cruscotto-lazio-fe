@@ -145,3 +145,20 @@ Esportazione: "Scarica CSV" e "Scarica XLSX" con gli stessi filtri e ordinamento
 - La colonna a scelta "Protocollo" si chiama "Protocollo elenco", come il campo dei decreti (il protocollo della domanda e'
   il protocollo elenco del decreto); anche nell'anteprima della riga ("protocollo elenco P-123") e nel file scaricato (D-09
   Rev. 4 del backend). Il dato non cambia.
+
+## Revisioni del 24/12/2026 (riunione del 18/12/2026, mail di Deloitte; raccomandazioni accettate dall'utente il 24/12/2026)
+
+- F4, tipologia di finanziamento dei decreti: colonna "Tipologia di finanziamento" visibile di partenza, subito dopo
+  l'Esito, col testo del decreto (Co-Finanziato, Top-up, Aiuti regionali aggiuntivi). Senza il dato la cella dice "non
+  indicata", come per i decreti caricati prima dell'aggiornamento. Anche nell'anteprima ("Finanziamento e programmazione").
+- Trascinamenti: colonna a scelta "Programmazione" (PSP Programmazione 2023/2027 oppure PSP - Trascinamenti PSR 2014/2020),
+  per vedere quali pagamenti sono dei trascinamenti della vecchia programmazione.
+- Le due colonne non si ordinano e non si filtrano; i totali non cambiano (D-07 Rev. 3 del backend).
+- File CSV e XLSX: "Tipologia di finanziamento" e "Programmazione" dopo "Tipologia di pagamento"; con 20 colonne il limite
+  scende a 2.500 pagamenti (D-09 Rev. 5 del backend).
+- F3, annualita': fra i filtri della domanda anche il numero di annualita' (1a, 2a, 3a...), lo stesso filtro dell'elenco
+  delle domande (`numeroAnnualita`, D-02 Rev. 8 del backend); i link fra i due elenchi passano da 27 a 28 filtri.
+
+| url_params aggiunti | fonte | multiplo | obbligatorio |
+|---|---|---|---|
+| numeroAnnualita (1-10) | TX-0059.numeroAnnualita | si' | no |

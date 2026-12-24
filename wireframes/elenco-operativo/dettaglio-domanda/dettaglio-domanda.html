@@ -50,7 +50,7 @@
     <section class="ui-hero">
       <p class="ui-eyebrow">Domanda di pagamento 54230000001 - SRA01 Produzione integrata</p>
       <h1>Azienda agricola Rossi</h1>
-      <p><span class="badge">CUAA RSSMRA80A01H501U</span> <span class="badge">Stato SIAN: Valido</span> <span class="badge">Area programmazione: Ammessa</span> <span class="badge">SIGC</span> <span class="badge">Campagna 2025, prima annualita'</span> <span class="badge">Perimetro: regionale</span></p>
+      <p><span class="badge">CUAA RSSMRA80A01H501U</span> <span class="badge">Stato SIAN: Valido</span> <span class="badge">Area programmazione: Ammessa</span> <span class="badge">SIGC</span> <span class="badge">Campagna 2025, 1a annualita'</span> <span class="badge">Perimetro: regionale</span></p>
       <a class="btn btn-primary" href="../domande/domande.html">Altre domande del beneficiario</a> <a class="btn" href="../domande/domande.html">Torna all'elenco</a>
     </section>
     <p class="wf-note">Ritorno all'elenco di partenza: "Torna all'elenco", la briciola e il link dell'avviso riportano all'elenco da cui si e' aperta la scheda, con i suoi filtri (query di partenza), la vista per ambito e le colonne scelte. Aperta dall'elenco dei pagamenti la briciola e' "Pagamenti" e porta a quell'elenco; aperta da un link senza ricerca di partenza: l'elenco delle domande senza filtri. Le domande collegate portano con se' la stessa ricerca di partenza.</p>
@@ -90,8 +90,13 @@
           <dt>Provincia ed ente delegato</dt><dd>Frosinone - ADA di Frosinone</dd>
           <dt>Atto di concessione</dt><dd>AC-1 del 01/03/2025</dd>
           <dt>Superficie (sostegno / pagamento)</dt><dd>12,40 ha / 12,10 ha</dd>
+          <dt>Tipologia di finanziamento</dt><dd>Top-up</dd>
+          <dt>Punteggio dichiarato in autovalutazione / istruttoria di ammissibilita'</dt><dd>non valorizzato / non valorizzato (li hanno le domande di sostegno NO SIGC del report CSR-DS)</dd>
+          <dt>Domanda rettificata</dt><dd>rettifica la domanda <a href="dettaglio-domanda.html">54230000000</a></dd>
+          <dt>Rettificata da</dt><dd>nessuna domanda</dd>
         </dl>
-        <p class="ui-fonte">Fonte: TX-0058 (domanda, descrizioneIntervento, comparto, codiceDomandaSostegno). Valori assenti: indicato il motivo (es. fonte non attiva), mai zero.</p>
+        <p class="ui-fonte">Fonte: TX-0058 (domanda, descrizioneIntervento, comparto, codiceDomandaSostegno, domandaRettificata, rettificataDa). Valori assenti: indicato il motivo (es. fonte non attiva), mai zero.</p>
+        <p class="wf-note">Revisione del 24/12/2026 (riunione del 18/12/2026, F4, F8 e M2): tipologia di finanziamento e punteggi della domanda (D-06 Rev. 3 del backend). Domanda rettificata: il codice dal campo "Codice Domanda Oggetto Rettifica"; e' un link solo se la domanda e' consultabile (corrente e nel tuo perimetro), altrimenti il codice con "non consultabile", senza dire se non esiste, e' chiusa o e' fuori perimetro. "Rettificata da": le domande del tuo perimetro che indicano questa come rettificata, ognuna col suo link; senza nessuna, "nessuna domanda".</p>
       </section>
       <section class="ui-card" aria-labelledby="g-cascata">
         <div class="ui-card__testa">
@@ -104,6 +109,21 @@
         <p class="ui-fonte">Fonte: TX-0058 (domanda.ammesso, pagato, ancoraDaPagare). La tabella equivalente mostra gli stessi valori.</p>
       </section>
       </div>
+      <section class="ui-card" aria-labelledby="t-tranche">
+        <div class="ui-card__testa"><h2 id="t-tranche">Pagato per tranche</h2></div>
+        <table class="ui-tabella">
+          <caption>Pagato per tranche: pagamenti con esito Pagata per tipologia di pagamento (anticipo, acconti, saldo)</caption>
+          <thead><tr><th scope="col">Tranche</th><th scope="col" class="ui-num">Pagamenti</th><th scope="col" class="ui-num">Pagato</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Anticipo</th><td class="ui-num">0</td><td class="ui-num">0,00</td></tr>
+            <tr><th scope="row">Acconti (SAL)</th><td class="ui-num">0</td><td class="ui-num">0,00</td></tr>
+            <tr><th scope="row">Saldo</th><td class="ui-num">1</td><td class="ui-num">2.500,00</td></tr>
+          </tbody>
+          <tfoot><tr class="ui-totali"><th scope="row">Totale</th><td class="ui-num">1</td><td class="ui-num">2.500,00</td></tr></tfoot>
+        </table>
+        <p class="form-text">Anticipo, acconti (SAL) e saldo ci sono sempre, anche a zero; le altre tipologie solo se presenti. Per una domanda di sostegno le tranche comprendono i pagamenti delle sue domande di pagamento collegate (le domande NO SIGC sono pagate sulle domande di pagamento: per esempio anticipo 1.000,00, due acconti per 3.000,00 e saldo 2.500,00); per una domanda di pagamento il totale e' il liquidato. I pagamenti esclusi non contano. Una tipologia diversa compare col suo nome, quella mancante come "tipologia non indicata"; senza pagamenti la card dice "Nessun pagamento per questa domanda".</p>
+        <p class="ui-fonte">Fonte: TX-0058 (pagatoPerTranche). Revisione del 24/12/2026 (riunione del 18/12/2026, M1; D-06 Rev. 3 del backend).</p>
+      </section>
     </section>
     <section role="tabpanel" aria-label="Domande collegate">
       <table class="ui-tabella">
@@ -115,20 +135,22 @@
     <section role="tabpanel" aria-label="Determine">
       <table class="ui-tabella">
         <caption>Determine della domanda (righe aperte, dalla piu' recente)</caption>
-        <thead><tr><th scope="col">Codice</th><th scope="col">Data</th><th scope="col">Stato area programmazione</th><th scope="col">Responsabile</th><th scope="col" class="ui-num">Contributo richiesto</th><th scope="col" class="ui-num">Contributo ammesso</th><th scope="col" class="ui-num">Differenza</th></tr></thead>
-        <tbody><tr class="ui-riga"><th scope="row">G1</th><td>10/02/2025</td><td>Ammessa</td><td>Funzionario A</td><td class="ui-num">10.000,00</td><td class="ui-num">8.000,00</td><td class="ui-num">2.000,00</td></tr></tbody>
+        <thead><tr><th scope="col">Codice</th><th scope="col">Data</th><th scope="col">Stato area programmazione</th><th scope="col">Responsabile</th><th scope="col" class="ui-num">Contributo richiesto</th><th scope="col" class="ui-num">Contributo ammesso</th><th scope="col" class="ui-num">Differenza</th><th scope="col" class="ui-num">Spesa imponibile</th><th scope="col" class="ui-num">Spesa imponibile ammessa</th></tr></thead>
+        <tbody><tr class="ui-riga"><th scope="row">G1</th><td>10/02/2025</td><td>Ammessa</td><td>Funzionario A</td><td class="ui-num">10.000,00</td><td class="ui-num">8.000,00</td><td class="ui-num">2.000,00</td><td class="ui-num">12.500,00</td><td class="ui-num">10.000,00</td></tr></tbody>
       </table>
-      <p class="form-text">Anche ADA, provincia, comparto, spesa imponibile e spesa imponibile ammessa (colonne nascoste a scelta dal bottone Colonne). Gli importi sono allineati a destra in tutte le tabelle della scheda.</p>
+      <p class="form-text">Anche ADA, provincia e comparto (colonne nascoste a scelta dal bottone Colonne). Gli importi sono allineati a destra in tutte le tabelle della scheda.</p>
+      <p class="wf-note">Revisione del 24/12/2026 (revisione interna del procedurale del 22/12/2026, P12): "Spesa imponibile" e "Spesa imponibile ammessa" sono visibili di partenza, in fondo alla tabella (prima nascoste a scelta).</p>
       <p><a href="../../procedurale/determine/determine.html">Apri le determine della domanda nell'area Procedurale</a>: la determina corrente e quella da cui vengono stato area programmazione e comparto.</p>
       <p class="wf-note">Link determine-della-domanda (procedurale: /procedurale/determine/:codice?, codice = codice a barre di questa domanda). Visibile solo con csr.tx-0020.read: p1-dirigente, p2-referente-adg, p3-funzionario-area-pro e p4-responsabile-procedimento-ada sul proprio perimetro (la scheda e' gia' nel perimetro del P4, quindi l'arrivo non risponde 404). Senza il grant la scheda resta com'e' (gate di UX, mai sicurezza). Anche con la scheda vuota ("Nessuna determina per questa domanda") il link resta: la pagina del procedurale dice il motivo.</p>
     </section>
     <section role="tabpanel" aria-label="Pagamenti">
       <table class="ui-tabella">
         <caption>Pagamenti della domanda (elenchi di liquidazione)</caption>
-        <thead><tr><th scope="col">Decreto</th><th scope="col">Protocollo elenco</th><th scope="col">Data di autorizzazione</th><th scope="col">Esito</th><th scope="col" class="ui-num">Decretato</th><th scope="col" class="ui-num">Pagato</th><th scope="col" class="ui-num">Quota FEASR</th><th scope="col" class="ui-num">Quota nazionale</th><th scope="col" class="ui-num">Quota regionale</th></tr></thead>
-        <tbody><tr class="ui-riga"><th scope="row">D84-1</th><td>P-123</td><td>15/06/2025</td><td>Pagata</td><td class="ui-num">2.500,00</td><td class="ui-num">2.500,00</td><td class="ui-num">1.000,00</td><td class="ui-num">1.050,00</td><td class="ui-num">450,00</td></tr></tbody>
+        <thead><tr><th scope="col">Decreto</th><th scope="col">Protocollo elenco</th><th scope="col">Data di autorizzazione</th><th scope="col">Esito</th><th scope="col">Tipologia di finanziamento</th><th scope="col" class="ui-num">Decretato</th><th scope="col" class="ui-num">Pagato</th><th scope="col" class="ui-num">Quota FEASR</th><th scope="col" class="ui-num">Quota nazionale</th><th scope="col" class="ui-num">Quota regionale</th></tr></thead>
+        <tbody><tr class="ui-riga"><th scope="row">D84-1</th><td>P-123</td><td>15/06/2025</td><td>Pagata</td><td>Top-up</td><td class="ui-num">2.500,00</td><td class="ui-num">2.500,00</td><td class="ui-num">1.000,00</td><td class="ui-num">1.050,00</td><td class="ui-num">450,00</td></tr></tbody>
       </table>
-      <p class="form-text">Per un pagamento escluso: i motivi di esclusione al posto degli importi. Anche tipologia di elenco e di pagamento (colonne a scelta dal bottone Colonne). Il protocollo elenco e' quello dell'elenco di liquidazione del decreto (lo stesso campo dei decreti); senza protocollo la cella dice "non indicato".</p>
+      <p class="form-text">Per un pagamento escluso: i motivi di esclusione al posto degli importi. Anche tipologia di elenco e di pagamento e programmazione (PSP Programmazione 2023/2027 o PSP - Trascinamenti PSR 2014/2020): colonne a scelta dal bottone Colonne. Il protocollo elenco e' quello dell'elenco di liquidazione del decreto (lo stesso campo dei decreti); senza protocollo la cella dice "non indicato"; senza tipologia di finanziamento "non indicata".</p>
+      <p class="wf-note">Revisione del 24/12/2026 (riunione del 18/12/2026, F4): colonna "Tipologia di finanziamento" visibile di partenza dopo l'Esito; "Programmazione" a scelta (D-06 Rev. 3 del backend).</p>
     </section>
     <section role="tabpanel" aria-label="Recuperi">
       <table class="ui-tabella">
