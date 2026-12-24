@@ -16,6 +16,7 @@ import { MemoryRouter, RouterProvider, createMemoryRouter, useLocation } from 'r
 import { ID_TITOLO_INTERVENTO, InterventoNonValido, PaginaReportProgramma, PannelloFiltriProgramma, ValoriFiltriNonDisponibili, filtriDaRicerca, filtriNellaBarra, ricercaDaFiltri, useBozzaFiltri, useFiltriProgrammaNellIndirizzo, usePannelloConFocus } from '../src/entities/filtri';
 import type { Filtri, LetturaValoriFiltri, PaginaDelReport, RispostaReportProgramma, ValoriProgramma } from '../src/entities/filtri';
 import { expectNoA11yViolations } from '../src/shared/testing/axe';
+import { CaselleFamiglie } from '../src/entities/filtri/ui/CaselleFamiglie';
 import { clientDiTest, renderConQuery } from '../src/shared/testing/render';
 
 const posizione = { attuale: '' };
@@ -120,6 +121,18 @@ describe('entities/filtri: la regola senza l azione portante (senzaAzione, il pr
     const sorgente = readFileSync(resolve(process.cwd(), 'src/entities/filtri/ui/useFiltriProgrammaNellIndirizzo.ts'), 'utf8');
     expect(sorgente).toContain('function legameIgnoto(profiloIgnoto: boolean, p: ConAzione): boolean');
     expect(sorgente).not.toMatch(/if \(p\.senzaAzione\) return/);
+  });
+});
+
+// review step9 del 24/12/2026, J20: le caselle per famiglia coi pezzi delle Caselle del kit
+describe('entities/filtri: CaselleFamiglie coi pezzi del kit (J20)', () => {
+  it('etichetta della voce, fieldset disabilitato e testo della lista vuota come le Caselle', () => {
+    const { unmount } = render(<CaselleFamiglie id="f" etichetta="Intervento" opzioni={[{ valore: 'SRA01', etichetta: 'SRA01 - Produzione integrata' }, { valore: 'SRA02' }]} scelti={[]} onCambia={() => {}} disabilitato />);
+    expect(screen.getByRole('checkbox', { name: 'SRA01 - Produzione integrata' })).toBeTruthy();
+    expect((screen.getByRole('group', { name: 'Intervento' }) as HTMLFieldSetElement).disabled).toBe(true);
+    unmount();
+    render(<CaselleFamiglie id="f" etichetta="Intervento" opzioni={[]} scelti={[]} onCambia={() => {}} vuoto="Nessun valore nel tuo perimetro." />);
+    expect(screen.getByText('Nessun valore nel tuo perimetro.')).toBeTruthy();
   });
 });
 

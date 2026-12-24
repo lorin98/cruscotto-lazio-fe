@@ -41,7 +41,7 @@ function TestoCasella({ o }: { o: OpzioneFiltro }) {
   );
 }
 
-interface PropsCaselle {
+export interface PropsCaselle {
   id: string;
   etichetta: string;
   opzioni: readonly OpzioneFiltro[];
@@ -55,30 +55,66 @@ interface PropsCaselle {
   vuoto?: string;
 }
 
-/** Caselle di un filtro ripetibile, con la ricerca fra le voci oltre 8 (come la tabella interattiva: senza maiuscole e accenti). */
-export function Caselle({ id, etichetta, opzioni, scelti, onCambia, disabilitato, segnaposto = 'Cerca', vuoto }: PropsCaselle) {
+/** Il testo della ricerca di una voce: valore, etichetta e descrizione. */
+export const testoOpzione = (o: OpzioneFiltro): string => `${o.valore} ${o.etichetta ?? ''} ${o.descrizione ?? ''}`;
+
+/**
+ * La ricerca fra le voci di un filtro, oltre 8 (come la tabella interattiva: senza maiuscole e accenti): le voci visibili e
+ * il campo di ricerca. Comune alle Caselle e alle caselle per famiglia di entities/filtri (review step9 del 24/12/2026, J20).
+ */
+export function useRicercaOpzioni(opzioni: readonly OpzioneFiltro[], testo: (o: OpzioneFiltro) => string = testoOpzione) {
   const [cercato, setCercato] = useState('');
-  const visibili = filtraRighe(opzioni, cercato, (o) => `${o.valore} ${o.etichetta ?? ''} ${o.descrizione ?? ''}`);
-  const commuta = (valore: string, scelto: boolean) => onCambia(scelto ? [...scelti, valore] : scelti.filter((v) => v !== valore));
+  const visibili = filtraRighe(opzioni, cercato, testo);
+  const campo = (id: string, etichetta: string, segnaposto: string) =>
+    opzioni.length > 8 ? (
+      <>
+        <label className="visually-hidden" htmlFor={`${id}-cerca`}>{`Cerca in ${etichetta}`}</label>
+        <input id={`${id}-cerca`} className="ui-campo-cerca" type="search" placeholder={segnaposto} value={cercato} onChange={(e) => setCercato(e.target.value)} />
+      </>
+    ) : null;
+  return { visibili, campo };
+}
+
+/** Una casella di un filtro ripetibile: l'etichetta, oppure codice e descrizione (J20). */
+export function Casella({ o, scelta, onCambia }: { o: OpzioneFiltro; scelta: boolean; onCambia: (scelta: boolean) => void }) {
+  return (
+    <label className="ui-opzione">
+      <input type="checkbox" checked={scelta} onChange={(e) => onCambia(e.target.checked)} />
+      <TestoCasella o={o} />
+    </label>
+  );
+}
+
+/**
+ * Gli avvisi della lista: senza voci il testo `vuoto` (se c'e'); dopo una ricerca senza esito "Nessuna voce corrisponde alla
+ * ricerca" (solo dopo una ricerca: una lista vuota senza ricerca non e' una ricerca fallita, review del fisico X4).
+ */
+export function AvvisiOpzioni({ opzioni, visibili, vuoto }: { opzioni: readonly OpzioneFiltro[]; visibili: readonly OpzioneFiltro[]; vuoto?: string }) {
+  return (
+    <>
+      {opzioni.length === 0 && vuoto && <p className="small text-muted mb-0">{vuoto}</p>}
+      {opzioni.length > 0 && visibili.length === 0 && <p className="small text-muted mb-0">Nessuna voce corrisponde alla ricerca.</p>}
+    </>
+  );
+}
+
+/** Commuta un valore nella scelta. */
+export function conValore(scelti: readonly string[], valore: string, scelto: boolean): string[] {
+  return scelto ? [...scelti, valore] : scelti.filter((v) => v !== valore);
+}
+
+/** Caselle di un filtro ripetibile, con la ricerca fra le voci oltre 8. */
+export function Caselle({ id, etichetta, opzioni, scelti, onCambia, disabilitato, segnaposto = 'Cerca', vuoto }: PropsCaselle) {
+  const { visibili, campo } = useRicercaOpzioni(opzioni);
   return (
     <fieldset disabled={disabilitato}>
       <legend className="visually-hidden">{etichetta}</legend>
-      {opzioni.length > 8 && (
-        <>
-          <label className="visually-hidden" htmlFor={`${id}-cerca`}>{`Cerca in ${etichetta}`}</label>
-          <input id={`${id}-cerca`} className="ui-campo-cerca" type="search" placeholder={segnaposto} value={cercato} onChange={(e) => setCercato(e.target.value)} />
-        </>
-      )}
+      {campo(id, etichetta, segnaposto)}
       <div className="ui-opzioni">
         {visibili.map((o) => (
-          <label key={o.valore} className="ui-opzione">
-            <input type="checkbox" checked={scelti.includes(o.valore)} onChange={(e) => commuta(o.valore, e.target.checked)} />
-            <TestoCasella o={o} />
-          </label>
+          <Casella key={o.valore} o={o} scelta={scelti.includes(o.valore)} onCambia={(scelta) => onCambia(conValore(scelti, o.valore, scelta))} />
         ))}
-        {opzioni.length === 0 && vuoto && <p className="small text-muted mb-0">{vuoto}</p>}
-        {/* solo dopo una ricerca: una lista vuota senza ricerca non e' una ricerca fallita (review del fisico X4) */}
-        {opzioni.length > 0 && visibili.length === 0 && <p className="small text-muted mb-0">Nessuna voce corrisponde alla ricerca.</p>}
+        <AvvisiOpzioni opzioni={opzioni} visibili={visibili} vuoto={vuoto} />
       </div>
     </fieldset>
   );
