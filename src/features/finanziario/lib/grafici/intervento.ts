@@ -29,6 +29,31 @@ const ARANCIO_RETTIFICHE = '#9a5c00';
  */
 const LORDI_INTERA = COLORI.attenuato;
 
+/**
+ * Le voci nuove (D-17 e D-18, revisioni del 24/12/2026, wireframe del dettaglio): top-up, di cui top-up e trascinamenti
+ * dell'impegnato, pagato per quota e di cui top-up, aiuti regionali e trascinamenti, poi le azioni. Solo col contratto nuovo
+ * (le righe senza i campi D-18 restano come prima); ogni assenza col suo motivo.
+ */
+function vociD18(riga: RigaRiepilogo, programma: (nome: string) => string): string[][] {
+  if (riga.dotazioneTopUp === undefined && riga.pagatoQuotaFeasr === undefined) return [];
+  const voci: Array<[string, ImportoLike | null | undefined]> = [
+    [programma('Top-up della dotazione (Allegato V del PSP)'), riga.dotazioneTopUp],
+    ['Impegnato di cui top-up', riga.impegnatoTopUp],
+    ['Impegnato di cui trascinamenti PSR 2014-2020', riga.impegnatoTrascinamenti],
+    ['Pagamenti lordi: quota FEASR', riga.pagatoQuotaFeasr],
+    ['Pagamenti lordi: quota nazionale', riga.pagatoQuotaNazionale],
+    ['Pagamenti lordi: quota regionale', riga.pagatoQuotaRegionale],
+    ['Pagamenti lordi di cui top-up', riga.pagatoTopUp],
+    ['Pagamenti lordi di cui aiuti regionali aggiuntivi', riga.pagatoAiutiRegionali],
+    ['Pagamenti lordi di cui trascinamenti', riga.pagatoTrascinamenti],
+  ];
+  const azioni = (riga.azioni ?? []).map((a) => [
+    `Azione ${a.codiceAzione ?? 'senza azione o non attribuibile'}`,
+    `${a.domandePresentate ?? 0} domande presentate; impegnato ${cellaImporto(a.impegnatoCofinanziatoFeasrENon)}; pagamenti lordi ${cellaImporto(a.pagamentiLordi)}`,
+  ]);
+  return [...voci.map(([nome, importo]) => [nome, cellaImporto(importo)]), ...azioni];
+}
+
 /** Tutte le voci della riga, con le assenze dichiarate: tabella del grafico e scheda "Tutte le voci" del dettaglio. */
 export function vociIntervento(riga: RigaRiepilogo, perimetro?: string | null): TabellaEquivalente {
   const programma = (nome: string) => etichettaDiProgramma(nome, perimetro);
@@ -48,7 +73,7 @@ export function vociIntervento(riga: RigaRiepilogo, perimetro?: string | null): 
   const righe = voci.map(([nome, importo]) => [nome, cellaImporto(importo)]);
   // l'indicatore delle rettifiche dopo le rettifiche (wireframe del dettaglio, review V1-07)
   righe.splice(8, 0, ['Con rettifiche', testoRettificato(riga.conRettifiche, (riga.rettifiche ?? []).length)]);
-  return { caption: `Intervento ${codiceDi(riga)}: dalla dotazione al residuo sui pagamenti`, colonne: ['Voce', 'Importo'], righe };
+  return { caption: `Intervento ${codiceDi(riga)}: dalla dotazione al residuo sui pagamenti`, colonne: ['Voce', 'Importo'], righe: [...righe, ...vociD18(riga, programma)] };
 }
 
 function motivoBarre(codice: string, dotazione: number | null, lordi: number | null, riga: RigaRiepilogo): string | null {

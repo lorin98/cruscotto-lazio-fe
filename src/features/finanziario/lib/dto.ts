@@ -34,6 +34,27 @@ export interface RigaRiepilogo {
   /** L'indicatore delle rettifiche (null = fonte non attiva) e le righe: "Con rettifiche" di Tutte le voci (V1-07). */
   conRettifiche?: boolean | null;
   rettifiche?: readonly unknown[] | null;
+  /** D-18 (24/12/2026): top-up, trascinamenti, pagato per quota e per tipologia di finanziamento. */
+  dotazioneTopUp?: Importo;
+  impegnatoTopUp?: Importo;
+  impegnatoTrascinamenti?: Importo;
+  pagatoQuotaFeasr?: Importo;
+  pagatoQuotaNazionale?: Importo;
+  pagatoQuotaRegionale?: Importo;
+  pagatoTopUp?: Importo;
+  pagatoAiutiRegionali?: Importo;
+  pagatoTrascinamenti?: Importo;
+  /** D-17: le azioni dell'intervento. */
+  azioni?: readonly AzioneRiepilogo[];
+}
+
+/** Un'azione dell'intervento nel riepilogo (D-17): codice (null = senza azione o non attribuibile) e misure per domanda. */
+export interface AzioneRiepilogo {
+  codiceAzione?: string | null;
+  domandePresentate?: number;
+  impegnatoCofinanziatoFeasrENon?: Importo;
+  impegnatoStimato?: Importo;
+  pagamentiLordi?: Importo;
 }
 
 /** Riga di DomandePerAnno (TX-0008): annoRaccolta = campagna, altrimenti anno di rilascio della domanda di sostegno; null senza nessuno dei due. */

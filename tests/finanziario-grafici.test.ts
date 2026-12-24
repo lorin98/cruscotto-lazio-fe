@@ -27,6 +27,7 @@ import {
 } from '../src/features/finanziario/lib/grafici';
 import type { RigaRiepilogo, RigaSpesa } from '../src/features/finanziario/lib/grafici';
 import { avanzamentoPonderato } from '../src/features/finanziario/lib/avanzamento';
+import { formatEuro } from '../src/shared/lib';
 import { VERDE_PAGATO } from '../src/features/finanziario/lib/grafici/sigc';
 import { larghezzaEtichetta, posizioneEtichettaSegmento } from '../src/features/finanziario/lib/grafici/barre-impilate';
 import { importoEtichettaGauge, puntoFineArco } from '../src/features/finanziario/lib/grafici/avanzamento';
@@ -1674,5 +1675,27 @@ describe('top-up della dotazione (D-18)', () => {
     const senza = graficoDotazionePagamenti([{ ...righe[0], dotazioneTopUp: nonAttiva, impegnatoTopUp: nonAttiva, pagatoTopUp: imp(0) }]);
     expect((senza.opzioni?.series as unknown[]).length).toBe(3);
     expect(senza.tabella.colonne).toHaveLength(8);
+  });
+});
+
+// revisioni del 24/12/2026 (D-17 e D-18): le voci nuove nella scheda "Tutte le voci" del dettaglio
+describe('Tutte le voci: top-up, trascinamenti, pagato per quota e azioni (D-17, D-18)', () => {
+  it('le voci nuove dopo quelle di prima, con il motivo delle assenze; senza i campi nuovi la tabella resta com era', () => {
+    const base = { codiceIntervento: 'SRA29', dotazioneSpesaPubblica: imp(100) };
+    const prima = vociIntervento(base).righe.length;
+    const nonAttiva: ImportoLike = { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'TIPOLOGIA_FINANZIAMENTO' };
+    const t = vociIntervento({
+      ...base,
+      dotazioneTopUp: imp(20),
+      impegnatoTrascinamenti: imp(5),
+      pagatoQuotaFeasr: imp(3),
+      pagatoTopUp: nonAttiva,
+      azioni: [{ codiceAzione: 'SRA29.1', domandePresentate: 4, impegnatoCofinanziatoFeasrENon: imp(10), pagamentiLordi: imp(2) }, { codiceAzione: null, domandePresentate: 1 }],
+    });
+    expect(t.righe).toHaveLength(prima + 9 + 2);
+    expect(t.righe.find((r) => r[0] === 'Impegnato di cui trascinamenti PSR 2014-2020')?.[1]).toBe(formatEuro(5));
+    expect(t.righe.find((r) => r[0] === 'Pagamenti lordi di cui top-up')?.[1]).toMatch(/fonte tipologia di finanziamento non attiva/);
+    expect(t.righe.at(-2)?.[0]).toBe('Azione SRA29.1');
+    expect(t.righe.at(-1)?.[0]).toBe('Azione senza azione o non attribuibile');
   });
 });

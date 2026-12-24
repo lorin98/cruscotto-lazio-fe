@@ -29,7 +29,7 @@ describe("RF014: monitoraggio della riserva al 5% dell'anno n nelle quattro fasi
     const card = await trovaCard('Utilizzo progressivo cumulato');
     expect(graficoDi(card)).toBeTruthy();
     expect(descrizioneDi(card)).toBeTruthy();
-    expect(screen.getByText(/i filtri del finanziario e il filtro SIGC non si applicano/)).toBeTruthy();
+    expect(screen.getByText(/i filtri del finanziario, il filtro SIGC e il filtro per anno di raccolta non si applicano/)).toBeTruthy();
     // dato regionale: niente barra dei filtri del finanziario
     expect(screen.queryByRole('region', { name: 'Filtri attivi' })).toBeNull();
   });

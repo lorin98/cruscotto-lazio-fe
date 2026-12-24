@@ -183,7 +183,10 @@ function Riserva({ anno }: { anno: number }) {
 export function RiservaReport({ anno, onCambiaAnno }: { anno: number | undefined; onCambiaAnno: (anno: number | undefined) => void }) {
   return (
     <>
-      <p className="mb-2">Dato regionale: i filtri del finanziario e il filtro SIGC non si applicano alla riserva.</p>
+      {/* dal 24/12/2026 (D-15) il filtro per anno di raccolta usa lo stesso parametro: qui e' l'anno n della riserva */}
+      <p className="mb-2">
+        {"Dato regionale: i filtri del finanziario, il filtro SIGC e il filtro per anno di raccolta non si applicano alla riserva; l'anno qui sotto è l'anno n della riserva."}
+      </p>
       <SelettoreAnno id="f-anno-riserva" etichetta="Anno di riferimento (anno n)" aiuto={aiutoRiserva(anno)} anno={anno} onCambia={onCambiaAnno} />
       {anno === undefined ? <Vuoto>{"Scegli l'anno della riserva da consultare."}</Vuoto> : <Riserva anno={anno} />}
     </>
