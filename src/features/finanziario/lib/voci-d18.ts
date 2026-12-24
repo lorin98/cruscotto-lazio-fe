@@ -19,6 +19,8 @@ export interface VoceD18 {
   campo: CampoD18;
   /** Il titolo pieno: dettaglio dell'intervento, Dotazione, tabella del grafico. */
   titolo: string;
+  /** Il titolo del dettaglio dell'intervento, dove il wireframe lo vuole piu' lungo (review step9 passata 2, N2). */
+  esteso?: string;
   /** Il titolo breve delle colonne del riepilogo (wireframe riepilogo: "Colonne nuove nel selettore"). */
   breve?: string;
   /** Dato di programma (il filtro anno non lo filtra: "non dipende dall'anno"). */
@@ -27,7 +29,7 @@ export interface VoceD18 {
 
 /** Le voci nell'ordine del riepilogo (wireframe). */
 export const VOCI_D18: readonly VoceD18[] = [
-  { campo: 'dotazioneTopUp', titolo: 'Top-up della dotazione', programma: true },
+  { campo: 'dotazioneTopUp', titolo: 'Top-up della dotazione', esteso: 'Top-up della dotazione (Allegato V del PSP)', programma: true },
   { campo: 'impegnatoTopUp', titolo: 'Impegnato di cui top-up' },
   { campo: 'impegnatoTrascinamenti', titolo: 'Impegnato di cui trascinamenti PSR 2014-2020', breve: 'Impegnato di cui trascinamenti' },
   { campo: 'pagatoTrascinamenti', titolo: 'Pagamenti lordi di cui trascinamenti' },

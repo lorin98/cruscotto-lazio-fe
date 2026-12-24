@@ -41,7 +41,7 @@ function vociD18(riga: RigaRiepilogo, programma: (nome: string) => string): stri
   if (riga.dotazioneTopUp === undefined && riga.pagatoQuotaFeasr === undefined) return [];
   // le voci dal dizionario unico (J24), nell'ordine del wireframe del dettaglio
   const campi: CampoD18[] = ['dotazioneTopUp', 'impegnatoTopUp', 'impegnatoTrascinamenti', 'pagatoQuotaFeasr', 'pagatoQuotaNazionale', 'pagatoQuotaRegionale', 'pagatoTopUp', 'pagatoAiutiRegionali', 'pagatoTrascinamenti'];
-  const voci: Array<[string, ImportoLike | null | undefined]> = vociDelDizionario(campi).map((v) => [v.programma ? programma(v.titolo) : v.titolo, riga[v.campo]]);
+  const voci: Array<[string, ImportoLike | null | undefined]> = vociDelDizionario(campi).map((v) => [v.programma ? programma(v.esteso ?? v.titolo) : (v.esteso ?? v.titolo), riga[v.campo]]);
   // il nome dell'azione come nel riepilogo; il numero formattato e l'assenza dichiarata, mai uno zero (J27)
   const azioni = (riga.azioni ?? []).map((a) => [
     a.codiceAzione ? `Azione ${a.codiceAzione}` : nomeAzione(a),

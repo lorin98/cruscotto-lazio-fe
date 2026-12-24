@@ -1844,6 +1844,8 @@ describe('Tutte le voci: top-up, trascinamenti, pagato per quota e azioni (D-17,
     });
     expect(t.righe).toHaveLength(prima + 9 + 2);
     expect(t.righe.find((r) => r[0] === 'Impegnato di cui trascinamenti PSR 2014-2020')?.[1]).toBe(formatEuro(5));
+    // review step9 passata 2, N2: nel dettaglio la voce del top-up col titolo del wireframe (intervento.html)
+    expect(t.righe.some((r) => r[0].startsWith('Top-up della dotazione (Allegato V del PSP)'))).toBe(true);
     expect(t.righe.find((r) => r[0] === 'Pagamenti lordi di cui top-up')?.[1]).toMatch(/fonte tipologia di finanziamento non attiva/);
     expect(t.righe.at(-2)?.[0]).toBe('Azione SRA29.1');
     expect(t.righe.at(-1)?.[0]).toBe('Senza azione o non attribuibile');
