@@ -149,6 +149,12 @@ function Rapporti({ filtri }: { filtri: Filtri }) {
   );
 }
 
+/** La nota del flusso con l'impegnato oltre la dotazione (il nodo "Oltre la dotazione", punto 15); niente col filtro anno. */
+function notaDelFlusso(i: { importoImpegnato?: ImportoLike; dotazioneSpesaPubblica?: ImportoLike }, filtroAnno: boolean): string | undefined {
+  const eccedenza = filtroAnno ? null : oltreLaDotazione(i.importoImpegnato, i.dotazioneSpesaPubblica);
+  return eccedenza ? notaOltreLaDotazione("L'impegnato", eccedenza) : undefined;
+}
+
 function FlussoDotazione({ filtri }: { filtri: Filtri }) {
   const impegni = useResiduoImpegni(filtri);
   const pagamenti = usePagamentiSuImpegnato(filtri);
@@ -164,6 +170,7 @@ function FlussoDotazione({ filtri }: { filtri: Filtri }) {
                   titolo={FLUSSO}
                   sottotitolo={sottotitoloFlusso(i)}
                   dati={conMotivoAnno(graficoSankey(i, p, r, perimetroCombinato([i.perimetro, p.perimetro, r.perimetro])), conFiltroAnno(filtri))}
+                  nota={notaDelFlusso(i, conFiltroAnno(filtri))}
                   fonte="Fonte: TX-0006 (impegni), TX-0005 (pagamenti sull'impegnato), TX-0007 (residuo sui pagamenti)"
                   altezza="alto"
                 />

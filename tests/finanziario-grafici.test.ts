@@ -819,10 +819,18 @@ describe('graficoSankey', () => {
     expect(g.omessi).toEqual([`Da pagare ${NON_CALCOLABILE_AGGREGATO}`]);
   });
 
-  it("valori negativi: non disegnabile; con l'impegnato oltre la dotazione il motivo lo dice (note di revisione del 17/11/2026)", () => {
+  // dal 24/12/2026 (punto 15 della riunione del 18/12) l'impegnato oltre la dotazione si disegna: la dotazione tutta
+  // impegnata e il nodo "Oltre la dotazione" in ingresso all'impegnato; la tabella resta coi valori del contratto
+  it("impegnato oltre la dotazione: nodo Oltre la dotazione; altri valori negativi: non disegnabile (note di revisione del 17/11/2026)", () => {
     const g = graficoSankey({ ...impegni, importoImpegnato: imp(120_000_000), dotazioneResidua: imp(-20_000_000) }, pagamenti);
-    controllaNonDisegnabile(g, "sono presenti valori negativi in quanto l'importo impegnato risulta superiore alla dotazione spesa pubblica");
+    const serie = (g.opzioni?.series as { links: { source: string; target: string; value: number }[] }[])[0];
+    expect(serie.links.slice(0, 2)).toMatchObject([
+      { source: 'Dotazione', target: 'Impegnato', value: 100_000_000 },
+      { source: 'Oltre la dotazione', target: 'Impegnato', value: 20_000_000 },
+    ]);
     expect(n(g.tabella.righe[3][1])).toBe('-20.000.000,00 €');
+    // un da impegnare negativo con l'impegnato sotto la dotazione (dati incoerenti) resta non disegnabile
+    controllaNonDisegnabile(graficoSankey({ ...impegni, dotazioneResidua: imp(-20_000_000) }, pagamenti), "sono presenti valori negativi in quanto l'importo impegnato risulta superiore alla dotazione spesa pubblica");
     // un altro valore negativo (pagato oltre l'impegnato: da pagare negativo) tiene il testo generico
     const altro = graficoSankey(impegni, { ...pagamenti, impegnatoDaPagare: imp(-1_000) });
     controllaNonDisegnabile(altro, 'valori negativi: il flusso non si può disegnare');

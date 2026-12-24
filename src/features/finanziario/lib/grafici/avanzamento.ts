@@ -70,6 +70,31 @@ type Ramo = [string, string, ImportoLike | null | undefined];
 
 const IMPEGNATO = 'Impegnato';
 const DA_IMPEGNARE = 'Da impegnare';
+/** Il nodo in ingresso dell'impegnato oltre la dotazione (revisioni del 24/12/2026, punto 15 della riunione del 18/12). */
+export const OLTRE_LA_DOTAZIONE = 'Oltre la dotazione';
+
+/**
+ * Con l'impegnato oltre la dotazione (il da impegnare e' l'unico ramo negativo) la dotazione va tutta all'impegnato e
+ * l'eccedenza entra nell'impegnato dal nodo "Oltre la dotazione", al posto del "grafico non disponibile" (punto 15).
+ */
+/** L'eccedenza dell'impegnato sulla dotazione positiva del contratto; null se non la supera o manca un valore. */
+function eccedenzaImpegnato(impegnato: number | null, dotazione: number | null): number | null {
+  if (impegnato == null || dotazione == null || dotazione <= 0) return null;
+  return impegnato > dotazione ? impegnato - dotazione : null;
+}
+
+function conOltreLaDotazione(rami: readonly Ramo[], dotazione: number | null): Ramo[] {
+  const daImpegnare = rami.find(([s, t]) => s === 'Dotazione' && t === DA_IMPEGNARE);
+  const impegnato = rami.find(([s, t]) => s === 'Dotazione' && t === IMPEGNATO);
+  // solo con il da impegnare negativo, l'impegnato davvero oltre la dotazione del contratto e nessun altro ramo negativo
+  const negativo = (valoreDi(daImpegnare?.[2]) ?? 0) < 0;
+  const altriNegativi = rami.some(([, t, x]) => t !== DA_IMPEGNARE && (valoreDi(x) ?? 0) < 0);
+  const eccedenza = eccedenzaImpegnato(valoreDi(impegnato?.[2]), dotazione);
+  if (!negativo || altriNegativi || eccedenza === null || dotazione === null) return [...rami];
+  const importo = (valore: number): ImportoLike => ({ valore: centesimi(valore), motivo: null, fonte: null });
+  const resto = rami.filter((r) => r !== daImpegnare && r !== impegnato);
+  return [['Dotazione', IMPEGNATO, importo(dotazione)], [OLTRE_LA_DOTAZIONE, IMPEGNATO, importo(eccedenza)], ...resto];
+}
 
 /**
  * I rami del flusso: con gli impegni dalla dotazione all'impegnato e al pagato; senza, dalla dotazione al pagato (TX-0007).
@@ -124,7 +149,9 @@ function motivoFlusso(rami: readonly Ramo[]): string | null {
 export function graficoSankey(impegni: ResiduoSuImpegniLike, pagamenti: AvanzamentoPagamentiLike, residuo: ResiduoSuPagamentiLike = {}, perimetro?: string | null): DatiGrafico {
   const tabella = tabellaFlusso(impegni, pagamenti, residuo);
   if (perimetro === PERIMETRO_ADA) return nonDisegnabile(MOTIVO_ADA_FLUSSO, tabella, []);
-  const { rami, omessi } = ramiFlusso(impegni, pagamenti, residuo);
+  const letti = ramiFlusso(impegni, pagamenti, residuo);
+  const omessi = letti.omessi;
+  const rami = conOltreLaDotazione(letti.rami, valoreDi(dotazioneFlusso(impegni, residuo)));
   const motivo = motivoFlusso(rami);
   if (motivo) return nonDisegnabile(motivo, tabella, omessi);
   const collegamenti = rami.flatMap(([s, t, x]) => {
@@ -142,7 +169,7 @@ export function graficoSankey(impegni: ResiduoSuImpegniLike, pagamenti: Avanzame
   const diCuiStimato = (n: string) => (n === IMPEGNATO && stimato != null && stimato > 0 ? `, di cui stimato ${importoBreve(stimato)}` : '');
   // etichetta su due righe (nome, importo): entra a destra dell'ultima colonna anche con "Pagato (lordo)" (verifica a vista
   // dell'11/11/2026: su una riga era tagliata)
-  const nodi = nomi.map((n) => ({ name: n, etichetta: `${n}\n${importoBreve(valoreNodo(n))}`, dettaglio: `${n}: ${importoBreve(valoreNodo(n))}${diCuiStimato(n)}`, ...(n === IMPEGNATO ? { itemStyle: { color: COLORI.primario } } : {}) }));
+  const nodi = nomi.map((n) => ({ name: n, etichetta: `${n}\n${importoBreve(valoreNodo(n))}`, dettaglio: `${n}: ${importoBreve(valoreNodo(n))}${diCuiStimato(n)}`, ...(n === IMPEGNATO ? { itemStyle: { color: COLORI.primario } } : n === OLTRE_LA_DOTAZIONE ? { itemStyle: { color: COLORI.attenzione } } : {}) }));
   const descrizione = `Flusso della dotazione (${importoBreve(dotazione)}): ${collegamenti.map((c) => `${c.target.toLowerCase()} ${importoBreve(c.value)}`).join(', ')}.${notaOmessi(omessi)}`;
   // layoutIterations 0: i nodi di ogni colonna restano nell'ordine dei rami, il pagato sopra il da pagare (note di Leonardo
   // del 10/11/2026: ECharts li riordinava mettendo il da pagare, piu' grande, in alto)

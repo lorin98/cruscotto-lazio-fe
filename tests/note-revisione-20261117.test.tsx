@@ -103,8 +103,9 @@ describe('punto 4: grafici con una parte negativa', () => {
     await waitFor(async () => expect((await trovaCard('Importo stanziato rispetto alla dotazione (RF004)')).textContent).toMatch(/Lo stanziato supera la dotazione di .*: l'eccedenza è coperta da top-up e risorse regionali/));
     expect((await trovaCard('Importo impegnato rispetto alla dotazione (RF006)')).textContent).toMatch(/L'impegnato supera la dotazione di .*: l'eccedenza è coperta da top-up e risorse regionali/);
     expect(within(await trovaCard('Importo stanziato rispetto alla dotazione (RF004)')).queryByText(STANZIATO_OLTRE)).toBeNull();
-    // il flusso dice ancora la causa
-    expect(within(await trovaCard('Distribuzione dotazione spesa pubblica')).getByText(IMPEGNATO)).toBeTruthy();
+    // anche il flusso: la dotazione tutta impegnata e il nodo "Oltre la dotazione" in ingresso all'impegnato
+    expect(within(await trovaCard('Distribuzione dotazione spesa pubblica')).queryByText(IMPEGNATO)).toBeNull();
+    expect((await trovaCard('Distribuzione dotazione spesa pubblica')).textContent).toMatch(/L'impegnato supera la dotazione di/);
   });
 });
 
