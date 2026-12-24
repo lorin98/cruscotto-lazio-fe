@@ -1,0 +1,182 @@
+[
+  {
+    "id": "V1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "RF006 con un top-up che porta l'impegnato sopra la dotazione: barra 'oltre la dotazione' al posto della ciambella della variante J18",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 380,
+    "evidenza": "La variante approvata (APPROVAZIONE-2412-B, P-8; wireframe avanzamento.html riga 139) dice che, con un top-up nell'impegnato, RF006 divide la dotazione fra 'Importo impegnato senza top-up' e 'Dotazione residua', con la nota del top-up. In ResiduoImpegni la condizione `oltre` confronta importoImpegnato, che comprende il top-up, con la dotazione: `oltre={(d) => ({ ..., valore: d.importoImpegnato, dotazione: d.dotazioneSpesaPubblica })}`. datiDellaSezione (riga 281) chiama oltreLaDotazione(importoImpegnato, dotazione) e, appena l'impegnato lordo supera la dotazione, disegna graficoOltreLaDotazione. Esempio: dotazione 100, impegnato 105 di cui top-up 10, residuo del BE +5. La pagina mostra la barra 'Dotazione (100%) + Oltre la dotazione 5 (+5,0 %)' e la nota 'L'impegnato supera la dotazione di 5'. Così contraddice il residuo positivo del BE, che non compare né nel grafico né nella sua tabella. La ciambella attesa era 'Importo impegnato senza top-up 95 / Dotazione residua 5'. È proprio il caso di SRA03, l'esempio di impegnato oltre la dotazione. impegnatoSullaDotazione (rapporti.ts:76) calcola già la ripartizione giusta, ma decide solo le parti della ciambella, non la scelta fra ciambella e barra. Nessun test copre questo caso: tests/finanziario-grafici.test.ts:845 prova solo il Sankey.",
+    "fix": "In ResiduoImpegni, passare a `oltre` il valore che consuma la dotazione: l'impegnato sulla dotazione, cioè dotazione meno residuo. In pratica: barra solo se dotazioneResidua < 0, ciambella J18 se il residuo è >= 0 e c'è un top-up. Allineare useImpegnatoOltre e notaDelFlusso. Aggiungere un test con l'impegnato lordo sopra la dotazione e il residuo positivo."
+  },
+  {
+    "id": "V2",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "'Impegnato sulla dotazione' diverso dalla percentuale della ciambella RF006 quando l'impegnato comprende un top-up",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 120,
+    "evidenza": "Il wireframe dei rapporti (avanzamento.html righe 92 e 101) dice: 'ognuno uguale alla percentuale della sua ciambella, così la pagina non ha due numeri diversi per la stessa cosa'. Precisa anche 'TX-0006 (come la ciambella RF006)'. RapportoImpegnato calcola rapporto(d.importoImpegnato, d.dotazioneSpesaPubblica), con il top-up dentro. La ciambella RF006 della variante J18 (partiDelResiduo, riga 362) usa invece l'impegnato senza top-up. Con dotazione 100 e impegnato 80, di cui top-up 10, il box dice 80,0 % e la ciambella 70 %. Succede già con i dati dei test: tests/finanziario-ui.test.tsx:2159 (dotazione 200.000, impegnato 125.000, residuo 100.000) verifica la ciambella al 50 %, mentre lo stesso IMPEGNI dà 62,5 % nel box 'Impegnato sulla dotazione' (test alla riga 2131). Nessun test confronta i due numeri.",
+    "fix": "Calcolare il rapporto dalle stesse parti della ciambella: (dotazione - max(residuo,0)) / dotazione, cioè impegnatoSullaDotazione(d)?.sullaDotazione quando c'è un top-up. In alternativa, far approvare la divergenza con una nota nel box."
+  },
+  {
+    "id": "V3",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Anno n della riserva e filtro per anno di raccolta sullo stesso parametro `anno`: la scelta fatta in una pagina diventa un filtro nelle altre",
+    "file": "src/pages/finanziario/sigc/riserva/page.tsx",
+    "riga": 8,
+    "evidenza": "Il wireframe sigc.md (revisione del 24/12) dice che la riserva 'non usa il filtro anno (ha il suo anno n, D-15 (a))'. panoramica.md aggiunge 'La riserva di efficacia non usa il filtro'. Invece la pagina legge l'anno n con useAnnoNellIndirizzo('anno'), lo stesso parametro di PARAMETRO_ANNO (lib/filtri.ts:24). Il menu dell'area conserva quel parametro su tutte le pagine del finanziario, riserva compresa: aree.ts:79 usa ricercaDeiFiltriFinanziari e menu.tsx:23-34 non ha senzaRicercaConservata per la riserva. Effetti: (a) con il filtro anno 2024 in panoramica, la voce 'SIGC: riserva di efficacia' apre la riserva già sull'anno n 2024; con due anni prende il primo; (b) se nella riserva si sceglie l'anno n 2026, o 2029, che è fuori dagli anni di raccolta, tutte le altre voci del menu aprono le pagine con il filtro anno di raccolta 2026, che l'utente non ha mai scelto nel pannello. RiservaReport.tsx:186 lo ammette ('il filtro per anno di raccolta usa lo stesso parametro'), ma la decisione resta tradita.",
+    "fix": "Dare un parametro proprio all'anno n della riserva, per esempio `annoRiserva` (o `annoN`), e aggiornare lo uiplan e la route-table. In alternativa, marcare la voce della riserva con senzaRicercaConservata e togliere `anno` dalla ricerca conservata quando si parte dalla riserva."
+  },
+  {
+    "id": "V4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Pagina Dotazione: il titolo della card delle quote e il sottotitolo della pagina non seguono il wireframe del 24/12",
+    "file": "src/features/finanziario/ui/DotazioneReport.tsx",
+    "riga": 42,
+    "evidenza": "Nel wireframe dotazione.html (h2 e aria-label, righe 89-90) la card si chiama 'Quota FEASR, non FEASR e top-up'; lo stesso titolo è nella tabella 'Grafici del flusso' di dotazione-avanzamento.md. Il codice ha ancora TITOLO_QUOTE = 'Quota FEASR e non FEASR della dotazione', che è anche il nome dei file scaricati. Anche il sottotitolo della pagina (lib/report.ts:92) resta 'Dotazione, impegnato, pagamenti e quota FEASR per intervento.', mentre il wireframe (riga 64) dice 'Dotazione, top-up, impegnato, pagamenti e quota FEASR per intervento.'",
+    "fix": "TITOLO_QUOTE = 'Quota FEASR, non FEASR e top-up'; sottotitolo della voce dotazione in lib/report.ts come nel wireframe."
+  },
+  {
+    "id": "V5",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Ciambella delle quote con il top-up: al centro manca 'dotazione + top-up', il totale è ricalcolato e il top-up non è tratteggiato",
+    "file": "src/features/finanziario/lib/grafici/avanzamento.ts",
+    "riga": 311,
+    "evidenza": "Il wireframe (dotazione.html riga 92) chiede: al centro 'Totale risorse n,n M euro' e sotto 'dotazione n,n M euro + top-up n,n M euro'; top-up 'tratteggiato, se presente'. ciambellaConTopUp mette al centro solo `Totale risorse\\n${importoBreve(totale)}`. Il totale è feasr + nonFeasr + topUp, non il totaleRisorse del contratto (TX-0003, citato dalla fonte del wireframe). Con uno scarto fra dotazione e somma delle quote, che righeQuote già gestisce, il centro della ciambella e la riga 'Totale risorse (dotazione + top-up)' della tabella mostrano due numeri diversi. Il segmento del top-up è pieno (COLORI.attenzione) e senza decal, mentre le barre per intervento usano TRATTEGGIO.",
+    "fix": "Al centro: valoreDi(d.totaleRisorse) con la riga 'dotazione X + top-up Y', presi da dotazioneSpesaPubblica e importoTopUp. Al segmento del top-up: decal TRATTEGGIO, con aria.decal.show come nelle barre."
+  },
+  {
+    "id": "V6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Barre per intervento (Dotazione): il 'di cui trascinamenti' non è un segmento e la tabella equivalente ha colonne diverse dal wireframe",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 285,
+    "evidenza": "Il wireframe (dotazione.html riga 76) dice: 'l'impegnato ha anche il segmento \"di cui trascinamenti PSR 2014-2020\"'. Il codice mette i trascinamenti solo nel tooltip (tooltipConTrascinamenti) e nella tabella; il commento della riga 282 lo dichiara ('non è una barra'). La tabella equivalente del wireframe (righe 78-82) ha le colonne Intervento | Dotazione spesa pubblica | Top-up | Impegnato | di cui top-up | di cui trascinamenti | di cui stimato | Pagamenti totali | di cui top-up. conSegmentiTopUp (riga 307) produce invece Intervento | Dotazione | Impegnato spesa pubblica | Pagamenti totali | Top-up della dotazione | Impegnato di cui top-up | Impegnato di cui trascinamenti | Pagamenti di cui top-up: ordine diverso e manca 'di cui stimato'.",
+    "fix": "Aggiungere nella barra dell'impegnato il segmento dei trascinamenti, con lo stesso stack e un colore o decal distinto. In alternativa, far approvare la scelta del solo tooltip. Riordinare le colonne della tabella come nel wireframe e aggiungere 'di cui stimato', ricavato da impegnatoStimato della riga."
+  },
+  {
+    "id": "V7",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "'Top-up: fonte non attiva' detto solo sotto la ciambella delle quote, non nelle barre per intervento né nella nota dell'eccedenza",
+    "file": "src/features/finanziario/ui/DotazioneReport.tsx",
+    "riga": 79,
+    "evidenza": "Barre: il wireframe (dotazione.html riga 76) dice 'senza fonte del top-up la legenda dice \"Top-up: fonte non attiva (Allegato V del PSP)\"'. CardDotazione dà una nota solo se conTopUp(...) è vero; senza fonte non dice niente. Eccedenza: il wireframe (avanzamento.html riga 125) vuole, senza la fonte, 'top-up: fonte non attiva'. notaOltreLaDotazione (rapporti.ts:54) tratta allo stesso modo un top-up con motivo FONTE_NON_ATTIVA e l'assenza del grant di TX-0003: in tutti e due i casi omette il top-up. Così l'utente non distingue il caso 'fonte non attiva' dal caso 'top-up zero'.",
+    "fix": "Nelle barre, nota o voce di legenda 'Top-up: fonte non attiva (Allegato V del PSP)' quando le righe portano dotazioneTopUp.motivo === 'FONTE_NON_ATTIVA'. In notaOltreLaDotazione, passare l'ImportoLike e aggiungere 'top-up: fonte non attiva' quando il motivo è FONTE_NON_ATTIVA; tacere solo senza il grant."
+  },
+  {
+    "id": "V8",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Filtro anno: \"non dipende dall'anno\" manca in box, legende e colonne indicati dai wireframe",
+    "file": "src/features/finanziario/ui/Panoramica.tsx",
+    "riga": 43,
+    "evidenza": "Con il filtro anno di raccolta i wireframe chiedono di dichiarare i dati di programma come \"non dipende dall'anno\": (a) panoramica.html riga 69, il box Dotazione (KpiDotazione ha solo la nota 'n interventi nella selezione'); (b) avanzamento.html riga 115, i box di stanziato e dotazione (KpiStanziato e KpiResiduo voce dotazione, AvanzamentoReport.tsx:62 e 77, senza nota per l'anno); (c) dotazione.html riga 83, la legenda delle barre per intervento (graficoDotazionePagamenti non riceve il filtro); (d) riepilogo.html, nota del filtro anno, il top-up fra i dati di programma: RiepilogoReport.tsx:216 mappa CAMPI_D18 senza aggiungere '(non dipende dall'anno)' alla colonna 'Top-up della dotazione', che pure è programma: true. NON_DIPENDE_DALL_ANNO è usato solo nelle colonne di RF002, nelle colonne di programma di RF011 e nel sottotitolo della ciambella.",
+    "fix": "Con conFiltroAnno(filtri): nota \"non dipende dall'anno\" nei box Dotazione (panoramica), Importo stanziato e Dotazione (avanzamento); suffisso nelle serie Dotazione e Top-up della legenda; titolo con suffisso per le colonne D-18 con programma: true nel riepilogo."
+  },
+  {
+    "id": "V9",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Barra dei filtri: un chip per ogni anno di raccolta, mentre il wireframe chiede un solo chip per tutti gli anni scelti",
+    "file": "src/features/finanziario/lib/filtri.ts",
+    "riga": 71,
+    "evidenza": "panoramica.html (righe 52 e 56): 'Il chip \"Anno di raccolta\" ... un solo chip per tutti gli anni scelti (\"2024, 2025\")', con la x che li toglie tutti. filtriNellaBarra crea un chip per anno (`chiave: anno:${anno}`), e ogni x toglie un solo anno.",
+    "fix": "Un solo chip { chiave: 'anno', etichetta: ETICHETTA_ANNO, valore: anni.join(', '), senza: filtri senza anno }. In alternativa, far approvare la variante con un chip per anno."
+  },
+  {
+    "id": "V10",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Chip 'Famiglia SRA: tutti gli interventi (n)' mai mostrato nella barra del procedurale",
+    "file": "src/entities/filtri/ui/useFiltriProgrammaNellIndirizzo.ts",
+    "riga": 77,
+    "evidenza": "panoramica.md (F1) dice: 'Il gruppo e il chip valgono dove c'è il pannello comune (finanziario, fisico, istituzionale, procedurale)'. L'hook calcola `const interventi = p.senzaAzione ? undefined : p.valori.data?.interventi;` e il procedurale lo chiama con senzaAzione: true, senza valori (procedurale/ui/useCriteriNellIndirizzo.ts:36). Così conFamiglieNellaBarra riceve sempre undefined: nel procedurale il pannello raggruppa per famiglia (PannelloFiltriProgramma → CaselleFamiglie), ma la barra mostra n chip dei singoli interventi.",
+    "fix": "Separare le voci degli interventi dal legame dell'azione: per esempio un parametro `interventi?: VoceLike[]` dell'hook, che il procedurale passa dalla lettura di TX-0024 (valori.data?.interventi). Aggiungere un test della barra del procedurale con una famiglia intera."
+  },
+  {
+    "id": "V11",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Grafico 'Domande per anno di raccolta e annualità': segmenti e legenda nell'ordine di prima apparizione, non 1a, 2a, ..., altre, senza",
+    "file": "src/features/elenco-operativo/lib/grafici.ts",
+    "riga": 223,
+    "evidenza": "Il wireframe (domande.html, figcaption della card) vuole un segmento per annualità nell'ordine '1a, 2a, 3a, ..., altre senza numero, senza annualità'; il commento della funzione promette 'numeri crescenti, poi altre, poi senza annualità'. Le serie nascono da `[...new Set(elenco.map((v) => v.annualita ?? ANNUALITA_SENZA))]`, cioè dall'ordine di prima apparizione. Il backend ordina per anno e poi per annualità (D-05 Rev. 4). Se il primo anno ha solo la 1a e la voce senza annualità, caso normale per la campagna d'avvio di un bando, l'ordine diventa 1a, senza annualità, 2a, 3a... Anche i colori, assegnati per indice di serie, cambiano con i dati.",
+    "fix": "Ordinare le annualità distinte: numeri crescenti, poi ALTRE, poi SENZA. Dare colori fissi per voce, come CLASSI_DOMANDE del finanziario."
+  },
+  {
+    "id": "V12",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Drill-down 'Non classificate' (SIGC) verso l'elenco: perde le domande con prima annualità falsa senza numero (ALTRE)",
+    "file": "src/features/finanziario/lib/link-elenco.ts",
+    "riga": 186,
+    "evidenza": "Per P-7 (precisazione J5) la classe NON_CLASSIFICATA di TX-0008 è la domanda SIGC senza numero di annualità: NUMERO_ANNUALITA nullo e PRIMA_ANNUALITA non vera, quindi sia falsa sia nulla. Nell'elenco (D-02) annualita=ALTRE vuol dire PRIMA_ANNUALITA falsa e NON_CLASSIFICATE vuol dire nulla. criteriAnnoClasse manda per NON_CLASSIFICATA solo `annualita: ['NON_CLASSIFICATE']` con sigc=true. Le SIGC con prima annualità falsa e senza numero, che l'elenco chiama 'altre annualità', sono contate nella cella del finanziario ma escluse dall'elenco che la cella apre: i due numeri non coincidono.",
+    "fix": "Per NON_CLASSIFICATA mandare `annualita: ['ALTRE', 'NON_CLASSIFICATE']`, valori in OR, con sigc=true. Aggiungere un test in tests/finanziario-link-elenco.test.ts."
+  },
+  {
+    "id": "V13",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Link dichiarati dai wireframe del 24/12 assenti dagli uiplan: elenco-intervento-anno-annualita e domanda-rettificata",
+    "file": "uiplan.json",
+    "riga": 293,
+    "evidenza": "domande.md (righe 24 e 45) dichiara il link 'elenco-intervento-anno-annualita' per la tabella 'Domande per intervento, anno e annualità'. dettaglio-domanda.md dichiara 'domanda-rettificata', da e verso /elenco-operativo/domande/:tipo/:codiceABarre. Nessuno dei due id è in uiplan.json né in plan/elenco-operativo/uiplan.json (grep senza risultati). Il codice li implementa lo stesso: DomandeReport.tsx:290 riusa 'elenco-anno-annualita' sovrascrivendo l'intervento; SchedaDomanda.tsx (LinkDomanda) linka la scheda. Così il drill-down non è tracciabile allo uiplan, e il link riusato è descritto lì come 'cella della tabella equivalente'.",
+    "fix": "Aggiungere i due link agli uiplan con trigger, destinazione e query dichiarati dai wireframe; in LINK_ELENCO, un id proprio per la tabella per intervento."
+  },
+  {
+    "id": "V14",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Dettaglio dell'intervento: la tabella equivalente delle domande per classe non ha richiesto, ammesso e pagato",
+    "file": "src/features/finanziario/lib/grafici/domande.ts",
+    "riga": 72,
+    "evidenza": "panoramica/intervento.html (figcaption di 'Domande per anno di raccolta') e panoramica.md chiedono: 'La tabella equivalente ha anno per classe con presentate, con pagamento, richiesto, ammesso e pagato'. graficoPerClasse e colonneDomandePerAnno producono solo 'presentate (con pagamento)' per classe e il totale. Il dettaglio non mostra nemmeno il blocco perIntervento: DettaglioIntervento.tsx non lo usa. Gli importi per classe, che TX-0008 dà (importoRichiesto, importoAmmesso, importoPagato di ogni voce), nel dettaglio non si vedono.",
+    "fix": "Nel dettaglio, aggiungere alla tabella equivalente, o a una tabella sotto, gli importi per anno e classe; per esempio riusare colonnePerIntervento di DomandeReport sulle voci dell'intervento."
+  },
+  {
+    "id": "V15",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Panoramica col filtro anno: il KPI 'Pagato lordo sulla dotazione' dice non calcolabile, il grafico accanto disegna la stessa media ponderata",
+    "file": "src/features/finanziario/ui/Panoramica.tsx",
+    "riga": 150,
+    "evidenza": "Con il filtro anno kpiSpesa (aggregati.ts:88) rende 'Pagato lordo sulla dotazione' non calcolabile ('la dotazione è dell'intero periodo'), come chiede panoramica.md. La card 'Avanzamento per intervento' chiama invece graficoAvanzamento(d.righe, d.perimetro) senza il filtro: disegna il pagato lordo degli anni scelti sulla dotazione del periodo per ogni intervento, con la linea 'Media ponderata nn %', cioè proprio il numero che il KPI dichiara non calcolabile. Il wireframe non parla di questa card ('il resto invariato'), ma la pagina mostra due esiti opposti per la stessa misura.",
+    "fix": "Col filtro anno, grafico non disegnabile con MOTIVO_QUOTA_CON_ANNO e tabella dei valori. In alternativa, dichiararlo nel sottotitolo e togliere la linea della media. Far confermare la scelta con il wireframe."
+  },
+  {
+    "id": "V16",
+    "severity": "MINORE",
+    "feature": "procedurale",
+    "titolo": "Card delle determine: 'Da questa determina la domanda prende' senza il valore richiesto dal wireframe",
+    "file": "src/features/procedurale/lib/determine.ts",
+    "riga": 237,
+    "evidenza": "determine.md (P8) dice: 'la riga \"Da questa determina la domanda prende\" lo dice (con il valore)'; l'esempio in determine.html (riga 110) è 'il comparto (Ortofrutta)'. testoDaQuestaDetermina restituisce solo 'lo stato area programmazione' e/o 'il comparto'. Il contratto di TX-0020 (DeterminaDellaDomanda) porta fonteComparto/fonteStatoAreaProgrammazione come flag, senza il comparto: il wireframe chiede quindi un dato che la sua stessa tabella dei dati non mappa.",
+    "fix": "Decidere: aggiungere a TX-0020 il comparto e lo stato della domanda (statoAssegnato è già lì per lo stato) e mostrarli fra parentesi, oppure correggere il wireframe togliendo il valore dall'esempio."
+  },
+  {
+    "id": "V17",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "Avanzamento: testi dei rapporti e del filtro anno più poveri del wireframe",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 106,
+    "evidenza": "(a) I quattro box dei rapporti (avanzamento.html righe 94-113) hanno la riga della fonte, per esempio 'TX-0004 su TX-0007 (come la ciambella RF004)'; KpiRapporto non ha nota. (b) L'etichetta del quarto box è 'Pagato (netto delle rettifiche) sulla dotazione', mentre nel wireframe è 'Pagato sulla dotazione' (aria-label compreso). (c) Il motivo del filtro anno del wireframe (riga 115) è 'non calcolabile con il filtro anno: la dotazione e lo stanziato sono del periodo, impegnato e pagamenti degli anni scelti'; MOTIVO_RAPPORTO_CON_ANNO dice solo 'Non calcolabile con il filtro anno'. (d) La barra 'oltre la dotazione' (graficoOltreLaDotazione) non ha 'la linea della dotazione segnata' (riga 138).",
+    "fix": "Nota con la fonte nei box dei rapporti; etichetta come nel wireframe, oppure farla approvare; motivo completo; markLine sulla dotazione nella barra impilata."
+  },
+  {
+    "id": "V18",
+    "severity": "COSMETICO",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Piccole incoerenze di testo: '1ª' contro '1a', 'Azione senza azione...', conteggi azioni, posizione della colonna Totale",
+    "file": "src/features/finanziario/lib/grafici/intervento.ts",
+    "riga": 51,
+    "evidenza": "(a) Il finanziario scrive '1ª annualità' (annualita.ts, CLASSI_DOMANDE), l'elenco '1a annualità' (formato.ts testoNumeroAnnualita): dal drill-down l'utente vede due grafie della stessa classe. (b) vociD18 del dettaglio scrive `Azione ${a.codiceAzione ?? 'senza azione o non attribuibile'}`, cioè 'Azione senza azione o non attribuibile', mentre il wireframe dice 'Senza azione o non attribuibile'. Usa anche `${a.domandePresentate ?? 0}` senza formatNumber e con lo 0 per l'assenza, come AzioniAnteprima di RiepilogoReport.tsx:283. (c) Nella tabella 'Domande per anno: dettaglio' il wireframe (domande.html) mette 'Totale' subito dopo l'anno, colonneAnno.tsx:49 in fondo.",
+    "fix": "Una sola grafia per le classi, quella del vocabolario condiviso; nome dell'azione con nomeAzione() come nel riepilogo; formatNumber, con l'assenza dichiarata; colonna Totale al secondo posto, oppure far approvare l'ordine attuale."
+  }
+]

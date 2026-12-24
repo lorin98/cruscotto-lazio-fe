@@ -1,0 +1,142 @@
+[
+  {
+    "id": "H1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Due regole diverse per 'oltre la dotazione' dell'impegnato nella stessa pagina (lorda e al netto del top-up): RF006 e flusso si contraddicono quando il top-up supera il residuo",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 167,
+    "evidenza": "useImpegnatoOltre (r.167-170), notaDelFlusso (r.184) e datiDellaSezione (r.281, via la prop `oltre` di ResiduoImpegni r.380) decidono 'oltre la dotazione' con oltreLaDotazione(importoImpegnato, dotazioneSpesaPubblica), cioe' sull'impegnato LORDO; il Sankey (lib/grafici/avanzamento.ts r.83-93) e partiDelResiduo/notaTopUpDelResiduo (r.173, r.362) usano invece impegnatoSullaDotazione (lib/rapporti.ts r.76), cioe' il residuo di TX-0006 SENZA la parte top-up (P-8/J18). Con residuo > 0 e impegnato > dotazione (es. dotazione 10, impegnato senza top-up 8, top-up 3: impegnato 11, residuo 2) RF006 disegna la barra 'Dotazione (100%)' + 'Oltre la dotazione' 1 (+10%) con la nota 'supera la dotazione di 1' e perde il residuo dalla tabella, mentre nella stessa pagina il flusso mostra 'Oltre la dotazione' 3 e 'Da impegnare' 2, e la nota del flusso affianca le due frasi (eccedenza 1, top-up 3). La dotazione risulta tutta consumata in RF006 e non nel flusso, contro P-8. Inoltre impegnatoSullaDotazione da' topUp null con residuo esattamente 0 (r.82 `residuo > 0`), anche se allora tutto l'oltre e' top-up (test 'pari' di tests/finanziario-grafici.test.ts r.853). Nessun test copre il caso combinato (tests/finanziario-ui.test.tsx r.2145 usa residuo negativo, r.2159 impegnato sotto la dotazione).",
+    "fix": "Una sola funzione pura in lib/rapporti.ts (es. ripartizioneImpegnato(i) -> { sullaDotazione, topUp, eccedenza }, eccedenza = max(0, -residuo) e topUp = oltre - eccedenza quando il residuo e' valorizzato) usata da useImpegnatoOltre, datiDellaSezione, notaDelFlusso, partiDelResiduo e conOltreLaDotazione; la barra 'oltre la dotazione' di RF006 e la nota dell'eccedenza solo con eccedenza > 0, altrimenti la ciambella senza top-up. Aggiungere ai test di lib e di pagina i casi residuo > 0 con impegnato > dotazione e residuo = 0 con top-up."
+  },
+  {
+    "id": "H2",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Tabella 'Domande per intervento, anno e annualità': la riga col numero vero (5ª, 6ª, 7ª...) apre l'elenco con numeroAnnualita 5..10, un insieme piu' largo di quello che la riga dichiara; il test dice di provare il link ma non lo guarda",
+    "file": "src/features/finanziario/ui/DomandeReport.tsx",
+    "riga": 286,
+    "evidenza": "La colonna Annualita' mostra il numero vero (etichettaVoce, r.276: '6ª annualità'), ma il link riusa la classe raggruppata del grafico: `const classe = classeDi(r.voce)` (r.286) porta ogni numero >= 5 nella classe '5ª annualità e oltre' (lib/annualita.ts r.60) e criteriAnnoClasse -> numeriDellaClasse da' [5,6,7,8,9,10] (lib/annualita.ts r.90-94, lib/link-elenco.ts r.185). La descrizione del link dice 'le domande dell'intervento SRA01 del 2024, 6ª annualità' mentre l'indirizzo e' ...&numeroAnnualita=5&...&numeroAnnualita=10: contro la regola fail-closed dello stesso modulo ('mai un link verso un insieme piu' largo di quello che dichiara', link-elenco.ts r.132-133). La regola di raggruppamento del grafico e' applicata a una tabella che non raggruppa. Il test 'tabella per intervento ... e il link con il numero' (tests/finanziario-ui.test.tsx r.2088-2099) ha proprio una voce ANNUALITA 6 ma non controlla alcun href.",
+    "fix": "In lib/link-elenco.ts una funzione per la voce non raggruppata (es. criteriAnnoVoce(anno, voce): ANNUALITA -> numeroAnnualita [voce.numero] e sigc true; le altre classi come criteriAnnoClasse) usata da colonnePerIntervento; numeriDellaClasse resta per le celle e le barre raggruppate. Nel test, asserire l'href della riga 6ª (numeroAnnualita=6 soltanto) e di quella 1ª."
+  },
+  {
+    "id": "H3",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Parametro `anno` dell'indirizzo con due significati: l'anno n della riserva diventa il filtro 'Anno di raccolta' delle altre pagine passando dal menu, e viceversa",
+    "file": "src/features/finanziario/lib/filtri.ts",
+    "riga": 101,
+    "evidenza": "Dal delta `anno` non e' piu' un parametro di pagina (PARAMETRI_DI_PAGINA = ['scheda'], r.101) ma il filtro D-15 multi-valore, conservato fra le pagine dell'area da ricercaDeiFiltriFinanziari (r.56; app/aree.ts r.79, app/menu.tsx r.23). La riserva continua a leggere e scrivere lo stesso parametro come suo anno n (pages/finanziario/sigc/riserva/page.tsx r.8: useAnnoNellIndirizzo('anno'); shared/ui/useAnnoNellIndirizzo.ts r.13-17 lascia gli altri parametri). Effetti: scelto l'anno n 2026 nella riserva, le voci del menu dell'area portano ?anno=2026 e Panoramica, Domande, Avanzamento si aprono col chip 'Anno di raccolta 2026', i rapporti 'non calcolabile con il filtro anno' e i grafici dei residui non disegnati; al contrario, entrando nella riserva con ?anno=2024&anno=2025 l'anno n vale 2024 senza che l'utente l'abbia scelto. Il wireframe approvato dice che la riserva 'non usa il filtro anno (ha il suo anno n, D-15 (a))' (wireframes/sigc/sigc.md r.156) e APPROVAZIONE-2412 'riserva invariata'. Il testo aggiunto in RiservaReport.tsx r.186-189 riconosce la condivisione invece di toglierla. Nessun test sul passaggio riserva -> altra pagina.",
+    "fix": "Dare alla riserva un parametro suo (es. useAnnoNellIndirizzo('annoRiserva') o 'annoN', il hook del kit prende la chiave), lasciandolo fuori da filtriDaRicerca/ricercaDeiFiltriFinanziari; in alternativa ricercaConservata dell'area non conserva `anno` quando la pagina di partenza e' la riserva e la riserva ignora `anno` multi-valore. Test di menu: da /finanziario/sigc/riserva?anno=2026 il link della Panoramica non porta anno."
+  },
+  {
+    "id": "H4",
+    "severity": "MAGGIORE",
+    "feature": "procedurale (kit entities/filtri)",
+    "titolo": "Chip unico 'Famiglia SRA' (F1) mai prodotto nella barra del procedurale: il tipo SenzaAzione del hook comune vieta di passare le voci degli interventi",
+    "file": "src/entities/filtri/ui/useFiltriProgrammaNellIndirizzo.ts",
+    "riga": 77,
+    "evidenza": "`const interventi = p.senzaAzione ? undefined : p.valori.data?.interventi;` (r.77) e il tipo SenzaAzione (r.46-50: `valori?: never`) legano due cose diverse: l'assenza dell'azione portante e l'assenza delle voci. Il procedurale usa senzaAzione: true (features/procedurale/ui/useCriteriNellIndirizzo.ts r.36) pur leggendo le voci degli interventi da TX-0024 (r.31: useValoriFiltri), quindi conFamiglieNellaBarra (entities/filtri/lib/programma.ts r.226-228) riceve sempre undefined e restituisce i chip singoli. Il pannello del procedurale mostra invece le caselle per famiglia (PannelloFiltriProgramma -> GruppiProgramma -> CaselleFamiglie): con 'Tutta la famiglia SRA' scelta la barra elenca n chip d'intervento, mentre finanziario, fisico e istituzionale mostrano 'Famiglia SRA: tutti gli interventi (n)'. APPROVAZIONE-2412 (riga finanziario/panoramica) chiede 'in tutti gli ambiti che lo usano ... chip unico (F1)' e PIANO-TECNICO-fin r.107 'Il chip Famiglia esce anche nelle barre di quelle aree'. Nessun test del procedurale sul chip di famiglia (l'unico e' tests/entita-filtri-domanda.test.ts r.167, sulla funzione pura).",
+    "fix": "Separare le due opzioni del hook: le voci degli interventi per il chip di famiglia (es. `interventi?: VoceLike[]` in ParametriComuni) indipendenti da senzaAzione; il procedurale passa valori.data?.interventi. Aggiungere un test di pagina del procedurale con una famiglia intera nell'indirizzo che si aspetta il chip unico."
+  },
+  {
+    "id": "H5",
+    "severity": "MINORE",
+    "feature": "kit entities/filtri, finanziario",
+    "titolo": "La regola 'famiglia di un intervento' e' scritta due volte, con risultati diversi: entities/filtri (filtro F1) e finanziario/lib/famiglie.ts (treemap della panoramica)",
+    "file": "src/entities/filtri/lib/programma.ts",
+    "riga": 194,
+    "evidenza": "famigliaIntervento: `/^[A-Z]+/.exec(codice)?.[0] ?? codice` (r.194-196: solo maiuscole, cifre non richieste, codice fuori forma = se stesso); famigliaDi di features/finanziario/lib/famiglie.ts r.6-11: `/^([A-Za-z]+)\\d/` su trim e toUpperCase, fuori forma = 'Altro'. Sulla stessa pagina (Panoramica) la treemap 'Dotazione per famiglia' e il gruppo Intervento del pannello possono raggruppare diversamente un codice minuscolo, con spazi o senza cifre ('SRA' -> 'Altro' contro 'SRA'). Una regola di dominio del programma nella feature invece che nell'entity che il delta ha creato per lo stesso concetto.",
+    "fix": "Una sola famigliaIntervento in entities/filtri (con la regola scelta, e la voce 'Altro' se serve alla treemap); finanziario/lib/famiglie.ts la riesporta o sparisce, e grafici/spesa.ts importa dall'entity."
+  },
+  {
+    "id": "H6",
+    "severity": "MINORE",
+    "feature": "kit entities/filtri",
+    "titolo": "CaselleFamiglie ricopia le Caselle del kit (ricerca oltre 8, campo, legend, commuta, messaggio di ricerca vuota) e perde `etichetta`, `disabilitato` e `vuoto`",
+    "file": "src/entities/filtri/ui/CaselleFamiglie.tsx",
+    "riga": 28,
+    "evidenza": "r.28-70 duplicano shared/ui/filtri/ControlliPannello.tsx r.59-84 (stessa soglia 8, stesso input ui-campo-cerca, stesso filtraRighe, stessa commuta, stesso 'Nessuna voce corrisponde alla ricerca.'), circa 25 righe. La testata di ControlliPannello (r.1-6) dice che quei controlli erano copiati in piu' posti e sono stati riuniti (review del fisico H1). La copia rende solo valore e descrizione (r.58-60) e ignora OpzioneFiltro.etichetta (TestoCasella del kit, r.35-42); non ha `disabilitato` ne' `vuoto`, quindi il gruppo Intervento ha perso lo stato 'nessun valore' che le Caselle offrono.",
+    "fix": "Estrarre dal kit la casella singola e la ricerca (es. `CasellaOpzione` e `useRicercaOpzioni` in ControlliPannello) e comporre CaselleFamiglie con quelle, oppure dare alle Caselle del kit un raggruppamento opzionale (`gruppoDi`, `testataGruppo`)."
+  },
+  {
+    "id": "H7",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "L'etichetta del numero di annualita' e' scritta in tre posti con due grafie: '6ª annualità' nel finanziario, '6a annualità' nell'elenco, sul percorso del drill-down",
+    "file": "src/features/finanziario/lib/annualita.ts",
+    "riga": 67,
+    "evidenza": "finanziario: etichettaVoce e CLASSI_DOMANDE (lib/annualita.ts r.50, r.67) usano `${n}ª annualità`; elenco: testoNumeroAnnualita (lib/formato.ts r.129-131) e, separatamente, nomeAnnualita (lib/grafici.ts r.165-169) usano `${n}a annualità`, con 'altre annualità'/'senza annualità' riscritti in testoAnnualita (formato.ts r.141) e nomeAnnualita (grafici.ts r.166-167). Dal link 'Apri nell'elenco' del finanziario si passa da '6ª annualità' al chip e alla colonna '6a annualità'. I wireframe scrivono '1a' in ASCII: e' la duplicazione della regola che produce la divergenza.",
+    "fix": "Un'unica etichetta del numero di annualita' nel vocabolario condiviso della domanda (entities/domanda/lib/vocabolario.ts, accanto a ETICHETTE_ANNUALITA), usata da finanziario ed elenco; nell'elenco nomeAnnualita deriva da testoNumeroAnnualita/testoAnnualita invece di riscriverle."
+  },
+  {
+    "id": "H8",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Regole del contratto riscritte nella feature: annoRaccoltaValido duplica isAnnoValido del kit, MAX_NUMERO_ANNUALITA duplica il 1-10 della validazione dell'elenco",
+    "file": "src/features/finanziario/lib/filtri.ts",
+    "riga": 31,
+    "evidenza": "annoRaccoltaValido (r.31-35: quattro cifre, 2000-2100) ripete shared/lib/anni.ts isAnnoValido (r.6-8), che esiste proprio per 'anno di un parametro del contratto 2000-2100' (review H7). MAX_NUMERO_ANNUALITA = 10 (lib/annualita.ts r.26) ripete il limite di features/elenco-operativo/lib/criteri.ts r.144 (`tra(v, /^\\d{1,2}$/, 1, 10)`): se l'elenco allarga il dominio di numeroAnnualita, il link '5ª e oltre' del finanziario resta a 10 senza che nulla lo segnali.",
+    "fix": "annoRaccoltaValido = (v) => /^[0-9]{4}$/.test(v) && isAnnoValido(Number(v)); il limite 1-10 di numeroAnnualita come costante del contratto condivisa (entities/domanda, accanto a GRANT_DELLA_PAGINA e ai percorsi dell'elenco) usata da criteri.ts dell'elenco e da numeriDellaClasse."
+  },
+  {
+    "id": "H9",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Calcoli e composizioni di dominio nei componenti ui/ invece che in lib/ (non esportati, testabili solo attraverso la pagina)",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 110,
+    "evidenza": "Nuovi nel delta, dentro i componenti: dotazioneDelloStanziato (r.110-113, la dotazione = stanziato + da stanziare, senza centesimi), notaTopUpDelResiduo e notaDelFlusso (r.173-187), conMotivoAnno e datiDellaSezione (r.266-287, la scelta fra ciambella, barra oltre la dotazione e motivo del filtro anno), partiDelResiduo e vociDelResiduo (r.362-373, la ripartizione col top-up), importoDi (r.355, ripetuto in lib/grafici/avanzamento.ts r.89 con centesimi); DomandeReport.tsx righeInterventoAnno e ordineVoce (r.247-262, l'ordine delle classi gia' in CLASSI_DOMANDE); RiepilogoReport.tsx rigaAzione, conAzioniAperte, testoRicerca (righe d'azione D-17). E' qui che e' nata la doppia regola di H1: la decisione sul grafico di RF006 sta nel componente e non accanto a impegnatoSullaDotazione.",
+    "fix": "Spostare le funzioni pure in lib/rapporti.ts (dotazione dello stanziato, parti e voci di RF006, note), in lib/grafici/avanzamento.ts (scelta del grafico della sezione) e in lib/annualita.ts (righe per intervento, ordine della voce), con test unitari; nei componenti resta la composizione."
+  },
+  {
+    "id": "H10",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Nel sinottico e nell'elenco, aggregazione e composizione dei criteri nei componenti: notaSenzaImporto ripete testoSenzaImporto di lib/formato, filtraAnnualita compone i criteri nel hook della pagina",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 258,
+    "evidenza": "notaSenzaImporto (r.258-262) somma senzaValore per campo e produce lo stesso testo 'Somme delle domande con l'importo: senza importo ...' di lib/formato.ts testoSenzaImporto (r.47-57), con una seconda scrittura della frase. ElencoDomande.tsx filtraAnnualita (r.107-116) decide se la voce e' gia' tutta nei criteri e unisce i valori (Set) nel componente, mentre conValore/conFiltro stanno in lib/criteri.",
+    "fix": "notaSenzaImporto = testoSenzaImporto applicato alle somme delle voci (funzione pura in lib/formato o lib/grafici); in lib/criteri una conValori(criteri, filtri) che restituisce i criteri aggiornati o null se gia' presenti, usata da filtraAnnualita."
+  },
+  {
+    "id": "H11",
+    "severity": "MINORE",
+    "feature": "kit shared/lib, procedurale, elenco-operativo",
+    "titolo": "La resa SIGC / NO SIGC dei codici sta in quattro funzioni diverse: la passata P13 ha dovuto toccare 61 file",
+    "file": "src/features/procedurale/lib/formato.ts",
+    "riga": 73,
+    "evidenza": "Nuova testoPerimetroIntervento (procedurale/lib/formato.ts r.73-76: NO_SIGC -> 'NO SIGC') accanto a tipoIntervento (entities/filtri/lib/programma.ts r.157-160, stessa mappa inline), testoSigc dell'elenco (elenco-operativo/lib/formato.ts r.145-148, da booleano) e alla resa del filtro in shared/lib/sigc.ts (r.12, r.48). Il commit fb30cdf (P13) ha cambiato 304 righe in 61 file perche' l'etichetta non ha una sola sorgente.",
+    "fix": "In shared/lib/sigc.ts le etichette ETICHETTA_SIGC/ETICHETTA_NO_SIGC e testoPerimetro(codice | booleano) usate da entities/filtri, procedurale ed elenco; i testi lunghi le interpolano."
+  },
+  {
+    "id": "H12",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Le voci D-18 (top-up, trascinamenti, pagato per tipologia) sono definite in quattro elenchi separati, con titoli diversi per lo stesso campo e un accoppiamento posizionale in spesa.ts",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 260,
+    "evidenza": "RiepilogoReport.tsx CAMPI_D18 (r.70-80), DotazioneReport.tsx CAMPI (r.32-37), lib/grafici/intervento.ts (r.40-48) e lib/grafici/spesa.ts TITOLI_TOP_UP (r.260). Stesso campo, tre nomi: pagatoTopUp = 'Di cui top-up' (riepilogo), 'Pagamenti di cui top-up' (dotazione, spesa.ts), 'Pagamenti lordi di cui top-up' (dettaglio); pagatoTrascinamenti = 'Pagamenti lordi di cui trascinamenti' / 'Pagamenti di cui trascinamenti'; impegnatoTrascinamenti = 'Impegnato di cui trascinamenti' / 'Impegnato di cui trascinamenti PSR 2014-2020'. In spesa.ts le intestazioni (r.260) e i valori (r.310: [dotazioneTopUp, impegnatoTopUp, impegnatoTrascinamenti, pagatoTopUp]) sono due array paralleli: un'aggiunta in uno solo sfasa le colonne senza errore di tipo.",
+    "fix": "Un dizionario unico delle voci D-18 in lib (campo -> titolo, programma, eventuale titolo breve per il riepilogo se il wireframe lo vuole), da cui derivano CAMPI_D18, le colonne della dotazione, le voci del dettaglio e le colonne della tabella equivalente; in spesa.ts una sola lista di coppie [titolo, valore]."
+  },
+  {
+    "id": "H13",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Righe d'azione del riepilogo (D-17): riusano le colonne dell'intervento compresi i link, quindi accanto al numero dell'azione 'Apri nell'elenco' apre tutte le domande e tutti i pagamenti dell'intervento",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 86,
+    "evidenza": "DELL_AZIONE (r.86) comprende 'domande' e 'pagamentiLordi'; conRigheAzione (r.122-131) per quelle colonne chiama la resa originale, che contiene ApriNellElenco con linkDellaRiga(link, r) (r.150-157, r.192, r.204); rigaAzione (r.95-105) mette nella riga d'azione il codiceIntervento del padre. Risultato: sulla riga 'SRA29.1 (azione)' con, per esempio, 120 domande presentate il link porta a presentata=true&intervento=SRA29 (tutte le domande dell'intervento) e quello dei pagamenti a tutti i pagamenti dell'intervento. La descrizione accessibile dice 'dell'intervento', ma il numero visibile accanto e' dell'azione. Il wireframe del riepilogo (r.144-148) non prevede link sulle righe d'azione. E' l'effetto del riuso integrale delle colonne invece di colonne proprie della riga figlia.",
+    "fix": "In conRigheAzione rendere per le righe d'azione solo il valore (formatNumber / ValoreImporto) senza ApriNellElenco, oppure un link con il filtro azione se l'elenco lo esprime con lo stesso codice; un test che verifica l'assenza (o l'indirizzo) del link sulla riga d'azione."
+  },
+  {
+    "id": "H14",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Pagato per tranche: righeTranche trasforma un Importo assente in 0 e la tabella lo rende con formatEuro, scavalcando la resa delle assenze del kit (entities/importo)",
+    "file": "src/features/elenco-operativo/lib/voci.ts",
+    "riga": 167,
+    "evidenza": "RigaTranche.pagato e' number (r.143-147); `pagato: v?.pagato?.valore ?? 0` (r.167, e per le altre tipologie r.171-173) e `totale: p?.totale?.valore ?? 0` (r.174) riducono a zero un Importo con valore null e motivo (TrancheDiPagamento.pagato e PagatoPerTranche.totale sono Importo nella spec elenco-operativo); SchedaDomanda.tsx r.193 rende `formatEuro(r.pagato)`. La regola del progetto ('un dato assente non e' mai uno zero', entities/importo/lib/importo.ts r.5-6) vale per le tranche fisse completate (zero vero, nessun pagamento) ma non per un importo che il backend manda senza valore.",
+    "fix": "RigaTranche.pagato come ImportoLike: le tranche fisse assenti con { valore: 0 }, le voci del backend col loro Importo; la colonna rende con cellaImporto/ValoreImporto (stessa resa delle altre tabelle della scheda), il totale idem."
+  }
+]

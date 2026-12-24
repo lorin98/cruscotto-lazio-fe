@@ -1,0 +1,92 @@
+[
+  {
+    "id": "A1",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Il filtro per anno di raccolta e l'anno n della riserva condividono il parametro `anno`: il menu li travasa l'uno nell'altro",
+    "file": "src/features/finanziario/lib/filtri.ts",
+    "riga": 56,
+    "evidenza": "ricercaDeiFiltriFinanziari (filtri.ts:56) e' la ricercaConservata dell'area finanziario (aree.ts:79) e il menu la mette in ogni voce dell'area, riserva compresa (menu.tsx:23,34; nessun senzaRicercaConservata sulla riserva, report.ts:117). La riserva legge lo stesso parametro come suo anno n (pages/finanziario/sigc/riserva/page.tsx:8, useAnnoNellIndirizzo('anno') -> parametri.get, cioe' il PRIMO valore). Quindi: da Panoramica con anno=2023&anno=2024 la voce 'Riserva' apre subito la riserva dell'anno 2023 (lettura TX-0014 non chiesta); dalla riserva con anno n=2025 la voce 'Panoramica' applica il filtro 'Anno di raccolta 2025' a TX-0002..TX-0013. Il wireframe sigc.md:156 dice invece 'Riserva di efficacia: invariata. Non ha la barra dei filtri e non usa il filtro anno (ha il suo anno n, D-15 (a))'; il testo aggiunto in RiservaReport.tsx:186-188 ammette la condivisione ma non la impedisce.",
+    "fix": "Separare i due stati: o un parametro proprio per l'anno n della riserva (es. `annoRiserva`, con lettura di compatibilita' di `anno` solo se singolo e nessun filtro anno arriva dal menu), oppure `senzaRicercaConservata`/una ricercaConservata che tolga `anno` per la voce della riserva e, uscendo dalla riserva, ricercaDeiFiltriFinanziari che non porti il suo `anno`. Aggiungere un test di menu nei due versi."
+  },
+  {
+    "id": "A2",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Tooltip 'di cui trascinamenti' costruito con <br/> ma disegnato in richText: i tag escono come testo",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 295,
+    "evidenza": "tooltipConTrascinamenti unisce le righe con '<br/>' (spesa.ts:295; unico '<br' del sorgente). Il wrapper Grafico applica opzioniSicure a ogni grafico (Grafico.tsx:89), che forza renderMode 'richText' (primitive.ts:244-246, scelta di sicurezza contro innerHTML e CSP). In richText ECharts mette la stringa del formatter in uno ZRText come testo puro (node_modules/echarts/lib/component/tooltip/TooltipRichContent.js setContent: style.text = content), quindi il tooltip del grafico per intervento della dotazione, quando ci sono trascinamenti, mostra 'SRA01<br/>...: 1,2 Mln<br/>di cui trascinamenti ...' su una riga. Nessun XSS oggi (proprio per il richText), ma il formatter e' scritto come se fosse HTML e porta il codice dell'intervento dal dato: chi 'sistemasse' il tooltip togliendo il richText aprirebbe un'iniezione. Nessun test copre tooltipConTrascinamenti ne' conSegmentiTopUp.",
+    "fix": "Unire con '\\n' (a capo del richText) e lasciare il marker com'e' (in richText e' gia' un token {marker...|}). Aggiungere un test di lib che chiami il formatter e verifichi l'assenza di '<' e la riga 'di cui trascinamenti PSR 2014-2020'."
+  },
+  {
+    "id": "A3",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Righe d'azione del riepilogo (D-17): 'Apri nell'elenco' accanto al numero dell'azione apre tutte le domande e tutti i pagamenti dell'intervento",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 86,
+    "evidenza": "DELL_AZIONE (riga 86) include 'domande' e 'pagamentiLordi', quindi conRigheAzione usa per la riga d'azione la stessa resa dell'intervento (righe 189-192 e 201-205), che contiene ApriNellElenco con linkDellaRiga(link, r) (riga 150): rigaAzione copia nella riga d'azione codiceIntervento del padre, cosi' il link e' 'elenco-presentate-riga' / 'elenco-pagamenti-riga' con intervento=<padre> e senza alcun criterio d'azione (la query dichiarata nello uiplan e' ['presentata','intervento','anno'] / ['esito','intervento','anno']). Esempio: riga 'SRA01.1 (azione)' con 7 domande presentate, il link porta all'elenco di tutte le domande di SRA01; idem per 'Senza azione o non attribuibile'. E' l'opposto della regola scritta in link-elenco.ts ('mai un link verso un insieme piu' largo di quello che dichiara'). Il wireframe riepilogo.md:144-148 elenca per le righe d'azione solo i valori, non i link; il test tests/finanziario-ui.test.tsx:2193 non controlla i link delle righe d'azione.",
+    "fix": "Sulle righe d'azione non rendere ApriNellElenco (in conRigheAzione, per r.azioneDi, usare il solo valore numerico per 'domande' e la sola ValoreImporto per 'pagamentiLordi'), oppure, se l'elenco deve aprirsi sull'azione, dichiarare nello uiplan un link con `azione` e verificare che il codice dell'azione di TX-0011 coincida col filtro azione dell'elenco. Aggiungere al test delle righe d'azione l'assenza (o la query) del link."
+  },
+  {
+    "id": "A4",
+    "severity": "MINORE",
+    "feature": "elenco-operativo, finanziario",
+    "titolo": "Scelte delle colonne salvate prima del rilascio: le colonne nuove 'nascoste di partenza' tornano visibili",
+    "file": "src/shared/ui/tabella/TabellaInterattiva.tsx",
+    "riga": 246,
+    "evidenza": "Le preferenze delle colonne non stanno nel localStorage ma nello state della history (useStatoNellaHistory; elenco: collegamenti.ts:66-88, riepilogo: RiepilogoReport.tsx useStatoNellaHistory(STATO_RIEPILOGO, ...)) e salvano l'elenco delle colonne NASCOSTE (`nascoste`), non delle visibili. Uno stato salvato prima del rilascio (lo state della history sopravvive al ricaricamento della scheda) supera la convalida (nascosteValide, riga 246; statoElencoValido controlla solo la forma) ma non contiene le chiavi nuove: tornando indietro su quella voce compaiono le nove colonne D-18 del riepilogo (CAMPI_D18, volute 'nascoste all'apertura') e, nell'elenco, tipologiaFinanziamento, punteggioAutovalutazione, punteggioIstruttoria (viste.ts:38-41) e programmazione dei pagamenti (viste.ts:163), tutte 'a scelta'. Effetto transitorio e solo di presentazione, nessun dato fuori perimetro.",
+    "fix": "Salvare con lo stato una firma dell'insieme delle colonne note (per esempio le chiavi ordinate) e, se la firma salvata e' diversa, unire alle `nascoste` salvate le colonne nuove con `nascosta: true` (o scartare lo stato). Un test: stato salvato senza le chiavi nuove -> le colonne nuove restano nascoste."
+  },
+  {
+    "id": "A5",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Drill-down delle classi di annualita' (D-16): il `sigc` della classe e' per domanda, quello dell'elenco per intervento; il link apre un insieme diverso dalla cella e scavalca il filtro SIGC della pagina",
+    "file": "src/features/finanziario/lib/link-elenco.ts",
+    "riga": 182,
+    "evidenza": "criteriAnnoClasse (righe 182-187) mette sigc=true per le classi ANNUALITA e NON_CLASSIFICATA e sigc=false per DOMANDA_UNICA. Le classi di TX-0008 sono per DOMANDA (D-16 (a) del BE: 'domanda SIGC (D-02)' = presenza ASR2-08/ASR2-20), mentre sigc dell'elenco seleziona gli INTERVENTI per classificazione (D-12 di elenco-operativo; BE PostgresElencoOperativoAdapter.perSigc -> PredicatiReport.perimetroIntervento su INTERVENTO.PERIMETRO; i non classificati fuori da entrambi). E' esattamente il caso di OP-FE-11 dello uiplan ('le domande non SIGC di un intervento SIGC (trascinamenti) ... Nel dettaglio i link si rendono solo per gli interventi classificati SIGC'), ma i link nuovi non lo rispettano: (1) nel dettaglio di un intervento SIGC con domande di sostegno NO SIGC, la cella 'NO SIGC: domanda unica' porta a sigc=false&intervento=<SIGC> = elenco vuoto, e 'non classificate' (sigc=true&annualita=NON_CLASSIFICATE) vi comprende anche quelle NO SIGC; in un intervento non classificato ogni cella di classe da' un elenco vuoto; il link 'elenco-anno-intervento' non e' condizionato a da.sigc come 'elenco-sigc-intervento' (DettaglioIntervento.tsx:62-64). Lo stesso nella tabella nuova per intervento della pagina Domande (DomandeReport.tsx:289: la riga 'SRA01 | 2024 | NO SIGC: domanda unica' di un intervento classificato SIGC porta a sigc=false&intervento=SRA01, elenco vuoto). (2) Nella pagina Domande la classe scavalca il filtro corrente: il test tests/finanziario-link-elenco.test.ts:68-69 fissa che con filtro sigc=false la cella '1a annualita'' porta a sigc=true, cioe' agli interventi opposti a quelli contati nella cella. Per ANNUALITA il sigc e' anche superfluo: numeroAnnualita dell'elenco vale solo per le domande SIGC (PredicatiReport.numeroAnnualita = when(sigc(), ...), J5). (3) Il trigger approvato di elenco-anno-intervento nello uiplan dice ancora 'Senza sigc: il dettaglio non applica il filtro SIGC (F5; review step9 A-08, V1-03)', mentre la query ora lo porta. Nota a margine verificata sul BE: annualita=NON_CLASSIFICATE dell'elenco e' PRIMA_ANNUALITA IS NULL, la classe NON_CLASSIFICATA di TX-0008 e' 'SIGC senza numero' (coalesce(NUMERO_ANNUALITA, 1 se prima)): una domanda SIGC con prima annualita' falsa e senza numero e' nella cella e non nell'elenco.",
+    "fix": "Per ANNUALITA togliere sigc dai criteri (resta numeroAnnualita, gia' solo SIGC) e lasciare il filtro SIGC corrente. Per NON_CLASSIFICATA e DOMANDA_UNICA non usare il sigc per intervento come surrogato del SIGC per domanda: o un parametro per domanda chiesto a green-be (gia' previsto in OP-FE-11), o nessun link su quelle due celle finche' non c'e'; nel dettaglio rendere i link di classe solo se la classificazione dell'intervento coincide (da.sigc per le classi SIGC, NO_SIGC per la domanda unica). Aggiornare il trigger di elenco-anno-intervento nello uiplan, OP-FE-11, e il test della riga 68 (che oggi fissa il comportamento sbagliato)."
+  },
+  {
+    "id": "A6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Righe d'azione del riepilogo nella tabulazione col nome dell'intervento padre: tre fermate identiche che nascondono l'azione",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 383,
+    "evidenza": "Ogni riga di TabellaInterattiva con onRiga e' un <tr tabIndex=0 aria-label={etichettaRiga(r)}> (TabellaInterattiva.tsx:97-102). etichettaRiga (riga 383) usa r.codiceIntervento, che rigaAzione copia dal padre: aprendo 'Mostra le azioni (2)' di SRA01 la tabulazione incontra tre righe tutte 'Apri l'anteprima dell'intervento SRA01', e l'aria-label sostituisce il contenuto della riga, quindi chi usa un lettore di schermo non sente 'SRA01.1 (azione)' ne' 'Senza azione o non attribuibile'. Il wireframe riepilogo.md:144-148 chiede righe d'azione rientrate e distinguibili. Il test tests/finanziario-ui.test.tsx:2193 legge il testo delle celle, non il nome accessibile delle righe.",
+    "fix": "Per le righe d'azione etichettaRiga = \"Apri l'anteprima dell'intervento SRA01 (riga dell'azione SRA01.1)\" o, meglio, righe d'azione non apribili (onRiga solo per gli interventi: niente tabIndex, il contenuto resta leggibile). Aggiungere al test il nome accessibile delle righe d'azione."
+  },
+  {
+    "id": "A7",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo, procedurale (e le pin di fisico e istituzionale)",
+    "titolo": "Spec pinnate non riallineate: handover/ e spec_pins sono quelli del giro A, mentre orval genera da specs/ aggiornate nel delta",
+    "file": "uiplan.json",
+    "riga": 1,
+    "evidenza": "Il delta cambia specs/openapi-finanziario.json, -elenco-operativo.json e -procedurale.json (copie del BE: sha256 di specs/openapi-finanziario.json = 07b89806... uguale a ../cruscotto-lazio-be/openapi/openapi-finanziario.json), ma uiplan.json e route-manifest.json pinnano ancora handover/openapi-finanziario.json con sha256 bfa86ad8... (giro A); idem per elenco-operativo (pin 54d2f0c4..., specs 41e899d2...) e procedurale (pin 80e1a344..., specs a7b42f0d...), pinnati anche dai manifest di fisico e istituzionale. orval.config.ts:22 genera il client da ./specs/. Eseguito in sola lettura: check-ui-authz.sh con <spec-dir>=specs esce 'spec manomessa' su tutte e cinque le feature; con handover/ esce pass (8/3/7/4/3 route, 0 failure). Verificato a mano che security e operationId delle tre spec non cambiano fra handover/ e specs/: nessun allargamento, ma il gate authz oggi controlla contratti che non sono quelli compilati.",
+    "fix": "Prima del gate step8 del delta: copiare specs/ in handover/ (o riprodurre il passo step2 del giro A, fd9a3ad), aggiornare spec_pins di uiplan e plan/*/uiplan.json e riproiettare i route-manifest; rilanciare check-ui-authz contro le spec nuove."
+  },
+  {
+    "id": "A8",
+    "severity": "MAGGIORE",
+    "feature": "elenco-operativo",
+    "titolo": "Card 'Domande per anno di raccolta e annualita'': la riga ha l'indice nella chiave, dopo 'Filtra per ...' il focus finisce sul body (regressione di X-03)",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 254,
+    "evidenza": "TabellaAnnoAnnualita usa chiaveRiga `${voce.anno}-${voce.annualita}-${k}` (riga 254), con la posizione k. Il sinottico si ricalcola sull'insieme filtrato (A1): dopo 'Filtra per 2025, 2a annualita'' la voce 2025/2 resta sola e passa in posizione 0, la chiave cambia, React rimonta la riga e il bottone che aveva il focus sparisce (focus sul body, WCAG 2.4.3). Il wireframe approvato elenco-operativo/domande/domande.md:110-112 dice 'Il focus non finisce mai sul body ... la riga della tabella di un grafico ha la chiave della voce (dopo \"Filtra per\" il focus resta sul comando)', ed e' la correzione gia' fatta per le altre tabelle del sinottico (TabellaRipartizione, riga 212: 'mai la posizione', review v2 X-03). Anno e annualita' identificano gia' la voce. I test non lo vedono perche' il mock risponde sempre le stesse sei voci qualunque filtro (src/pages/elenco-operativo/revisioni-riunione-1812.test.tsx:70-82): gli indici non cambiano mai, il focus non e' controllato, e il secondo test clicca 'Filtra per senza anno, senza annualita'' dopo 'Filtra per 2025, altre annualita'', una sequenza che con la card sull'insieme filtrato non e' raggiungibile (e fissa come atteso anno=2025&anno=SENZA con annualita=ALTRE&annualita=NON_CLASSIFICATE, cioe' il prodotto incrociato).",
+    "fix": "chiaveRiga={({ voce }) => `${voce.anno ?? 'senza'}|${voce.annualita ?? 'senza'}`} (come codiceVoceAnnualita). Nel test: un handler che filtri perAnnoAnnualita sui parametri della richiesta e un'asserzione document.activeElement === bottone dopo il clic; sostituire la sequenza irraggiungibile del secondo test con due clic partendo dall'elenco senza filtri."
+  },
+  {
+    "id": "A9",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Tabella 'Domande per intervento, anno e annualita'': il link della riga apre un insieme piu' largo della riga (7a -> 5a..10a; classe sconosciuta -> tutto l'anno)",
+    "file": "src/features/finanziario/ui/DomandeReport.tsx",
+    "riga": 286,
+    "evidenza": "Le righe mostrano 'il numero vero, senza raggruppare' (righeInterventoAnno, etichettaVoce: '7a annualita''), ma il link usa classeDi(r.voce) (riga 286), che porta ogni numero >= 5 nella classe '5a e oltre' (annualita.ts:60) e quindi numeriDellaClasse = 5..10 (annualita.ts:90-94): la riga 'SRA01 | 2024 | 7a annualita' | 3' apre numeroAnnualita=5&...&numeroAnnualita=10, mentre il nome accessibile del link dice 'le domande dell'intervento SRA01 del 2024, 7a annualita''. Se classeDi restituisce null (classe o numero non riconosciuti) il codice passa undefined e criteriAnnoClasse ritorna la base: tutte le domande presentate dell'intervento nell'anno. Entrambi i casi contraddicono la regola fail-closed di link-elenco.ts ('mai un link verso un insieme piu' largo di quello che dichiara'). Nessun test copre i link di questa tabella.",
+    "fix": "Per le righe ANNUALITA passare numeroAnnualita=[r.voce.numero] (il numero vero, 1-10, gia' accettato dall'elenco); per una voce non riconosciuta nessun link (indirizzo null). Un test sulla riga col numero 7 e su una classe sconosciuta."
+  }
+]

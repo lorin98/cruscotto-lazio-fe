@@ -1,0 +1,112 @@
+[
+  {
+    "id": "X1",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Con un top-up nell'impegnato il rapporto \"Impegnato sulla dotazione\" non e' piu' la percentuale della ciambella RF006",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 120,
+    "evidenza": "RapportoImpegnato calcola rapporto(d.importoImpegnato, d.dotazioneSpesaPubblica): l'impegnato COMPRESO il top-up. La ciambella RF006 della variante J18 (partiDelResiduo, riga 362) divide invece la dotazione fra 'Importo impegnato senza top-up' (dotazione - residuo) e 'Dotazione residua'. Wireframe avanzamento.html righe 90-100: 'riga di quattro rapporti ... ognuno uguale alla percentuale della sua ciambella, cosi' la pagina non ha due numeri diversi per la stessa cosa'; 'Impegnato sulla dotazione: TX-0006 (come la ciambella RF006)'. Con la fixture del test J18 (tests/finanziario-ui.test.tsx:2159: dotazione 200.000, impegnato 125.000 di cui top-up 25.000, residuo 100.000) la ciambella dice 50,0 % e il box dice 62,5 %. Il test J18 non controlla il box.",
+    "fix": "Nel box usare lo stesso numeratore della ciambella: con impegnatoSullaDotazione(d)?.topUp != null il rapporto e' sullaDotazione / dotazione (eventualmente con suggerimento 'senza il top-up di n,n M euro'); senza top-up resta importoImpegnato / dotazione. Stessa regola per 'Impegnato sulla dotazione' della panoramica (lib/aggregati.ts quotaImpegnata, che oggi divide impegnatoSpesaPubblica comprensivo di top-up per la dotazione: impegnatoTopUp e' gia' nelle righe di TX-0002), cosi' le due pagine restano uguali. Aggiungere al test J18 l'asserzione sul box 'Impegnato sulla dotazione' (50,0 %)."
+  },
+  {
+    "id": "X2",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Top-up maggiore del residuo libero: RF006 e la nota del flusso dicono 'supera la dotazione' mentre il residuo del BE e' positivo",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 281,
+    "evidenza": "datiDellaSezione decide la barra 'oltre la dotazione' con oltreLaDotazione(importoImpegnato, dotazione), cioe' sull'impegnato CON top-up; notaDelFlusso (riga 184) fa lo stesso. Caso tipico del top-up (P-8 / J18): dotazione 1.000.000, impegnato 1.100.000 di cui top-up 200.000, residuo BE = 1.000.000 - 900.000 = +100.000. Risultato: RF006 mostra la barra 'Dotazione (100%) + Oltre la dotazione 100.000 (+10,0 %)' e la nota 'L'impegnato supera la dotazione di 0,1 M euro', mentre il Sankey della stessa pagina (conOltreLaDotazione) disegna 'Oltre la dotazione 0,2 M euro' e 'Da impegnare 0,1 M euro', e la nota J18 dice che il residuo si calcola senza il top-up. La variante approvata (APPROVAZIONE-2412-B, wireframe J18) chiede invece la ciambella 'Importo impegnato senza top-up' / 'Dotazione residua'. Nessun test copre top-up > residuo libero (i test J18 hanno impegnato < dotazione).",
+    "fix": "Per RF006 e per la nota del flusso misurare l'eccedenza sull'impegnato senza top-up: barra 'oltre la dotazione' solo con dotazioneResidua < 0 (eccedenza = -residuo, o impegnatoSullaDotazione().oltre quando topUp e' null); con residuo >= 0 e top-up la ciambella J18. Test con dotazione 1.000.000, impegnato 1.100.000, residuo 100.000: ciambella J18, nessun 'supera la dotazione', Sankey con Oltre 200.000 e Da impegnare 100.000."
+  },
+  {
+    "id": "X3",
+    "severity": "MAGGIORE",
+    "feature": "finanziario",
+    "titolo": "Anno di raccolta e anno n della riserva condividono il parametro `anno`: la riserva prende come anno n il filtro delle altre pagine, e il suo anno n diventa il filtro di tutto il finanziario",
+    "file": "src/pages/finanziario/sigc/riserva/page.tsx",
+    "riga": 8,
+    "evidenza": "La riserva legge useAnnoNellIndirizzo('anno') (parametri.get: il primo valore) e lo scrive con p.set('anno', ...). Dal 24/12 PARAMETRI_DI_PAGINA non contiene piu' 'anno' (lib/filtri.ts:101) e il menu conserva ricercaDeiFiltriFinanziari (app/aree.ts:79, app/menu.tsx:23), che include anno; la voce della riserva non ha senzaRicercaConservata. Quindi: (a) da Dotazione con ?anno=2024&anno=2025 il menu apre la riserva con anno n = 2024, scelto da nessuno; (b) scelto l'anno n 2027 nella riserva, il menu porta a Dotazione/Avanzamento/Riepilogo con ?anno=2027, cioe' col filtro anno di raccolta 2027 attivo (residui e rapporti 'non calcolabile', impegnato della sola stima). Prima del 24/12 l'anno della riserva era un parametro di pagina e non filtrava le altre pagine: e' una regressione. Wireframe sigc.md: 'Riserva di efficacia: invariata ... non usa il filtro anno (ha il suo anno n, D-15 (a))'; panoramica.md: 'La riserva ... non usa il filtro: la pagina lo dice se nell'indirizzo c'e' un anno'. Il testo fisso aggiunto in RiservaReport non impedisce ne' l'una ne' l'altra cosa. L'effetto resta visibile solo dal chip 'Anno di raccolta'.",
+    "fix": "Dare alla riserva un parametro suo (es. annoN, con lettura di ripiego del vecchio ?anno= solo se unico e senza altri filtri) oppure marcare la voce della riserva senzaRicercaConservata e, uscendo dalla riserva, togliere 'anno' dalla ricerca conservata. Test: menu da Dotazione con due anni verso la riserva (nessun anno n preselezionato) e dalla riserva con anno n verso Dotazione (nessun chip anno di raccolta)."
+  },
+  {
+    "id": "X4",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Righe d'azione del riepilogo: il numero dell'azione accanto a un link che apre le domande (e i pagamenti) di tutto l'intervento",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 125,
+    "evidenza": "conRigheAzione rende 'domande' e 'pagamentiLordi' delle righe d'azione con la resa della colonna (DELL_AZIONE, riga 86), che contiene ApriNellElenco con linkDellaRiga(link, r): r.codiceIntervento e' quello del padre (rigaAzione, riga 97), quindi presentata=true&intervento=SRA29. Con SC-FI_RIEPILOGO_AZIONI la riga 'SRA29.1 (azione)' mostra '2' col link che apre 4 domande, e i pagamenti lordi 300,00 col link 'elenco dei pagamenti' che apre 360,00. Il wireframe (low-fi, righe 99-102) non disegna link in nessuna riga e non decide; il punto e' che l'elenco non ha un filtro per azione della domanda, quindi il link della riga d'azione non puo' aprire l'insieme del numero accanto.",
+    "fix": "Nelle righe d'azione rendere solo il valore (formatNumber / ValoreImporto) senza ApriNellElenco; il link resta sulla riga dell'intervento e nell'anteprima. Test: riga d'azione aperta senza link 'Apri nell'elenco'."
+  },
+  {
+    "id": "X5",
+    "severity": "MAGGIORE",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Drill-down delle classi senza numero di annualita': l'elenco non puo' selezionare lo stesso insieme del segmento cliccato e non lo dice",
+    "file": "src/features/finanziario/lib/link-elenco.ts",
+    "riga": 186,
+    "evidenza": "criteriAnnoClasse traduce NON_CLASSIFICATA in sigc=true&annualita=NON_CLASSIFICATE e DOMANDA_UNICA in sigc=false&annualita=NON_CLASSIFICATE; filtriDellaVoceAnnualita (elenco-operativo/lib/grafici.ts) traduce 'altre annualita'' in annualita=ALTRE. Ma per il BE: (1) annualita resta PRIMA_ANNUALITA vero/falso/nullo (elenco D-02 Rev. 8: 'le SIGC senza il dato restano raggiungibili con annualita=NON_CLASSIFICATE, oppure con annualita=ALTRE se la prima annualita' e' falsa e il numero manca'), mentre NON_CLASSIFICATA di TX-0008 e' 'senza numero' (prima falsa compresa) e ALTRE dell'elenco comprende anche le numerate 2a, 3a...; (2) sigc dell'elenco e' per INTERVENTO (elenco D-12), mentre le classi di TX-0008 sono per DOMANDA (finanziario D-02, D-07). Esempio dai dati di SC-EO_ANNUALITA: P5 (SIGC di SRA01, campagna 2025, prima annualita' falsa, senza numero) e' NON_CLASSIFICATA in TX-0008 (D-16 (a): 'senza numero = NON_CLASSIFICATA'), ma lo scenario dice 'annualita=ALTRE -> [P2, P5]; annualita=NON_CLASSIFICATE -> [S1, P4]': il clic su 'Non classificate' 2025 di SRA01 (1 domanda) apre anno=2025&sigc=true&annualita=NON_CLASSIFICATE&intervento=SRA01, cioe' un elenco vuoto; la stessa P5 nell'elenco si chiama 'altre annualita''. Inoltre: il segmento 'Non classificate' perde in generale le SIGC con prima annualita' falsa senza numero; 'NO SIGC: domanda unica' perde le domande di sostegno NO SIGC di interventi non classificati o classificati SIGC; nell'elenco il clic su '2025, altre annualita'' (poche domande) apre tutte le 2025 con prima annualita' falsa. Il numero della lista non torna col segmento. In piu' il sigc della classe sostituisce quello della pagina: tests/finanziario-link-elenco.test.ts:69 fissa che dalla pagina filtrata NO SIGC (sigc=false, interventi NO SIGC) il link della 1a annualita' porta sigc=true, cioe' le domande degli interventi SIGC: un altro insieme di interventi rispetto al grafico.",
+    "fix": "Chiedere al BE un valore di filtro esatto per 'senza numero' (es. numeroAnnualita=0 o senzaNumero=true) e un sigc per domanda; finche' manca, dire nella nota del link e nell'annuncio del filtro che la lista comprende anche domande fuori dal segmento (o che ne esclude), e non aggiungere sigc per le classi senza numero. Per le classi numerate il sigc non serve (il numero c'e' solo per le SIGC): lasciare il sigc dei filtri correnti invece di forzarlo a true, e correggere il test della riga 69."
+  },
+  {
+    "id": "X6",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Filtro anno: i box della dotazione e dello stanziato non dicono \"non dipende dall'anno\" come chiedono i wireframe",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 62,
+    "evidenza": "avanzamento.html riga 115: 'I box di stanziato e dotazione dicono \"non dipende dall'anno\"'; panoramica.html riga 69: 'la dotazione resta quella del periodo e il box lo dice (\"non dipende dall'anno\")'; dotazione.html riga 83: 'non dipende dall'anno, nella legenda e nell'intestazione delle due colonne'. Nel codice NON_DIPENDE_DALL_ANNO e' usato solo nelle intestazioni delle tabelle di Dotazione e Riepilogo e nel sottotitolo della ciambella delle quote: KpiStanziato e KpiResiduo voce='dotazione' (AvanzamentoReport.tsx:62, 77) e KpiDotazione della panoramica (Panoramica.tsx:43-55, che non riceve filtroAnno) non lo dicono, e la legenda del grafico per intervento (serie 'Dotazione', 'Top-up della dotazione') nemmeno. Col filtro anno la pagina mostra la dotazione intera accanto a impegnato e pagato di un anno senza avvertirlo.",
+    "fix": "Passare filtroAnno a KpiDotazione, KpiStanziato e KpiResiduo(dotazione) e aggiungere \"non dipende dall'anno\" alla nota; nel grafico per intervento rinominare le serie della dotazione e del top-up con il suffisso quando conFiltroAnno. Test col filtro anno su panoramica e avanzamento."
+  },
+  {
+    "id": "X7",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Top-up con la fonte non attiva (lo stato reale di oggi): il grafico per intervento non lo dichiara, contro il wireframe",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 313,
+    "evidenza": "dotazione-avanzamento.md, tabella dei grafici: 'Dotazione e pagamenti per intervento ... valori assenti: ... top-up senza fonte: dichiarato nella legenda'; dotazione.html riga 76: 'senza fonte del top-up la legenda dice \"Top-up: fonte non attiva (Allegato V del PSP)\"'. In conSegmentiTopUp, senza un top-up maggiore di zero si torna con la sola tabella allargata (riga 313): nessuna voce in legenda, nessun omesso nella descrizione aria, e DotazioneReport mostra la nota solo con conTopUp (riga 79). Oggi l'Allegato V non c'e' (PIANO-REVISIONI F7: 'mancano'), quindi dotazioneTopUp e' FONTE_NON_ATTIVA per tutti: nel grafico l'utente non vede che il top-up manca per assenza della fonte e non perche' e' zero; lo dice solo la ciambella delle quote.",
+    "fix": "Con dotazioneTopUp assente col motivo FONTE_NON_ATTIVA su tutte le righe, aggiungere agli omessi 'Top-up: fonte non attiva (Allegato V del PSP)' (descrizione aria) e la stessa nota della card delle quote, oppure una voce di legenda disattivata. Test con dotazioneTopUp FONTE_NON_ATTIVA."
+  },
+  {
+    "id": "X8",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "Trascinamenti (F6) solo nel suggerimento: manca il segmento 'di cui trascinamenti' nella barra dell'impegnato e la tabella equivalente non segue il wireframe",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 282,
+    "evidenza": "dotazione.html riga 76: 'l'impegnato ha anche il segmento \"di cui trascinamenti PSR 2014-2020\"'; md, tabella dei grafici: 'impegnato con di cui top-up e di cui trascinamenti'; tabella equivalente del wireframe (riga 80): Intervento, Dotazione, Top-up, Impegnato, di cui top-up, di cui trascinamenti, di cui stimato, Pagamenti totali, di cui top-up. Il codice decide il contrario (commento a riga 282: 'il trascinamento e' gia' nell'impegnato, non e' una barra'): lo mette solo nel tooltip ad asse e solo se > 0; la tabella equivalente accoda le colonne D-18 dopo i pagamenti (Intervento, Dotazione, Impegnato, Pagamenti, Top-up, di cui top-up, di cui trascinamenti, di cui top-up dei pagamenti) e non ha 'di cui stimato'. La deviazione dal flusso approvato non e' registrata.",
+    "fix": "Disegnare nella barra dell'impegnato il segmento dei trascinamenti (stesso stack, decal diverso dal top-up) come per il di cui top-up, e riordinare la tabella equivalente come il wireframe con 'di cui stimato'; in alternativa far riapprovare il flusso con la resa nel solo tooltip."
+  },
+  {
+    "id": "X9",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "Famiglia di intervento (F1) assente nel pannello e nella barra dell'elenco operativo: un drill-down con una famiglia intera arriva come N chip singoli",
+    "file": "src/features/elenco-operativo/ui/PannelloFiltriElenco.tsx",
+    "riga": 190,
+    "evidenza": "Il gruppo Intervento dell'elenco resta <Caselle> semplice (riga 190), senza CaselleFamiglie; la barra dell'elenco non usa conFamiglieNellaBarra (nessun riferimento a 'famiglia' in features/elenco-operativo). PIANO F1/D3: 'macro-selezione nel selettore degli interventi ... vale subito per tutte le pagine, i file e l'elenco'; panoramica.md: 'l'elenco operativo ha il suo pannello (filone elenco)', ma il wireframe dell'elenco del 24/12 non lo prevede e il filone elenco non lo ha fatto. Effetto: dal finanziario filtrato su 'Tutta la famiglia SRA' il link 'Apri nell'elenco' porta intervento=SRA01&...&intervento=SRAnn e l'elenco mostra un chip per intervento invece di 'Famiglia SRA: tutti gli interventi (n)'; nell'elenco non si puo' scegliere una famiglia.",
+    "fix": "Usare CaselleFamiglie nel gruppo Intervento dell'elenco e conFamiglieNellaBarra sui chip (le voci sono in TX-0060.interventi), con la stessa nota 'non coincide con SIGC / NO SIGC'; oppure registrare nell'uiplan dell'elenco che F1 non si applica e dirlo all'utente."
+  },
+  {
+    "id": "X10",
+    "severity": "COSMETICO",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Stessa annualita' scritta in due modi: '1ª annualità' nel finanziario, '1a annualità' nell'elenco",
+    "file": "src/features/elenco-operativo/lib/formato.ts",
+    "riga": 129,
+    "evidenza": "finanziario/lib/annualita.ts:50 e etichettaVoce scrivono `${numero}ª annualità` (test: '1ª annualità', '5ª annualità e oltre'); elenco-operativo testoNumeroAnnualita (formato.ts) e nomeAnnualita (lib/grafici.ts) scrivono `${numero}a annualità`. Il drill-down dal finanziario porta l'utente da '2ª annualità' a un chip 'Numero di annualità 2a annualità'. I wireframe low-fi usano l'ASCII in entrambi i flussi, quindi non decidono la grafia.",
+    "fix": "Una sola funzione (entities/domanda) per il testo del numero di annualita', usata da finanziario ed elenco, con la stessa grafia."
+  },
+  {
+    "id": "X11",
+    "severity": "COSMETICO",
+    "feature": "elenco-operativo, finanziario",
+    "titolo": "Colonne nuove 'nascoste di partenza' visibili con uno stato di colonne salvato prima del rilascio",
+    "file": "src/features/elenco-operativo/lib/collegamenti.ts",
+    "riga": 77,
+    "evidenza": "Lo stato salvato nella history conserva l'elenco delle colonne NASCOSTE (StatoElenco.nascoste; StatoTabella.nascoste del riepilogo): una colonna che non esisteva quando lo stato e' stato salvato non c'e' nell'elenco e quindi si vede. Tornando indietro (o ricaricando la scheda del browser) su una voce salvata prima del 24/12 compaiono tipologia di finanziamento e i due punteggi nell'elenco delle domande, Programmazione nei pagamenti e le nove colonne D-18 nel riepilogo finanziario, che i wireframe vogliono nascoste all'apertura.",
+    "fix": "Salvare con lo stato l'insieme delle colonne note (o una firma di versione) e, se differisce, applicare il default alle colonne nuove; oppure salvare le colonne scelte visibili invece delle nascoste."
+  }
+]
