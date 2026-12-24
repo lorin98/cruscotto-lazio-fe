@@ -101,3 +101,48 @@ Output: `review/delta-riunione-1812-2026-12-24/<lente>-passata1.json`, l'unico f
 - Contiene un array di oggetti `{"id","severity":"CRITICO|MAGGIORE|MINORE|COSMETICO","feature","titolo","file","riga","evidenza","fix"}`.
 - L'id ha il prefisso della lente: V, H, A, e X per l'antagonista.
 - Scrivi il file subito e aggiornalo man mano.
+
+## Passata 2 MIRATA (24/12/2026)
+
+Perimetro: `git diff b96ad6f 4e36ba6`. Contiene le correzioni dei finding accettati in `findings-passata1.json` (J1-J27) e le
+decisioni dell'utente delle 14:37:17Z:
+- D1: la cella "Non classificate" non ha link;
+- D2: il box "Impegnato sulla dotazione" della panoramica senza top-up;
+- D3: la card "Avanzamento per intervento" non calcolabile col filtro anno;
+- D4: il wireframe delle determine mostra solo i flag;
+- D5: la famiglia nel pannello dell'elenco resta fuori.
+
+Il Judge della passata 1 è in `judge-passata1.md`. I wireframe corretti per D1-D4, in attesa dell'approvazione dell'utente,
+sono in `../../lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-3/`: `fin/finanziario/domande`,
+`fin/finanziario/panoramica`, `proc/procedurale/determine`. Per quei flussi confronta il codice con le bozze.
+
+Revisore unico. Due compiti:
+- per ogni J, dire se è chiuso, con l'evidenza su file e riga e il test che lo prova;
+- cercare i problemi NUOVI introdotti dalle correzioni.
+
+Dove guardare per i problemi nuovi:
+- **Funzione unica di J1** (impegnato sulla dotazione senza top-up): ciambella, barra, box, nota del flusso, Sankey e panoramica
+  (D2) devono dire la stessa cosa, anche con residuo 0, top-up assente e fonte non attiva.
+- **Parametro della riserva separato dal filtro anno (J2):** link vecchi con `anno`, menu, briciole, preferenze.
+- **Link delle classi (J3):**
+  - numeri esatti;
+  - fail-closed;
+  - filtri correnti invece di `sigc=true`;
+  - DOMANDA_UNICA;
+  - OP-FE-11 nel dettaglio;
+  - uiplan.
+- **Kit condiviso**, usato da tutte le feature:
+  - colonne nuove nascoste per gli stati salvati prima (J7). Un effetto collaterale è dichiarato: uno stato di prima del
+    rilascio riparte con le colonne opzionali nascoste. Valuta se è accettabile, sapendo che gli stati stanno nella history;
+  - voci degli interventi nel hook (J6);
+  - regola unica della famiglia (J19): i codici atipici vanno in "Altro";
+  - CaselleFamiglie coi pezzi del kit (J20).
+- **Funzioni spostate in lib (J22, J23, J24):** devono essere equivalenti a prima.
+- **Test nuovi:** discriminano davvero?
+
+Respinto dal Judge, da non riaprire salvo peggioramenti: H11.
+
+Esiti già misurati, da non rilanciare: tsc ed eslint puliti, vitest 1874/1874 (83 file). Niente build, test o dev server.
+
+Output: `review/delta-riunione-1812-2026-12-24/verifica-passata2.json`, array di
+`{"id":"J<n>"|"N<n>","esito":"CHIUSO|APERTO" (solo J),"severity" (N e J aperti),"feature","titolo","file","riga","evidenza","fix"}`.
