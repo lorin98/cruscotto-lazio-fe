@@ -692,6 +692,10 @@ describe('revisioni della riunione del 18/12/2026: annualità, tranche (funzioni
     const sola = (graficoAnnoAnnualita([voce('2025', '2')]).opzioni?.series ?? []) as Array<{ itemStyle: { color: string } }>;
     expect(sola[0].itemStyle.color).toBe(coloreAnnualita('2'));
     expect(['SENZA', '10', 'ALTRE', '2', '1'].sort(confrontaAnnualita)).toEqual(['1', '2', '10', 'ALTRE', 'SENZA']);
+    // review step9 passata 2, N3: dieci colori distinti per i numeri 1-10, diversi da quelli delle altre e delle senza
+    const colori = Array.from({ length: 10 }, (_, k) => coloreAnnualita(String(k + 1)));
+    expect(new Set([...colori, coloreAnnualita('ALTRE'), coloreAnnualita('SENZA')]).size).toBe(12);
+    expect(coloreAnnualita('7')).not.toBe(coloreAnnualita('1'));
   });
 
   it('pagato per tranche: le tre fisse anche a zero (maiuscole o minuscole), poi le altre e la non indicata; nulla senza pagamenti', () => {

@@ -192,11 +192,18 @@ export function confrontaAnnualita(a: string, b: string): number {
   return posto(a) - posto(b);
 }
 
+/**
+ * Dieci colori distinti per i numeri di annualita' 1-10 (il massimo del filtro): i sei della PALETTE condivisa, poi quattro
+ * tonalita' in piu' (contrasto almeno 3:1 sul bianco). Cosi' nello stesso grafico impilato la 7a non ripete la 1a (review
+ * step9 passata 2, N3); il blu scuro resta delle altre annualita', il grigio delle senza.
+ */
+const COLORI_NUMERI = [...PALETTE.slice(0, 6), '#a0522d', '#d81b60', '#5d4037', '#827717'];
+
 /** Il colore fisso di un'annualita' (non cambia coi dati): un colore per numero, il blu scuro per le altre, il grigio per le senza. */
 export function coloreAnnualita(a: string): string {
   if (a === ANNUALITA_ALTRE) return COLORI.scuro;
   if (!/^\d+$/.test(a)) return PALETTE[PALETTE.length - 1];
-  return PALETTE[(Number(a) - 1) % 6];
+  return COLORI_NUMERI[(Number(a) - 1) % COLORI_NUMERI.length];
 }
 
 /** Il codice di un segmento (anno e annualita'), letto dal clic: le chiavi della voce, separate da una barra verticale. */
