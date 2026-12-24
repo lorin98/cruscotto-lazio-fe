@@ -7,9 +7,12 @@ import {
   GRANT_DESTINAZIONE,
   LINK_ELENCO,
   criteriAnnoAnnualita,
+  NOTA_NON_APRIBILE,
+  classeApribileNelDettaglio,
   criteriAnnoClasse,
   criteriCellaAnno,
   criteriDomandePerAnno,
+  criteriVoceAnno,
   criteriVoceSigc,
   indirizzoDelLink,
   indirizzoLink,
@@ -55,19 +58,42 @@ describe('parametri dei link verso l elenco operativo', () => {
     expect(indirizzoDelLink('elenco-presentate-intervento', { anno: ['2024'] }, { presentata: true, intervento: 'SRA01' })).toBe('/elenco-operativo/domande?presentata=true&intervento=SRA01');
   });
 
-  it("classi di annualita': il numero (la quinta e oltre 5..10), le non classificate SIGC, la domanda unica NO SIGC", () => {
+  // review step9 del 24/12/2026, J3, e decisione D1: i filtri correnti senza SIGC forzato, la domanda unica col tipo della
+  // domanda, le non classificate senza link, la voce per intervento col suo numero esatto (fail-closed)
+  it("classi di annualita': il numero coi filtri correnti, la domanda unica tipo=SOSTEGNO, le non classificate senza link (D1)", () => {
     const [prima, , , , quinta, nonClassificate, unica] = CLASSI_DOMANDE;
-    expect(criteriAnnoClasse(2024, prima)).toEqual({ presentata: true, anno: [2024], sigc: true, numeroAnnualita: [1] });
+    expect(criteriAnnoClasse(2024, prima)).toEqual({ presentata: true, anno: [2024], numeroAnnualita: [1] });
     expect(criteriAnnoClasse(2024, quinta)?.numeroAnnualita).toEqual([5, 6, 7, 8, 9, 10]);
-    expect(criteriAnnoClasse(null, nonClassificate)).toEqual({ presentata: true, anno: [null], sigc: true, annualita: ['NON_CLASSIFICATE'] });
-    expect(criteriAnnoClasse(2024, unica)).toEqual({ presentata: true, anno: [2024], sigc: false, annualita: ['NON_CLASSIFICATE'] });
+    expect(criteriAnnoClasse(null, nonClassificate)).toBeNull();
+    expect(criteriAnnoClasse(2024, unica)).toEqual({ presentata: true, anno: [2024], tipo: ['SOSTEGNO'] });
     expect(criteriAnnoClasse(2024)).toEqual({ presentata: true, anno: [2024] });
     expect(criteriCellaAnno(2024, { annualita: 'PRIMA' })).toEqual({ presentata: true, anno: [2024], annualita: ['PRIMA'] });
-    expect(criteriDomandePerAnno({ data: { value: 3, classe: '2', anno: 2025 } })).toEqual({ presentata: true, anno: [2025], sigc: true, numeroAnnualita: [2] });
+    expect(criteriCellaAnno(2024, { classe: nonClassificate })).toBeNull();
+    expect(criteriDomandePerAnno({ data: { value: 3, classe: '2', anno: 2025 } })).toEqual({ presentata: true, anno: [2025], numeroAnnualita: [2] });
+    expect(criteriDomandePerAnno({ data: { value: 3, classe: 'NON_CLASSIFICATA', anno: 2025 } })).toBeNull();
     expect(criteriDomandePerAnno({ data: { value: 3, classe: 'X', anno: 2025 } })).toBeNull();
-    // la classe prevale sul filtro SIGC corrente e il numero va nell'indirizzo
-    expect(indirizzoDelLink('elenco-anno-annualita', { sigc: 'false' }, criteriAnnoClasse(2024, prima))).toBe('/elenco-operativo/domande?presentata=true&anno=2024&numeroAnnualita=1&sigc=true');
-    expect(indirizzoDelLink('elenco-anno-intervento', {}, { ...criteriAnnoClasse(2024, unica), intervento: 'SRA01' })).toBe('/elenco-operativo/domande?presentata=true&sigc=false&anno=2024&annualita=NON_CLASSIFICATE&intervento=SRA01');
+    // i filtri correnti restano (SIGC compreso) e il numero va nell'indirizzo
+    expect(indirizzoDelLink('elenco-anno-annualita', { sigc: 'false' }, criteriAnnoClasse(2024, prima))).toBe('/elenco-operativo/domande?presentata=true&anno=2024&numeroAnnualita=1&sigc=false');
+    expect(indirizzoDelLink('elenco-anno-annualita', {}, criteriAnnoClasse(2024, unica))).toBe('/elenco-operativo/domande?presentata=true&anno=2024&tipo=SOSTEGNO');
+    expect(indirizzoDelLink('elenco-anno-intervento', { sigc: 'true' }, { ...criteriAnnoClasse(2024, unica), intervento: 'SRA01' })).toBe('/elenco-operativo/domande?presentata=true&anno=2024&tipo=SOSTEGNO&intervento=SRA01');
+  });
+
+  it('tabella per intervento: la voce apre esattamente il suo numero; voce non riconosciuta, numero oltre 10 e non classificate senza link', () => {
+    expect(criteriVoceAnno(2024, { classe: 'ANNUALITA', numero: 6 })).toEqual({ presentata: true, anno: [2024], numeroAnnualita: [6] });
+    expect(criteriVoceAnno(2024, { classe: 'ANNUALITA', numero: 11 })).toBeNull();
+    expect(criteriVoceAnno(2024, { classe: 'ANNUALITA', numero: 0 })).toBeNull();
+    expect(criteriVoceAnno(2024, { classe: 'BOH' })).toBeNull();
+    expect(criteriVoceAnno(2024, { classe: 'NON_CLASSIFICATA' })).toBeNull();
+    expect(criteriVoceAnno(null, { classe: 'DOMANDA_UNICA' })).toEqual({ presentata: true, anno: [null], tipo: ['SOSTEGNO'] });
+    expect(NOTA_NON_APRIBILE).toBe("non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualità");
+  });
+
+  it('dettaglio (OP-FE-11): le annualita numerate solo per un intervento SIGC, la domanda unica solo per uno NO SIGC', () => {
+    const [prima, , , , , nonClassificate, unica] = CLASSI_DOMANDE;
+    expect([classeApribileNelDettaglio(prima, 'SIGC'), classeApribileNelDettaglio(prima, 'NO SIGC'), classeApribileNelDettaglio(prima, null)]).toEqual([true, false, false]);
+    expect([classeApribileNelDettaglio(unica, 'NO SIGC'), classeApribileNelDettaglio(unica, 'SIGC'), classeApribileNelDettaglio(unica, null)]).toEqual([true, false, false]);
+    expect(classeApribileNelDettaglio(nonClassificate, 'SIGC')).toBe(false);
+    expect(classeApribileNelDettaglio(undefined, null)).toBe(true);
   });
 
   it('esiti del pagamento della domanda e delle righe di elenco', () => {
@@ -109,7 +135,7 @@ describe('indirizzo dei link verso l elenco operativo', () => {
   });
 
   it('ogni link del finanziario verso l elenco dichiara parametri che parametriLink sa produrre', () => {
-    const producibili = new Set(['presentata', 'sigc', 'anno', 'annualita', 'numeroAnnualita', 'pagamento', 'esito', 'intervento', 'os', 'og', 'op', 'azione']);
+    const producibili = new Set(['presentata', 'sigc', 'anno', 'annualita', 'numeroAnnualita', 'tipo', 'pagamento', 'esito', 'intervento', 'os', 'og', 'op', 'azione']);
     const link = uiplan.routes.flatMap((r) => ('links' in r && Array.isArray(r.links) ? r.links : []));
     expect(link.length).toBeGreaterThan(0);
     for (const l of link) {

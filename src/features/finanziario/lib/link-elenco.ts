@@ -7,13 +7,16 @@
 // Dalle revisioni del 24/12/2026 anche l'anno di raccolta (D-15): l'anno scelto passa come `anno` (parametro gia'
 // dell'elenco), ma se il punto cliccato e' di un anno vale quello; i link del dettaglio dell'intervento, che non usa il
 // filtro anno (F5), non lo portano. Le classi di annualita' (D-16) passano col numero (`numeroAnnualita`, D-02 Rev. 8
-// dell'elenco), le non classificate e la domanda unica con annualita=NON_CLASSIFICATE e il SIGC della classe.
+// dell'elenco) e i filtri correnti, senza un SIGC forzato (il numero vale gia' solo per le SIGC); la domanda unica NO SIGC col
+// criterio delle domande di sostegno dell'elenco (tipo=SOSTEGNO); le non classificate non si aprono (decisione D1 del
+// 24/12/2026: l'elenco non ha un filtro esatto per le SIGC senza numero). Review step9 del 24/12/2026, J3.
 
 import { ANNO_SENZA, ETICHETTE_ANNUALITA, ETICHETTE_ESITO_PAGAMENTO, GRANT_DELLA_PAGINA, PERCORSO_ELENCO_DOMANDE, PERCORSO_ELENCO_PAGAMENTI } from '../../../entities/domanda';
-import type { Annualita, DestinazioneElenco, EsitoPagamentoDomanda, EsitoRigaElenco } from '../../../entities/domanda';
+import type { Annualita, DestinazioneElenco, EsitoPagamentoDomanda, EsitoRigaElenco, TipoDellaDomanda } from '../../../entities/domanda';
 import { scriviRipetuti } from '../../../shared/lib';
-import { classeDallaChiave, numeriDellaClasse } from './annualita';
-import type { ClasseDomande } from './annualita';
+import type { FiltroSigc } from '../../../shared/lib';
+import { MAX_NUMERO_ANNUALITA, classeDallaChiave, classeDi, numeriDellaClasse } from './annualita';
+import type { AnnualitaLike, ClasseDomande } from './annualita';
 import { CHIAVI_FILTRO, valoreFiltroValido, type Filtri } from './filtri';
 
 /** Criteri del punto cliccato, nei valori dei parametri di TX-0056/TX-0059 (descrizioni della spec dell'elenco). */
@@ -26,6 +29,8 @@ export interface CriteriLink {
   annualita?: Annualita[];
   /** Numeri dell'annualita' d'impegno (D-02 Rev. 8 dell'elenco, 1-10). */
   numeroAnnualita?: number[];
+  /** Tipo della domanda (SOSTEGNO: la domanda unica NO SIGC, D-16; J3). */
+  tipo?: TipoDellaDomanda[];
   pagamento?: EsitoPagamentoDomanda[];
   esito?: EsitoRigaElenco[];
   /** Intervento della riga o del dettaglio: sostituisce il filtro per intervento corrente. */
@@ -40,6 +45,7 @@ function valoriDeiCriteri(c: CriteriLink): Record<string, string[]> {
     anno: (c.anno ?? []).map((a) => (a === null ? ANNO_SENZA : String(a))),
     annualita: [...(c.annualita ?? [])],
     numeroAnnualita: (c.numeroAnnualita ?? []).map(String),
+    tipo: [...(c.tipo ?? [])],
     pagamento: [...(c.pagamento ?? [])],
     esito: [...(c.esito ?? [])],
   };
@@ -102,14 +108,14 @@ export const LINK_ELENCO = {
   'elenco-presentate-panoramica': { destinazione: DOMANDE, query: ['presentata', ...CORRENTI_E_SIGC, 'anno'] },
   // dal dettaglio senza sigc: il dettaglio non applica il filtro SIGC (F5; review A-08, V1-03)
   'elenco-presentate-intervento': { destinazione: DOMANDE, query: ['presentata', ...FILTRI_CORRENTI] },
-  // le classi di annualita' del dettaglio portano il SIGC della classe e il numero (D-16)
-  'elenco-anno-intervento': { destinazione: DOMANDE, query: ['presentata', 'sigc', 'anno', 'annualita', 'numeroAnnualita', ...FILTRI_CORRENTI] },
+  // le classi di annualita' del dettaglio: il numero o il tipo della domanda unica (D-16, J3), senza SIGC (F5, OP-FE-11)
+  'elenco-anno-intervento': { destinazione: DOMANDE, query: ['presentata', 'anno', 'annualita', 'numeroAnnualita', 'tipo', ...FILTRI_CORRENTI] },
   'elenco-sigc-intervento': { destinazione: DOMANDE, query: ['sigc', 'pagamento', ...FILTRI_CORRENTI] },
   'elenco-presentate-riga': { destinazione: DOMANDE, query: ['presentata', 'intervento', 'anno'] },
   'elenco-pagamenti-riga': { destinazione: PERCORSO_ELENCO_PAGAMENTI, query: ['esito', 'intervento', 'anno'] },
   'elenco-presentate-domande': { destinazione: DOMANDE, query: ['presentata', ...CORRENTI_E_SIGC, 'anno'] },
   'elenco-prima-annualita': { destinazione: DOMANDE, query: ['presentata', 'annualita', ...CORRENTI_E_SIGC, 'anno'] },
-  'elenco-anno-annualita': { destinazione: DOMANDE, query: ['presentata', 'anno', 'annualita', 'numeroAnnualita', ...CORRENTI_E_SIGC] },
+  'elenco-anno-annualita': { destinazione: DOMANDE, query: ['presentata', 'anno', 'annualita', 'numeroAnnualita', 'tipo', ...CORRENTI_E_SIGC] },
   'elenco-anno': { destinazione: DOMANDE, query: ['presentata', 'anno', ...CORRENTI_E_SIGC] },
   'elenco-sigc': { destinazione: DOMANDE, query: ['sigc', 'pagamento', ...FILTRI_CORRENTI, 'anno'] },
   'elenco-sigc-importi': { destinazione: DOMANDE, query: ['sigc', ...FILTRI_CORRENTI, 'anno'] },
@@ -130,9 +136,11 @@ export function grantDelLink(id: IdLinkElenco): string {
 
 /**
  * Indirizzo del link `id` con i filtri correnti e i criteri del punto cliccato. Fail-closed: null se un criterio non si
- * puo' esprimere (un intervento fuori formato), mai un link verso un insieme piu' largo di quello che dichiara.
+ * puo' esprimere (criteri null: es. le non classificate, D1; un intervento fuori formato), mai un link verso un insieme piu'
+ * largo di quello che dichiara.
  */
-export function indirizzoDelLink(id: IdLinkElenco, filtri: Filtri, criteri: CriteriLink = {}): string | null {
+export function indirizzoDelLink(id: IdLinkElenco, filtri: Filtri, criteri: CriteriLink | null = {}): string | null {
+  if (criteri === null) return null;
   if (criteri.intervento !== undefined && !valoreFiltroValido('intervento', criteri.intervento)) return null;
   const l: DefinizioneLink = LINK_ELENCO[id];
   return indirizzoLink(l.destinazione, l.query, parametriLink(filtri, criteri));
@@ -162,7 +170,7 @@ const PAGAMENTO_DELLA_VOCE: ReadonlyMap<string, EsitoPagamentoDomanda | null> = 
 /**
  * Criteri del clic su un segmento di Domande per anno di raccolta: le domande presentate dell'anno e dell'annualita' del
  * dato cliccato (codice PRIMA/ALTRE/NON_CLASSIFICATE senza le classi del backend, altrimenti la chiave della classe, D-16).
- * Null (nessun link) per un clic fuori dai dati o su un dato senza codici riconosciuti.
+ * Null (nessun link) per un clic fuori dai dati, su un dato senza codici riconosciuti o sulle non classificate (D1).
  */
 export function criteriDomandePerAnno(clic: { data?: unknown }): CriteriLink | null {
   const d = clic.data;
@@ -175,15 +183,47 @@ export function criteriDomandePerAnno(clic: { data?: unknown }): CriteriLink | n
   return criteriAnnoAnnualita(anno, codice as Annualita);
 }
 
+/** La nota delle non classificate al posto del link (decisione D1 dell'utente del 24/12/2026). */
+export const NOTA_NON_APRIBILE = "non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualità";
+
+/** Vero se la classe non si apre nell'elenco: le non classificate (D1). */
+export function classeNonApribile(classe: ClasseDomande | null | undefined): boolean {
+  return classe?.classe === 'NON_CLASSIFICATA';
+}
+
 /**
- * Criteri di una cella per anno e classe di annualita' (D-16): le SIGC col numero (la quinta e oltre: 5..10), le SIGC non
- * classificate, le NO SIGC di sostegno (domanda unica: annualita' non classificata e NO SIGC); senza classe tutto l'anno.
+ * Criteri di una cella per anno e classe di annualita' (D-16, J3) coi filtri correnti: le SIGC col numero (la quinta e oltre:
+ * 5..10; il numero vale gia' solo per le SIGC, nessun SIGC forzato), la domanda unica NO SIGC col criterio delle domande di
+ * sostegno dell'elenco (tipo=SOSTEGNO); senza classe tutto l'anno. Null per le non classificate (D1: nessun link).
  */
-export function criteriAnnoClasse(anno: number | null | undefined, classe?: ClasseDomande): CriteriLink {
+export function criteriAnnoClasse(anno: number | null | undefined, classe?: ClasseDomande): CriteriLink | null {
   const base: CriteriLink = { presentata: true, anno: [anno ?? null] };
   if (!classe) return base;
-  if (classe.classe === 'ANNUALITA') return { ...base, sigc: true, numeroAnnualita: numeriDellaClasse(classe) };
-  return { ...base, sigc: classe.classe === 'NON_CLASSIFICATA', annualita: ['NON_CLASSIFICATE'] };
+  if (classe.classe === 'ANNUALITA') return { ...base, numeroAnnualita: numeriDellaClasse(classe) };
+  return classe.classe === 'DOMANDA_UNICA' ? { ...base, tipo: ['SOSTEGNO'] } : null;
+}
+
+/**
+ * Criteri di una voce della tabella per intervento (il numero vero, senza raggruppare): la voce numerata apre esattamente il
+ * suo numero, se l'elenco lo puo' filtrare (1..MAX_NUMERO_ANNUALITA); la domanda unica come sopra. Null (nessun link,
+ * fail-closed) per una voce non riconosciuta, un numero fuori dal filtro dell'elenco o le non classificate (D1).
+ */
+export function criteriVoceAnno(anno: number | null | undefined, voce: AnnualitaLike): CriteriLink | null {
+  const classe = classeDi(voce);
+  if (classe === null) return null;
+  if (classe.classe !== 'ANNUALITA') return criteriAnnoClasse(anno, classe);
+  const n = voce.numero as number;
+  return n <= MAX_NUMERO_ANNUALITA ? { presentata: true, anno: [anno ?? null], numeroAnnualita: [n] } : null;
+}
+
+/**
+ * Nel dettaglio dell'intervento (OP-FE-11) una classe si apre solo se coincide con la classificazione dell'intervento: le
+ * annualita' numerate per un intervento SIGC, la domanda unica per un intervento NO SIGC; senza classe (il totale) sempre.
+ */
+export function classeApribileNelDettaglio(classe: ClasseDomande | null | undefined, tipoIntervento: FiltroSigc | null): boolean {
+  if (!classe) return true;
+  if (classe.classe === 'ANNUALITA') return tipoIntervento === 'SIGC';
+  return classe.classe === 'DOMANDA_UNICA' && tipoIntervento === 'NO SIGC';
 }
 
 /**
@@ -210,7 +250,7 @@ export interface CellaDomandeAnno {
   classe?: ClasseDomande;
 }
 
-/** Criteri di una cella di Domande per anno, con l'annualita' o con la classe. */
-export function criteriCellaAnno(anno: number | null | undefined, cella: CellaDomandeAnno = {}): CriteriLink {
+/** Criteri di una cella di Domande per anno, con l'annualita' o con la classe; null per le non classificate (D1). */
+export function criteriCellaAnno(anno: number | null | undefined, cella: CellaDomandeAnno = {}): CriteriLink | null {
   return cella.classe ? criteriAnnoClasse(anno, cella.classe) : criteriAnnoAnnualita(anno, cella.annualita);
 }

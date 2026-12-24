@@ -28,7 +28,7 @@ import { ConGrant, KpiImporto, Numero, PerimetroSezione, ScaricaKpi, colonnaImpo
 import { useLinkElenco } from './LinkElenco';
 import { colonneDomandePerAnno } from './colonneAnno';
 import { useStatoNellaHistory } from './useStatoNellaHistory';
-import { criteriAnnoClasse, criteriCellaAnno } from '../lib/link-elenco';
+import { NOTA_NON_APRIBILE, classeNonApribile, criteriCellaAnno, criteriVoceAnno } from '../lib/link-elenco';
 import type { CriteriLink, IdLinkElenco } from '../lib/link-elenco';
 
 const TITOLI = {
@@ -97,7 +97,7 @@ function KpiImporti({ filtri }: { filtri: Filtri }) {
 
 // ---------------------------------------------------------------- domande per anno
 
-type LinkDelReport = (id: IdLinkElenco, criteri?: CriteriLink) => string | null;
+type LinkDelReport = (id: IdLinkElenco, criteri?: CriteriLink | null) => string | null;
 
 /**
  * Ogni cella (anno per annualita' o classe, e il totale dell'anno) apre l'elenco con quell'anno e quell'annualita' (wireframe
@@ -262,6 +262,8 @@ function ordineVoce(v: AnnualitaLike): number {
 }
 
 function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaInterventoAnno>[] {
+  // col grant dell'elenco (la nota delle non classificate si mostra solo a chi vedrebbe i link)
+  const conLink = link('elenco-anno-annualita', { presentata: true }) !== null;
   const importo = (chiave: string, titolo: string, campo: 'importoRichiesto' | 'importoAmmesso' | 'importoPagato'): ColonnaTabella<RigaInterventoAnno> => ({
     chiave,
     titolo,
@@ -283,11 +285,13 @@ function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaIntervent
       titolo: 'Elenco operativo',
       valore: () => null,
       resa: (r) => {
-        const classe = classeDi(r.voce) ?? undefined;
+        // la voce apre esattamente il suo numero; una voce non riconosciuta nessun link; le non classificate la nota (J3, D1)
+        if (classeNonApribile(classeDi(r.voce))) return conLink ? <span className="small">{NOTA_NON_APRIBILE}</span> : null;
+        const criteri = criteriVoceAnno(r.annoRaccolta, r.voce);
         return (
           <ApriNellElenco
             variante="testo"
-            indirizzo={link('elenco-anno-annualita', { ...criteriAnnoClasse(r.annoRaccolta, classe), intervento: r.codiceIntervento })}
+            indirizzo={link('elenco-anno-annualita', criteri && { ...criteri, intervento: r.codiceIntervento })}
             descrizione={`le domande dell'intervento ${r.codiceIntervento} ${r.annoRaccolta == null ? annoDiRaccolta(null) : `del ${r.annoRaccolta}`}, ${etichettaVoce(r.voce).toLowerCase()}`}
           />
         );

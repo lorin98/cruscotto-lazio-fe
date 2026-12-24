@@ -2097,6 +2097,39 @@ describe("DomandeReport: classi di annualita' e domande per intervento (D-16)", 
     expect(righe[0]).toContain('100,00 €');
     expect(righe[0]).toContain('non valorizzato');
   });
+
+  // review step9 del 24/12/2026, J3, e decisione D1: i link aprono esattamente l'insieme della cella
+  it("link delle classi: la 6ª apre il suo numero, la domanda unica tipo=SOSTEGNO, coi filtri correnti; le non classificate la nota (D1)", async () => {
+    const conNonClassificate = {
+      ...DOMANDE,
+      righe: [{ ...DOMANDE.righe[0], annualita: [...DOMANDE.righe[0].annualita, voce('NON_CLASSIFICATA', null, 1, 0, 3)] }],
+      perIntervento: [...DOMANDE.perIntervento, { codiceIntervento: 'SRA02', annoRaccolta: 2024, annualita: [voce('NON_CLASSIFICATA', null, 1, 0, 3), voce('BOH', null, 1, 0, 3)] }],
+    };
+    server.use(
+      rispondi('/api/finanziario/totale-domande', F.TOTALE_DOMANDE),
+      rispondi('/api/finanziario/domande-per-anno', conNonClassificate),
+      rispondi('/api/finanziario/importi-per-anno', F.IMPORTI_PER_ANNO),
+    );
+    conRouter(<DomandeReport filtri={{ sigc: 'false' }} />);
+    const tabella = await screen.findByRole('table', { name: /^Domande per intervento, anno e annualità/ });
+    const riga = (testoRiga: RegExp) => within(tabella).getAllByRole('row').find((r) => testoRiga.test(testo(r.textContent))) as HTMLElement;
+    const href = (r: HTMLElement) => within(r).queryByRole('link')?.getAttribute('href') ?? null;
+    expect(href(riga(/^SRA01.*6ª annualità/))).toBe('/elenco-operativo/domande?presentata=true&anno=2024&numeroAnnualita=6&intervento=SRA01&sigc=false');
+    expect(href(riga(/^SRD01.*NO SIGC: domanda unica/))).toBe('/elenco-operativo/domande?presentata=true&anno=2024&tipo=SOSTEGNO&intervento=SRD01&sigc=false');
+    const nonClassificata = riga(/^SRA02.*Non classificate/);
+    expect(href(nonClassificata)).toBeNull();
+    expect(testo(nonClassificata.textContent)).toContain("non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualità");
+    // una voce non riconosciuta: nessun link (fail-closed)
+    expect(href(riga(/^SRA02.*classe non riconosciuta/))).toBeNull();
+    // la tabella per anno e classe: la cella delle non classificate dice la nota al posto del link
+    const dettaglio = screen.getByRole('table', { name: "Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento" });
+    const celle = within(within(dettaglio).getByRole('row', { name: /^2024/ })).getAllByRole('cell');
+    const intestazioni = within(dettaglio).getAllByRole('columnheader').map((c) => c.textContent);
+    const cellaNc = celle[intestazioni.indexOf('Non classificate') - 1];
+    expect(within(cellaNc).queryByRole('link')).toBeNull();
+    expect(testo(cellaNc.textContent)).toContain("non apribile nell'elenco");
+    expect(within(celle[intestazioni.indexOf('1ª annualità') - 1]).getByRole('link').getAttribute('href')).toBe('/elenco-operativo/domande?presentata=true&anno=2024&numeroAnnualita=1&sigc=false');
+  });
 });
 
 // revisioni del 24/12/2026 (punti 14 e 15 della riunione del 18/12/2026, D-15): rapporti, oltre la dotazione, filtro anno

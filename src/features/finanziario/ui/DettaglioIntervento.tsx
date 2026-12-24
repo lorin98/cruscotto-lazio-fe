@@ -24,7 +24,8 @@ import type { Filtri } from '../lib/filtri';
 import { VOCI_DOMANDE_SIGC, SOTTOTITOLO_GAUGE_PAGAMENTI, TITOLO_GAUGE_PAGAMENTI, graficoBarreIntervento, graficoDomandePerAnno, graficoDomandeSigc, graficoImportiPerAnno, graficoImportiSigc, graficoPagatoNetto, sottotitoloBarreIntervento, vociIntervento } from '../lib/grafici';
 import { perAnno } from '../lib/importi';
 import { annoDiRaccolta } from '../lib/formato';
-import { criteriCellaAnno, criteriDomandePerAnno, criteriVoceSigc } from '../lib/link-elenco';
+import { classeApribileNelDettaglio, criteriCellaAnno, criteriDomandePerAnno, criteriVoceSigc } from '../lib/link-elenco';
+import { classeDallaChiave } from '../lib/annualita';
 import { ETICHETTE_MISURA, classiPresenti, conClassi } from '../lib/annualita';
 import type { MisuraDomande } from '../lib/annualita';
 import type { CriteriLink } from '../lib/link-elenco';
@@ -52,6 +53,8 @@ interface Provenienza {
    * riproducono le domande SIGC di TX-0012/TX-0013 (per presenza nella domanda); altrimenti l'elenco sarebbe vuoto (X-02).
    */
   sigc: boolean;
+  /** La classificazione dell'intervento (TX-0001): le classi di annualita' si aprono solo se coincide (OP-FE-11, J3). */
+  tipo: FiltroSigc | null;
 }
 
 /** I link verso le domande SIGC dell'intervento nell'elenco: solo per un intervento classificato SIGC (review X-02). */
@@ -69,6 +72,8 @@ function useLinkSigc(da: Provenienza) {
 // note di revisione del 17/11/2026: le voci delle domande SIGC sono esclusive (D-09 Rev. 4), niente nota sulla sovrapposizione
 const CLIC_BARRA = "Clic su una barra: le domande nell'elenco operativo";
 const conIntervento = (criteri: CriteriLink | null, codice: string): CriteriLink | null => (criteri === null ? null : { ...criteri, intervento: codice });
+/** La classe del segmento cliccato (la chiave nel dato del punto), se c'e'. */
+const classeDelClic = (p: { data?: unknown }) => classeDallaChiave((p.data as { classe?: unknown } | null | undefined)?.classe);
 
 // titolo del wireframe intervento (scheda Domande)
 const IMPORTI_PER_ANNO = 'Importi ammessi e decretati per anno';
@@ -223,7 +228,7 @@ function CardDomandePerAnno({ d, filtri, da, vista, onVista }: { d: DomandePerAn
       vistaIniziale={vista}
       onVista={onVista}
       fonte="Fonte: TX-0008"
-      onClic={(p) => apri('elenco-anno-intervento', conIntervento(criteriDomandePerAnno(p), da.codice))}
+      onClic={(p) => apri('elenco-anno-intervento', classeApribileNelDettaglio(classeDelClic(p), da.tipo) ? conIntervento(criteriDomandePerAnno(p), da.codice) : null)}
       scaricamenti={datiDelReport('Domande per anno di raccolta', 'domandePerAnno', filtri)}
       tabella={
         conLink ? (
@@ -231,7 +236,7 @@ function CardDomandePerAnno({ d, filtri, da, vista, onVista }: { d: DomandePerAn
             caption={dati.tabella.caption}
             intestazione={dati.tabella.colonne[0]}
             chiave={(r) => annoDiRaccolta(r.annoRaccolta)}
-            colonne={colonneDomandePerAnno((r, cella) => link('elenco-anno-intervento', { ...criteriCellaAnno(r.annoRaccolta, cella), intervento: da.codice }), ` dell'intervento ${da.codice}`, classiPresenti(righe))}
+            colonne={colonneDomandePerAnno((r, cella) => link('elenco-anno-intervento', classeApribileNelDettaglio(cella.classe, da.tipo) ? conIntervento(criteriCellaAnno(r.annoRaccolta, cella), da.codice) : null), ` dell'intervento ${da.codice}`, classiPresenti(righe))}
             righe={perAnno(righe)}
           />
         ) : undefined
@@ -426,8 +431,8 @@ function Contenuto({ codice, selezione }: { codice: string; selezione: Filtri })
             <PerimetroSezione perimetro={d.perimetro} />
             <NotaPerimetroMisto perimetro={d.perimetro} />
             {/* i link verso l'elenco senza il filtro SIGC della provenienza: il dettaglio non lo applica (F5, review A-08) */}
-            <Kpis r={r} perimetro={d.perimetro} da={{ codice, selezione: senzaSigc(selezione), sigc: tipo === 'SIGC' }} />
-            <Schede filtri={filtri} r={r} perimetro={d.perimetro} da={{ codice, selezione: senzaSigc(selezione), sigc: tipo === 'SIGC' }} />
+            <Kpis r={r} perimetro={d.perimetro} da={{ codice, selezione: senzaSigc(selezione), sigc: tipo === 'SIGC', tipo }} />
+            <Schede filtri={filtri} r={r} perimetro={d.perimetro} da={{ codice, selezione: senzaSigc(selezione), sigc: tipo === 'SIGC', tipo }} />
           </>
         );
       }}
