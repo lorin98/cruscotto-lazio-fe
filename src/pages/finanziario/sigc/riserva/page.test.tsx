@@ -17,14 +17,14 @@ describe("RF014: monitoraggio della riserva al 5% dell'anno n nelle quattro fasi
     await userEvent.selectOptions(screen.getByLabelText('Anno di riferimento (anno n)'), '2025');
     expect(router.state.location.search).toBe('');
     await userEvent.click(screen.getByRole('button', { name: 'Mostra' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?anno=2025'));
+    await waitFor(() => expect(router.state.location.search).toBe('?annoRiserva=2025'));
     expect(screen.getByText('Per il 2025: accumulo dal 01/10/2025 al 30/06/2026, utilizzo fino al 31/12/2026, residuo dal 01/01/2027.')).toBeTruthy();
     expect(await screen.findByText('residuo (2% del montante, dal 01/01/2027)')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Filtri attivi' })).toBeNull();
   });
   it('fase, valori, utilizzo progressivo in grafico e tabella', async () => {
     server.use(http.get('*/api/finanziario/riserva/2025', () => HttpResponse.json(RISERVA)));
-    renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?anno=2025');
+    renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?annoRiserva=2025');
     expect(await screen.findByRole('table', { name: 'Utilizzo progressivo' })).toBeTruthy();
     const card = await trovaCard('Utilizzo progressivo cumulato');
     expect(graficoDi(card)).toBeTruthy();
@@ -39,13 +39,13 @@ describe("RF014: monitoraggio della riserva al 5% dell'anno n nelle quattro fasi
         HttpResponse.json({ type: 'urn:cruscottocsr:problem:not-found', title: 'Not Found', status: 404, errorCode: 'NOT_FOUND' }, { status: 404 }),
       ),
     );
-    renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?anno=2026');
+    renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?annoRiserva=2026');
     expect((await screen.findByText(/Nessuna riserva calcolata per il 2026/)).closest('[role]')?.getAttribute('role')).toBe('status');
     expect(screen.queryByRole('alert')).toBeNull();
   });
   it('nessuna violazione axe', async () => {
     server.use(http.get('*/api/finanziario/riserva/2025', () => HttpResponse.json(RISERVA)));
-    const { container } = renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?anno=2025');
+    const { container } = renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?annoRiserva=2025');
     await screen.findByRole('table', { name: 'Utilizzo progressivo' });
     await expectNoA11yViolations(container);
   });
@@ -56,7 +56,7 @@ describe('Revisioni del 31/10/2026: montante e riserve (R17 forma A) e utilizzo 
     // montante diverso da 20 x accumulato: 5% = 1.000,00 (accumulato 500,00), 2% = 400,00 (residuo disponibile 200,00)
     // distingue montante x quota dai campi di prima (review V1-14)
     server.use(http.get('*/api/finanziario/riserva/2025', () => HttpResponse.json({ ...RISERVA, montantePagamenti: 20000, naturaResiduo: 'PREVISIONE', fase: 'UTILIZZO' })));
-    renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?anno=2025');
+    renderPagina(Pagina, '/finanziario/sigc/riserva', '/finanziario/sigc/riserva?annoRiserva=2025');
     const blocco = await screen.findByRole('region', { name: "Montante e riserve dell'anno 2025" });
     const riserva = screen.getByRole('region', { name: 'Riserva di efficacia (5%)' });
     expect(riserva.textContent).toContain('Consuntivo');

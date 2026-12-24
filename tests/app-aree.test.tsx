@@ -374,6 +374,29 @@ describe('Home e menu dallo stesso catalogo', () => {
     expect(within(menu).getByRole('link', { name: 'Verifica SMP NO SIGC' }).getAttribute('aria-current')).toBe('page');
   });
 
+  // review step9 del 24/12/2026, J2: l'anno n della riserva (annoRiserva) e il filtro per anno di raccolta (anno) sono distinti
+  it("dal menu l'anno n della riserva non diventa il filtro anno delle altre pagine, ne' il filtro anno l'anno n della riserva", async () => {
+    server.use(rispondi('/api/finanziario/riserva/2025', F.RISERVA));
+    const grant = [...new Set(PAGINE_FINANZIARIO.flatMap((p) => p.grant))];
+    const menu = () => screen.getByRole('navigation', { name: 'Navigazione principale' });
+    const dallaRiserva = apriHomeCon(grant, '/finanziario/sigc/riserva?annoRiserva=2025');
+    expect(await screen.findByText('Anno 2025', { exact: false })).toBeTruthy();
+    for (const l of within(menu()).getAllByRole('link')) {
+      const q = new URLSearchParams(l.getAttribute('href')?.split('?')[1] ?? '');
+      expect([q.has('anno'), q.has('annoRiserva')], l.getAttribute('href') ?? '').toEqual([false, false]);
+    }
+    await userEvent.click(within(menu()).getByRole('link', { name: 'Panoramica' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /^Finanziario: panoramica/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Togli il filtro Anno di raccolta/ })).toBeNull();
+    dallaRiserva.unmount();
+    apriHomeCon(grant, '/finanziario/dotazione?anno=2024&anno=2025');
+    const voce = await within(await screen.findByRole('navigation', { name: 'Navigazione principale' })).findByRole('link', { name: 'SIGC: riserva di efficacia' });
+    expect(new URLSearchParams(voce.getAttribute('href')?.split('?')[1] ?? '').has('annoRiserva')).toBe(false);
+    await userEvent.click(voce);
+    expect(await screen.findByText("Scegli l'anno della riserva da consultare.")).toBeTruthy();
+    expect((screen.getByLabelText(/Anno di riferimento \(anno n\)/) as HTMLSelectElement).value).toBe('');
+  });
+
   it('la voce "Determine di una domanda" (nel procedurale dal 29/10/2026) resta corrente con il codice nel percorso (sottopercorso)', async () => {
     server.use(
       http.get('*/api/procedurale/domande/:codice/determina', () =>

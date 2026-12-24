@@ -1689,7 +1689,7 @@
         "Ogni grafico ha la tabella equivalente subito sotto (canale primario, WCAG 1.1.1 e 1.4.1): il grafico e' un complemento.",
         "Importi non disponibili resi come testo (motivo e fonte attesa dalla spec), mai come cella vuota o zero.",
         "Perimetro (REGIONALE o ADA) dichiarato in testa alla pagina con testo, non solo con colore.",
-        "Selettore dell'anno della riserva con label; il 404 della riserva e' uno stato vuoto spiegato, non un errore.",
+        "Selettore dell'anno della riserva con label; il 404 della riserva e' uno stato vuoto spiegato, non un errore. L'anno n sta nel parametro di pagina annoRiserva della route /finanziario/sigc/riserva, distinto dal filtro per anno di raccolta (anno, D-15): il menu non porta l'uno nell'altro, in nessuno dei due versi (review step9 del 24/12/2026, J2).",
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {

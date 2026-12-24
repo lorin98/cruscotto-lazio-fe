@@ -94,11 +94,18 @@ export function anniDellaRiserva(corrente?: number): number[] {
 }
 
 /**
- * Parametri di pagina (non filtri) che restano nell'indirizzo quando i filtri cambiano: la scheda del dettaglio dell'intervento
- * (cosi' tornando indietro dall'elenco operativo la scheda si ritrova). Dal 24/12/2026 `anno` e' il filtro per anno di raccolta
- * (scritto coi filtri, D-15); la riserva lo legge come suo anno n.
+ * L'anno n della riserva: un parametro di pagina suo, distinto dal filtro per anno di raccolta (`anno`, D-15). Il menu non lo
+ * porta alle altre pagine e la riserva non legge il filtro anno (review step9 del 24/12/2026, J2; sigc.md: "non usa il filtro
+ * anno, ha il suo anno n").
  */
-export const PARAMETRI_DI_PAGINA = ['scheda'] as const;
+export const PARAMETRO_ANNO_RISERVA = 'annoRiserva';
+
+/**
+ * Parametri di pagina (non filtri) che restano nell'indirizzo quando i filtri cambiano e che il menu non porta fra le pagine:
+ * l'anno n della riserva e la scheda del dettaglio dell'intervento (cosi' tornando indietro dall'elenco operativo la scheda si
+ * ritrova). `anno` e' il filtro per anno di raccolta, scritto coi filtri (D-15).
+ */
+export const PARAMETRI_DI_PAGINA = [PARAMETRO_ANNO_RISERVA, 'scheda'] as const;
 
 /** Imposta (o toglie, con null) un parametro di pagina, lasciando gli altri. */
 export function conParametroDiPagina(ricerca: URLSearchParams, chiave: (typeof PARAMETRI_DI_PAGINA)[number], valore: string | null): URLSearchParams {

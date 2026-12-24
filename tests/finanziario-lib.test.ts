@@ -224,7 +224,7 @@ describe('chip dei filtri e parametri di pagina', () => {
   });
   // dal 24/12/2026 l'anno e' il filtro per anno di raccolta (D-15): va coi filtri, non coi parametri di pagina
   it('ricercaConParametri: i filtri nuovi (anno compreso) e i parametri di pagina della ricerca corrente (scheda)', () => {
-    expect(PARAMETRI_DI_PAGINA).toEqual(['scheda']);
+    expect(PARAMETRI_DI_PAGINA).toEqual(['annoRiserva', 'scheda']);
     expect(ricercaConParametri('scheda=sigc&x=1', {})).toBe('scheda=sigc');
     expect(ricercaConParametri('anno=2025&intervento=SRA01&x=1', { os: ['OS4'] })).toBe('os=OS4');
     expect(ricercaConParametri('?esercizio=2026&anno=2025', { intervento: ['SRA01'], anno: ['2025'] })).toBe('intervento=SRA01&anno=2025');

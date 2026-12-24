@@ -18,6 +18,6 @@ export { useDescrizioneIntervento, useTipoIntervento } from './ui/useDescrizione
 export { useRigheIntestazione } from './ui/useRigheIntestazione';
 export { useStatoDelRiepilogo } from './ui/ritornoAlRiepilogo';
 export type { Filtri } from './lib/filtri';
-export { ricercaDeiFiltriFinanziari } from './lib/filtri';
+export { PARAMETRO_ANNO_RISERVA, ricercaDeiFiltriFinanziari } from './lib/filtri';
 export { DETTAGLIO_INTERVENTO, PANORAMICA, PERCORSI, codiceInterventoValido, conFiltri, pagineVisibili, titoloH1, voceDi } from './lib/report';
 export type { VoceReport } from './lib/report';
