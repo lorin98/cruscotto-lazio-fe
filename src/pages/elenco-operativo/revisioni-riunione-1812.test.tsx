@@ -17,11 +17,29 @@ import { DETTAGLIO, PAGINA_DOMANDE, PAGINA_PAGAMENTI, SINOTTICO, VALORI } from '
 
 const TUTTI = ['csr.tx-0056.read', 'csr.tx-0057.read', 'csr.tx-0058.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
 
+/**
+ * Il sinottico come lo calcola il server sull'insieme filtrato (review step9 J4): le voci per anno e annualita' seguono i filtri
+ * anno, numeroAnnualita e annualita della richiesta, cosi' dopo "Filtra per" la card cambia davvero.
+ */
+function sinotticoFiltrato(url: URL) {
+  const q = url.searchParams;
+  const anni = q.getAll('anno');
+  const numeri = q.getAll('numeroAnnualita');
+  const annualita = q.getAll('annualita');
+  const dellAnnualita = (a: string | undefined) =>
+    (numeri.length === 0 && annualita.length === 0) ||
+    numeri.includes(a ?? '') ||
+    (annualita.includes('ALTRE') && a === 'ALTRE') ||
+    (annualita.includes('NON_CLASSIFICATE') && a === 'SENZA');
+  const voci = (SINOTTICO.perAnnoAnnualita ?? []).filter((v) => (anni.length === 0 || anni.includes(v.anno ?? '')) && dellAnnualita(v.annualita));
+  return { ...SINOTTICO, perAnnoAnnualita: voci };
+}
+
 function servi(dettaglio: typeof DETTAGLIO = DETTAGLIO) {
   server.use(
     http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p1-dirigente', roles: TUTTI } })),
     http.get('*/api/elenco-operativo/filtri', () => HttpResponse.json(VALORI)),
-    http.get('*/api/elenco-operativo/domande/sinottico', () => HttpResponse.json(SINOTTICO)),
+    http.get('*/api/elenco-operativo/domande/sinottico', ({ request }) => HttpResponse.json(sinotticoFiltrato(new URL(request.url)))),
     http.get('*/api/elenco-operativo/domande', () => HttpResponse.json(PAGINA_DOMANDE)),
     http.get('*/api/elenco-operativo/pagamenti', () => HttpResponse.json(PAGINA_PAGAMENTI)),
     http.get('*/api/elenco-operativo/domande/:tipo/:codice', () => HttpResponse.json(dettaglio)),
@@ -67,19 +85,31 @@ describe('sinottico delle domande: Presentate per SIGC e NO SIGC, anno di raccol
     expect(tabella.textContent).toContain("senza annualità (NO SIGC: solo l'anno)");
     // review step11 J24 del backend: le pagate della voce con la regola del sinottico
     expect(card.textContent).toContain('Pagate: domande pagate per intero o in parte, come nel sinottico (le domande senza importi non contano).');
-    await userEvent.click(within(card).getByRole('button', { name: 'Filtra per 2025, 2a annualità' }));
+    const bottone = within(card).getByRole('button', { name: 'Filtra per 2025, 2a annualità' });
+    await userEvent.click(bottone);
     await waitFor(() => expect(parametri(router.state.location.search)).toEqual({ anno: '2025', numeroAnnualita: '2' }));
+    // review step9 J4: la card si ricalcola sull'insieme filtrato (resta la sola voce 2025, 2a annualità, che era la seconda riga);
+    // la riga ha la chiave della voce, quindi il comando resta montato e il focus resta su di lui, mai sul body
+    await waitFor(() => expect(within(card).getAllByRole('row')).toHaveLength(2));
+    expect(bottone.isConnected).toBe(true);
+    expect(document.activeElement).toBe(bottone);
     await expectNoA11yViolations(card);
   });
 
-  it('le voci senza numero filtrano per annualità: altre annualità e senza annualità (NON_CLASSIFICATE)', async () => {
+  it('le voci senza numero filtrano per annualità: altre annualità', async () => {
     servi();
     const { router } = renderPagina(ElencoDomande, '/elenco-operativo/domande');
     const card = await trovaCard('Domande per anno di raccolta e annualità');
     await userEvent.click(within(card).getByRole('button', { name: 'Filtra per 2025, altre annualità' }));
     await waitFor(() => expect(parametri(router.state.location.search)).toEqual({ anno: '2025', annualita: 'ALTRE' }));
+  });
+
+  it('le voci senza numero filtrano per annualità: senza anno e senza annualità (NON_CLASSIFICATE)', async () => {
+    servi();
+    const { router } = renderPagina(ElencoDomande, '/elenco-operativo/domande');
+    const card = await trovaCard('Domande per anno di raccolta e annualità');
     await userEvent.click(within(card).getByRole('button', { name: 'Filtra per senza anno, senza annualità' }));
-    await waitFor(() => expect(new URLSearchParams(router.state.location.search).getAll('annualita')).toEqual(['ALTRE', 'NON_CLASSIFICATE']));
+    await waitFor(() => expect(parametri(router.state.location.search)).toEqual({ anno: 'SENZA', annualita: 'NON_CLASSIFICATE' }));
   });
 
   it('il filtro "Numero di annualità" offre i numeri del perimetro e dice cosa sono le domande senza annualità', async () => {

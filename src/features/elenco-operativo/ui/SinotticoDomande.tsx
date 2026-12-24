@@ -19,6 +19,7 @@ import { unitaElenco } from '../lib/criteri';
 import type { Voce, VoceAnnoAnnualita } from '../lib/dto';
 import {
   TESTI_RIPARTIZIONE,
+  codiceVoceAnnualita,
   filtroDalClic,
   filtroDellaVoce,
   graficoAnnoAnnualita,
@@ -251,7 +252,9 @@ function TabellaAnnoAnnualita({ voci, onFiltra }: { voci: readonly VoceAnnoAnnua
       </button>
     ),
   });
-  return <TabellaStatica caption={tabella.caption} colonne={colonne} righe={righe} chiaveRiga={({ voce }, k) => `${voce.anno ?? ''}-${voce.annualita ?? ''}-${k}`} />;
+  // la chiave e' la voce, senza la posizione (review step9 J4): dopo "Filtra per" la card si ricalcola sull'insieme filtrato, la riga
+  // della voce resta montata e il focus resta sul comando (wireframe domande, note WCAG)
+  return <TabellaStatica caption={tabella.caption} colonne={colonne} righe={righe} chiaveRiga={({ voce }) => codiceVoceAnnualita(voce)} />;
 }
 
 /** Quante domande non hanno un importo nelle voci della card: la nota sotto la tabella, solo se serve. */
