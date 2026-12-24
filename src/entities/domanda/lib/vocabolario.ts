@@ -61,6 +61,14 @@ export const ANNO_SENZA = 'SENZA';
 export const MAX_NUMERO_ANNUALITA = 10;
 
 /**
+ * Il testo del numero d'annualita' della domanda, con la grafia dei wireframe ("1a annualità", "6a annualità"): l'unica
+ * regola per il finanziario e l'elenco lungo tutto il drill-down (review step9 del 24/12/2026, J8).
+ */
+export function testoNumeroAnnualita(numero: number): string {
+  return `${numero}a annualità`;
+}
+
+/**
  * Le domande senza anno di raccolta (D-09 del backend: ne' campagna ne' anno di rilascio). Un solo concetto, due forme
  * dichiarate: `breve` per i chip e le opzioni dei filtri, `esteso` nelle descrizioni e nelle tabelle dei report.
  */

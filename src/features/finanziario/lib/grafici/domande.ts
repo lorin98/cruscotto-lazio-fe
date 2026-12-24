@@ -64,7 +64,7 @@ export function cellaTotaleClassi(r: RigaConClassi): string {
 export const CAPTION_CLASSI = "Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento";
 
 /**
- * Barre impilate per classe di annualita' (D-16): 1ª..5ª e oltre, non classificate, "NO SIGC: domanda unica"; un colore per
+ * Barre impilate per classe di annualita' (D-16): 1a..5a e oltre, non classificate, "NO SIGC: domanda unica"; un colore per
  * classe nell'ordine delle annualita', legenda sempre visibile. `misura`: presentate o con pagamento (interruttore).
  */
 function graficoPerClasse(ordinate: RigaConClassi[], categorie: string[], misura: MisuraDomande): DatiGrafico {

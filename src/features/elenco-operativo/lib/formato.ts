@@ -1,7 +1,7 @@
 // formato.ts — resa PURA dei campi dell'elenco operativo (zero React): importi col motivo dell'assenza (mai uno zero),
 // somme del sinottico con le domande senza importo, etichette dei codici del contratto, superfici e responsabile del
 // procedimento col loro motivo, atto di concessione ("nessun atto" solo con la fonte attiva, altrimenti l'assenza).
-import { ANNO_ASSENTE, ANNO_SENZA, ETICHETTE_ANNUALITA, ETICHETTE_ESITO_PAGAMENTO, ETICHETTE_ESITO_RIGA, ETICHETTE_TIPO_DOMANDA, etichettaTipoDomanda } from '../../../entities/domanda';
+import { ANNO_ASSENTE, ANNO_SENZA, ETICHETTE_ANNUALITA, ETICHETTE_ESITO_PAGAMENTO, ETICHETTE_ESITO_RIGA, ETICHETTE_TIPO_DOMANDA, etichettaTipoDomanda, testoNumeroAnnualita } from '../../../entities/domanda';
 import { descriviAssenza, descriviImporto, testoConNota } from '../../../entities/importo';
 import type { ImportoLike } from '../../../entities/importo';
 import { ettari, formatDate, formatEuro, formatNumber, formatPercentuale, importoBreve, plurale, testoPerimetro } from '../../../shared/lib';
@@ -125,10 +125,8 @@ export function testoAnno(anno: number | null | undefined): string {
   return anno == null ? ANNO_ASSENTE.breve.toLowerCase() : String(anno);
 }
 
-/** "1a annualità", "2a annualità"...: il numero di annualita' della domanda (D-02 Rev. 8 del backend). */
-export function testoNumeroAnnualita(numero: number): string {
-  return `${numero}a annualità`;
-}
+/** "1a annualità", "2a annualità"...: il numero di annualita' della domanda (D-02 Rev. 8), la regola di entities/domanda (J8). */
+export { testoNumeroAnnualita } from '../../../entities/domanda';
 
 /**
  * L'annualita' della domanda (revisioni della riunione del 18/12/2026, D-03 Rev. 7): il numero ("1a annualità"), "altre

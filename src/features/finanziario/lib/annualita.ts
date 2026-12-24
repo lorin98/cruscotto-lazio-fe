@@ -3,11 +3,11 @@
 // distinto per anno di raccolta il numero di domande e gli importi per ogni annualita'; per le misure NO SIGC che non hanno
 // impegni pluriennali prevedere solo il riferimento dell'anno senza distinzione di annualita'").
 // Il backend da' una voce per classe presente: ANNUALITA col numero (1 = prima), NON_CLASSIFICATA (SIGC senza numero),
-// DOMANDA_UNICA (domanda di sostegno NO SIGC). Il grafico e le tabelle raggruppano dalla quinta in poi ("5ª annualità e
+// DOMANDA_UNICA (domanda di sostegno NO SIGC). Il grafico e le tabelle raggruppano dalla quinta in poi ("5a annualità e
 // oltre"); la tabella per intervento mostra il numero com'e'.
 import type { ImportoLike } from '../../../entities/importo';
 import { COLORI } from '../../../shared/lib';
-import { MAX_NUMERO_ANNUALITA } from '../../../entities/domanda';
+import { MAX_NUMERO_ANNUALITA, testoNumeroAnnualita } from '../../../entities/domanda';
 import { valoreDi } from './importi';
 
 /** Una voce di classe di TX-0008 (DomandePerAnnualita), quanto basta qui. */
@@ -21,7 +21,7 @@ export interface AnnualitaLike {
   importoPagato?: ImportoLike | null;
 }
 
-/** Da quale numero le annualita' sono raggruppate ("5ª annualità e oltre"). */
+/** Da quale numero le annualita' sono raggruppate ("5a annualità e oltre"). */
 export const ULTIMA_CLASSE_NUMERATA = 5;
 /** Il numero d'annualita' piu' alto ammesso dal filtro dell'elenco operativo: la costante del contratto (J21). */
 export { MAX_NUMERO_ANNUALITA } from '../../../entities/domanda';
@@ -44,11 +44,11 @@ export interface ClasseDomande {
 // per la domanda unica (scelta del wireframe domande del 24/12/2026)
 const SCALA = ['#9cc3ec', '#5d9fe0', COLORI.primario, '#004c99', COLORI.scuro];
 
-/** Le classi nell'ordine delle annualita': 1ª..5ª e oltre, non classificate, "NO SIGC: domanda unica". */
+/** Le classi nell'ordine delle annualita': 1a..5a e oltre, non classificate, "NO SIGC: domanda unica". */
 export const CLASSI_DOMANDE: readonly ClasseDomande[] = [
   ...SCALA.map((colore, k): ClasseDomande => {
     const numero = k + 1;
-    return { chiave: String(numero), nome: numero === ULTIMA_CLASSE_NUMERATA ? `${numero}ª annualità e oltre` : `${numero}ª annualità`, classe: 'ANNUALITA', numero, colore };
+    return { chiave: String(numero), nome: numero === ULTIMA_CLASSE_NUMERATA ? `${testoNumeroAnnualita(numero)} e oltre` : testoNumeroAnnualita(numero), classe: 'ANNUALITA', numero, colore };
   }),
   { chiave: 'NON_CLASSIFICATA', nome: 'Non classificate', classe: 'NON_CLASSIFICATA', numero: null, colore: COLORI.neutro },
   { chiave: 'DOMANDA_UNICA', nome: 'NO SIGC: domanda unica', classe: 'DOMANDA_UNICA', numero: null, colore: COLORI.attenzione },
@@ -63,9 +63,9 @@ export function classeDi(a: AnnualitaLike): ClasseDomande | null {
   return CLASSI_DOMANDE.find((c) => c.classe === a.classe && c.numero === null) ?? null;
 }
 
-/** L'etichetta di una voce col suo numero vero (tabella per intervento): "7ª annualità", "Non classificate"... */
+/** L'etichetta di una voce col suo numero vero (tabella per intervento): "7a annualità", "Non classificate"... */
 export function etichettaVoce(a: AnnualitaLike): string {
-  if (a.classe === 'ANNUALITA' && typeof a.numero === 'number') return `${a.numero}ª annualità`;
+  if (a.classe === 'ANNUALITA' && typeof a.numero === 'number') return testoNumeroAnnualita(a.numero);
   return classeDi(a)?.nome ?? 'classe non riconosciuta';
 }
 

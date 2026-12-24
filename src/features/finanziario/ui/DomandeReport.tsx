@@ -138,7 +138,7 @@ function SceltaAnno({ id, anni, anno, onCambia }: { id: string; anni: readonly s
 }
 
 const SOTTOTITOLO_PER_ANNO = "Prima annualità, altre annualità e non classificate. Clic su un anno (o scelta sopra la tabella): la tabella mostra quell'anno.";
-const SOTTOTITOLO_PER_CLASSE = "Per annualità: 1ª, 2ª, 3ª, 4ª, 5ª e oltre, non classificate, NO SIGC: domanda unica. Clic su un anno (o scelta sopra la tabella): la tabella mostra quell'anno.";
+const SOTTOTITOLO_PER_CLASSE = "Per annualità: 1a, 2a, 3a, 4a, 5a e oltre, non classificate, NO SIGC: domanda unica. Clic su un anno (o scelta sopra la tabella): la tabella mostra quell'anno.";
 const MISURE: { valore: MisuraDomande; etichetta: string }[] = [
   { valore: 'presentate', etichetta: ETICHETTE_MISURA.presentate },
   { valore: 'conPagamento', etichetta: ETICHETTE_MISURA.conPagamento },

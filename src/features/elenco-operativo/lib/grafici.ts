@@ -4,6 +4,7 @@
 // voci che il filtro non accetta (ALTRI) non hanno codice e restano a parte. SENZA_STATO si filtra come le altre (stato=
 // SENZA_STATO, D-02 Rev. 1 del backend; review v1 V-08, OP-EO-06 chiuso).
 import { ANNO_ASSENTE, ANNO_SENZA } from '../../../entities/domanda';
+import { testoNumeroAnnualita } from '../../../entities/domanda';
 import type { BarSeriesOption, EChartsOption } from 'echarts';
 import {
   COLORI,
@@ -166,7 +167,7 @@ export const ANNUALITA_SENZA = 'SENZA';
 export function nomeAnnualita(chiave: string | undefined, breve = false): string {
   if (chiave === ANNUALITA_ALTRE) return 'altre annualità';
   if (chiave === ANNUALITA_SENZA || !chiave) return breve ? 'senza annualità' : "senza annualità (NO SIGC: solo l'anno)";
-  return /^\d+$/.test(chiave) ? `${chiave}a annualità` : chiave;
+  return /^\d+$/.test(chiave) ? testoNumeroAnnualita(Number(chiave)) : chiave;
 }
 
 /** L'anno di raccolta della voce: "2025", oppure "senza anno". */
