@@ -8,7 +8,8 @@
 // della sezione, mai sul body (review v2 X-03, WCAG 2.4.3).
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AvvisoAggiornamento, Paginazione, PulsantiScarica, TabellaServer, colonneNascoste, useStatoNellaHistory } from '../../../shared/ui';
+import { firmaColonne, nascosteConColonneNuove } from '../../../shared/lib';
+import { AvvisoAggiornamento, Paginazione, PulsantiScarica, TabellaServer, useStatoNellaHistory } from '../../../shared/ui';
 import type { ColonnaServer } from '../../../shared/ui';
 import { CHIAVE_STATO_ELENCO, FIRMA_STATO_ELENCO, statoElencoValido } from '../lib/collegamenti';
 import type { StatoElenco } from '../lib/collegamenti';
@@ -24,7 +25,7 @@ import type { useInterrogazione } from './useInterrogazione';
 export type Interrogazione = ReturnType<typeof useInterrogazione>;
 
 /** Confronto per contenuto delle scelte salvate (lo state della history si clona a ogni navigazione). */
-const impronta = (s: StatoElenco | undefined) => (s === undefined ? '' : JSON.stringify([s.vista ?? null, s.nascoste ?? null]));
+const impronta = (s: StatoElenco | undefined) => (s === undefined ? '' : JSON.stringify([s.vista ?? null, s.nascoste ?? null, s.colonne ?? null]));
 
 /**
  * Vista e colonne della pagina: le legge la history a ogni render (lo schermo coincide sempre con la voce corrente,
@@ -70,13 +71,15 @@ interface PropsRisultati<T> {
     /** Chiave che rimonta la tabella (la vista per ambito: colonne di partenza diverse). */
     chiave?: string;
   };
-  /** Colonne nascoste scelte dall'utente (assenti = quelle di partenza) e il loro cambio. */
+  /** Colonne nascoste scelte dall'utente (assenti = quelle di partenza), con la firma delle colonne note quando le ha scelte. */
   nascoste: readonly string[] | undefined;
-  onNascoste: (n: string[]) => void;
+  colonneNote: readonly string[] | undefined;
+  /** Il cambio delle nascoste, con la firma delle colonne di oggi da salvare insieme (review step9 J7). */
+  onNascoste: (n: string[], colonne: string[]) => void;
   anteprima: (riga: T | null, chiudi: () => void) => ReactNode;
 }
 
-export function RisultatiInterrogazione<T>({ elenco, idTitolo, titolo, oggettoFile, totale, righe, criteri, applica, aggiornando, tabella, nascoste, onNascoste, anteprima }: PropsRisultati<T>) {
+export function RisultatiInterrogazione<T>({ elenco, idTitolo, titolo, oggettoFile, totale, righe, criteri, applica, aggiornando, tabella, nascoste, colonneNote, onNascoste, anteprima }: PropsRisultati<T>) {
   const [aperta, setAperta] = useState<T | null>(null);
   const h2 = useRef<HTMLHeadingElement>(null);
   const ordinamento = ordinamentoDi(criteri, elenco);
@@ -116,8 +119,9 @@ export function RisultatiInterrogazione<T>({ elenco, idTitolo, titolo, oggettoFi
           onRiga={setAperta}
           etichettaRiga={tabella.etichettaRiga}
           piede={tabella.piede}
-          nascoste={nascoste ? new Set(nascoste) : colonneNascoste(tabella.colonne)}
-          onNascoste={(n) => onNascoste([...n])}
+          // regola del kit (review step9 J7): le colonne nate nascoste che lo stato salvato non conosceva restano nascoste
+          nascoste={new Set(nascosteConColonneNuove(nascoste, colonneNote, tabella.colonne))}
+          onNascoste={(n) => onNascoste([...n], firmaColonne(tabella.colonne))}
           strumenti={
             <>
               <PulsantiScarica oggetto={oggettoFile} scaricamenti={scaricamentiElenco(elenco, criteri, totale)} />

@@ -133,12 +133,13 @@ interface PropsContenuto {
   l: ReturnType<typeof useLettureDomande>;
   vista: Vista;
   nascoste: string[] | undefined;
-  onNascoste: (n: string[]) => void;
+  colonneNote: string[] | undefined;
+  onNascoste: (n: string[], colonne: string[]) => void;
   onFiltra: (r: Ripartizione, valore: string) => void;
   onFiltraAnnualita: (v: VoceAnnoAnnualita) => void;
 }
 
-function Contenuto({ i, l, vista, nascoste, onNascoste, onFiltra, onFiltraAnnualita }: PropsContenuto) {
+function Contenuto({ i, l, vista, nascoste, colonneNote, onNascoste, onFiltra, onFiltraAnnualita }: PropsContenuto) {
   return (
     <AvvisoPagina>
       {l.conSinottico && (
@@ -179,6 +180,7 @@ function Contenuto({ i, l, vista, nascoste, onNascoste, onFiltra, onFiltraAnnual
                 piede: piedeDomande(l.sinottico.data, pagina.totaleRighe ?? 0, !l.sinotticoInAggiornamento),
               }}
               nascoste={nascoste}
+              colonneNote={colonneNote}
               onNascoste={onNascoste}
               anteprima={(d, chiudi) => <AnteprimaDomanda domanda={d} onChiudi={chiudi} conScheda={puoLeggere(i.auth, 'dettaglio')} conDetermine={puoAprireLeDetermine(i.auth)} />}
             />
@@ -233,7 +235,9 @@ export function ElencoDomande() {
         />
         {grafico.regione}
         <ContestoIntestazione.Provider value={righe}>
-          <Contenuto i={i} l={l} vista={vista} nascoste={scelte.nascoste} onNascoste={(n) => setScelte({ ...scelte, nascoste: n })} onFiltra={grafico.filtra} onFiltraAnnualita={grafico.filtraAnnualita} />
+          <Contenuto i={i} l={l} vista={vista} nascoste={scelte.nascoste}
+            colonneNote={scelte.colonne}
+            onNascoste={(n, colonne) => setScelte({ ...scelte, nascoste: n, colonne })} onFiltra={grafico.filtra} onFiltraAnnualita={grafico.filtraAnnualita} />
         </ContestoIntestazione.Provider>
       </main>
       <PannelloInterrogazione i={i} elenco="domande" lettura={l.stato} aggiornando={l.aggiornando} altriErrori={[l.sinottico.error]} unita={unitaElenco('domande')} />

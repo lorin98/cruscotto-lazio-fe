@@ -75,17 +75,24 @@ export const FIRMA_STATO_ELENCO = 'elenco-operativo';
 export interface StatoElenco {
   vista?: string;
   nascoste?: string[];
+  /**
+   * Firma delle colonne note al salvataggio (review step9 J7, regola del kit nascosteConColonneNuove): le colonne nate nascoste
+   * dopo, o tutte per uno stato di prima della firma, restano nascoste ripartendo da questo stato.
+   */
+  colonne?: string[];
 }
 
 type StatoElencoSalvato = StatoSalvato<StatoElenco>;
 
-/** Convalida dello state (che e' `unknown`): vista e chiavi delle colonne come identificativi brevi, al piu' 50 colonne. */
+/** Chiavi di colonna come identificativi brevi, al piu' `massimo`. */
+const chiaviValide = (x: unknown, massimo: number) => x === undefined || (Array.isArray(x) && x.length <= massimo && x.every((c) => typeof c === 'string' && /^[A-Za-z]{1,40}$/.test(c)));
+
+/** Convalida dello state (che e' `unknown`): vista e chiavi delle colonne come identificativi brevi, al piu' 50 nascoste e 100 note. */
 export function statoElencoValido(v: unknown): v is StatoElenco {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
-  const { vista, nascoste } = v as Record<string, unknown>;
+  const { vista, nascoste, colonne } = v as Record<string, unknown>;
   const vistaOk = vista === undefined || (typeof vista === 'string' && /^[a-z]{1,20}$/.test(vista));
-  const nascosteOk = nascoste === undefined || (Array.isArray(nascoste) && nascoste.length <= 50 && nascoste.every((c) => typeof c === 'string' && /^[A-Za-z]{1,40}$/.test(c)));
-  return vistaOk && nascosteOk;
+  return vistaOk && chiaviValide(nascoste, 50) && chiaviValide(colonne, 100);
 }
 
 /** Stato di navigazione dei link verso la scheda: la ricerca da cui si e' partiti (link torna-all-elenco) e le scelte

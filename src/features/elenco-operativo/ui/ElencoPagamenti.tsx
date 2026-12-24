@@ -76,7 +76,15 @@ function useLetturaPagamenti(i: Interrogazione) {
   return { stato, conPagamenti, aggiornando: stato.isPlaceholderData && stato.isFetching };
 }
 
-function Contenuto({ i, l, nascoste, onNascoste }: { i: Interrogazione; l: ReturnType<typeof useLetturaPagamenti>; nascoste: string[] | undefined; onNascoste: (n: string[]) => void }) {
+interface PropsContenuto {
+  i: Interrogazione;
+  l: ReturnType<typeof useLetturaPagamenti>;
+  nascoste: string[] | undefined;
+  colonneNote: string[] | undefined;
+  onNascoste: (n: string[], colonne: string[]) => void;
+}
+
+function Contenuto({ i, l, nascoste, colonneNote, onNascoste }: PropsContenuto) {
   if (!l.conPagamenti) return <AccessoNonDisponibile cosa="l'elenco dei pagamenti" profiloLetto={i.auth !== undefined} />;
   return (
     <VistaQuery stato={l.stato} eVuoto={(d) => (d.totaleRighe ?? 0) === 0} vuoto={<VuotoFiltri testo="Nessun pagamento per questi filtri." onApriFiltri={i.pannello.apri} />}>
@@ -101,6 +109,7 @@ function Contenuto({ i, l, nascoste, onNascoste }: { i: Interrogazione; l: Retur
               piede: piedePagamenti(pagina.totali, pagina.totaleRighe ?? 0),
             }}
             nascoste={nascoste}
+            colonneNote={colonneNote}
             onNascoste={onNascoste}
             anteprima={(p, chiudi) => <AnteprimaPagamento pagamento={p} onChiudi={chiudi} conScheda={puoLeggere(i.auth, 'dettaglio')} />}
           />
@@ -144,7 +153,7 @@ export function ElencoPagamenti() {
         />
         <ContestoIntestazione.Provider value={righe}>
           <AvvisoPagina>
-            <Contenuto i={i} l={l} nascoste={scelte.nascoste} onNascoste={(n) => setScelte({ ...scelte, nascoste: n })} />
+            <Contenuto i={i} l={l} nascoste={scelte.nascoste} colonneNote={scelte.colonne} onNascoste={(n, colonne) => setScelte({ ...scelte, nascoste: n, colonne })} />
           </AvvisoPagina>
         </ContestoIntestazione.Provider>
       </main>

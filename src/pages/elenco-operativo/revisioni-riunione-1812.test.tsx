@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { useParams } from 'react-router';
+import { createMemoryRouter, RouterProvider, useParams } from 'react-router';
+import type { ComponentType } from 'react';
 import { server } from '../../shared/api/mock/server';
 import { formatEuro } from '../../shared/lib';
 import { expectNoA11yViolations } from '../../shared/testing/axe';
+import { renderConQuery } from '../../shared/testing/render';
 import { renderPagina } from '../../shared/testing/render-pagina';
 import { trovaCard } from '../../shared/testing/card-grafico';
-import { ElencoDomande, SchedaDomanda } from '../../features/elenco-operativo';
+import { ElencoDomande, ElencoPagamenti, SchedaDomanda } from '../../features/elenco-operativo';
 import { DETTAGLIO, PAGINA_DOMANDE, PAGINA_PAGAMENTI, SINOTTICO, VALORI } from '../../features/elenco-operativo/testing/fixture';
 
 // Revisioni della riunione del 18/12/2026 e del procedurale del 22/12/2026 sull'elenco operativo (wireframe approvati il
@@ -182,5 +184,48 @@ describe('scheda della domanda: rettifiche e pagato per tranche (M1, M2)', () =>
     renderPagina(PaginaScheda, '/elenco-operativo/domande/:tipo/:codiceABarre', '/elenco-operativo/domande/PAGAMENTO/54230000001');
     expect(await screen.findByText('Nessun pagamento per questa domanda.')).toBeTruthy();
     expect(screen.queryByRole('table', { name: /^Pagato per tranche/ })).toBeNull();
+  });
+});
+
+/** La pagina aperta da una voce di history con le scelte dell'elenco salvate (vista e colonne), come tornando indietro. */
+function apriConScelte(Pagina: ComponentType, percorso: string, valore: Record<string, unknown>) {
+  const router = createMemoryRouter([{ path: percorso, Component: Pagina }], {
+    initialEntries: [{ pathname: percorso, state: { elenco: { firma: 'elenco-operativo', valore } } }],
+  });
+  return renderConQuery(<RouterProvider router={router} />);
+}
+
+const intestazione = (tabella: HTMLElement, nome: string) => within(tabella).queryByRole('columnheader', { name: new RegExp(`^${nome}`) });
+
+describe('colonne salvate prima del rilascio: le colonne nuove nate nascoste restano nascoste (review step9 J7)', () => {
+  it('domande: uno stato vecchio (senza firma) che mostrava tutto non fa comparire tipologia e punteggi', async () => {
+    servi();
+    apriConScelte(ElencoDomande, '/elenco-operativo/domande', { vista: 'generale', nascoste: [] });
+    const tabella = await screen.findByRole('table', { name: /Elenco operativo delle domande, vista generale/ });
+    expect(intestazione(tabella, 'Tipologia di finanziamento')).toBeNull();
+    expect(intestazione(tabella, 'Punteggio dichiarato in autovalutazione')).toBeNull();
+    expect(intestazione(tabella, 'Punteggio istruttoria di ammissibilità')).toBeNull();
+    // le colonne di partenza della vista restano visibili
+    expect(intestazione(tabella, 'Codice a barre')).not.toBeNull();
+  });
+
+  it("domande: uno stato con la firma che conosce le colonne nuove rispetta la scelta dell'utente di mostrarle", async () => {
+    servi();
+    apriConScelte(ElencoDomande, '/elenco-operativo/domande', {
+      vista: 'generale',
+      nascoste: [],
+      colonne: ['tipologiaFinanziamento', 'punteggioAutovalutazione', 'punteggioIstruttoria'],
+    });
+    const tabella = await screen.findByRole('table', { name: /Elenco operativo delle domande, vista generale/ });
+    expect(intestazione(tabella, 'Tipologia di finanziamento')).not.toBeNull();
+    expect(intestazione(tabella, 'Punteggio dichiarato in autovalutazione')).not.toBeNull();
+  });
+
+  it('pagamenti: da uno stato vecchio la programmazione resta nascosta, la tipologia di finanziamento (visibile di partenza) si vede', async () => {
+    servi();
+    apriConScelte(ElencoPagamenti, '/elenco-operativo/pagamenti', { nascoste: [] });
+    const tabella = await screen.findByRole('table', { name: /^Elenco operativo dei pagamenti/ });
+    expect(intestazione(tabella, 'Programmazione')).toBeNull();
+    expect(intestazione(tabella, 'Tipologia di finanziamento')).not.toBeNull();
   });
 });
