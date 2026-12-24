@@ -160,6 +160,23 @@ describe('scheda della domanda: rettifiche e pagato per tranche (M1, M2)', () =>
     ]);
   });
 
+  it('un pagato del backend senza valore resta "non valorizzato", mai 0 (review step9 J25)', async () => {
+    const assente = { valore: null, motivo: 'NON_VALORIZZATO' };
+    servi({ ...DETTAGLIO, pagatoPerTranche: { voci: [{ tipologiaPagamento: 'Saldo', pagamenti: 1, pagato: assente }], pagamenti: 1, totale: assente } });
+    renderPagina(PaginaScheda, '/elenco-operativo/domande/:tipo/:codiceABarre', '/elenco-operativo/domande/PAGAMENTO/54230000001');
+    const tabella = await screen.findByRole('table', { name: /^Pagato per tranche/ });
+    const righe = within(tabella)
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => [...r.children].map((c) => c.textContent));
+    expect(righe).toEqual([
+      ['Anticipo', '0', formatEuro(0)],
+      ['Acconti (SAL)', '0', formatEuro(0)],
+      ['Saldo', '1', 'non valorizzato'],
+      ['Totale', '1', 'non valorizzato'],
+    ]);
+  });
+
   it('senza pagamenti la card lo dice', async () => {
     servi({ ...DETTAGLIO, pagatoPerTranche: { voci: [], pagamenti: 0, totale: { valore: 0, motivo: null } } });
     renderPagina(PaginaScheda, '/elenco-operativo/domande/:tipo/:codiceABarre', '/elenco-operativo/domande/PAGAMENTO/54230000001');

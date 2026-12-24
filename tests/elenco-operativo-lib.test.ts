@@ -704,14 +704,26 @@ describe('revisioni della riunione del 18/12/2026: annualità, tranche (funzioni
       pagamenti: 4,
       totale: { valore: 26, motivo: null },
     });
-    expect(t?.righe.map((r) => [r.voce, r.pagamenti, r.pagato])).toEqual([
+    expect(t?.righe.map((r) => [r.voce, r.pagamenti, r.pagato?.valore])).toEqual([
       ['Anticipo', 0, 0],
       ['Acconti (SAL)', 2, 20],
       ['Saldo', 0, 0],
       ['Altro', 1, 5],
       ['tipologia non indicata', 1, 1],
     ]);
-    expect([t?.pagamenti, t?.totale]).toEqual([4, 26]);
+    expect([t?.pagamenti, t?.totale?.valore]).toEqual([4, 26]);
+    // review step9 J25: un importo del backend senza valore resta assente col motivo; zero solo per le tranche fisse assenti
+    const senzaValore = righeTranche({
+      voci: [{ tipologiaPagamento: 'Saldo', pagamenti: 1, pagato: { valore: null, motivo: 'NON_VALORIZZATO' } }],
+      pagamenti: 1,
+      totale: { valore: null, motivo: 'NON_VALORIZZATO' },
+    });
+    expect(senzaValore?.righe.map((r) => [r.voce, cellaImporto(r.pagato)])).toEqual([
+      ['Anticipo', cellaImporto({ valore: 0, motivo: null })],
+      ['Acconti (SAL)', cellaImporto({ valore: 0, motivo: null })],
+      ['Saldo', 'non valorizzato'],
+    ]);
+    expect(cellaImporto(senzaValore?.totale)).toBe('non valorizzato');
     expect(righeTranche({ voci: [], pagamenti: 0, totale: { valore: 0, motivo: null } })).toBeNull();
     expect(righeTranche(undefined)).toBeNull();
   });

@@ -22,7 +22,7 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { schedaInizialeDalloState } from '../../../entities/domanda';
 import type { SchedaDellaDomanda } from '../../../entities/domanda';
 import { useAuthStatus } from '../../../shared/api/auth/use-auth-status';
-import { formatEuro, formatNumber, formatPercentuale, righeContesto } from '../../../shared/lib';
+import { formatNumber, formatPercentuale, righeContesto } from '../../../shared/lib';
 import { AvvisoPagina, CardGrafico, ContestoIntestazione, Griglia, Kpi, Sezione, TabellaStatica, TestataDettaglio, VistaQuery, Vuoto, useFocusTitolo } from '../../../shared/ui';
 import type { ColonnaStatica } from '../../../shared/ui';
 import { rispostaDomandaAssente, rispostaRiferimentoNonValido, useDettaglioDomanda, useValoriFiltri } from '../api';
@@ -190,7 +190,8 @@ function Rettifiche({ scheda, ricerca }: { scheda: DettaglioDomanda; ricerca: St
 const COLONNE_TRANCHE: readonly ColonnaStatica<RigaTranche>[] = [
   { chiave: 'voce', titolo: 'Tranche', resa: (r) => r.voce },
   { chiave: 'pagamenti', titolo: 'Pagamenti', resa: (r) => formatNumber(r.pagamenti), numerica: true },
-  { chiave: 'pagato', titolo: 'Pagato', resa: (r) => formatEuro(r.pagato), numerica: true },
+  // review step9 J25: un importo del backend senza valore resta l'assenza col motivo, mai zero
+  { chiave: 'pagato', titolo: 'Pagato', resa: (r) => cellaImporto(r.pagato), numerica: true },
 ];
 
 /**

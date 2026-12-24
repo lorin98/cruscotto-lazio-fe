@@ -1,6 +1,7 @@
 // voci.ts — testi PURI delle schede di sola lettura (zero React): voci delle anteprime di una riga, badge e sopratitolo
 // della testata della scheda, dati della sintesi. I componenti li rendono come liste di definizioni senza logica.
 import { formatDate } from '../../../shared/lib';
+import type { ImportoLike } from '../../../entities/importo';
 import type { Domanda, PagatoPerTranche, Pagamento } from './dto';
 import {
   NESSUNA_DETERMINA,
@@ -139,12 +140,18 @@ export function vociSintesi(
   ];
 }
 
-/** Una riga della tabella del pagato per tranche: la voce, i pagamenti e il pagato (zero per una tranche fissa assente). */
+/**
+ * Una riga della tabella del pagato per tranche: la voce, i pagamenti e il pagato. Il pagato e' l'Importo del backend (senza
+ * valore col motivo resta un'assenza, mai uno zero: review step9 J25); zero solo per una tranche fissa che il backend non manda.
+ */
 export interface RigaTranche {
   voce: string;
   pagamenti: number;
-  pagato: number;
+  pagato: ImportoLike | null | undefined;
 }
+
+/** Il pagato di una tranche fissa assente: nessun pagamento, quindi zero euro (non un dato mancante). */
+const ZERO: ImportoLike = { valore: 0, motivo: null };
 
 /** Le tre tranche che ci sono sempre, anche a zero (wireframe dettaglio-domanda, M1): il codice in maiuscolo e la voce. */
 const TRANCHE_FISSE: ReadonlyArray<readonly [string, string]> = [
@@ -158,18 +165,20 @@ const TRANCHE_FISSE: ReadonlyArray<readonly [string, string]> = [
  * (il backend manda solo le tipologie presenti), poi le altre tipologie nell'ordine del backend, poi "tipologia non
  * indicata"; vuoto se la domanda non ha pagamenti (la card lo dice).
  */
-export function righeTranche(p: PagatoPerTranche | null | undefined): { righe: RigaTranche[]; pagamenti: number; totale: number } | null {
+export function righeTranche(
+  p: PagatoPerTranche | null | undefined,
+): { righe: RigaTranche[]; pagamenti: number; totale: ImportoLike | null | undefined } | null {
   const voci = p?.voci ?? [];
   if (voci.length === 0) return null;
   const chiave = (t: string | null | undefined) => (t ?? '').trim().toUpperCase();
   const fisse = TRANCHE_FISSE.map(([codice, voce]) => {
     const v = voci.find((x) => chiave(x.tipologiaPagamento) === codice);
-    return { voce, pagamenti: v?.pagamenti ?? 0, pagato: v?.pagato?.valore ?? 0 };
+    return v ? { voce, pagamenti: v.pagamenti ?? 0, pagato: v.pagato } : { voce, pagamenti: 0, pagato: ZERO };
   });
   const codiciFissi = new Set(TRANCHE_FISSE.map(([c]) => c));
   const altre = voci
     .filter((x) => x.tipologiaPagamento != null && !codiciFissi.has(chiave(x.tipologiaPagamento)))
-    .map((x) => ({ voce: x.tipologiaPagamento ?? '', pagamenti: x.pagamenti ?? 0, pagato: x.pagato?.valore ?? 0 }));
-  const senza = voci.filter((x) => x.tipologiaPagamento == null).map((x) => ({ voce: 'tipologia non indicata', pagamenti: x.pagamenti ?? 0, pagato: x.pagato?.valore ?? 0 }));
-  return { righe: [...fisse, ...altre, ...senza], pagamenti: p?.pagamenti ?? 0, totale: p?.totale?.valore ?? 0 };
+    .map((x) => ({ voce: x.tipologiaPagamento ?? '', pagamenti: x.pagamenti ?? 0, pagato: x.pagato }));
+  const senza = voci.filter((x) => x.tipologiaPagamento == null).map((x) => ({ voce: 'tipologia non indicata', pagamenti: x.pagamenti ?? 0, pagato: x.pagato }));
+  return { righe: [...fisse, ...altre, ...senza], pagamenti: p?.pagamenti ?? 0, totale: p?.totale };
 }
