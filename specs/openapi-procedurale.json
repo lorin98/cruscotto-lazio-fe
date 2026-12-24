@@ -123,7 +123,7 @@
       "DeterminaDellaDomanda": {
         "properties": {
           "adaRiferimento": {
-            "description": "ADA di riferimento della riga, altrimenti della testata della determina; null se assente",
+            "description": "ADA di riferimento della riga della domanda nella determina; null se la riga non la porta (nessun ripiego sulla testata)",
             "type": [
               "string",
               "null"
@@ -157,7 +157,7 @@
             "type": "boolean"
           },
           "responsabileProcedimento": {
-            "description": "Responsabile del procedimento della riga, altrimenti della testata della determina; null se assente",
+            "description": "Responsabile del procedimento della riga della domanda nella determina; null se la riga non lo porta (nessun ripiego sulla testata)",
             "type": [
               "string",
               "null"
