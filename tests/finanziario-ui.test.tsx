@@ -894,7 +894,7 @@ describe('RiepilogoReport (TX-0011, tabella interattiva)', () => {
     server.use(rispondi('/api/finanziario/riepilogo', F.RIEPILOGO));
     conRouter(<RiepilogoReport filtri={{}} />);
     const t = await tabella();
-    expect(ricerca().placeholder).toBe("Cerca per codice dell'intervento");
+    expect(ricerca().placeholder).toBe("Cerca per codice dell'intervento o dell'azione");
     await userEvent.type(ricerca(), 'sra03');
     expect(righeCorpo(t)).toEqual(['SRA03']);
     expect(t.querySelector('caption')?.textContent).toBe('Tabella di riepilogo per intervento (RF011): 1 riga per «sra03». Clic o Invio su una riga per aprirla.');
@@ -2129,5 +2129,53 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
       ['Oltre la dotazione', 25_000],
     ]);
     expect(testo(card(RF006).textContent)).toMatch(/L'impegnato supera la dotazione di .* \(\+25,0 ?%\): l'eccedenza è coperta da top-up e risorse regionali/);
+  });
+});
+
+// revisioni del 24/12/2026 (D-17 e D-15 del backend, wireframe riepilogo): righe d'azione e filtro anno
+describe("RiepilogoReport: righe d'azione e filtro anno", () => {
+  const NOME_TABELLA = /^Tabella di riepilogo per intervento \(RF011\)/;
+  const azione = (codiceAzione: string | null, domande: number) => ({
+    codiceAzione,
+    domandePresentate: domande,
+    impegnatoCofinanziatoFeasr: euro(10),
+    impegnatoCofinanziatoFeasrENon: euro(20),
+    impegnatoSpesaPubblica: euro(20),
+    impegnatoStimato: euro(0),
+    pagamentiLordi: euro(5),
+  });
+  const conAzioni = () => ({
+    ...F.RIEPILOGO,
+    righe: F.RIEPILOGO.righe.map((r, k) => (k === 0 ? { ...r, azioni: [azione('SRA01.1', 7), azione(null, 2)] } : r)),
+  });
+
+  it("Mostra le azioni apre le righe d'azione sotto l'intervento, rientrate, fuori dal totale; la ricerca trova il codice dell'azione", async () => {
+    server.use(rispondi('/api/finanziario/riepilogo', conAzioni()));
+    conRouter(<RiepilogoReport filtri={{}} />);
+    const t = await tabellaDelRiepilogo(NOME_TABELLA);
+    const codice = F.RIEPILOGO.righe[0].codiceIntervento;
+    const prima = righeCorpo(t);
+    await userEvent.click(within(t).getByRole('button', { name: 'Mostra le azioni (2)' }));
+    const dopo = righeCorpo(t);
+    expect(dopo).toHaveLength(prima.length + 2);
+    const k = dopo.findIndex((c) => c?.startsWith(codice ?? ''));
+    expect(dopo.slice(k + 1, k + 3)).toEqual(['SRA01.1 (azione)', 'Senza azione o non attribuibile']);
+    expect(within(t).getAllByText('solo per intervento').length).toBeGreaterThan(0);
+    // il totale conta solo gli interventi
+    expect(testo((t as HTMLTableElement).tFoot?.rows[0].cells[0].textContent)).toMatch(/^Totale \(2 interventi\)/);
+    expect(within(t).getByRole('button', { name: 'Nascondi le azioni (2)' }).getAttribute('aria-expanded')).toBe('true');
+    await userEvent.type(screen.getByRole('searchbox', { name: /Cerca/ }), 'SRA01.1');
+    await waitFor(() => expect(righeCorpo(t).length).toBeGreaterThanOrEqual(1));
+    expect(righeCorpo(t)[0]).toContain(codice ?? '');
+  });
+
+  it("col filtro anno i dati di programma non dipendono dall'anno e il grafico usa i pagamenti lordi", async () => {
+    server.use(rispondi('/api/finanziario/riepilogo', F.RIEPILOGO));
+    conRouter(<RiepilogoReport filtri={{ anno: ['2024'] }} />);
+    const t = await tabellaDelRiepilogo(NOME_TABELLA);
+    expect(intestazioni(t)).toContain("Dotazione spesa pubblica (non dipende dall'anno)");
+    expect(screen.getByText(/Con il filtro anno i pagamenti sono lordi/)).toBeTruthy();
+    // la riga dell'Assistenza tecnica c'e' solo senza filtri, anno compreso (D-08 Rev. 1)
+    expect(screen.queryByText(/Dotazione assistenza tecnica/)).toBeNull();
   });
 });

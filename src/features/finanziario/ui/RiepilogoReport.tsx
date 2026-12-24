@@ -18,9 +18,9 @@ import { CardGrafico, PannelloLaterale, PulsantiScarica, Sezione, TabellaInterat
 import { statoTabellaValido } from '../../../shared/ui';
 import type { ColonnaTabella, RigaPiede, StatoTabella } from '../../../shared/ui';
 import { useRiepilogo } from '../api';
-import type { RiepilogoFinanziario, RiepilogoFinanziarioRiga } from '../api';
+import type { RiepilogoFinanziario, RiepilogoFinanziarioAzione, RiepilogoFinanziarioRiga } from '../api';
 import { cellaTotale, sommaSeCompleta } from '../lib/aggregati';
-import { ricercaDaFiltri, senzaFiltri } from '../lib/filtri';
+import { NON_DIPENDE_DALL_ANNO, conFiltroAnno, ricercaDaFiltri, senzaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import { graficoDotazionePagamenti } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
@@ -36,7 +36,11 @@ import { useLinkElenco } from './LinkElenco';
 import type { CriteriLink, IdLinkElenco } from '../lib/link-elenco';
 import type { CampoImporto } from './comuni';
 
-type Riga = RiepilogoFinanziarioRiga;
+/**
+ * Una riga della tabella: l'intervento oppure, dal 24/12/2026 (D-17, scelta D4), una sua azione sotto di lui (`azioneDi`):
+ * le righe d'azione non entrano nel totale e seguono il loro intervento nell'ordinamento e nella ricerca.
+ */
+type Riga = RiepilogoFinanziarioRiga & { azioneDi?: { padre: RiepilogoFinanziarioRiga; azione: RiepilogoFinanziarioAzione } };
 
 /**
  * I campi Importo del riepilogo nell'ordine del wireframe approvato: i nove di RF011 nell'ordine del requisito, con le voci in
@@ -59,8 +63,72 @@ const CAMPI: CampoImporto<Riga>[] = [
 const CAMPI_PROGRAMMA = CAMPI.filter((c) => c.programma);
 const CAMPI_DOPO_LE_DOMANDE = CAMPI.filter((c) => !c.programma);
 
+/**
+ * Le nove colonne nuove (D-18, revisioni del 24/12/2026), dopo quelle di RF011 e nascoste all'apertura: top-up, trascinamenti,
+ * pagato per quota e tipologia di finanziamento.
+ */
+const CAMPI_D18: CampoImporto<Riga>[] = [
+  { chiave: 'dotazioneTopUp', titolo: 'Top-up della dotazione', programma: true },
+  { chiave: 'impegnatoTopUp', titolo: 'Impegnato di cui top-up' },
+  { chiave: 'impegnatoTrascinamenti', titolo: 'Impegnato di cui trascinamenti' },
+  { chiave: 'pagatoTrascinamenti', titolo: 'Pagamenti lordi di cui trascinamenti' },
+  { chiave: 'pagatoQuotaFeasr', titolo: 'Pagato quota FEASR' },
+  { chiave: 'pagatoQuotaNazionale', titolo: 'Pagato quota nazionale' },
+  { chiave: 'pagatoQuotaRegionale', titolo: 'Pagato quota regionale' },
+  { chiave: 'pagatoTopUp', titolo: 'Di cui top-up' },
+  { chiave: 'pagatoAiutiRegionali', titolo: 'Di cui aiuti regionali aggiuntivi' },
+];
+
 /** Le voci in piu' di RF011 (stima e R08): nascoste all'apertura (selettore Colonne), sempre nell'anteprima e nei file. */
-const IN_PIU: ReadonlySet<string> = new Set(['impegnatoStimato', 'pagamentiLordi', 'importoRettifiche']);
+const IN_PIU: ReadonlySet<string> = new Set(['impegnatoStimato', 'pagamentiLordi', 'importoRettifiche', ...CAMPI_D18.map((c) => c.chiave)]);
+
+/** Le colonne che una riga d'azione ha (D-17); le altre sono "solo per intervento". */
+const DELL_AZIONE: ReadonlySet<string> = new Set(['codice', 'domande', 'impegnatoCofinanziatoFeasr', 'impegnatoCofinanziatoFeasrENon', 'impegnatoStimato', 'pagamentiLordi']);
+const SOLO_PER_INTERVENTO = 'solo per intervento';
+
+/** Il nome di un'azione: il codice ("SRA29.1") oppure "Senza azione o non attribuibile". */
+function nomeAzione(a: RiepilogoFinanziarioAzione): string {
+  return a.codiceAzione ?? 'Senza azione o non attribuibile';
+}
+
+/** La riga d'azione sotto il suo intervento: i valori dell'azione, il codice dell'intervento per la ricerca e i link. */
+function rigaAzione(padre: RiepilogoFinanziarioRiga, azione: RiepilogoFinanziarioAzione): Riga {
+  return {
+    codiceIntervento: padre.codiceIntervento,
+    domandePresentate: azione.domandePresentate,
+    impegnatoCofinanziatoFeasr: azione.impegnatoCofinanziatoFeasr,
+    impegnatoCofinanziatoFeasrENon: azione.impegnatoCofinanziatoFeasrENon,
+    impegnatoStimato: azione.impegnatoStimato,
+    pagamentiLordi: azione.pagamentiLordi,
+    azioneDi: { padre, azione },
+  };
+}
+
+/** Le righe della tabella: ogni intervento, seguito dalle sue azioni se aperte. */
+function conAzioniAperte(righe: readonly RiepilogoFinanziarioRiga[], aperte: ReadonlySet<string>): Riga[] {
+  return righe.flatMap((r): Riga[] => (r.codiceIntervento && aperte.has(r.codiceIntervento) ? [r, ...(r.azioni ?? []).map((a) => rigaAzione(r, a))] : [r]));
+}
+
+/** Il testo della ricerca: il codice dell'intervento e quelli delle sue azioni (anche per le righe d'azione, che lo seguono). */
+function testoRicerca(r: Riga): string {
+  const padre = r.azioneDi?.padre ?? r;
+  return [padre.codiceIntervento ?? '', ...(padre.azioni ?? []).map((a) => a.codiceAzione ?? '')].join(' ');
+}
+
+/**
+ * Le colonne per le righe d'azione: il valore d'ordinamento e' quello dell'intervento (l'ordine stabile le tiene sotto di lui),
+ * le celle che l'azione non ha dicono "solo per intervento".
+ */
+function conRigheAzione(colonne: ColonnaTabella<Riga>[]): ColonnaTabella<Riga>[] {
+  return colonne.map((c) => ({
+    ...c,
+    valore: (r: Riga) => c.valore(r.azioneDi ? r.azioneDi.padre : r),
+    resa: (r: Riga) => {
+      if (!r.azioneDi || c.chiave === 'codice') return c.resa ? c.resa(r) : String(c.valore(r) ?? '');
+      return DELL_AZIONE.has(c.chiave) ? (c.resa ? c.resa(r) : String(c.valore(r) ?? '')) : <span className="text-muted small">{SOLO_PER_INTERVENTO}</span>;
+    },
+  }));
+}
 
 const TITOLO_TABELLA = 'Tabella di riepilogo per intervento (RF011)';
 const TITOLO_GRAFICO = 'Dotazione, impegnato e pagamenti per intervento';
@@ -88,7 +156,32 @@ function linkDellaRiga(link: LinkDelReport, r: Riga) {
   };
 }
 
-function colonne(perimetro: Perimetro | undefined, link: LinkDelReport): ColonnaTabella<Riga>[] {
+/** La cella dell'intervento: il codice e "Mostra le azioni (n)"; la riga d'azione, rientrata, il nome dell'azione. */
+function CellaIntervento({ r, aperte, onAzioni }: { r: Riga; aperte: ReadonlySet<string>; onAzioni: (codice: string) => void }) {
+  if (r.azioneDi) return <span className="ps-3">{`${nomeAzione(r.azioneDi.azione)}${r.azioneDi.azione.codiceAzione ? ' (azione)' : ''}`}</span>;
+  const n = (r.azioni ?? []).length;
+  const codice = r.codiceIntervento ?? '';
+  return (
+    <>
+      {codice}
+      {n > 0 && (
+        <button
+          type="button"
+          className="btn btn-link btn-sm p-0 ms-2"
+          aria-expanded={aperte.has(codice)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onAzioni(codice);
+          }}
+        >
+          {aperte.has(codice) ? `Nascondi le azioni (${n})` : `Mostra le azioni (${n})`}
+        </button>
+      )}
+    </>
+  );
+}
+
+function colonne(perimetro: Perimetro | undefined, link: LinkDelReport, opzioni: { aperte: ReadonlySet<string>; onAzioni: (codice: string) => void; filtroAnno: boolean } = { aperte: new Set(), onAzioni: () => undefined, filtroAnno: false }): ColonnaTabella<Riga>[] {
   const domande: ColonnaTabella<Riga> = {
     chiave: 'domande',
     titolo: 'Domande presentate',
@@ -118,18 +211,24 @@ function colonne(perimetro: Perimetro | undefined, link: LinkDelReport): Colonna
     }
     return [nascosta ? { ...c, nascosta } : c];
   });
-  return [
-    { chiave: 'codice', titolo: 'Intervento', valore: (r) => r.codiceIntervento ?? null, fissa: true },
-    ...colonneImporti(CAMPI_PROGRAMMA, perimetro),
+  // col filtro anno i dati di programma del periodo lo dicono nell'intestazione (D-15)
+  const programma = colonneImporti(CAMPI_PROGRAMMA, perimetro).map((c) => (opzioni.filtroAnno ? { ...c, titolo: `${c.titolo} (${NON_DIPENDE_DALL_ANNO})` } : c));
+  const d18 = colonneImporti(CAMPI_D18, perimetro).map((c) => ({ ...c, nascosta: true }));
+  return conRigheAzione([
+    { chiave: 'codice', titolo: 'Intervento', valore: (r) => r.codiceIntervento ?? null, resa: (r) => <CellaIntervento r={r} aperte={opzioni.aperte} onAzioni={opzioni.onAzioni} />, fissa: true },
+    ...programma,
     domande,
     ...dopoLeDomande,
-  ];
+    ...d18,
+  ]);
 }
 
 /** Riga dei totali sulle righe filtrate: mai somme parziali; un'assenza comune a tutte le righe dice il suo motivo. */
-function totali(righe: readonly Riga[]): RigaPiede {
+function totali(tutte: readonly Riga[]): RigaPiede {
+  // le righe d'azione non entrano nel totale (D-17)
+  const righe = tutte.filter((r) => !r.azioneDi);
   const domande = sommaSeCompleta(righe.map((r) => r.domandePresentate));
-  const importi = CAMPI.map((c) => [c.chiave, cellaTotale(righe, (r) => r[c.chiave] as Riga['dotazioneSpesaPubblica'])]);
+  const importi = [...CAMPI, ...CAMPI_D18].map((c) => [c.chiave, cellaTotale(righe, (r) => r[c.chiave] as Riga['dotazioneSpesaPubblica'])]);
   return {
     codice: righe.length === 1 ? 'Totale (1 intervento)' : `Totale (${righe.length} interventi)`,
     domande: domande === null ? 'non calcolabile' : formatNumber(domande),
@@ -170,6 +269,28 @@ function VoceImporto({ riga, campo, perimetro }: { riga: Riga; campo: CampoImpor
   );
 }
 
+/** Le azioni dell'intervento nell'anteprima (D-17): domande presentate, impegnato e pagamenti lordi. */
+function AzioniAnteprima({ riga }: { riga: Riga }) {
+  const azioni = riga.azioni ?? [];
+  if (azioni.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <h3 className="h6">Azioni</h3>
+      <ul className="list-unstyled small mb-0">
+        {azioni.map((a) => (
+          <li key={nomeAzione(a)}>
+            <b>{nomeAzione(a)}</b>
+            {`: ${formatNumber(a.domandePresentate ?? 0)} domande presentate; impegnato `}
+            <ValoreImporto importo={a.impegnatoCofinanziatoFeasrENon} />
+            {'; pagamenti lordi '}
+            <ValoreImporto importo={a.pagamentiLordi} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Anteprima({ riga, perimetro, filtri, onChiudi }: { riga: Riga | null; perimetro?: Perimetro; filtri: Filtri; onChiudi: () => void }) {
   const ritorno = useStatoDelRiepilogo();
   return (
@@ -195,7 +316,11 @@ function Anteprima({ riga, perimetro, filtri, onChiudi }: { riga: Riga | null; p
                 )}
               </Fragment>
             ))}
+            {CAMPI_D18.map((c) => (
+              <VoceImporto key={c.chiave} riga={riga} campo={c} perimetro={perimetro} />
+            ))}
           </dl>
+          <AzioniAnteprima riga={riga} />
           {(riga.rettifiche ?? []).length > 0 && <TabellaRettifiche codice={riga.codiceIntervento ?? ''} rettifiche={riga.rettifiche ?? []} />}
           {riga.codiceIntervento && (
             <Link className="btn btn-primary mt-3 w-100" to={conFiltri(percorsoIntervento(riga.codiceIntervento), filtri)} state={ritorno}>
@@ -209,12 +334,28 @@ function Anteprima({ riga, perimetro, filtri, onChiudi }: { riga: Riga | null; p
   );
 }
 
+/** Gli interventi con le azioni aperte (D-17) e il loro interruttore ("Mostra le azioni (n)"). */
+function useAzioniAperte(): [ReadonlySet<string>, (codice: string) => void] {
+  const [aperte, setAperte] = useState<ReadonlySet<string>>(new Set());
+  const commuta = (codice: string) =>
+    setAperte((prima) => {
+      const dopo = new Set(prima);
+      if (dopo.has(codice)) dopo.delete(codice);
+      else dopo.add(codice);
+      return dopo;
+    });
+  return [aperte, commuta];
+}
+
 function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
   // aprendo il dettaglio (anteprima o grafico) lo stato della tabella viaggia con la navigazione: "Torna al riepilogo" lo
   // riporta (review v4 X-04, iter3 X-01)
   const { dalClic } = useApriIntervento(filtri, useStatoDelRiepilogo());
   const link = useLinkElenco(filtri);
-  const colonneTabella = colonne(d.perimetro, link);
+  // gli interventi con le azioni aperte (D-17): "Mostra le azioni (n)" nella cella dell'intervento
+  const [aperte, commutaAzioni] = useAzioniAperte();
+  const filtroAnno = conFiltroAnno(filtri);
+  const colonneTabella = colonne(d.perimetro, link, { aperte, onAzioni: commutaAzioni, filtroAnno });
   // ricerca, ordine e pagina da ritrovare tornando indietro dall'elenco operativo o dal dettaglio (stessi filtri); uno stato
   // salvato fuori forma vale come assente (review v4 V-03, H-05)
   const [statoTabella, conservaStato] = useStatoNellaHistory<StatoTabella>(STATO_RIEPILOGO, filtri, statoTabellaValido(colonneTabella.map((c) => c.chiave)));
@@ -233,14 +374,14 @@ function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
         <NotaStima stima={d.stimaImpegni} />
         <TabellaInterattiva
           caption={TITOLO_TABELLA}
-          righe={righe}
+          righe={conAzioniAperte(righe, aperte)}
           colonne={colonneTabella}
-          chiaveRiga={(r) => r.codiceIntervento ?? ''}
-          testoRicerca={(r) => r.codiceIntervento ?? ''}
-          segnapostoRicerca="Cerca per codice dell'intervento"
+          chiaveRiga={(r) => (r.azioneDi ? `${r.codiceIntervento ?? ''}|${nomeAzione(r.azioneDi.azione)}` : (r.codiceIntervento ?? ''))}
+          testoRicerca={testoRicerca}
+          segnapostoRicerca="Cerca per codice dell'intervento o dell'azione"
           notaRicerca={NOTA_RICERCA_FILE}
           etichettaRiga={(r) => `Apri l'anteprima dell'intervento ${r.codiceIntervento ?? ''}`}
-          onRiga={setAperta}
+          onRiga={(r) => setAperta(r.azioneDi ? r.azioneDi.padre : r)}
           ordineIniziale={{ chiave: 'dotazioneSpesaPubblica', verso: 'decrescente' }}
           statoIniziale={statoTabella}
           onStato={conservaStato}
@@ -252,12 +393,13 @@ function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
       </Sezione>
       <CardGrafico
         titolo={TITOLO_GRAFICO}
-        sottotitolo="Un intervento per riga, tutti con la loro etichetta; clic su una barra per il dettaglio"
+        // col filtro anno i pagamenti netti non sono calcolabili: il grafico mostra i lordi e lo dice (D-15)
+        sottotitolo={`Un intervento per riga, tutti con la loro etichetta; clic su una barra per il dettaglio${filtroAnno ? ". Con il filtro anno i pagamenti sono lordi: il netto delle rettifiche non è calcolabile" : ''}`}
         altezza="alto"
         dati={graficoDotazionePagamenti(
-          righe.map((r) => ({ codiceIntervento: r.codiceIntervento, dotazione: r.dotazioneSpesaPubblica, impegnato: r.impegnatoCofinanziatoFeasrENon, pagato: r.pagamentiNettoRettifiche })),
+          righe.map((r) => ({ codiceIntervento: r.codiceIntervento, dotazione: r.dotazioneSpesaPubblica, impegnato: r.impegnatoCofinanziatoFeasrENon, pagato: filtroAnno ? r.pagamentiLordi : r.pagamentiNettoRettifiche })),
           d.perimetro,
-          'Pagamenti al netto delle rettifiche',
+          filtroAnno ? 'Pagamenti lordi' : 'Pagamenti al netto delle rettifiche',
         )}
         fonte="Fonte: TX-0011, riepilogo per intervento"
         onClic={dalClic}

@@ -300,7 +300,8 @@ describe('RiepilogoReport: casi limite', () => {
     expect(Array.from(dl.children).every((c) => c.tagName === 'DIV')).toBe(true);
     const voci = Array.from(dl.children, (c) => [c.querySelector('dt')?.textContent, testo(c.querySelector('dd')?.textContent)]);
     // i campi di prima, di cui stimato, lordi, rettifiche e "Con rettifiche" (R08)
-    expect(voci).toHaveLength(13);
+    // 13 voci di RF011 e, dal 24/12/2026, le nove di D-18
+    expect(voci).toHaveLength(22);
     // l'ordine del wireframe (J-01, P2-01): i nove di RF011 nell'ordine del requisito, lo stimato dopo l'impegnato che lo
     // contiene, lordi, rettifiche e "Con rettifiche" prima dei pagamenti netti
     expect(voci.map((v) => v[0])).toEqual([
@@ -317,6 +318,15 @@ describe('RiepilogoReport: casi limite', () => {
       'Pagamenti al netto delle rettifiche',
       'Dotazione residua sugli impegni',
       'Dotazione residua sui pagamenti',
+      'Top-up della dotazione (regionale)',
+      'Impegnato di cui top-up',
+      'Impegnato di cui trascinamenti',
+      'Pagamenti lordi di cui trascinamenti',
+      'Pagato quota FEASR',
+      'Pagato quota nazionale',
+      'Pagato quota regionale',
+      'Di cui top-up',
+      'Di cui aiuti regionali aggiuntivi',
     ]);
     expect(voci[3]).toEqual(['Domande presentate', '12']);
     expect(voci).toContainEqual(['Dotazione spesa pubblica (regionale)', '1.000.000,00 €']);

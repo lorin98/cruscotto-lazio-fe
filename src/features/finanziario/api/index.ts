@@ -93,6 +93,7 @@ export type {
   ResiduoSuPagamentiIntervento,
   Rettifica,
   RiepilogoFinanziario,
+  RiepilogoFinanziarioAzione,
   RiepilogoFinanziarioRiga,
   SpesaPerIntervento,
   SpesaPerInterventoRiga,
