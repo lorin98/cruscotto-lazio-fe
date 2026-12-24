@@ -94,6 +94,33 @@ export function numeriDellaClasse(c: ClasseDomande): number[] {
   return Array.from({ length: MAX_NUMERO_ANNUALITA - ULTIMA_CLASSE_NUMERATA + 1 }, (_, k) => ULTIMA_CLASSE_NUMERATA + k);
 }
 
+/** Una riga della tabella per intervento: intervento, anno e voce di classe del backend (il numero vero, senza raggruppare). */
+export interface RigaInterventoAnno {
+  chiave: string;
+  codiceIntervento: string;
+  annoRaccolta: number | null;
+  voce: AnnualitaLike;
+}
+
+/** Le righe della tabella "Domande per intervento, anno e annualita'" da TX-0008 perIntervento (D-16; J22). */
+export function righeInterventoAnno(d: { perIntervento?: readonly { codiceIntervento?: string; annoRaccolta?: number | null; annualita?: readonly AnnualitaLike[] }[] | null }): RigaInterventoAnno[] {
+  return (d.perIntervento ?? []).flatMap((p) =>
+    (p.annualita ?? []).map((voce) => ({
+      chiave: `${p.codiceIntervento ?? ''}|${p.annoRaccolta ?? 'senza'}|${voce.classe ?? ''}|${voce.numero ?? ''}`,
+      codiceIntervento: p.codiceIntervento ?? '',
+      annoRaccolta: p.annoRaccolta ?? null,
+      voce,
+    })),
+  );
+}
+
+/** Ordine della voce nella colonna Annualita': il numero, poi le classi senza numero nell'ordine di CLASSI_DOMANDE (J22). */
+export function ordineVoce(v: AnnualitaLike): number {
+  if (v.classe === 'ANNUALITA') return v.numero ?? 0;
+  const k = CLASSI_DOMANDE.findIndex((c) => c.classe === v.classe && c.numero === null);
+  return k < 0 ? 1000 : 100 + k;
+}
+
 /** La classe dalla sua chiave (dato del segmento cliccato); undefined per una chiave sconosciuta. */
 export function classeDallaChiave(chiave: unknown): ClasseDomande | undefined {
   return typeof chiave === 'string' ? CLASSI_DOMANDE.find((c) => c.chiave === chiave) : undefined;

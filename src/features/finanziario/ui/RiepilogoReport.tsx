@@ -26,6 +26,7 @@ import { graficoDotazionePagamenti } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
 import { conFiltri, percorsoIntervento } from '../lib/report';
 import { VOCI_D18 } from '../lib/voci-d18';
+import { conAzioniAperte as conAzioniAperteLib, nomeAzione, testoRicercaAzioni } from '../lib/riepilogo-azioni';
 import { NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, diProgramma, vuotoConPerimetro } from './comuni';
 import { TabellaRettifiche } from './rettifiche';
 import { testoRettificato } from '../lib/rettifiche';
@@ -77,39 +78,10 @@ const IN_PIU: ReadonlySet<string> = new Set(['impegnatoStimato', 'pagamentiLordi
 const DELL_AZIONE: ReadonlySet<string> = new Set(['codice', 'domande', 'impegnatoCofinanziatoFeasr', 'impegnatoCofinanziatoFeasrENon', 'impegnatoStimato', 'pagamentiLordi']);
 const SOLO_PER_INTERVENTO = 'solo per intervento';
 
-/** Il nome di un'azione: il codice ("SRA29.1") oppure "Senza azione o non attribuibile". */
-function nomeAzione(a: RiepilogoFinanziarioAzione): string {
-  return a.codiceAzione ?? 'Senza azione o non attribuibile';
-}
-
-/** La riga d'azione sotto il suo intervento: i valori dell'azione, il codice dell'intervento per la ricerca e i link. */
-function rigaAzione(padre: RiepilogoFinanziarioRiga, azione: RiepilogoFinanziarioAzione): Riga {
-  return {
-    codiceIntervento: padre.codiceIntervento,
-    domandePresentate: azione.domandePresentate,
-    impegnatoCofinanziatoFeasr: azione.impegnatoCofinanziatoFeasr,
-    impegnatoCofinanziatoFeasrENon: azione.impegnatoCofinanziatoFeasrENon,
-    impegnatoStimato: azione.impegnatoStimato,
-    pagamentiLordi: azione.pagamentiLordi,
-    azioneDi: { padre, azione },
-  };
-}
-
-/** Le righe della tabella: ogni intervento, seguito dalle sue azioni se aperte. */
-function conAzioniAperte(righe: readonly RiepilogoFinanziarioRiga[], aperte: ReadonlySet<string>): Riga[] {
-  return righe.flatMap((r): Riga[] => (r.codiceIntervento && aperte.has(r.codiceIntervento) ? [r, ...(r.azioni ?? []).map((a) => rigaAzione(r, a))] : [r]));
-}
-
 /** Il nome accessibile della riga: la riga d'azione dice la sua azione, non solo l'intervento che apre (J5). */
 function etichettaRiga(r: Riga): string {
   const base = `Apri l'anteprima dell'intervento ${r.codiceIntervento ?? ''}`;
   return r.azioneDi ? `${base}, dalla riga dell'azione ${nomeAzione(r.azioneDi.azione)}` : base;
-}
-
-/** Il testo della ricerca: il codice dell'intervento e quelli delle sue azioni (anche per le righe d'azione, che lo seguono). */
-function testoRicerca(r: Riga): string {
-  const padre = r.azioneDi?.padre ?? r;
-  return [padre.codiceIntervento ?? '', ...(padre.azioni ?? []).map((a) => a.codiceAzione ?? '')].join(' ');
 }
 
 /**
@@ -420,4 +392,13 @@ export function RiepilogoReport({ filtri }: { filtri: Filtri }) {
       {(d) => <Contenuto key={ricercaDaFiltri(filtri)} d={d} filtri={filtri} />}
     </VistaQuery>
   );
+}
+
+/** Le righe con le azioni aperte e il testo della ricerca, coi tipi del contratto (lib/riepilogo-azioni, J22). */
+function conAzioniAperte(righe: readonly RiepilogoFinanziarioRiga[], aperte: ReadonlySet<string>): Riga[] {
+  return conAzioniAperteLib<RiepilogoFinanziarioAzione, RiepilogoFinanziarioRiga>(righe, aperte);
+}
+
+function testoRicerca(r: Riga): string {
+  return testoRicercaAzioni<RiepilogoFinanziarioAzione, RiepilogoFinanziarioRiga>(r);
 }

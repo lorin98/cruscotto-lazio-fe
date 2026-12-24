@@ -59,6 +59,12 @@ export function notaOltreLaDotazione(soggetto: string, oltre: { importo: number;
   return `${base}; top-up degli interventi selezionati ${importoBreve(t)}`;
 }
 
+/** La dotazione di TX-0004 (stanziato + da stanziare: il da stanziare e' dotazione - stanziato), se entrambi valorizzati (J22). */
+export function dotazioneDelloStanziato(d: { importoStanziato?: ImportoLike | null; importoDaStanziare?: ImportoLike | null }): ImportoLike | undefined {
+  const [s, ds] = [valoreDi(d.importoStanziato), valoreDi(d.importoDaStanziare)];
+  return s == null || ds == null ? undefined : { valore: centesimi(s + ds), motivo: null, fonte: null };
+}
+
 /** L'eccedenza sulla dotazione positiva: importo e percentuale con una cifra decimale. */
 function eccedenzaSu(importo: number, dotazione: number): { importo: number; percentuale: number } {
   return { importo, percentuale: Math.round((importo / dotazione) * 1000) / 10 };

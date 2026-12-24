@@ -29,6 +29,7 @@ import { NON_DIPENDE_DALL_ANNO, conFiltroAnno } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import {
   MOTIVO_RAPPORTO_CON_ANNO,
+  dotazioneDelloStanziato,
   eccedenzaImpegnato,
   graficoOltreLaDotazione,
   notaImpegnatoSullaDotazione,
@@ -121,11 +122,6 @@ function KpiRapporto({ etichetta, r }: { etichetta: string; r: Rapporto }) {
   return <Kpi etichetta={etichetta} icona="it-presentation" tono="blu" valore={r.valore === null ? undefined : percentualeUnDecimale(r.valore)} assente={r.valore === null ? r.motivo : undefined} quota={r.valore === null ? null : r.valore / 100} />;
 }
 
-/** La dotazione di TX-0004 (stanziato + da stanziare: il da stanziare e' dotazione - stanziato), se entrambi valorizzati. */
-function dotazioneDelloStanziato(d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): ImportoLike | undefined {
-  const [s, ds] = [valoreDi(d.importoStanziato), valoreDi(d.importoDaStanziare)];
-  return s == null || ds == null ? undefined : { valore: s + ds, motivo: null, fonte: null };
-}
 
 function RapportoStanziato({ filtri }: { filtri: Filtri }) {
   return <VistaQuery stato={useStanziato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Stanziato sulla dotazione" r={rapporto(d.importoStanziato, dotazioneDelloStanziato(d), conFiltroAnno(filtri))} />}</VistaQuery>;

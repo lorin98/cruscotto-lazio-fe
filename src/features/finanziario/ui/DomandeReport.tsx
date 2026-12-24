@@ -13,8 +13,8 @@ import { CardGrafico, Griglia, Interruttore, Kpi, PulsantiScarica, Sezione, Tabe
 import type { ClicGrafico, Colonna, ColonnaTabella } from '../../../shared/ui';
 import { useDomandePerAnno, useImportiPerAnno, useTotaleDomande } from '../api';
 import type { DomandePerAnno, DomandePerAnnoRiga, ImportiPerAnno, ImportiPerAnnoRiga } from '../api';
-import { ETICHETTE_MISURA, classeDi, classiPresenti, conClassi, etichettaVoce, importoDellaVoce } from '../lib/annualita';
-import type { AnnualitaLike, ClasseDomande, MisuraDomande } from '../lib/annualita';
+import { ETICHETTE_MISURA, classeDi, classiPresenti, conClassi, etichettaVoce, importoDellaVoce, ordineVoce, righeInterventoAnno } from '../lib/annualita';
+import type { ClasseDomande, MisuraDomande, RigaInterventoAnno } from '../lib/annualita';
 import { cellaImporto } from '../lib/importi';
 import { datiDelReport } from './esportazioni';
 import { kpiImportiPerAnno } from '../lib/aggregati';
@@ -234,32 +234,7 @@ function DomandePerAnnoSezione({ filtri }: { filtri: Filtri }) {
 
 // ---------------------------------------------------------------- domande per intervento, anno e annualita' (D-16)
 
-/** Una riga della tabella per intervento: intervento, anno e voce di classe del backend (il numero vero, senza raggruppare). */
-interface RigaInterventoAnno {
-  chiave: string;
-  codiceIntervento: string;
-  annoRaccolta: number | null;
-  voce: AnnualitaLike;
-}
-
 const TITOLO_PER_INTERVENTO = "Domande per intervento, anno e annualità";
-
-function righeInterventoAnno(d: DomandePerAnno): RigaInterventoAnno[] {
-  return (d.perIntervento ?? []).flatMap((p) =>
-    (p.annualita ?? []).map((voce) => ({
-      chiave: `${p.codiceIntervento ?? ''}|${p.annoRaccolta ?? 'senza'}|${voce.classe ?? ''}|${voce.numero ?? ''}`,
-      codiceIntervento: p.codiceIntervento ?? '',
-      annoRaccolta: p.annoRaccolta ?? null,
-      voce,
-    })),
-  );
-}
-
-/** Ordine della classe nella colonna Annualita': il numero, poi non classificate e domanda unica. */
-function ordineVoce(v: AnnualitaLike): number {
-  if (v.classe === 'ANNUALITA') return v.numero ?? 0;
-  return v.classe === 'NON_CLASSIFICATA' ? 100 : 101;
-}
 
 function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaInterventoAnno>[] {
   // col grant dell'elenco (la nota delle non classificate si mostra solo a chi vedrebbe i link)
