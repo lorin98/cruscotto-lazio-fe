@@ -3,7 +3,7 @@
 // dell'elenco operativo (decisione G2), letto solo col suo grant: senza, nessuna richiesta parte. La regola del filtro per
 // azione portante senza il legame interventi - azioni (chip "non applicato", attesa finche' TX-0060 non risponde,
 // l'azione al backend com'e' senza il grant o con TX-0060 in errore) e' quella comune di entities/filtri, la stessa del
-// finanziario e del fisico. Nella verifica SMP non SIGC l'anno di riferimento del file, nella SIGC l'esercizio, resta
+// finanziario e del fisico. Nella verifica SMP NO SIGC l'anno di riferimento del file, nella SIGC l'esercizio, resta
 // quando i filtri cambiano.
 // Il pannello della pagina e il focus dopo "Applica i filtri" sono quelli comuni di entities/filtri (usePannelloConFocus):
 // useFiltriDellaPagina li mette insieme per l'impaginazione comune dei due report (PaginaReport, review H6).
@@ -15,7 +15,7 @@ import { ricercaConParametro } from '../lib/criteri';
 import type { ParametroDiPagina } from '../lib/criteri';
 import { puoLeggere } from '../lib/grant';
 
-/** `parametro`: il parametro di pagina nell'indirizzo (l'anno della verifica non SIGC, l'esercizio della SIGC), che resta quando i filtri cambiano. */
+/** `parametro`: il parametro di pagina nell'indirizzo (l'anno della verifica NO SIGC, l'esercizio della SIGC), che resta quando i filtri cambiano. */
 export function useFiltriNellIndirizzo(parametro: ParametroDiPagina) {
   const auth = useAuthStatus();
   const conValori = puoLeggere(auth.data, 'filtri');

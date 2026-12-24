@@ -1,7 +1,7 @@
 // AnteprimaOutput — drawer di anteprima di una riga dell'output regionale (flusso output-regionale approvato, OP-FIS-11;
 // dall'istituzionale col riallineamento degli ambiti del 29/10/2026): l'intervento con la descrizione dalle voci di TX-0060
 // (senza, il solo codice), indicatore con l'unita' di misura, target di fine
-// periodo, come si legge il realizzato non SIGC, il mini grafico a barre per anno delle tre misure col target come
+// periodo, come si legge il realizzato NO SIGC, il mini grafico a barre per anno delle tre misure col target come
 // riferimento (una sola unita': l'intervento), con la tabella equivalente a un clic e senza scaricamento (il grafico per
 // anno col PNG e' nel dettaglio), e "Apri il dettaglio" (link dettaglio-intervento-output, flusso intervento del
 // 30/10/2026): il dettaglio dell'intervento del fisico, solo col grant di una delle sue letture; e' un link vero, il focus va
@@ -16,9 +16,9 @@ import { graficoOutputPerAnno } from '../lib/grafici';
 import { puoAprireIntervento } from '../lib/grant';
 import { vociAnteprima } from '../lib/output';
 
-const FONTE = "Fonte: TX-0017, l'output dell'intervento anno per anno con il target di fine periodo; il realizzato non SIGC è cumulativo e quello SIGC annuale: le barre non si sommano.";
+const FONTE = "Fonte: TX-0017, l'output dell'intervento anno per anno con il target di fine periodo; il realizzato NO SIGC è cumulativo e quello SIGC annuale: le barre non si sommano.";
 
-/** Indicatore, target e realizzato non SIGC della riga, come lista di definizioni. */
+/** Indicatore, target e realizzato NO SIGC della riga, come lista di definizioni. */
 function Voci({ riga, cumulativo }: { riga: RigaOutput; cumulativo: boolean }) {
   return (
     <dl className="ui-dl">

@@ -17,7 +17,7 @@ import { lettureIstituzionale } from '../../../features/istituzionale/testing/le
 import Pagina from './page';
 
 const PERCORSO = '/istituzionale/verifica-smp-non-sigc';
-const TITOLO = 'Istituzionale: verifica SMP non SIGC';
+const TITOLO = 'Istituzionale: verifica SMP NO SIGC';
 const CARD = 'Spesa pubblica erogata per intervento (anticipi inclusi)';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
@@ -37,20 +37,20 @@ const conAnno = (indirizzo: string) => (/[?&]anno=/.test(indirizzo) ? indirizzo 
 const apri = (indirizzo = PERCORSO) => renderPagina(Pagina, PERCORSO, conAnno(indirizzo));
 const apriSenzaAnno = (indirizzo = PERCORSO) => renderPagina(Pagina, PERCORSO, indirizzo);
 const h1 = () => screen.getByRole('heading', { level: 1, name: TITOLO });
-const tabella = () => screen.findByRole('table', { name: /^Verifica SMP non SIGC: / });
+const tabella = () => screen.findByRole('table', { name: /^Verifica SMP NO SIGC: / });
 /** La card "Dati per intervento" della tabella: i suoi CSV e XLSX hanno lo stesso nome di quelli della card del grafico. */
 const sezioneDellaTabella = (t: HTMLElement) => t.closest('section') as HTMLElement;
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Data Platform (TX-0016)', () => {
+describe('RF016: i dati ASR NO SIGC per intervento, da confrontare con SMP - Data Platform (TX-0016)', () => {
   it("senza anno nell'indirizzo (obbligatorio dal 04/11/2026): 'Scegli l'anno di riferimento da consultare.', nessuna lettura di TX-0016", async () => {
     const lette = servi();
     apriSenzaAnno(`${PERCORSO}?intervento=SRD01`);
     expect(await screen.findByText("Scegli l'anno di riferimento da consultare.")).toBeTruthy();
-    const selettore = screen.getByRole('combobox', { name: 'Anno di riferimento del monitoraggio SMP non SIGC' }) as HTMLSelectElement;
+    const selettore = screen.getByRole('combobox', { name: 'Anno di riferimento del monitoraggio SMP NO SIGC' }) as HTMLSelectElement;
     expect(selettore.options[0].textContent).toBe('Scegli un anno');
-    expect(screen.queryByRole('table', { name: /^Verifica SMP non SIGC: / })).toBeNull();
+    expect(screen.queryByRole('table', { name: /^Verifica SMP NO SIGC: / })).toBeNull();
     expect(lette.verifica).toEqual([]);
     await userEvent.selectOptions(selettore, '2025');
     await userEvent.click(screen.getByRole('button', { name: 'Mostra' }));
@@ -76,18 +76,18 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     servi({ verifica: { ...VERIFICA, righe: [...VERIFICA.righe, { ...SRD01, codiceIntervento: 'SRD04', spesaErogata: { valore: null, motivo: 'NON_VALORIZZATO', fonte: null } }] } });
     const { container } = apri();
     expect(document.activeElement).toBe(h1());
-    expect(document.title).toBe('Verifica SMP non SIGC - Istituzionale - Cruscotto CSR 2023-2027');
+    expect(document.title).toBe('Verifica SMP NO SIGC - Istituzionale - Cruscotto CSR 2023-2027');
     const card = await trovaCard(CARD);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(within(card).getByRole('button', { name: 'Grafico' }).getAttribute('aria-pressed')).toBe('true');
     // review X3: il PNG e' il grafico, CSV e XLSX l'export completo di TX-0016 (nomi del low-fi approvato)
     expect(within(card).getAllByRole('button', { name: /^Scarica / }).map((b) => b.getAttribute('aria-label'))).toEqual([
       `Scarica il grafico ${CARD} in PNG`,
-      'Scarica i dati della verifica SMP non SIGC in CSV',
-      'Scarica i dati della verifica SMP non SIGC in XLSX',
+      'Scarica i dati della verifica SMP NO SIGC in CSV',
+      'Scarica i dati della verifica SMP NO SIGC in XLSX',
     ]);
     // review V1 v1 iter2: il gruppo dei pulsanti dice i due contenuti, il grafico e i dati
-    expect(within(card).getByRole('group', { name: /^Scarica / }).getAttribute('aria-label')).toBe(`Scarica il grafico ${CARD} e i dati della verifica SMP non SIGC`);
+    expect(within(card).getByRole('group', { name: /^Scarica / }).getAttribute('aria-label')).toBe(`Scarica il grafico ${CARD} e i dati della verifica SMP NO SIGC`);
     // l'intervento senza spesa valorizzata e' fuori dal grafico e dichiarato; lo zero di SRA01 e' una barra vera
     const [serie] = (opzioniDi(graficoDi(card))?.series ?? []) as { data: { codice: string; value: number }[] }[];
     expect(serie.data.map((d) => [d.codice, d.value])).toEqual([
@@ -150,7 +150,7 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     const lette = servi();
     const { router } = apri(`${PERCORSO}?intervento=SRD01`);
     await tabella();
-    const select = screen.getByRole('combobox', { name: 'Anno di riferimento del monitoraggio SMP non SIGC' });
+    const select = screen.getByRole('combobox', { name: 'Anno di riferimento del monitoraggio SMP NO SIGC' });
     expect(within(select).getAllByRole('option')[0].textContent).toBe('Scegli un anno');
     expect(select.getAttribute('aria-describedby')).toBe('f-anno-smp-aiuto');
     await userEvent.selectOptions(select, '2024');
@@ -186,14 +186,14 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     servi();
     apri();
     const srd01 = within(await tabella()).getByRole('row', { name: "Apri il dettaglio dell'intervento SRD01" });
-    // la spesa non SIGC si apre per SRD01, classificato NO SIGC nei valori dei filtri (review K-02)
+    // la spesa NO SIGC si apre per SRD01, classificato NO SIGC nei valori dei filtri (review K-02)
     await waitFor(() =>
       expect(within(srd01).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual([
         '/elenco-operativo/domande?tipo=SOSTEGNO&intervento=SRD01',
         '/elenco-operativo/pagamenti?esito=PAGATA&sigc=false&intervento=SRD01',
       ]),
     );
-    // SRA01 e' SIGC: zero domande e zero spesa non SIGC, nessun link verso un elenco vuoto
+    // SRA01 e' SIGC: zero domande e zero spesa NO SIGC, nessun link verso un elenco vuoto
     expect(within(within(await tabella()).getByRole('row', { name: "Apri il dettaglio dell'intervento SRA01" })).queryAllByRole('link')).toHaveLength(0);
   });
 
@@ -225,7 +225,7 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
   });
 
   // review K-02: sigc dell'elenco per intervento; senza la classificazione dell'intervento (valori dei filtri) nessun link
-  it('K-02: la spesa non SIGC si apre solo per gli interventi classificati NO SIGC; senza i valori dei filtri nessun link (fail-closed)', async () => {
+  it('K-02: la spesa NO SIGC si apre solo per gli interventi classificati NO SIGC; senza i valori dei filtri nessun link (fail-closed)', async () => {
     profilo(['csr.tx-0016.read', 'csr.tx-0059.read']);
     const lette = servi();
     apri();
@@ -241,10 +241,10 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     URL.revokeObjectURL = vi.fn();
     const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     apri(`${PERCORSO}?intervento=SRD01&anno=2024`);
-    await userEvent.click(within(await trovaCard(CARD)).getByRole('button', { name: 'Scarica i dati della verifica SMP non SIGC in CSV' }));
+    await userEvent.click(within(await trovaCard(CARD)).getByRole('button', { name: 'Scarica i dati della verifica SMP NO SIGC in CSV' }));
     await waitFor(() => expect(clic).toHaveBeenCalledTimes(1));
-    expect((clic.mock.contexts.at(-1) as HTMLAnchorElement).download).toBe('verifica-smp-non-sigc-2024-tx-0016.csv');
-    await userEvent.click(within(sezioneDellaTabella(await tabella())).getByRole('button', { name: 'Scarica i dati della verifica SMP non SIGC in XLSX' }));
+    expect((clic.mock.contexts.at(-1) as HTMLAnchorElement).download).toBe('verifica-smp-no-sigc-2024-tx-0016.csv');
+    await userEvent.click(within(sezioneDellaTabella(await tabella())).getByRole('button', { name: 'Scarica i dati della verifica SMP NO SIGC in XLSX' }));
     await waitFor(() => expect(clic).toHaveBeenCalledTimes(2));
     expect(lette.file).toEqual([
       '/api/istituzionale/verifica-smp-non-sigc/csv?intervento=SRD01&anno=2024 XMLHttpRequest',
@@ -257,7 +257,7 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     server.use(http.get('*/api/istituzionale/verifica-smp-non-sigc/:formato', () => HttpResponse.json(problema(400, 'DATO_NON_VALIDO', 'oltre 5000 righe'), { status: 400 })));
     apri();
     const sezione = sezioneDellaTabella(await tabella());
-    const pulsante = within(sezione).getByRole('button', { name: 'Scarica i dati della verifica SMP non SIGC in CSV' });
+    const pulsante = within(sezione).getByRole('button', { name: 'Scarica i dati della verifica SMP NO SIGC in CSV' });
     await userEvent.click(pulsante);
     expect((await within(sezione).findByRole('alert')).textContent).toBe("File CSV non scaricato. La tabella supera il limite dell'esportazione (5.000 righe o 50.000 celle): restringi i filtri e riprova.");
     expect(document.activeElement).toBe(pulsante);
@@ -277,8 +277,8 @@ describe('RF016: i dati ASR non SIGC per intervento, da confrontare con SMP - Da
     expect(srd01).toContain("non disponibile per l'anno scelto");
     expect(srd01).toContain('90.000,00 €');
     expect(screen.getByText('Anno di riferimento scelto: 2029')).toBeTruthy();
-    expect(screen.queryByText(/file SMP non SIGC: /)).toBeNull();
-    expect(screen.queryByText(/^Nessun file SMP non SIGC/)).toBeNull();
+    expect(screen.queryByText(/file SMP NO SIGC: /)).toBeNull();
+    expect(screen.queryByText(/^Nessun file SMP NO SIGC/)).toBeNull();
   });
 
   it('vuoto: nessun intervento per i filtri (azione portante senza interventi collegati), con Modifica i filtri', async () => {
@@ -453,7 +453,7 @@ describe("RA006: valori dei filtri della verifica da TX-0060 dell'elenco operati
   });
 });
 
-describe('Revisioni del 31/10/2026: verifica SMP non SIGC solo NO SIGC, non pertinente col filtro SIGC (F3)', () => {
+describe('Revisioni del 31/10/2026: verifica SMP NO SIGC solo NO SIGC, non pertinente col filtro SIGC (F3)', () => {
   it('col filtro SIGC il report e non pertinente e TX-0016 si legge senza filtro; con NO SIGC col filtro', async () => {
     const lette = servi();
     const { unmount } = apri(`${PERCORSO}?sigc=true`);

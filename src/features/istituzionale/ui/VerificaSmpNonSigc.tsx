@@ -24,7 +24,7 @@ import { PaginaReport } from './PaginaReport';
 import { ReportVerifica } from './ReportVerifica';
 import { useFiltriDellaPagina } from './useFiltriNellIndirizzo';
 
-const SOTTOTITOLO = 'I dati dei file ASR non SIGC per intervento, da confrontare con SMP - Data Platform.';
+const SOTTOTITOLO = 'I dati dei file ASR NO SIGC per intervento, da confrontare con SMP - Data Platform.';
 const AIUTO_ANNO = "Obbligatorio. Vale per indicatori, output e dati dell'avviso; domande e spesa sono cumulative (tutte le domande correnti).";
 
 /**
@@ -53,14 +53,14 @@ export function VerificaSmpNonSigc() {
   const { np, criteri: lettura } = letturaDelTipo(pagina.filtri, 'nosigc', MOTIVO_SOLO_NO_SIGC);
   const stato = useVerificaSmpNonSigc(lettura, anno, { abilitato: !pagina.inAttesa });
   const nota = puoLeggere(useAuthStatus().data, 'verificaSigc') ? <FraseVerificaSigc /> : undefined;
-  const selettore = <SelettoreAnno id="f-anno-smp" etichetta="Anno di riferimento del monitoraggio SMP non SIGC" aiuto={AIUTO_ANNO} anni={anniDiRiferimento(stato.data?.annoRiferimento, anno)} voceVuota="Scegli un anno" anno={anno} onCambia={impostaAnno} />;
+  const selettore = <SelettoreAnno id="f-anno-smp" etichetta="Anno di riferimento del monitoraggio SMP NO SIGC" aiuto={AIUTO_ANNO} anni={anniDiRiferimento(stato.data?.annoRiferimento, anno)} voceVuota="Scegli un anno" anno={anno} onCambia={impostaAnno} />;
   return (
     <PaginaReport
       pagina={pagina}
       stato={stato}
-      briciola="Verifica SMP non SIGC"
-      titolo="Istituzionale: verifica SMP non SIGC"
-      titoloDocumento="Verifica SMP non SIGC - Istituzionale"
+      briciola="Verifica SMP NO SIGC"
+      titolo="Istituzionale: verifica SMP NO SIGC"
+      titoloDocumento="Verifica SMP NO SIGC - Istituzionale"
       sottotitolo={SOTTOTITOLO}
       nota={nota}
       senzaLettura={anno === undefined ? SCEGLI_ANNO : undefined}

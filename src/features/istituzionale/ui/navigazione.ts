@@ -39,7 +39,7 @@ export function useApriIntervento(percorso: (codice: string) => string) {
 
 /**
  * La classificazione SIGC degli interventi (VoceFiltro.perimetro dei valori dei filtri, letti col loro grant: stessa cache
- * della pagina); null se non e' nota. Decide il link della spesa non SIGC (review K-02).
+ * della pagina); null se non e' nota. Decide il link della spesa NO SIGC (review K-02).
  */
 export function useTipoDegliInterventi(): (codice: string) => FiltroSigc | null {
   const auth = useAuthStatus().data;

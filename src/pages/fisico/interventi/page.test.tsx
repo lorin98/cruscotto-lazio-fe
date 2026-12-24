@@ -247,11 +247,11 @@ describe("RF018: superfici ammissibili dell'intervento per campagna (TX-0018 fil
     servi();
     apri('/fisico/interventi/SRD01');
     const ds = await kpi('Superficie ammissibile DS: superficie delle domande di sostegno');
-    expect(testo(ds.textContent)).toContain('Non valorizzato: intervento non a superficie o non SIGC');
+    expect(testo(ds.textContent)).toContain('Non valorizzato: intervento non a superficie o NO SIGC');
     expect(testo(screen.getByRole('region', { name: 'Domande con DP oltre la DS: domande di pagamento con superficie oltre quella di sostegno' }).textContent)).not.toMatch(/\b0\b/);
     expect(screen.queryByText(/^Campagna di riferimento dei KPI/)).toBeNull();
     await userEvent.click(screen.getByRole('tab', { name: 'Superfici per campagna' }));
-    const vuoto = (await screen.findByText(/^Intervento senza superfici \(non a superficie o non SIGC/)).closest('[role="status"]');
+    const vuoto = (await screen.findByText(/^Intervento senza superfici \(non a superficie o NO SIGC/)).closest('[role="status"]');
     expect(vuoto).not.toBeNull();
   });
 

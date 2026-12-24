@@ -71,12 +71,12 @@ export function quantitaConIndicatore(v: number, indicatore: string | null | und
 
 /** Definizioni del backend accanto alla tabella della verifica (D-02, D-04, D-05; da confermare: OP-IS-07). */
 export const DEFINIZIONI_VERIFICA =
-  'Definizioni del backend: domande ricevute = domande di sostegno correnti (non SIGC per costruzione), contate anche senza importo richiesto ma escluse dal valore; finanziate = importo ammesso maggiore di zero; pagate = pratiche con un saldo pagato, solo saldate al 100% (definizione da confermare con ARSIAL); spesa erogata = pagamenti non SIGC con esito Pagata, anticipi inclusi, al lordo dei recuperi; output erogato = valore del file non SIGC, cumulativo per anno di riferimento (da confermare con ARSIAL e AGEA).';
+  'Definizioni del backend: domande ricevute = domande di sostegno correnti (NO SIGC per costruzione), contate anche senza importo richiesto ma escluse dal valore; finanziate = importo ammesso maggiore di zero; pagate = pratiche con un saldo pagato, solo saldate al 100% (definizione da confermare con ARSIAL); spesa erogata = pagamenti NO SIGC con esito Pagata, anticipi inclusi, al lordo dei recuperi; output erogato = valore del file NO SIGC, cumulativo per anno di riferimento (da confermare con ARSIAL e AGEA).';
 
 /** La verifica SMP SIGC senza l'esercizio: la pagina non legge e chiede di sceglierlo (TX-0015, esercizio obbligatorio). */
 export const SCEGLI_ESERCIZIO = "Scegli l'esercizio finanziario da consultare.";
 
-/** La verifica SMP non SIGC senza anno di riferimento: obbligatorio dal 04/11/2026, come l'esercizio (nessuna lettura). */
+/** La verifica SMP NO SIGC senza anno di riferimento: obbligatorio dal 04/11/2026, come l'esercizio (nessuna lettura). */
 export const SCEGLI_ANNO = "Scegli l'anno di riferimento da consultare.";
 
 /** La verifica SMP SIGC senza righe per l'esercizio e i filtri scelti: segue il pulsante "Modifica i filtri" (wireframe). */

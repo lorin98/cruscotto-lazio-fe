@@ -8,7 +8,7 @@ export const INTERVENTI_SIGC: ReadonlySet<string> = new Set(['SRA01', 'SRA03', '
 
 /**
  * Vero se l'intervento passa il filtro `sigc` della query: assente = tutti; 'true' i SIGC; 'false' i NO SIGC, cioe' i
- * classificati non SIGC (`classificato` dice se l'intervento ha una classificazione: di default tutti i non SIGC la hanno).
+ * classificati NO SIGC (`classificato` dice se l'intervento ha una classificazione: di default tutti i NO SIGC la hanno).
  */
 export function passaSigc(codice: string, p: URLSearchParams, classificato: (codice: string) => boolean = () => true): boolean {
   const s = p.get('sigc');

@@ -6,7 +6,7 @@ import { hasGrant } from '../../../shared/api/auth/stato';
 import type { AuthStatus } from '../../../shared/api/auth/stato';
 
 export const GRANT = {
-  /** TX-0016 (RF016): verifica SMP non SIGC; apre la sua pagina e la scheda Verifica del dettaglio dell'intervento. */
+  /** TX-0016 (RF016): verifica SMP NO SIGC; apre la sua pagina e la scheda Verifica del dettaglio dell'intervento. */
   verifica: 'csr.tx-0016.read',
   /** TX-0060 dell'elenco operativo (RA006, decisione G2): valori del pannello dei filtri, descrizione dell'intervento. */
   filtri: GRANT_ELENCO.filtri,
@@ -16,7 +16,7 @@ export const GRANT = {
   elencoPagamenti: GRANT_ELENCO.pagamenti,
   /**
    * TX-0015 (RF015): verifica SMP SIGC, dal finanziario all'istituzionale col riallineamento degli ambiti del 29/10/2026;
-   * apre la sua pagina e la frase con il link dalla verifica SMP non SIGC.
+   * apre la sua pagina e la frase con il link dalla verifica SMP NO SIGC.
    */
   verificaSigc: 'csr.tx-0015.read',
 } as const;

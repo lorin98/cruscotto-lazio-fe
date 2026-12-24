@@ -1,6 +1,6 @@
 // pagine.ts — pagine dell'istituzionale per il menu e la Home (layer app, OP-IS-05 e decisione G1), visibili per grant:
 // gate di UX, l'enforcement resta del backend. Percorsi e grant sono quelli di src/app/route-table.json (un test li
-// confronta). Dal riallineamento degli ambiti del 29/10/2026 le due verifiche SMP, prima la non SIGC (l'ingresso dalla
+// confronta). Dal riallineamento degli ambiti del 29/10/2026 le due verifiche SMP, prima la NO SIGC (l'ingresso dalla
 // Home) e poi la SIGC venuta dal finanziario; l'output regionale e' del fisico. Il dettaglio dell'intervento non e' una
 // voce di menu: ci si arriva dai report. PURO.
 import { ricercaDeiSoliFiltri } from '../../../entities/filtri';
@@ -20,7 +20,7 @@ export interface PaginaIstituzionale {
 }
 
 export const PAGINE_ISTITUZIONALE: readonly PaginaIstituzionale[] = [
-  { percorso: PERCORSI.verifica, voceMenu: 'Verifica SMP non SIGC', grant: GRANT.verifica },
+  { percorso: PERCORSI.verifica, voceMenu: 'Verifica SMP NO SIGC', grant: GRANT.verifica },
   { percorso: PERCORSI.verificaSigc, voceMenu: 'Verifica SMP SIGC', grant: GRANT.verificaSigc },
 ];
 

@@ -13,7 +13,7 @@ import type { CriteriVerifica, CriteriVerificaSigc } from '../api';
 export const NOTA_FILE_VERIFICA = 'I file CSV e XLSX contengono tutti gli interventi dei filtri e tutte le 21 colonne, non solo quelli trovati dalla ricerca o le colonne scelte.';
 
 /** I file di TX-0016 della pagina della verifica nei nomi dei pulsanti, nella card del grafico e nella tabella (low-fi approvato). */
-export const OGGETTO_FILE_VERIFICA = 'i dati della verifica SMP non SIGC';
+export const OGGETTO_FILE_VERIFICA = 'i dati della verifica SMP NO SIGC';
 
 /** CSV e XLSX di TX-0016 coi criteri dati, come "<titolo>-tx-0016.csv". */
 export function fileVerifica(titolo: string, criteri: CriteriVerifica): Scaricamento[] {

@@ -1,6 +1,6 @@
 // criteri.ts — i criteri dei report istituzionali nell'indirizzo della pagina (PURO): i cinque filtri del programma, gli
 // stessi dei report finanziari (entities/filtri: SC-IS_FILTRI "filtri come nei report finanziari"), per la verifica SMP
-// non SIGC l'anno di riferimento del file (TX-0016.anno: uno solo, facoltativo, 2000-2100; assente = l'ultimo anno con
+// NO SIGC l'anno di riferimento del file (TX-0016.anno: uno solo, facoltativo, 2000-2100; assente = l'ultimo anno con
 // un file) e per la verifica SMP SIGC l'esercizio finanziario (TX-0015.esercizio: obbligatorio, senza la pagina non legge).
 // Sono gli url_params delle route dello uiplan: dall'indirizzo arrivano solo valori nel formato ammesso. L'anno e
 // l'esercizio sono parametri della pagina, non filtri: si scelgono col selettore, non hanno un chip e restano quando i
@@ -34,7 +34,7 @@ export const ETICHETTA_ESERCIZIO = 'Esercizio';
 /** Il parametro dell'esercizio nell'indirizzo della verifica SMP SIGC (TX-0015.esercizio). */
 export const PARAMETRO_ESERCIZIO = 'esercizio';
 
-/** Il parametro di pagina che resta nell'indirizzo quando i filtri cambiano: l'anno (non SIGC) o l'esercizio (SIGC). */
+/** Il parametro di pagina che resta nell'indirizzo quando i filtri cambiano: l'anno (NO SIGC) o l'esercizio (SIGC). */
 export type ParametroDiPagina = typeof PARAMETRO_ANNO | typeof PARAMETRO_ESERCIZIO;
 
 /** Il periodo CSR proposto nel selettore dell'anno: 2023-2029 (il periodo predefinito dell'output regionale, D-03 del backend). */

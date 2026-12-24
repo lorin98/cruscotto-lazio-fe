@@ -1,6 +1,6 @@
 // Pagina /istituzionale/verifica-smp-sigc (green-fe step7; dal finanziario col riallineamento degli ambiti del 29/10/2026,
 // wireframe verifica-smp-sigc approvato il 30/10/2026): describe taggati coi REQ della route (RF015, RA006). I casi sono
-// quelli della pagina /finanziario/sigc/verifica-smp e di VerificaSmpReport, sulla resa della verifica non SIGC della
+// quelli della pagina /finanziario/sigc/verifica-smp e di VerificaSmpReport, sulla resa della verifica NO SIGC della
 // stessa area (riferimenti, card del grafico, tabella "Dati per intervento"); letture che rispondono ai parametri della
 // query, MSW seminato con onUnhandledRequest 'error' (ogni lettura e' dichiarata qui), axe-core diretto. ECharts e' il
 // grafico finto del setup.
@@ -181,7 +181,7 @@ describe('RF015: i dati ASR dell ambito SIGC per il confronto con SMP - Data Pla
     expect((clic.mock.contexts[0] as HTMLAnchorElement).download).toBe('verifica-smp-sigc-esercizio-2025-tx-0015.csv');
   });
 
-  it('la nota sui file sopra la tabella, come nella verifica non SIGC (tutti gli interventi dei filtri e tutte le colonne); le definizioni sotto', async () => {
+  it('la nota sui file sopra la tabella, come nella verifica NO SIGC (tutti gli interventi dei filtri e tutte le colonne); le definizioni sotto', async () => {
     servi();
     apri(`${PERCORSO}?esercizio=2025`);
     await tabella();
@@ -254,21 +254,21 @@ describe('RF015: link reciproci e stati della verifica SMP SIGC (wireframe verif
   const profilo = (roles: string[]) =>
     server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-ist', roles } })));
 
-  it('link verifica-smp-non-sigc: col grant di TX-0016 la frase porta alla verifica non SIGC coi filtri comuni, non l esercizio; senza il grant non c e', async () => {
+  it('link verifica-smp-non-sigc: col grant di TX-0016 la frase porta alla verifica NO SIGC coi filtri comuni, non l esercizio; senza il grant non c e', async () => {
     servi();
     const { unmount } = apri(`${PERCORSO}?intervento=SRA01&op=OP1&esercizio=2025`);
     await tabella();
-    const link = screen.getByRole('link', { name: 'Verifica SMP non SIGC' });
+    const link = screen.getByRole('link', { name: 'Verifica SMP NO SIGC' });
     expect(link.getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc?intervento=SRA01&op=OP1');
-    expect(link.closest('p')?.textContent).toBe('La stessa verifica per i dati ASR non SIGC, con gli stessi filtri: Verifica SMP non SIGC.');
+    expect(link.closest('p')?.textContent).toBe('La stessa verifica per i dati ASR NO SIGC, con gli stessi filtri: Verifica SMP NO SIGC.');
     unmount();
 
     profilo(['csr.tx-0015.read', 'csr.tx-0060.read']);
     servi();
     apri(`${PERCORSO}?esercizio=2025`);
     await tabella();
-    expect(screen.queryByRole('link', { name: 'Verifica SMP non SIGC' })).toBeNull();
-    expect(document.body.textContent).not.toContain('La stessa verifica per i dati ASR non SIGC');
+    expect(screen.queryByRole('link', { name: 'Verifica SMP NO SIGC' })).toBeNull();
+    expect(document.body.textContent).not.toContain('La stessa verifica per i dati ASR NO SIGC');
   });
 
   it('link verifica-smp-non-sigc senza il legame interventi-azioni: la frase porta l azione portante dell indirizzo, come il menu (review IST-10)', async () => {
@@ -277,7 +277,7 @@ describe('RF015: link reciproci e stati della verifica SMP SIGC (wireframe verif
     await tabella();
     // qui l'azione non si applica (TX-0015 letta senza), ma resta nell'indirizzo e passa all'altra verifica
     expect(lette.verificaSigc).toEqual(['?intervento=SRA01&esercizio=2025']);
-    expect(screen.getByRole('link', { name: 'Verifica SMP non SIGC' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc?intervento=SRA01&azione=3');
+    expect(screen.getByRole('link', { name: 'Verifica SMP NO SIGC' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc?intervento=SRA01&azione=3');
   });
 
   it('caricamento con lo scheletro e aria-live, poi i dati; errore: un solo avviso con Riprova, "Dati al" non disponibile', async () => {

@@ -1,6 +1,6 @@
 // Interruttore — gruppo di bottoni a scelta singola con aria-pressed (ADR 0027): la vista Grafico | Tabella di ogni card e
 // di una pagina (InterruttoreVista) e la misura mostrata negli anni dell'output regionale dell'istituzionale (Programmato |
-// Realizzato SIGC | Realizzato non SIGC). Un solo componente per il controllo segmentato; il cambio non sposta il focus
+// Realizzato SIGC | Realizzato NO SIGC). Un solo componente per il controllo segmentato; il cambio non sposta il focus
 // (il bottone premuto resta al suo posto). Bottoni HTML nativi, nessun react-aria.
 export interface OpzioneInterruttore<T extends string> {
   valore: T;

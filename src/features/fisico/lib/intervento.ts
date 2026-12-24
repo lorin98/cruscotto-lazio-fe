@@ -64,8 +64,8 @@ const VOCI_SUPERFICI = {
   oltre: { etichetta: 'Domande con DP oltre la DS', spiegazione: 'domande di pagamento con superficie oltre quella di sostegno' },
 } as const;
 
-/** L'assenza delle superfici di un intervento non a superficie o non SIGC (NON_VALORIZZATO): mai zero. */
-export const SUPERFICI_NON_VALORIZZATE = 'Non valorizzato: intervento non a superficie o non SIGC';
+/** L'assenza delle superfici di un intervento non a superficie o NO SIGC (NON_VALORIZZATO): mai zero. */
+export const SUPERFICI_NON_VALORIZZATE = 'Non valorizzato: intervento non a superficie o NO SIGC';
 
 function kpiSuperficie(chiave: 'ds' | 'dp' | 'oltre', anno: number | null, valore: string | null, nota: string): KpiIntervento {
   const v = VOCI_SUPERFICI[chiave];
@@ -149,7 +149,7 @@ export function titoloOutputIntervento(unita: string | null): string {
 /** Il grafico dell'output per anno nel nome del pulsante del PNG (la sigla del file la aggiunge il kit). */
 export const GRAFICO_OUTPUT_INTERVENTO = 'il grafico Output programmato e realizzato per anno';
 
-export const SOTTOTITOLO_OUTPUT_INTERVENTO = 'Il realizzato non SIGC è cumulativo per anno di riferimento, quello SIGC annuale: le barre non si sommano';
+export const SOTTOTITOLO_OUTPUT_INTERVENTO = 'Il realizzato NO SIGC è cumulativo per anno di riferimento, quello SIGC annuale: le barre non si sommano';
 
 /** I file CSV e XLSX della scheda Output: l'export di TX-0017 dell'intervento. */
 export function oggettoFileOutput(codice: string): string {
@@ -192,7 +192,7 @@ export function fonteSuperficiIntervento(riga: InterventoSuperficie): string {
 }
 
 /** La scheda Superfici di un intervento senza superfici (NON_VALORIZZATO), o senza riga nel report di TX-0018. */
-export const SENZA_SUPERFICI_INTERVENTO = 'Intervento senza superfici (non a superficie o non SIGC, per esempio un intervento strutturale): nessuna superficie in nessuna campagna (non valorizzato).';
+export const SENZA_SUPERFICI_INTERVENTO = 'Intervento senza superfici (non a superficie o NO SIGC, per esempio un intervento strutturale): nessuna superficie in nessuna campagna (non valorizzato).';
 
 /** I file CSV e XLSX della scheda Unit Amount: l'export di TX-0030 dell'intervento. */
 export function oggettoFileUnitAmount(codice: string): string {

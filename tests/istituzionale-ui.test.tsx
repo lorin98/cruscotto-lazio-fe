@@ -79,7 +79,7 @@ function inRouter(ui: ReactElement) {
   return { ...render(<RouterProvider router={router} />), router };
 }
 
-describe('VerificaSmpNonSigc (pagina della verifica SMP non SIGC, componente)', () => {
+describe('VerificaSmpNonSigc (pagina della verifica SMP NO SIGC, componente)', () => {
   it('barra con chip e pill, frase verso la verifica SIGC, riferimenti, card a barre, tabella; nessuna violazione axe', async () => {
     servi();
     const { container } = renderPagina(VerificaSmpNonSigc, '/istituzionale/verifica-smp-non-sigc', conAnno('/istituzionale/verifica-smp-non-sigc?intervento=SRD01'));
@@ -94,8 +94,8 @@ describe('VerificaSmpNonSigc (pagina della verifica SMP non SIGC, componente)', 
     const riferimenti = screen.getByRole('table', { name: 'Riferimenti della risposta' });
     expect(testo(riferimenti.textContent)).toContain("2025 (l'anno scelto)");
     expect(within(card).getAllByRole('button', { name: /^Scarica / }).map((b) => b.textContent)).toEqual(['PNG', 'CSV', 'XLSX']);
-    expect(within(card).getByRole('button', { name: 'Scarica i dati della verifica SMP non SIGC in CSV' })).toBeTruthy();
-    expect(screen.getByRole('table', { name: /^Verifica SMP non SIGC: / })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Scarica i dati della verifica SMP NO SIGC in CSV' })).toBeTruthy();
+    expect(screen.getByRole('table', { name: /^Verifica SMP NO SIGC: / })).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 
@@ -119,14 +119,14 @@ describe('VerificaSmpNonSigc (pagina della verifica SMP non SIGC, componente)', 
 });
 
 describe('VerificaSmpSigc (pagina della verifica SMP SIGC, componente)', () => {
-  it('frase verso la verifica non SIGC coi filtri comuni e senza l esercizio, solo col grant di TX-0016; riferimenti, card e tabella; nessuna violazione axe', async () => {
+  it('frase verso la verifica NO SIGC coi filtri comuni e senza l esercizio, solo col grant di TX-0016; riferimenti, card e tabella; nessuna violazione axe', async () => {
     servi();
     const { container } = renderPagina(VerificaSmpSigc, '/istituzionale/verifica-smp-sigc', '/istituzionale/verifica-smp-sigc?intervento=SRA01&os=OS5&esercizio=2025');
     await trovaCard('Spesa erogata nella campagna precedente per intervento');
     expect(screen.getByText("I dati SIGC per intervento dell'esercizio scelto, da confrontare con SMP - Data Platform.")).toBeTruthy();
-    const link = screen.getByRole('link', { name: 'Verifica SMP non SIGC' });
+    const link = screen.getByRole('link', { name: 'Verifica SMP NO SIGC' });
     expect(link.getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc?intervento=SRA01&os=OS5');
-    expect(link.closest('p')?.textContent).toBe('La stessa verifica per i dati ASR non SIGC, con gli stessi filtri: Verifica SMP non SIGC.');
+    expect(link.closest('p')?.textContent).toBe('La stessa verifica per i dati ASR NO SIGC, con gli stessi filtri: Verifica SMP NO SIGC.');
     expect(within(screen.getByRole('region', { name: 'Filtri attivi' })).getByText('Esercizio finanziario: 2025 (dal 16/10/2024 al 15/10/2025)')).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Riferimenti della risposta' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Dati per intervento' })).toBeTruthy();
@@ -139,7 +139,7 @@ describe('VerificaSmpSigc (pagina della verifica SMP SIGC, componente)', () => {
     renderPagina(VerificaSmpSigc, '/istituzionale/verifica-smp-sigc', '/istituzionale/verifica-smp-sigc?intervento=SRD04&esercizio=2025');
     const vuoto = (await screen.findByText(/^Nessun dato SIGC per l'esercizio e i filtri scelti\. Scegli un altro esercizio oppure$/)).closest('[role="status"]') as HTMLElement;
     expect(within(vuoto).getByRole('button', { name: 'Modifica i filtri' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Verifica SMP non SIGC' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Verifica SMP NO SIGC' })).toBeNull();
   });
 });
 
@@ -177,7 +177,7 @@ describe('TabellaVerifica e CellaDato (i ventuno dati di TX-0016)', () => {
   it('colonne visibili del wireframe, assenze col motivo in badge, link verso l elenco solo con un valore positivo', async () => {
     servi();
     const { container } = renderPagina(VerificaSmpNonSigc, '/istituzionale/verifica-smp-non-sigc', conAnno('/istituzionale/verifica-smp-non-sigc'));
-    const tabella = await screen.findByRole('table', { name: /^Verifica SMP non SIGC: / });
+    const tabella = await screen.findByRole('table', { name: /^Verifica SMP NO SIGC: / });
     expect(within(tabella).getAllByRole('columnheader').map((c) => c.textContent?.replace(/[▲▼↕]/g, '').trim())).toEqual([
       'Intervento',
       'Avvisi attivati',
@@ -198,7 +198,7 @@ describe('TabellaVerifica e CellaDato (i ventuno dati di TX-0016)', () => {
     expect(within(sra01).queryByRole('link')).toBeNull();
     expect(testo(sra01.textContent)).toContain('non valorizzatoil dato non è presente nella fonte');
     const sra16 = within(tabella).getByRole('row', { name: "Apri il dettaglio dell'intervento SRA16" });
-    expect(testo(sra16.textContent)).toContain('non attribuibileriga presente sia nel monitoraggio SIGC sia nel non SIGC');
+    expect(testo(sra16.textContent)).toContain('non attribuibileriga presente sia nel monitoraggio SIGC sia nel NO SIGC');
     await expectNoA11yViolations(container);
   });
 
@@ -208,7 +208,7 @@ describe('TabellaVerifica e CellaDato (i ventuno dati di TX-0016)', () => {
     expect(fuoriOrdine.righe.map((r) => r.codiceIntervento)).toEqual(['SRD01', 'SRA16', 'SRA01']);
     const router = createMemoryRouter([{ path: '*', element: <TabellaVerifica d={fuoriOrdine} scaricamenti={[]} onRiga={() => undefined} /> }], { initialEntries: ['/'] });
     renderConQuery(<RouterProvider router={router} />);
-    const t = screen.getByRole('table', { name: /^Verifica SMP non SIGC: / });
+    const t = screen.getByRole('table', { name: /^Verifica SMP NO SIGC: / });
     expect(within(t).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['SRA01', 'SRA16', 'SRD01']);
     expect(within(t).getByRole('columnheader', { name: /^Intervento/ }).getAttribute('aria-sort')).toBe('ascending');
   });
@@ -284,37 +284,37 @@ describe('PannelloFiltriIstituzionale e ValoriFiltriNonDisponibili (entities/fil
 });
 
 describe('DettaglioIntervento e SchedeIntervento (dettaglio dell intervento)', () => {
-  it('testata con la descrizione di TX-0060, badge, pulsanti verso le due verifiche, le due schede coi KPI nella non SIGC; nessuna violazione axe', async () => {
+  it('testata con la descrizione di TX-0060, badge, pulsanti verso le due verifiche, le due schede coi KPI nella NO SIGC; nessuna violazione axe', async () => {
     const lette = servi();
     const { container } = apriDettaglio('/istituzionale/interventi/SRD01');
     expect(await screen.findByRole('heading', { level: 1, name: 'Investimenti produttivi agricoli per la competitività' })).toBeTruthy();
     expect(screen.getByText('Istituzionale - intervento SRD01')).toBeTruthy();
-    const kpi = await screen.findByRole('region', { name: 'Domande ricevute non SIGC' });
+    const kpi = await screen.findByRole('region', { name: 'Domande ricevute NO SIGC' });
     // i KPI stanno nella scheda (periodi diversi): nessun KPI in testa
     expect(kpi.closest('[role="tabpanel"]')).not.toBeNull();
     // gli indicatori stanno nelle voci di ogni scheda (dipendono dall'anno o dall'esercizio): nella testata il solo perimetro
     expect(within(screen.getByRole('list', { name: 'Dati principali' })).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['Perimetro regionale']);
-    expect(screen.getByRole('link', { name: 'Verifica SMP non SIGC filtrata su questo intervento' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc?intervento=SRD01&anno=2025');
+    expect(screen.getByRole('link', { name: 'Verifica SMP NO SIGC filtrata su questo intervento' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc?intervento=SRD01&anno=2025');
     expect(screen.getByRole('link', { name: 'Verifica SMP SIGC filtrata su questo intervento' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-sigc?intervento=SRD01');
     // l'output regionale (TX-0017: schede Output per anno e Importi unitari, KPI del target) e' del fisico dal 29/10/2026
     expect(screen.queryByRole('link', { name: 'Output regionale filtrato su questo intervento' })).toBeNull();
     expect(screen.getAllByRole('tab').map((t) => [t.textContent, t.getAttribute('aria-selected')])).toEqual([
-      ['Verifica SMP non SIGC', 'true'],
+      ['Verifica SMP NO SIGC', 'true'],
       ['Verifica SMP SIGC', 'false'],
     ]);
     expect(screen.queryByRole('region', { name: 'Target di fine periodo' })).toBeNull();
     // la scheda SIGC legge solo quando si apre
     expect([lette.verifica, lette.verificaSigc]).toEqual([['?intervento=SRD01&anno=2025'], []]);
-    await screen.findByRole('table', { name: /^I dati ASR non SIGC dell'intervento/ });
+    await screen.findByRole('table', { name: /^I dati ASR NO SIGC dell'intervento/ });
     await expectNoA11yViolations(container);
   });
 
   it('scheda Verifica: le voci con i link e il selettore', async () => {
     servi();
     apriDettaglio('/istituzionale/interventi/SRA01');
-    const voci = await screen.findByRole('table', { name: /^I dati ASR non SIGC dell'intervento/ });
+    const voci = await screen.findByRole('table', { name: /^I dati ASR NO SIGC dell'intervento/ });
     expect(within(voci).getAllByRole('rowheader')).toHaveLength(20);
-    expect(screen.getByRole('combobox', { name: 'Anno di riferimento del monitoraggio SMP non SIGC' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Anno di riferimento del monitoraggio SMP NO SIGC' })).toBeTruthy();
   });
 
   it('codice non valido nel percorso (anche con /): nessuna lettura, la pagina lo dice', async () => {
@@ -330,7 +330,7 @@ describe('DettaglioIntervento e SchedeIntervento (dettaglio dell intervento)', (
     profilo(['csr.tx-0015.read', 'csr.tx-0016.read', 'csr.tx-0060.read']);
     const lette = servi();
     const { container, router } = apriDettaglio('/istituzionale/interventi/SRA01');
-    await screen.findByRole('table', { name: /^I dati ASR non SIGC dell'intervento/ });
+    await screen.findByRole('table', { name: /^I dati ASR NO SIGC dell'intervento/ });
     await userEvent.click(screen.getByRole('tab', { name: 'Verifica SMP SIGC' }));
     expect((await screen.findByText("Scegli l'esercizio finanziario da consultare.")).closest('[role="status"]')).not.toBeNull();
     expect(lette.verificaSigc).toEqual([]);
@@ -357,12 +357,12 @@ describe('DettaglioIntervento e SchedeIntervento (dettaglio dell intervento)', (
 
     profilo(['csr.tx-0016.read', 'csr.tx-0060.read']);
     apriDettaglio('/istituzionale/interventi/SRA01?esercizio=2025');
-    // senza la scheda SIGC resta la non SIGC, che senza anno chiede di sceglierlo (04/11/2026)
+    // senza la scheda SIGC resta la NO SIGC, che senza anno chiede di sceglierlo (04/11/2026)
     await screen.findByText("Scegli l'anno di riferimento da consultare.");
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Verifica SMP non SIGC']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Verifica SMP NO SIGC']);
     expect(screen.queryByRole('link', { name: 'Verifica SMP SIGC filtrata su questo intervento' })).toBeNull();
     expect(lette.verificaSigc).toEqual(['?intervento=SRA01&esercizio=2025']);
-    // J-11: senza anno la scheda non SIGC non legge TX-0016
+    // J-11: senza anno la scheda NO SIGC non legge TX-0016
     await act(async () => new Promise((r) => setTimeout(r, 30)));
     expect(lette.verifica).toEqual([]);
   });

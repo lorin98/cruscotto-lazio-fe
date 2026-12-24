@@ -1,6 +1,6 @@
 // SchedeIntervento — le schede del dettaglio dell'intervento (flusso intervento approvato, ricomposto il 30/10/2026), ognuna
 // col suo periodo e i suoi tre KPI (nessun KPI in testa: i periodi sono diversi e non si sommano):
-// - "Verifica SMP non SIGC" (TX-0016): selettore dell'anno di riferimento (obbligatorio dal 04/11/2026: senza, la scheda
+// - "Verifica SMP NO SIGC" (TX-0016): selettore dell'anno di riferimento (obbligatorio dal 04/11/2026: senza, la scheda
 //   chiede di sceglierlo e non legge), KPI cumulativi, CSV e XLSX, le venti voci come tabella a due colonne con
 //   intestazione di riga, i link verso l'elenco e le definizioni;
 // - "Verifica SMP SIGC" (TX-0015): selettore dell'esercizio (obbligatorio: senza, la scheda chiede di sceglierlo e non
@@ -54,18 +54,18 @@ function KpiScheda({ kpi }: { kpi: readonly KpiIntervento[] }) {
   );
 }
 
-/** I KPI, i file e le venti voci della verifica non SIGC dell'intervento e dell'anno, coi link verso l'elenco. */
+/** I KPI, i file e le venti voci della verifica NO SIGC dell'intervento e dell'anno, coi link verso l'elenco. */
 function VociVerifica({ d, codice, anno }: { d: Verifica; codice: string; anno: number }) {
   const puo = usePuoAprireElenco();
   const tipo = useTipoDegliInterventi()(codice);
   const r = rigaDellIntervento(d.righe, codice);
-  if (!r) return <Vuoto>Nessun dato della verifica SMP non SIGC per questo intervento.</Vuoto>;
+  if (!r) return <Vuoto>Nessun dato della verifica SMP NO SIGC per questo intervento.</Vuoto>;
   const voci = DATI_VERIFICA.map((x) => ({ etichetta: titoloDato(x, 'voce', d.outputCumulativo), valore: <CellaDato r={r} d={x} indicatore={r.indicatoreOutput.valore} puo={puo} tipo={tipo} /> }));
   return (
     <>
       <KpiScheda kpi={kpiVerifica(r)} />
       <div className="ui-strumenti">
-        <PulsantiScarica oggetto={`la verifica SMP non SIGC dell'intervento ${codice}`} scaricamenti={fileVerifica(`Verifica SMP non SIGC ${codice}`, criteriVerifica(soloIntervento(codice), anno))} />
+        <PulsantiScarica oggetto={`la verifica SMP NO SIGC dell'intervento ${codice}`} scaricamenti={fileVerifica(`Verifica SMP NO SIGC ${codice}`, criteriVerifica(soloIntervento(codice), anno))} />
       </div>
       <TabellaVoci caption={captionVociVerifica(d.annoRiferimento)} voci={voci} />
       <p className="ui-fonte">{DEFINIZIONI_VERIFICA}</p>
@@ -89,7 +89,7 @@ interface PropsVerifica {
 function SchedaVerifica({ stato, codice, anno, onAnno }: PropsVerifica) {
   return (
     <>
-      <SelettoreAnno id="f-anno-intervento" etichetta="Anno di riferimento del monitoraggio SMP non SIGC" aiuto={AIUTO_ANNO} anni={anniDiRiferimento(stato?.data?.annoRiferimento, anno)} voceVuota="Scegli un anno" anno={anno} onCambia={onAnno} />
+      <SelettoreAnno id="f-anno-intervento" etichetta="Anno di riferimento del monitoraggio SMP NO SIGC" aiuto={AIUTO_ANNO} anni={anniDiRiferimento(stato?.data?.annoRiferimento, anno)} voceVuota="Scegli un anno" anno={anno} onCambia={onAnno} />
       {stato === null || anno === undefined ? (
         <Vuoto>{SCEGLI_ANNO}</Vuoto>
       ) : (
@@ -135,7 +135,7 @@ interface PropsVerificaSigc {
   onEsercizio: (esercizio: number | undefined) => void;
 }
 
-/** Come la scheda non SIGC, col selettore dell'esercizio; senza esercizio la scheda chiede di sceglierlo e non legge. */
+/** Come la scheda NO SIGC, col selettore dell'esercizio; senza esercizio la scheda chiede di sceglierlo e non legge. */
 function SchedaVerificaSigc({ stato, codice, esercizio, onEsercizio }: PropsVerificaSigc) {
   return (
     <>

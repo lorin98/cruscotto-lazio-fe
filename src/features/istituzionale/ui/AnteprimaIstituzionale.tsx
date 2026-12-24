@@ -3,8 +3,8 @@
 // 31/10/2026). Una tabella a confronto (kit ConfrontoArea): righe domande ricevute, finanziate, pagate e spesa pubblica
 // erogata, una colonna per verifica, ognuna col grant della sua transazione, che legge e fallisce in modo indipendente
 // (scheletro nelle sue celle, "non disponibile" e frase d'errore sotto la tabella):
-// - non SIGC (csr.tx-0016.read): domande ricevute, domande finanziate e spesa pubblica erogata, totali della verifica SMP
-//   non SIGC (lib/anteprima), valori cumulativi (D3), da TX-0016 senza filtri ne' anno (useUltimaVerificaSmpNonSigc:
+// - NO SIGC (csr.tx-0016.read): domande ricevute, domande finanziate e spesa pubblica erogata, totali della verifica SMP
+//   NO SIGC (lib/anteprima), valori cumulativi (D3), da TX-0016 senza filtri ne' anno (useUltimaVerificaSmpNonSigc:
 //   l'ultimo anno con un file; la pagina legge solo con l'anno scelto, nessuna cache in comune dal 04/11/2026); niente
 //   domande pagate (un trattino). Sotto la tabella la quota
 //   della spesa sul valore delle domande finanziate (barra);
@@ -28,7 +28,7 @@ import { puoLeggere } from '../lib/grant';
 import { periodoDellaRisposta } from '../lib/verificaSigc';
 import type { PeriodoSigc } from '../lib/verificaSigc';
 
-/** La quota della spesa non SIGC sul valore finanziato: barra, oppure il motivo per cui manca. */
+/** La quota della spesa NO SIGC sul valore finanziato: barra, oppure il motivo per cui manca. */
 function Quota({ a }: { a: AnteprimaVerifica }) {
   return a.quotaSpesa.valore !== null ? <AvanzamentoArea etichetta={QUOTA_NON_SIGC} percentuale={a.quotaSpesa.valore} /> : <NotaArea>{`${QUOTA_NON_SIGC}: ${a.quotaSpesa.motivo}`}</NotaArea>;
 }
@@ -93,7 +93,7 @@ function Confronto({ conVerifica, conSigc }: { conVerifica: boolean; conSigc: bo
   return (
     <>
       <ConfrontoArea titolo={titoloTabella(conVerifica, conSigc)} righe={righeCard(conSigc)} colonne={colonne} />
-      {nonSigc?.stato === 'errore' && <NotaArea>Dati della verifica SMP non SIGC non disponibili in questo momento.</NotaArea>}
+      {nonSigc?.stato === 'errore' && <NotaArea>Dati della verifica SMP NO SIGC non disponibili in questo momento.</NotaArea>}
       {sigc?.stato === 'errore' && <NotaArea>Dati della verifica SMP SIGC non disponibili in questo momento.</NotaArea>}
       {datiNonSigc && <Quota a={datiNonSigc.a} />}
       {nota && <NotaArea>{nota}</NotaArea>}

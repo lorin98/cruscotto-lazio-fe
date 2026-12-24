@@ -1,7 +1,7 @@
 // anteprima.ts — i numeri della card Istituzionale della Home come DATI (PURO, zero React; flusso verifica-smp-non-sigc
-// approvato, home.html, OP-IS-11): i totali di quattro colonne della verifica SMP non SIGC letta senza filtri e senza anno,
+// approvato, home.html, OP-IS-11): i totali di quattro colonne della verifica SMP NO SIGC letta senza filtri e senza anno,
 // sommate fra gli interventi della risposta, con l'anno dell'ultimo file. Si sommano perche' ogni domanda e' una domanda di
-// sostegno corrente di un solo intervento (D-02 Rev. 2 del backend) e la spesa erogata sono righe pagate non SIGC; gli
+// sostegno corrente di un solo intervento (D-02 Rev. 2 del backend) e la spesa erogata sono righe pagate NO SIGC; gli
 // interventi SIGC contano 0 (conteggio vero). Un dato motivato assente anche in una sola riga rende il totale non
 // disponibile col motivo (totaleMotivato dell'entity importo: mai una somma parziale) e la quota che lo usa non c'e'.
 // Domande e spesa sono cumulative: lo dicono la colonna e la nota, con l'anno del file (decisione D3 del 26/10/2026).
@@ -114,7 +114,7 @@ export function righeCard(conSigc: boolean): RigaDellaCard[] {
   return RIGHE_CARD.filter((r) => conSigc || r.chiave !== 'pagate');
 }
 
-/** Le celle della colonna non SIGC: le domande pagate non ci sono (SENZA_DATO_NON_SIGC). */
+/** Le celle della colonna NO SIGC: le domande pagate non ci sono (SENZA_DATO_NON_SIGC). */
 export function celleNonSigc(a: AnteprimaVerifica): Record<Exclude<RigaCard, 'pagate'>, TotaleMotivato> {
   return { ricevute: { valore: a.domandeRicevute }, finanziate: { valore: a.domandeFinanziate }, spesa: a.spesaErogata };
 }
@@ -125,11 +125,11 @@ export function celleSigc(a: AnteprimaVerificaSigc): Record<RigaCard, TotaleMoti
 }
 
 /**
- * La riga che la colonna non SIGC non confronta: un trattino, e ai lettori di schermo perche'. TX-0016 ha le domande pagate
+ * La riga che la colonna NO SIGC non confronta: un trattino, e ai lettori di schermo perche'. TX-0016 ha le domande pagate
  * solo saldate al 100% (domandeSaldate), che non sono le pagate nell'esercizio della SIGC (review V-01, decisione D1
  * dell'utente del 31/10/2026: testo nuovo nel codice, deviazione registrata nel gate del flusso).
  */
-export const SENZA_DATO_NON_SIGC = { righe: ['pagate'], testo: 'dato non confrontabile: la verifica non SIGC conta solo le domande saldate al 100%' } as const;
+export const SENZA_DATO_NON_SIGC = { righe: ['pagate'], testo: 'dato non confrontabile: la verifica NO SIGC conta solo le domande saldate al 100%' } as const;
 
 interface Intestazione {
   titolo: string;
@@ -137,9 +137,9 @@ interface Intestazione {
   dettaglio: string;
 }
 
-/** Intestazione della colonna non SIGC: "Non SIGC (cumulativi)", "non SIGC" nelle frasi; col perimetro ADA "(cumulativi della tua area)". */
+/** Intestazione della colonna NO SIGC: "NO SIGC (cumulativi)", "NO SIGC" nelle frasi; col perimetro ADA "(cumulativi della tua area)". */
 export function intestazioneNonSigc(perimetro: string | null | undefined): Intestazione {
-  return { titolo: 'Non SIGC', nomeNelTesto: 'non SIGC', dettaglio: etichettaDellArea('cumulativi', perimetro) };
+  return { titolo: 'NO SIGC', nomeNelTesto: 'NO SIGC', dettaglio: etichettaDellArea('cumulativi', perimetro) };
 }
 
 /** Intestazione della colonna SIGC: "SIGC (esercizio 2026)"; col perimetro ADA "(esercizio 2026 della tua area)". */
@@ -149,23 +149,23 @@ export function intestazioneSigc(esercizio: number, perimetro: string | null | u
 
 /** La didascalia della tabella con le sole verifiche delle colonne presenti (review X-04). */
 export function titoloTabella(conVerifica: boolean, conSigc: boolean): string {
-  const verifiche = [conVerifica && 'non SIGC', conSigc && 'SIGC'].filter((v) => v).join(' e ');
+  const verifiche = [conVerifica && 'NO SIGC', conSigc && 'SIGC'].filter((v) => v).join(' e ');
   return `L'istituzionale in cifre: verifica SMP ${verifiche}`;
 }
 
-/** L'etichetta della barra sotto la tabella: la quota c'e' solo per la verifica non SIGC. */
-export const QUOTA_NON_SIGC = 'Spesa non SIGC sul valore finanziato';
+/** L'etichetta della barra sotto la tabella: la quota c'e' solo per la verifica NO SIGC. */
+export const QUOTA_NON_SIGC = 'Spesa NO SIGC sul valore finanziato';
 
 /**
  * La nota dei riferimenti sotto la tabella (al posto dei due riferimenti di prima; conserva cio' che diceva D3: valori
- * cumulativi nella colonna, anno dell'ultimo file qui): "Non SIGC: ultimo file SMP 2025. SIGC: pagate e spesa dal
+ * cumulativi nella colonna, anno dell'ultimo file qui): "NO SIGC: ultimo file SMP 2025. SIGC: pagate e spesa dal
  * 16/10/2025 al 15/10/2026; ricevute e finanziate, domande dell'anno 2025.". La parte SIGC dice a quali righe valgono il
  * periodo e l'anno delle domande (review X-01, decisione D2 dell'utente del 31/10/2026: testo nuovo nel codice, deviazione
  * registrata nel gate del flusso). Ogni parte c'e' solo con la risposta della sua colonna.
  */
 export function notaRiferimenti(nonSigc: { annoRiferimento: number | null } | undefined, sigc: { esercizio: number; annoDomande: number } | undefined): string {
   const parti = [
-    nonSigc && `Non SIGC: ${nonSigc.annoRiferimento === null ? 'nessun file SMP' : `ultimo file SMP ${nonSigc.annoRiferimento}`}.`,
+    nonSigc && `NO SIGC: ${nonSigc.annoRiferimento === null ? 'nessun file SMP' : `ultimo file SMP ${nonSigc.annoRiferimento}`}.`,
     sigc && `SIGC: pagate e spesa ${periodoEsercizio(sigc.esercizio)}; ricevute e finanziate, domande dell'anno ${sigc.annoDomande}.`,
   ];
   return parti.filter((p) => p).join(' ');

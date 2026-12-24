@@ -261,7 +261,7 @@ function conTarget(opzioni: EChartsOption, r: RigaOutput, testo: string): EChart
 }
 
 /**
- * Barre raggruppate per anno dell'output di un intervento: programmato, realizzato SIGC, realizzato non SIGC (cumulativo),
+ * Barre raggruppate per anno dell'output di un intervento: programmato, realizzato SIGC, realizzato NO SIGC (cumulativo),
  * nell'unita' dell'indicatore, col target di fine periodo; nessun clic. La tabella equivalente ha una riga per anno e
  * una per il target. Il mini grafico del drawer dell'output regionale.
  */

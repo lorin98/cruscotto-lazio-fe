@@ -1,5 +1,5 @@
 // output.ts — l'output regionale come DATI (PURO, zero React; TX-0017, dall'istituzionale col riallineamento degli
-// ambiti del 29/10/2026): le tre misure dell'interruttore (programmato, realizzato SIGC, realizzato non SIGC cumulativo:
+// ambiti del 29/10/2026): le tre misure dell'interruttore (programmato, realizzato SIGC, realizzato NO SIGC cumulativo:
 // scelta approvata di OP-IS-06, ora OP-FIS-11, una misura alla volta), gli anni del periodo dalla risposta, il dato di un
 // anno per la misura scelta, la didascalia che dice la misura e le voci del drawer di anteprima. Nessun totale ne' somma fra
 // interventi: ogni intervento ha il suo indicatore e la sua unita' di misura (OP-FIS-11). Gli importi unitari di TX-0017 non
@@ -16,11 +16,11 @@ export type Misura = 'programmato' | 'realizzatoSigc' | 'realizzatoNonSigc';
 /** Le misure dell'interruttore, nell'ordine del wireframe. */
 export const MISURE: readonly Misura[] = ['programmato', 'realizzatoSigc', 'realizzatoNonSigc'];
 
-/** "Programmato", "Realizzato SIGC", "Realizzato non SIGC (cumulativo)" (realizzatoNonSigcCumulativo della risposta, D-04). */
+/** "Programmato", "Realizzato SIGC", "Realizzato NO SIGC (cumulativo)" (realizzatoNonSigcCumulativo della risposta, D-04). */
 export function etichettaMisura(m: Misura, cumulativo: boolean): string {
   if (m === 'programmato') return 'Programmato';
   if (m === 'realizzatoSigc') return 'Realizzato SIGC';
-  return cumulativo ? 'Realizzato non SIGC (cumulativo)' : 'Realizzato non SIGC';
+  return cumulativo ? 'Realizzato NO SIGC (cumulativo)' : 'Realizzato NO SIGC';
 }
 
 /** Le voci dell'interruttore della misura, con le etichette della risposta. */
@@ -62,12 +62,12 @@ function indicatoreConUnita(r: Pick<RigaOutput, 'indicatoreOutput' | 'unitaMisur
   return r.unitaMisura ? `${r.indicatoreOutput} (${r.unitaMisura})` : r.indicatoreOutput;
 }
 
-/** Le voci del drawer di anteprima: indicatore con l'unita', target di fine periodo, come si legge il realizzato non SIGC. */
+/** Le voci del drawer di anteprima: indicatore con l'unita', target di fine periodo, come si legge il realizzato NO SIGC. */
 export function vociAnteprima(r: RigaOutput, cumulativo: boolean): { termine: string; valore: string }[] {
   return [
     { termine: 'Indicatore di output', valore: indicatoreConUnita(r) },
     { termine: 'Target di fine periodo', valore: testoTarget(r.targetFinePeriodo, r.annoTarget, r.unitaMisura) },
-    { termine: 'Realizzato non SIGC', valore: cumulativo ? 'cumulativo per anno di riferimento' : 'annuale' },
+    { termine: 'Realizzato NO SIGC', valore: cumulativo ? 'cumulativo per anno di riferimento' : 'annuale' },
   ];
 }
 

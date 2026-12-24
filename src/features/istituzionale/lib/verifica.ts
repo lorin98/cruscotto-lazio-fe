@@ -1,4 +1,4 @@
-// verifica.ts — la verifica SMP non SIGC come DATI (PURO, zero React): i ventuno dati di TX-0016 per intervento nell'ordine
+// verifica.ts — la verifica SMP NO SIGC come DATI (PURO, zero React): i ventuno dati di TX-0016 per intervento nell'ordine
 // del wireframe approvato, col titolo della colonna (tabella della pagina) e della voce (scheda del dettaglio), il tipo del
 // valore, le colonne nascoste di partenza (visibili quelle del low-fi, le altre da "Colonne") e i due link verso l'elenco
 // operativo (OP-IS-09); il valore per l'ordinamento e il testo dei valori; i riferimenti della risposta. I componenti li
@@ -21,7 +21,7 @@ export interface DatoVerifica {
   campo: CampoVerifica;
   /** Titolo della colonna nella tabella della verifica. */
   colonna: string;
-  /** Etichetta della voce nella scheda Verifica SMP non SIGC del dettaglio. */
+  /** Etichetta della voce nella scheda Verifica SMP NO SIGC del dettaglio. */
   voce: string;
   tipo: TipoDato;
   /** Parte nascosta nella tabella (si mostra da "Colonne"): visibili quelle del wireframe approvato. */
@@ -87,7 +87,7 @@ export function testoValore(tipo: TipoDato, v: number | string | boolean, indica
 /** Il nome accessibile e il testo visibile di un link verso l'elenco, per il codice dell'intervento. */
 export const TESTI_LINK: Record<LinkDato, (codice: string) => { testo?: string; descrizione: string }> = {
   ricevute: (codice) => ({ descrizione: `le domande di sostegno correnti dell'intervento ${codice}` }),
-  spesa: (codice) => ({ testo: 'Apri nei pagamenti', descrizione: `i pagamenti non SIGC con esito Pagata dell'intervento ${codice}` }),
+  spesa: (codice) => ({ testo: 'Apri nei pagamenti', descrizione: `i pagamenti NO SIGC con esito Pagata dell'intervento ${codice}` }),
 };
 
 /**
@@ -99,7 +99,7 @@ export const TESTI_LINK: Record<LinkDato, (codice: string) => { testo?: string; 
 export function indirizzoDelDato(r: RigaVerifica, d: DatoVerifica, puo: (l: LinkDato) => boolean, tipo?: FiltroSigc | null): string | null {
   if (d.link === undefined || !puo(d.link) || codiceDelPercorso(r.codiceIntervento) === null) return null;
   if (d.link === 'ricevute') return conValore(r.domandeRicevute) ? elencoRicevute(r.codiceIntervento) : null;
-  // la spesa non SIGC (sigc=false) solo per gli interventi NO SIGC: per gli altri l'elenco sarebbe vuoto (review K-02)
+  // la spesa NO SIGC (sigc=false) solo per gli interventi NO SIGC: per gli altri l'elenco sarebbe vuoto (review K-02)
   return conValore(r.spesaErogata.valore) && spesaNonSigcApribile(tipo) ? elencoSpesa(r.codiceIntervento) : null;
 }
 

@@ -1,5 +1,5 @@
 // api/index.ts — confine api/ della feature istituzionale (green-fe step3): wrapper React Query sopra il client orval
-// sigillato della slice istituzionale (TX-0016 verifica SMP non SIGC, TX-0015 verifica SMP SIGC, venuta dal finanziario col
+// sigillato della slice istituzionale (TX-0016 verifica SMP NO SIGC, TX-0015 verifica SMP SIGC, venuta dal finanziario col
 // riallineamento degli ambiti del 29/10/2026: letture; gli hook generati portano l'operationId TX-00NN) e, per i soli
 // valori del pannello dei filtri e la descrizione dell'intervento, TX-0060 dell'elenco operativo (decisione G2 dell'utente
 // del 21/10/2026), letta da entities/filtri con la stessa query-key dell'elenco e del fisico. I componenti importano da
@@ -57,7 +57,7 @@ interface Opzioni {
   abilitato?: boolean;
 }
 
-// TX-0016 (RF016): i dati non SIGC dei file ASR per intervento, da confrontare con SMP, con l'ultimo dato sincronizzato.
+// TX-0016 (RF016): i dati NO SIGC dei file ASR per intervento, da confrontare con SMP, con l'ultimo dato sincronizzato.
 // La pagina e la scheda dell'intervento leggono per l'anno scelto, obbligatorio dal 04/11/2026 come l'esercizio di TX-0015:
 // senza anno nessuna richiesta, e la regola sta qui, non nei componenti (review step9 del 04/11/2026, J-12). Una lettura per
 // pagina coi criteri dell'indirizzo; il dettaglio dell'intervento la fa col solo intervento della route e, con
@@ -82,7 +82,7 @@ export const useUltimaVerificaSmpNonSigc = (filtri: Omit<CriteriVerifica, 'anno'
 // esercizio nessuna richiesta (come nel finanziario, da cui la pagina viene). La pagina la legge coi criteri
 // dell'indirizzo, la card della Home senza filtri con l'ultimo esercizio chiuso, la scheda SIGC del dettaglio
 // dell'intervento col solo intervento della route e, con `mantieniDati`, durante la lettura di un altro esercizio coi
-// dati di prima (come la scheda non SIGC: il selettore resta montato e il focus resta sul suo "Mostra").
+// dati di prima (come la scheda NO SIGC: il selettore resta montato e il focus resta sul suo "Mostra").
 export const useVerificaSmpSigc = (
   filtri: Omit<CriteriVerificaSigc, 'esercizio'>,
   esercizio: number | undefined,

@@ -3,7 +3,7 @@
 // report tabellare v2 lista-filtri): barra dei filtri a chip col pannello (voci da TX-0060, G2), le pill del perimetro
 // regionale, del periodo della risposta e "Dati al" (ultimiDatiSincronizzati di TX-0017, G3); percorso e un solo h1 col
 // focus; lo stato dei valori dei filtri non disponibili; la card "Output per intervento e anno" con l'interruttore della
-// misura (Programmato | Realizzato SIGC | Realizzato non SIGC cumulativo: scelta approvata di OP-FIS-11; stato della
+// misura (Programmato | Realizzato SIGC | Realizzato NO SIGC cumulativo: scelta approvata di OP-FIS-11; stato della
 // pagina, non dell'indirizzo; il cambio non sposta il focus), la tabella e le definizioni; il drawer di anteprima della
 // riga con "Apri il dettaglio" verso il dettaglio dell'intervento del fisico (dal 30/10/2026). Nessuna card grafico in pagina (unita' diverse fra interventi: OP-FIS-11), quindi nessun PNG. UNA lettura di
 // TX-0017 per pagina. Stati: caricamento, errore (un solo avviso), vuoto (con "Modifica i filtri"), valori dei filtri non

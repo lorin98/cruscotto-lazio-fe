@@ -98,7 +98,7 @@ function SchedaSuperfici({ stato, codice }: { stato: StatoSuperfici; codice: str
   return (
     <VistaQuery stato={stato} errorePersonalizzato={nellaPagina}>
       {(d) => {
-        // un intervento non a superficie o non SIGC ha la riga con NON_VALORIZZATO e nessuna campagna: mai una linea a zero
+        // un intervento non a superficie o NO SIGC ha la riga con NON_VALORIZZATO e nessuna campagna: mai una linea a zero
         const r = rigaDellIntervento(d.righe, codice);
         return r && r.campagne.length > 0 ? <CardSuperfici riga={r} /> : <Vuoto>{SENZA_SUPERFICI_INTERVENTO}</Vuoto>;
       }}

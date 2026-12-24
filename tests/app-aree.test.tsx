@@ -134,8 +134,8 @@ describe('catalogo delle aree', () => {
     expect(procedurale?.contenuti.join(' ')).not.toMatch(/Determine, responsabili/);
     // G1 e riallineamento del 29/10/2026: istituzionale = le due verifiche SMP (TX-0016, TX-0015), testi del dossier dei wireframe
     const istituzionale = AREE.find((a) => a.chiave === 'istituzionale');
-    expect(istituzionale?.contenuti).toEqual(['Verifica SMP dei dati ASR non SIGC', 'Verifica SMP dei dati ASR SIGC per esercizio finanziario']);
-    expect(istituzionale?.descrizione).toBe('Dati ASR SIGC e non SIGC per intervento, da confrontare con SMP - Data Platform.');
+    expect(istituzionale?.contenuti).toEqual(['Verifica SMP dei dati ASR NO SIGC', 'Verifica SMP dei dati ASR SIGC per esercizio finanziario']);
+    expect(istituzionale?.descrizione).toBe('Dati ASR SIGC e NO SIGC per intervento, da confrontare con SMP - Data Platform.');
   });
 
   it('una ricerca conservata porta solo i criteri dell area: del finanziario, del fisico senza la campagna, dell istituzionale senza l anno, del procedurale con lo stato', () => {
@@ -323,7 +323,7 @@ describe('Home e menu dallo stesso catalogo', () => {
     expect(link().filter((h) => new URLSearchParams(h.split('?')[1] ?? '').has('sigc'))).toEqual([]);
   });
 
-  it('profilo dell istituzionale: la card porta alla verifica SMP non SIGC e il menu ha le due verifiche, prima la non SIGC', async () => {
+  it('profilo dell istituzionale: la card porta alla verifica SMP NO SIGC e il menu ha le due verifiche, prima la NO SIGC', async () => {
     server.use(
       http.get('*/api/istituzionale/verifica-smp-non-sigc', () => HttpResponse.json({ annoRiferimento: 2025, perimetro: 'REGIONALE', outputCumulativo: true, righe: [], ultimiDatiSincronizzati: [] })),
       http.get('*/api/istituzionale/verifica-smp-sigc', ({ request }) => HttpResponse.json({ perimetro: 'REGIONALE', esercizio: Number(new URL(request.url).searchParams.get('esercizio')), righe: [], ultimiDatiSincronizzati: [] })),
@@ -335,12 +335,12 @@ describe('Home e menu dallo stesso catalogo', () => {
     expect(within(card).getByRole('link', { name: 'Entra in Istituzionale' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-non-sigc');
     // col grant di TX-0016 la card mostra i totali della verifica (OP-IS-11): qui nessun intervento, zeri veri
     const cifre = await within(card).findByRole('group', { name: "L'istituzionale in cifre" });
-    expect(await within(cifre).findByText(/^Non SIGC: ultimo file SMP 2025\. SIGC: pagate e spesa dal /)).toBeTruthy();
+    expect(await within(cifre).findByText(/^NO SIGC: ultimo file SMP 2025\. SIGC: pagate e spesa dal /)).toBeTruthy();
     const menu = screen.getByRole('navigation', { name: 'Navigazione principale' });
     const gruppo = within(menu).getByRole('button', { name: 'Istituzionale' });
     const sottomenu = document.getElementById(gruppo.getAttribute('aria-controls') ?? '') as HTMLElement;
     expect(within(sottomenu).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
-      ['Verifica SMP non SIGC', '/istituzionale/verifica-smp-non-sigc'],
+      ['Verifica SMP NO SIGC', '/istituzionale/verifica-smp-non-sigc'],
       ['Verifica SMP SIGC', '/istituzionale/verifica-smp-sigc'],
     ]);
     expect(menu.textContent).not.toContain('Istituzionalepresto');
@@ -354,24 +354,24 @@ describe('Home e menu dallo stesso catalogo', () => {
     const card = await screen.findByRole('region', { name: 'Istituzionale' });
     expect(within(card).getByRole('link', { name: 'Entra in Istituzionale' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-sigc');
     // col grant di TX-0015 la card legge la verifica SIGC (rework 1 del 30/10/2026); senza quello di TX-0016 niente colonna
-    // non SIGC nella tabella a confronto (rework 2 del 31/10/2026)
+    // NO SIGC nella tabella a confronto (rework 2 del 31/10/2026)
     expect(await within(card).findByRole('columnheader', { name: /^SIGC \(esercizio \d{4}\)$/ })).toBeTruthy();
-    expect(within(card).queryByRole('columnheader', { name: /^Non SIGC/ })).toBeNull();
+    expect(within(card).queryByRole('columnheader', { name: /^NO SIGC/ })).toBeNull();
     await waitFor(() => expect(letture).toEqual({ '/api/istituzionale/verifica-smp-non-sigc': 0, '/api/istituzionale/verifica-smp-sigc': 1 }));
     const menu = screen.getByRole('navigation', { name: 'Navigazione principale' });
     expect(within(menu).getAllByRole('link').map((l) => l.textContent)).toEqual(['Verifica SMP SIGC']);
   });
 
-  it('dal menu i filtri dell istituzionale restano passando dalla verifica non SIGC alla SIGC, senza l anno', async () => {
+  it('dal menu i filtri dell istituzionale restano passando dalla verifica NO SIGC alla SIGC, senza l anno', async () => {
     server.use(
       http.get('*/api/istituzionale/verifica-smp-non-sigc', () => HttpResponse.json({ annoRiferimento: 2024, perimetro: 'REGIONALE', outputCumulativo: true, righe: [], ultimiDatiSincronizzati: [] })),
       http.get('*/api/elenco-operativo/filtri', () => HttpResponse.json({ perimetro: 'REGIONALE', interventi: [] })),
     );
     apriHomeCon(['csr.tx-0015.read', 'csr.tx-0016.read', 'csr.tx-0060.read'], '/istituzionale/verifica-smp-non-sigc?intervento=SRD01&anno=2024');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Istituzionale: verifica SMP non SIGC' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Istituzionale: verifica SMP NO SIGC' })).toBeTruthy();
     const menu = screen.getByRole('navigation', { name: 'Navigazione principale' });
     expect(within(menu).getByRole('link', { name: 'Verifica SMP SIGC' }).getAttribute('href')).toBe('/istituzionale/verifica-smp-sigc?intervento=SRD01');
-    expect(within(menu).getByRole('link', { name: 'Verifica SMP non SIGC' }).getAttribute('aria-current')).toBe('page');
+    expect(within(menu).getByRole('link', { name: 'Verifica SMP NO SIGC' }).getAttribute('aria-current')).toBe('page');
   });
 
   it('la voce "Determine di una domanda" (nel procedurale dal 29/10/2026) resta corrente con il codice nel percorso (sottopercorso)', async () => {
@@ -492,9 +492,9 @@ describe('RF016, RF018, RF026 e RF027: le card della Home coi profili del catalo
     const letture = registra(['/api/istituzionale/verifica-smp-non-sigc'], { '/api/istituzionale/verifica-smp-non-sigc': VERIFICA });
     apriHomeCon(['csr.tx-0016.read']);
     const card = await screen.findByRole('region', { name: 'Istituzionale' });
-    expect(await within(card).findByText('Non SIGC: ultimo file SMP 2025.')).toBeTruthy();
+    expect(await within(card).findByText('NO SIGC: ultimo file SMP 2025.')).toBeTruthy();
     await userEvent.click(within(card).getByRole('link', { name: 'Entra in Istituzionale' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Istituzionale: verifica SMP non SIGC' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Istituzionale: verifica SMP NO SIGC' })).toBeTruthy();
     expect(await screen.findByText("Scegli l'anno di riferimento da consultare.")).toBeTruthy();
     expect(letture['/api/istituzionale/verifica-smp-non-sigc']).toBe(1);
     // P2-02: la pagina senza anno non prende i dati della card della Home (chiave diversa): niente pill dell'anno ne' "Dati al"

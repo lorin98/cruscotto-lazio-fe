@@ -147,7 +147,7 @@ describe('resa dell Importo (mai uno zero al posto di un dato assente)', () => {
   });
   it("descriviAssenza: i motivi dei report istituzionali con i testi approvati (OP-IS-08), mai il generico 'non disponibile'", () => {
     expect(descriviAssenza({ motivo: 'ANNO_NON_CONSERVATO' })).toEqual({ disponibile: false, testo: "non disponibile per l'anno scelto", nota: "l'avviso porta i dati del file più recente" });
-    expect(testoConNota(descriviAssenza({ motivo: 'FONTE_AMBIGUA' }))).toBe('non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC)');
+    expect(testoConNota(descriviAssenza({ motivo: 'FONTE_AMBIGUA' }))).toBe('non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC)');
     // la resa non dipende da `aggregato`: non sono totali
     expect(descriviAssenza({ motivo: 'FONTE_AMBIGUA' }, true)).toEqual(descriviAssenza({ motivo: 'FONTE_AMBIGUA' }));
     expect(descriviImporto({ valore: null, motivo: 'ANNO_NON_CONSERVATO' }).testo).toBe("non disponibile per l'anno scelto");

@@ -1,5 +1,5 @@
 // collegamenti.ts — gli indirizzi dei links[] dello uiplan dell'istituzionale (PURO, ADR 0028 §8): il dettaglio
-// dell'intervento dai due report (con l'anno dalla verifica non SIGC, con l'esercizio dalla SIGC), le due verifiche
+// dell'intervento dai due report (con l'anno dalla verifica NO SIGC, con l'esercizio dalla SIGC), le due verifiche
 // filtrate dal dettaglio, i link reciproci fra le due verifiche coi filtri comuni (scelta di disegno 1 del 30/10/2026: non
 // l'anno ne' l'esercizio, che non si traducono), le domande e i pagamenti dell'elenco operativo (OP-IS-09: link tenuti
 // dall'utente il 22/10/2026, la coincidenza vale per definizione, D-05 del backend). Ogni link porta solo i parametri
@@ -26,7 +26,7 @@ const anno = (a: number | undefined) => (isAnnoValido(a) ? String(a) : undefined
 /** Il percorso del dettaglio col codice CODIFICATO: un valore con '/' resta un solo segmento della route. */
 const dettaglio = (codice: string) => `${PERCORSI.interventi}/${encodeURIComponent(codice)}`;
 
-/** link:dettaglio-intervento-smp: il dettaglio dell'intervento e, dalla verifica non SIGC, l'anno di riferimento scelto. */
+/** link:dettaglio-intervento-smp: il dettaglio dell'intervento e, dalla verifica NO SIGC, l'anno di riferimento scelto. */
 export function percorsoIntervento(codice: string, annoScelto?: number): string {
   return conQuery(dettaglio(codice), [PARAMETRO_ANNO], { [PARAMETRO_ANNO]: anno(annoScelto) });
 }
@@ -39,12 +39,12 @@ export function percorsoInterventoSigc(codice: string, esercizio?: number): stri
   return conQuery(dettaglio(codice), [PARAMETRO_ESERCIZIO], { [PARAMETRO_ESERCIZIO]: anno(esercizio) });
 }
 
-/** link:verifica-smp-intervento: la verifica SMP non SIGC filtrata sull'intervento, con l'anno scelto nel dettaglio. */
+/** link:verifica-smp-intervento: la verifica SMP NO SIGC filtrata sull'intervento, con l'anno scelto nel dettaglio. */
 export function verificaDellIntervento(codice: string, annoScelto?: number): string {
   return conQuery(PERCORSI.verifica, ['intervento', PARAMETRO_ANNO], { intervento: codice, [PARAMETRO_ANNO]: anno(annoScelto) });
 }
 
-/** La verifica SMP non SIGC senza filtri, con l'anno scelto nel dettaglio (dall'intervento senza dati: J-14). */
+/** La verifica SMP NO SIGC senza filtri, con l'anno scelto nel dettaglio (dall'intervento senza dati: J-14). */
 export function verificaDellAnno(annoScelto?: number): string {
   return conQuery(PERCORSI.verifica, [PARAMETRO_ANNO], { [PARAMETRO_ANNO]: anno(annoScelto) });
 }
@@ -61,14 +61,14 @@ function conFiltri(percorso: string, filtri: Filtri): string {
 }
 
 /**
- * link:verifica-smp-sigc: dalla verifica non SIGC la verifica SMP SIGC coi filtri correnti, senza l'anno (l'anno di
+ * link:verifica-smp-sigc: dalla verifica NO SIGC la verifica SMP SIGC coi filtri correnti, senza l'anno (l'anno di
  * riferimento del file non si traduce nell'esercizio, che la verifica SIGC chiede col suo selettore).
  */
 export function verificaSigcConFiltri(filtri: Filtri): string {
   return conFiltri(PERCORSI.verificaSigc, filtri);
 }
 
-/** link:verifica-smp-non-sigc: dalla verifica SIGC la verifica SMP non SIGC coi filtri correnti, senza l'esercizio. */
+/** link:verifica-smp-non-sigc: dalla verifica SIGC la verifica SMP NO SIGC coi filtri correnti, senza l'esercizio. */
 export function verificaNonSigcConFiltri(filtri: Filtri): string {
   return conFiltri(PERCORSI.verifica, filtri);
 }
@@ -82,7 +82,7 @@ export function elencoRicevute(codice: string): string {
 }
 
 /**
- * link:elenco-spesa-riga e link:elenco-spesa-intervento: le righe PAGATA non SIGC degli elenchi di liquidazione
+ * link:elenco-spesa-riga e link:elenco-spesa-intervento: le righe PAGATA NO SIGC degli elenchi di liquidazione
  * dell'intervento (esito=PAGATA, sigc=false, come nel wireframe approvato). Il parametro sigc dell'elenco vale per
  * intervento (D-12 Rev. del backend): il link si rende solo per gli interventi classificati NO SIGC, dove le righe con
  * sigc=false sono tutte le righe PAGATA dell'intervento; per gli altri l'elenco sarebbe vuoto (spesaNonSigcApribile;
@@ -92,7 +92,7 @@ export function elencoSpesa(codice: string): string {
   return conQuery(PERCORSO_ELENCO_PAGAMENTI, ['esito', 'sigc', 'intervento'], { esito: 'PAGATA', sigc: 'false', intervento: codice });
 }
 
-/** La spesa non SIGC si apre nell'elenco solo per un intervento classificato NO SIGC (fail-closed senza la classificazione). */
+/** La spesa NO SIGC si apre nell'elenco solo per un intervento classificato NO SIGC (fail-closed senza la classificazione). */
 export function spesaNonSigcApribile(tipo: FiltroSigc | null | undefined): boolean {
   return tipo === 'NO SIGC';
 }

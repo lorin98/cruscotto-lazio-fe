@@ -177,7 +177,7 @@ export function criteriDomandePerAnno(clic: { data?: unknown }): CriteriLink | n
 
 /**
  * Criteri di una cella per anno e classe di annualita' (D-16): le SIGC col numero (la quinta e oltre: 5..10), le SIGC non
- * classificate, le NO SIGC di sostegno (domanda unica: annualita' non classificata e non SIGC); senza classe tutto l'anno.
+ * classificate, le NO SIGC di sostegno (domanda unica: annualita' non classificata e NO SIGC); senza classe tutto l'anno.
  */
 export function criteriAnnoClasse(anno: number | null | undefined, classe?: ClasseDomande): CriteriLink {
   const base: CriteriLink = { presentata: true, anno: [anno ?? null] };

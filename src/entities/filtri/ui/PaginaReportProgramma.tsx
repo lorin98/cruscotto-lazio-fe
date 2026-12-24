@@ -1,5 +1,5 @@
 // PaginaReportProgramma — l'impaginazione comune dei report coi filtri del programma nella barra (UI v2): le verifiche SMP
-// non SIGC e SIGC dell'istituzionale, l'output regionale e le Unit Amount del fisico. Prima scritta nell'istituzionale e
+// NO SIGC e SIGC dell'istituzionale, l'output regionale e le Unit Amount del fisico. Prima scritta nell'istituzionale e
 // ricopiata nel fisico col riallineamento degli ambiti del 29/10/2026 (review del riallineamento FIS-05): qui una volta,
 // sull'impaginazione delle pagine con la barra dei filtri del kit (PaginaConFiltri), accanto al pannello comune
 // (PannelloFiltriProgramma) e allo stato dei valori dei filtri non disponibili. La feature passa i testi della testata, il

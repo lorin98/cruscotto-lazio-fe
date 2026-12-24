@@ -43,7 +43,7 @@ interface PropsTestaPagina {
   /** Il titolo del documento (senza il nome dell'app). */
   titoloDocumento: string;
   sottotitolo?: string;
-  /** Una riga sotto il sottotitolo (es. il rimando a un'altra area, con un link: verifica SMP non SIGC, G4). */
+  /** Una riga sotto il sottotitolo (es. il rimando a un'altra area, con un link: verifica SMP NO SIGC, G4). */
   nota?: ReactNode;
   azioni?: ReactNode;
   /** Il ref dell'h1, se la pagina ci riporta il focus (es. dopo un comando che sparisce col report: useFocusDopoIlCambio). */

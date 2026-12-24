@@ -36,9 +36,9 @@ export function testoQuantitaPremio(q: DatoMotivatoLike<number> | null | undefin
 
 /**
  * Motivo di una riga senza superfici nella risposta letta SENZA il filtro Campagna (NON_VALORIZZATO): intervento non a
- * superficie o non SIGC (D-01 del backend). Con il filtro vale testoNonNellaCampagnaFiltrata.
+ * superficie o NO SIGC (D-01 del backend). Con il filtro vale testoNonNellaCampagnaFiltrata.
  */
-export const SENZA_SUPERFICI = 'nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o non SIGC)';
+export const SENZA_SUPERFICI = 'nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o NO SIGC)';
 
 /** "nessuna superficie nella campagna 2025" per un intervento che ha superfici solo in altre campagne della risposta. */
 export function testoNonInCampagna(anno: number): string {
@@ -146,7 +146,7 @@ export function testoVuotoOutput(conFiltri: boolean): string {
  * pagina Unit Amount per gli importi unitari (OP-FIS-15): il testo del wireframe output-regionale approvato il 30/10/2026.
  */
 export const DEFINIZIONI_OUTPUT =
-  'Fonte: TX-0017. Programmato per anno = somma dell\'output previsto delle Unit Amount dell\'esercizio (D-03 di istituzionale, valida per TX-0017 anche nel fisico): gli interventi senza Unit Amount valorizzate, come gli strutturali, hanno il solo target di fine periodo. Realizzato SIGC = output erogato dell\'anno campagna; realizzato non SIGC = valore del file non SIGC per anno di riferimento, cumulativo (D-04, da confermare con ARSIAL e AGEA). Una riga presente in entrambi i monitoraggi è "non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC)". Gli importi unitari per Unit Amount sono nei file CSV e XLSX; in pagina li mostra la pagina Unit Amount, con output previsto e pagato (TX-0030).';
+  'Fonte: TX-0017. Programmato per anno = somma dell\'output previsto delle Unit Amount dell\'esercizio (D-03 di istituzionale, valida per TX-0017 anche nel fisico): gli interventi senza Unit Amount valorizzate, come gli strutturali, hanno il solo target di fine periodo. Realizzato SIGC = output erogato dell\'anno campagna; realizzato NO SIGC = valore del file NO SIGC per anno di riferimento, cumulativo (D-04, da confermare con ARSIAL e AGEA). Una riga presente in entrambi i monitoraggi è "non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC)". Gli importi unitari per Unit Amount sono nei file CSV e XLSX; in pagina li mostra la pagina Unit Amount, con output previsto e pagato (TX-0030).';
 
 // ---------------------------------------------------------------- Unit Amount (TX-0030, dal procedurale il 29/10/2026)
 // (la resa breve dell'assenza, NON_DISPONIBILE_BREVE e resaAssenza, e' dell'entity importo: review del riallineamento FIS-07)

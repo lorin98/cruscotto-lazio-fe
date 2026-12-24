@@ -1,4 +1,4 @@
-// ReportVerifica — il report della verifica SMP non SIGC (flusso verifica-smp-non-sigc approvato, RF016; stessa resa della
+// ReportVerifica — il report della verifica SMP NO SIGC (flusso verifica-smp-non-sigc approvato, RF016; stessa resa della
 // verifica SMP SIGC della stessa area) per l'anno scelto: i riferimenti della risposta (anno, come si legge l'output erogato,
 // perimetro), la card a barre della spesa pubblica erogata per intervento (zoom oltre 12; clic su una barra: il dettaglio
 // dell'intervento con l'anno scelto; PNG, CSV, XLSX) e la tabella dei ventuno dati. Nessun KPI: i dati sono per
@@ -17,14 +17,14 @@ import { OGGETTO_FILE_VERIFICA, fileVerifica } from './esportazioni';
 import { useApriIntervento } from './navigazione';
 import { TabellaVerifica } from './TabellaVerifica';
 
-const SOTTOTITOLO = "Spesa non SIGC, anticipi inclusi, al lordo dei recuperi; trascina il cursore sotto il grafico per ingrandire, clic su una barra per il dettaglio dell'intervento";
+const SOTTOTITOLO = "Spesa NO SIGC, anticipi inclusi, al lordo dei recuperi; trascina il cursore sotto il grafico per ingrandire, clic su una barra per il dettaglio dell'intervento";
 const FONTE =
   "Fonte: TX-0016 (domande e spesa cumulative). La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati. PNG: l'immagine del grafico con l'intestazione, non registrata in audit come nel finanziario; CSV e XLSX: i dati del report scritti dal backend con gli stessi filtri e anno.";
 
 export function ReportVerifica({ d, filtri, anno }: { d: Verifica; filtri: Filtri; anno: number }) {
   const { apri, dalClic } = useApriIntervento((codice) => percorsoIntervento(codice, anno));
   const dati = useMemo(() => graficoSpesa(d.righe), [d.righe]);
-  const file = fileVerifica(`Verifica SMP non SIGC ${anno}`, criteriVerifica(filtri, anno));
+  const file = fileVerifica(`Verifica SMP NO SIGC ${anno}`, criteriVerifica(filtri, anno));
   const contesto = useRigheContesto(testiCriteri(filtri, anno), d.ultimiDatiSincronizzati, PERIMETRO_IN_PAROLE);
   return (
     <ContestoIntestazione.Provider value={contesto}>

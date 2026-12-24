@@ -143,7 +143,7 @@ interface PropsCardGrafico {
   onVista?: (vista: Vista) => void;
   /**
    * Completa "Scarica …" nei nomi dei pulsanti dei file dei dati (CSV, XLSX) quando non sono il solo grafico, es. "i dati
-   * della verifica SMP non SIGC" (default: come il PNG, "il grafico <titolo>"); il gruppo dei pulsanti diventa "Scarica il
+   * della verifica SMP NO SIGC" (default: come il PNG, "il grafico <titolo>"); il gruppo dei pulsanti diventa "Scarica il
    * grafico <titolo> e <oggettoDati>".
    */
   oggettoDati?: string;

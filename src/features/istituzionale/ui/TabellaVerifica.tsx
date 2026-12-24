@@ -1,4 +1,4 @@
-// TabellaVerifica — la card "Dati per intervento" della verifica SMP non SIGC (flusso verifica-smp-non-sigc approvato,
+// TabellaVerifica — la card "Dati per intervento" della verifica SMP NO SIGC (flusso verifica-smp-non-sigc approvato,
 // RF016): TabellaInterattiva del kit (cerca, ordina, colonne, paginazione) coi ventuno dati di TX-0016 nell'ordine del
 // wireframe, l'intervento come intestazione di riga, visibili di partenza le colonne del low-fi (le altre da "Colonne"),
 // i si'/no e gli indicatori come colonne di testo; ogni dato mancante dice il motivo (mai uno 0 o un "no" inventati), le
@@ -18,7 +18,7 @@ import { NOTA_FILE_VERIFICA, OGGETTO_FILE_VERIFICA } from './esportazioni';
 import { usePuoAprireElenco, useTipoDegliInterventi } from './navigazione';
 
 const TITOLO_TABELLA_VERIFICA = 'Dati per intervento';
-const CAPTION = 'Verifica SMP non SIGC: l\'intervento è l\'intestazione di riga, un dato mancante dice il motivo (mai uno 0 o un "no" inventati)';
+const CAPTION = 'Verifica SMP NO SIGC: l\'intervento è l\'intestazione di riga, un dato mancante dice il motivo (mai uno 0 o un "no" inventati)';
 const DI_TESTO: ReadonlySet<TipoDato> = new Set(['siNo', 'testo']);
 const INTERVENTO: ColonnaTabella<RigaVerifica> = { chiave: 'codiceIntervento', titolo: 'Intervento', valore: (r) => r.codiceIntervento, fissa: true };
 

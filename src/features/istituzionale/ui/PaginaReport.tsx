@@ -1,4 +1,4 @@
-// PaginaReport — l'impaginazione dei due report istituzionali, le verifiche SMP non SIGC e SIGC (wireframe approvati del
+// PaginaReport — l'impaginazione dei due report istituzionali, le verifiche SMP NO SIGC e SIGC (wireframe approvati del
 // 22/10/2026; review H6: prima scritta in tutte e due le pagine, allora la verifica e l'output regionale, passato al
 // fisico il 29/10/2026): l'adattatore dell'istituzionale sull'impaginazione comune dei report coi filtri del programma
 // (PaginaReportProgramma di entities/filtri, nata qui e portata nell'entity quando il fisico ne ha ricopiato lo

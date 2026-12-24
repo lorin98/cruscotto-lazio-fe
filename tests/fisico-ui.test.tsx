@@ -80,9 +80,9 @@ describe('SuperficiAmmissibili (pagina delle superfici, componente)', () => {
     // ordine del wireframe approvato: dalla campagna piu' recente, l'intervento senza superfici in fondo (X3)
     expect(intestazioni).toEqual(['SRB01', 'SRB01', 'SRA29', 'Totale campagna 2025 (1 intervento con superfici)', 'Totale campagna 2024 (1 intervento con superfici)']);
     const campagne = within(tabella).getAllByRole('rowgroup')[1].querySelectorAll('tr');
-    expect(Array.from(campagne).map((r) => r.querySelectorAll('td')[0]?.textContent)).toEqual(['2025', '2024', 'nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o non SIGC)']);
+    expect(Array.from(campagne).map((r) => r.querySelectorAll('td')[0]?.textContent)).toEqual(['2025', '2024', 'nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o NO SIGC)']);
     expect(within(tabella).getByRole('button', { name: /^Campagna/ }).closest('th')?.getAttribute('aria-sort')).toBe('descending');
-    expect(tabella.textContent).toContain('nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o non SIGC)');
+    expect(tabella.textContent).toContain('nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o NO SIGC)');
     expect(within(screen.getByRole('group', { name: 'Scarica la tabella Superfici per intervento e campagna' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['CSV', 'XLSX']);
     await expectNoA11yViolations(container);
   });
@@ -174,7 +174,7 @@ describe('OutputRegionale, TabellaOutput e AnteprimaOutput (output regionale)', 
     expect(within(misura).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
       ['Programmato', 'true'],
       ['Realizzato SIGC', 'false'],
-      ['Realizzato non SIGC (cumulativo)', 'false'],
+      ['Realizzato NO SIGC (cumulativo)', 'false'],
     ]);
     const tabella = screen.getByRole('table', { name: /^Output programmato per anno/ });
     expect(intestazioni(tabella)).toEqual(['Intervento', 'Indicatore di output', 'Unità di misura', 'Target di fine periodo', 'Anno del target', '2023', '2024', '2025', '2026', '2027', '2028', '2029']);

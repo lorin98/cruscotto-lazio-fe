@@ -81,9 +81,9 @@ describe('RF017: output programmato e realizzato della Regione Lazio per interve
     expect(document.activeElement).toBe(sigc);
     const t = await tabella('realizzato SIGC');
     expect(testo(within(t).getByRole('row', { name: "Apri l'anteprima dell'intervento SRA01" }).textContent)).toContain('400 ettari');
-    expect(testo(within(t).getByRole('row', { name: "Apri l'anteprima dell'intervento SRA16" }).textContent)).toContain('non attribuibileriga presente sia nel monitoraggio SIGC sia nel non SIGC');
-    await userEvent.click(within(gruppo).getByRole('button', { name: 'Realizzato non SIGC (cumulativo)' }));
-    expect(testo(within(await tabella('realizzato non SIGC \\(cumulativo\\)')).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).textContent)).toContain('12 numero di operazioni');
+    expect(testo(within(t).getByRole('row', { name: "Apri l'anteprima dell'intervento SRA16" }).textContent)).toContain('non attribuibileriga presente sia nel monitoraggio SIGC sia nel NO SIGC');
+    await userEvent.click(within(gruppo).getByRole('button', { name: 'Realizzato NO SIGC (cumulativo)' }));
+    expect(testo(within(await tabella('realizzato NO SIGC \\(cumulativo\\)')).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).textContent)).toContain('12 numero di operazioni');
   });
 
   it('la misura scelta e stato della pagina: resta quando un chip tolto rilegge il report coi filtri nuovi', async () => {

@@ -71,10 +71,10 @@ export function etichettaFonte(codice: string | null | undefined): string {
 // Le rese dei motivi che non dipendono dalla fonte ne' dall'aggregato (una Map: nessuna chiave ereditata dall'oggetto).
 const RESE_DEI_MOTIVI: ReadonlyMap<string, ImportoResa> = new Map<string, ImportoResa>([
   ['FUORI_PERIMETRO', { disponibile: false, testo: 'fuori perimetro', nota: 'non visibile nel perimetro del profilo' }],
-  // TX-0016: l'avviso SMP non SIGC e' uno per intervento e porta i dati del file piu' recente (D-05 Rev. 2 del backend)
+  // TX-0016: l'avviso SMP NO SIGC e' uno per intervento e porta i dati del file piu' recente (D-05 Rev. 2 del backend)
   ['ANNO_NON_CONSERVATO', { disponibile: false, testo: "non disponibile per l'anno scelto", nota: "l'avviso porta i dati del file più recente" }],
   // TX-0016 e TX-0017: la stessa riga di output e' in entrambi i monitoraggi, mai lo stesso valore nei due (D-04 Rev. 2)
-  ['FONTE_AMBIGUA', { disponibile: false, testo: 'non attribuibile', nota: 'riga presente sia nel monitoraggio SIGC sia nel non SIGC' }],
+  ['FONTE_AMBIGUA', { disponibile: false, testo: 'non attribuibile', nota: 'riga presente sia nel monitoraggio SIGC sia nel NO SIGC' }],
   // finanziario dal 24/12/2026 (D-15): residui, rettifiche e netto misti col periodo non si danno per gli anni scelti
   ['NON_CALCOLABILE_CON_FILTRO_ANNO', { disponibile: false, testo: 'non calcolabile con il filtro anno', nota: 'il dato mescola anni diversi: togli il filtro per anno di raccolta per vederlo' }],
 ]);

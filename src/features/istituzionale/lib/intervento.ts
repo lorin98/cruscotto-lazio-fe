@@ -1,7 +1,7 @@
 // intervento.ts — il dettaglio dell'intervento come DATI (PURO, zero React; flusso intervento approvato, ricomposto il
 // 30/10/2026): titolo e sopratitolo della testata (descrizione da TX-0060, senza il codice), il badge del perimetro, le due
-// schede "Verifica SMP non SIGC" (TX-0016) e "Verifica SMP SIGC" (TX-0015) con la scheda iniziale, i tre KPI di ogni scheda
-// col periodo nel testo (non SIGC: cumulative; SIGC: campagna n-1, esercizio n; nessuna quota calcolata), lo stato della
+// schede "Verifica SMP NO SIGC" (TX-0016) e "Verifica SMP SIGC" (TX-0015) con la scheda iniziale, i tre KPI di ogni scheda
+// col periodo nel testo (NO SIGC: cumulative; SIGC: campagna n-1, esercizio n; nessuna quota calcolata), lo stato della
 // pagina dalle letture partite e i testi degli stati (l'ultimo dato sincronizzato della prima risposta arrivata e' una
 // regola del kit, shared/lib: review del riallineamento FIS-06). Nessun
 // KPI in testa: i numeri dipendono dalla scheda (periodi diversi). L'output per anno, il target e gli importi unitari di
@@ -46,12 +46,12 @@ function importoOAssenza(importo: DatoMotivatoLike<number> | undefined): Pick<Kp
   return importo?.valore != null ? importoKpi(importo.valore) : { assente: assenzaInFrase(importo) };
 }
 
-/** I KPI della scheda Verifica SMP non SIGC (TX-0016): domande e spesa cumulative, nell'ordine del wireframe. */
+/** I KPI della scheda Verifica SMP NO SIGC (TX-0016): domande e spesa cumulative, nell'ordine del wireframe. */
 export function kpiVerifica(r: RigaVerifica): KpiIntervento[] {
   return [
-    { chiave: 'ricevute', etichetta: 'Domande ricevute non SIGC', valore: formatNumber(r.domandeRicevute), nota: 'TX-0016, cumulative' },
-    { chiave: 'finanziate', etichetta: 'Domande finanziate non SIGC', valore: formatNumber(r.domandeFinanziate), nota: 'TX-0016, cumulative' },
-    { chiave: 'spesa', etichetta: 'Spesa pubblica erogata non SIGC', ...importoOAssenza(r.spesaErogata), nota: 'TX-0016, anticipi inclusi, cumulativa' },
+    { chiave: 'ricevute', etichetta: 'Domande ricevute NO SIGC', valore: formatNumber(r.domandeRicevute), nota: 'TX-0016, cumulative' },
+    { chiave: 'finanziate', etichetta: 'Domande finanziate NO SIGC', valore: formatNumber(r.domandeFinanziate), nota: 'TX-0016, cumulative' },
+    { chiave: 'spesa', etichetta: 'Spesa pubblica erogata NO SIGC', ...importoOAssenza(r.spesaErogata), nota: 'TX-0016, anticipi inclusi, cumulativa' },
   ];
 }
 
@@ -77,7 +77,7 @@ export function kpiVerificaSigc(r: RigaVerificaSigc, esercizio: number, annoDoma
  * Le letture che decidono lo stato della pagina (statoDelDettaglio del kit): quelle partite (null = senza il grant o non
  * ancora partita). La verifica SIGC e' di un esercizio: senza la riga dell'intervento lo dice la sua scheda, che resta
  * col selettore per sceglierne un altro; il vuoto della pagina ("Nessun dato per questo intervento", es. AT001) lo decide
- * la sola verifica non SIGC. Per lo stato la risposta SIGC conta quindi solo come risposta, non per le sue righe: lo dice
+ * la sola verifica NO SIGC. Per lo stato la risposta SIGC conta quindi solo come risposta, non per le sue righe: lo dice
  * l'opzione del kit `decideIlVuoto` (review del riallineamento IST-07: prima la risposta impacchettata in `righe`).
  */
 export function lettureDelloStato(verifica: LetturaDettaglio | null, sigc: LetturaDettaglio | null): LetturaDettaglio[] {
@@ -99,16 +99,16 @@ export function statoDellaPagina(stato: StatoDettaglio, lettureFatte: number, sc
 export type IdScheda = 'verifica' | 'verificaSigc';
 
 /** I titoli delle schede, nell'ordine del wireframe. */
-export const TITOLI_SCHEDE: Readonly<Record<IdScheda, string>> = { verifica: 'Verifica SMP non SIGC', verificaSigc: 'Verifica SMP SIGC' };
+export const TITOLI_SCHEDE: Readonly<Record<IdScheda, string>> = { verifica: 'Verifica SMP NO SIGC', verificaSigc: 'Verifica SMP SIGC' };
 
-/** Le schede che il profilo vede, ognuna col grant della sua transazione: non SIGC con TX-0016, SIGC con TX-0015. */
+/** Le schede che il profilo vede, ognuna col grant della sua transazione: NO SIGC con TX-0016, SIGC con TX-0015. */
 export function schedeVisibili(conVerifica: boolean, conVerificaSigc: boolean): IdScheda[] {
   return [conVerifica ? 'verifica' : null, conVerificaSigc ? 'verificaSigc' : null].filter((s): s is IdScheda => s !== null);
 }
 
 /**
  * La scheda iniziale: quella della pagina di partenza. Con l'esercizio nell'indirizzo e senza l'anno (arrivo dalla
- * verifica SIGC, link dettaglio-intervento-smp-sigc) la SIGC; altrimenti la non SIGC.
+ * verifica SIGC, link dettaglio-intervento-smp-sigc) la SIGC; altrimenti la NO SIGC.
  */
 export function schedaIniziale(anno: number | undefined, esercizio: number | undefined): IdScheda {
   return esercizio !== undefined && anno === undefined ? 'verificaSigc' : 'verifica';
@@ -119,9 +119,9 @@ export function schedaAttiva(schede: readonly IdScheda[], scelta: IdScheda): IdS
   return schede.includes(scelta) ? scelta : schede[0];
 }
 
-/** La didascalia delle voci della verifica non SIGC nel dettaglio, con l'anno di riferimento della risposta. */
+/** La didascalia delle voci della verifica NO SIGC nel dettaglio, con l'anno di riferimento della risposta. */
 export function captionVociVerifica(anno: number | null): string {
-  return `I dati ASR non SIGC dell'intervento da confrontare con SMP (anno di riferimento ${anno ?? 'nessun file'}), con i valori assenti e il loro motivo`;
+  return `I dati ASR NO SIGC dell'intervento da confrontare con SMP (anno di riferimento ${anno ?? 'nessun file'}), con i valori assenti e il loro motivo`;
 }
 
 /** La didascalia delle voci della verifica SIGC nel dettaglio: esercizio e campagna delle domande. */

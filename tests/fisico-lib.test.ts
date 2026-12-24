@@ -272,7 +272,7 @@ describe('RF018: testi delle superfici (ettari con due decimali, assenze mai a z
     expect(testoQuotaOltreDs(0, null)).toBe('nessuna domanda di pagamento');
   });
 
-  it('stato vuoto nessuna superficie: senza filtro non a superficie o non SIGC, col filtro Campagna solo quella (D1)', () => {
+  it('stato vuoto nessuna superficie: senza filtro non a superficie o NO SIGC, col filtro Campagna solo quella (D1)', () => {
     expect(testoNessunaSuperficie(null)).toBe('Nessuna superficie per gli interventi scelti: gli interventi non sono a superficie o non sono SIGC (non valorizzato).');
     expect(testoNessunaSuperficie(2023)).toBe('Nessuna superficie per gli interventi scelti nella campagna 2023 (non valorizzato). Togli il filtro Campagna per vedere le altre campagne.');
     expect(fonteLineaIntervento(null)).toBe("Fonte: TX-0018, superfici dell'intervento campagna per campagna (le campagne non si sommano).");
@@ -440,12 +440,12 @@ describe('RF018: il report come dati e i calcoli spostati dai componenti (H3, H4
 // le pagine vengono (29/10/2026)
 describe('RF017: l output regionale (TX-0017)', () => {
   it('misure dell interruttore, anni del periodo e dato di un anno; un anno non elencato e non valorizzato', () => {
-    expect(MISURE.map((m) => etichettaMisura(m, true))).toEqual(['Programmato', 'Realizzato SIGC', 'Realizzato non SIGC (cumulativo)']);
-    expect(etichettaMisura('realizzatoNonSigc', false)).toBe('Realizzato non SIGC');
+    expect(MISURE.map((m) => etichettaMisura(m, true))).toEqual(['Programmato', 'Realizzato SIGC', 'Realizzato NO SIGC (cumulativo)']);
+    expect(etichettaMisura('realizzatoNonSigc', false)).toBe('Realizzato NO SIGC');
     expect(opzioniMisura(true)).toEqual([
       { valore: 'programmato', etichetta: 'Programmato' },
       { valore: 'realizzatoSigc', etichetta: 'Realizzato SIGC' },
-      { valore: 'realizzatoNonSigc', etichetta: 'Realizzato non SIGC (cumulativo)' },
+      { valore: 'realizzatoNonSigc', etichetta: 'Realizzato NO SIGC (cumulativo)' },
     ]);
     expect(anniDelPeriodo({ annoInizio: 2023, annoFine: 2030 })).toHaveLength(8);
     expect(datoDellAnno(SRA01_OUTPUT, 2024, 'programmato').valore).toBe(500);
@@ -459,7 +459,7 @@ describe('RF017: l output regionale (TX-0017)', () => {
     expect(vociAnteprima(SRA01_OUTPUT, true)).toEqual([
       { termine: 'Indicatore di output', valore: 'O.14 (ettari)' },
       { termine: 'Target di fine periodo', valore: '1.500 ettari al 2029' },
-      { termine: 'Realizzato non SIGC', valore: 'cumulativo per anno di riferimento' },
+      { termine: 'Realizzato NO SIGC', valore: 'cumulativo per anno di riferimento' },
     ]);
     const srg01 = OUTPUT.righe[3];
     // l'indicatore assente con la resa unica delle assenze, come la tabella; senza l'unita' anche se c'e' (review V4)
@@ -484,7 +484,7 @@ describe('RF017: l output regionale (TX-0017)', () => {
   it('output per anno: tre serie nell unita dell indicatore, anni senza valore omessi col motivo, il target linea e riga', () => {
     const g = graficoOutputPerAnno(SRA01_OUTPUT, true);
     const serie = g.opzioni?.series as Array<{ name: string; markLine?: { data: unknown[] } }>;
-    expect(serie.map((x) => x.name)).toEqual(['Programmato', 'Realizzato SIGC', 'Realizzato non SIGC (cumulativo)']);
+    expect(serie.map((x) => x.name)).toEqual(['Programmato', 'Realizzato SIGC', 'Realizzato NO SIGC (cumulativo)']);
     expect((g.opzioni?.xAxis as { data: string[] }).data).toEqual(['2023', '2024']);
     expect(serie[0].markLine?.data).toEqual([{ name: 'Target 1.500 ettari al 2029', yAxis: 1500 }]);
     // il target supera le barre: l'asse lo contiene
@@ -503,7 +503,7 @@ describe('RF017: l output regionale (TX-0017)', () => {
     expect(g.tabella.caption).toBe("Tabella equivalente: output dell'intervento SRG01 per anno");
     expect(g.tabella.righe.at(-1)).toEqual(['Target di fine periodo', 'non valorizzato (il dato non è presente nella fonte)', '', '']);
     const ambiguo = graficoOutputPerAnno(OUTPUT.righe[1], true);
-    expect(ambiguo.omessi).toContain('2027, realizzato SIGC: non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC)');
+    expect(ambiguo.omessi).toContain('2027, realizzato SIGC: non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC)');
   });
 
   it('fixture: le righe dei filtri come il backend (E fra dimensioni, O fra valori), azione senza legame: nessuna riga', () => {
@@ -658,7 +658,7 @@ describe("RF017, RF018, RF030: il dettaglio dell'intervento come dati (flusso in
       ['Superficie ammissibile DP', undefined, SUPERFICI_NON_VALORIZZATE],
       ['Domande con DP oltre la DS', undefined, SUPERFICI_NON_VALORIZZATE],
     ]);
-    expect(SUPERFICI_NON_VALORIZZATE).toBe('Non valorizzato: intervento non a superficie o non SIGC');
+    expect(SUPERFICI_NON_VALORIZZATE).toBe('Non valorizzato: intervento non a superficie o NO SIGC');
     const srg01 = OUTPUT.righe[3];
     expect(kpiIntervento(srg01, undefined)).toEqual([{ chiave: 'target', etichetta: 'Target di fine periodo', assente: 'Non valorizzato: il dato non è presente nella fonte', nota: 'TX-0017' }]);
     expect(kpiIntervento(undefined, undefined)).toEqual([]);
@@ -701,7 +701,7 @@ describe("RF017, RF018, RF030: il dettaglio dell'intervento come dati (flusso in
     );
     const conPremio = { ...sra01, campagne: [campagna(2024, { quantitaRichiestaPremio: { valore: 3, motivo: null, fonte: null } }), campagna(2025)] };
     expect(fonteSuperficiIntervento(conPremio)).toContain('Quantità richiesta a premio: 2025 non disponibile (fonte quantità richiesta a premio non attiva); 2024 3.');
-    expect(SENZA_SUPERFICI_INTERVENTO).toMatch(/^Intervento senza superfici \(non a superficie o non SIGC/);
+    expect(SENZA_SUPERFICI_INTERVENTO).toMatch(/^Intervento senza superfici \(non a superficie o NO SIGC/);
     expect(oggettoFileUnitAmount('SRD01')).toBe("le Unit Amount dell'intervento SRD01");
     expect(captionUnitAmountIntervento('SRD01')).toBe("Unit Amount dell'intervento SRD01 per esercizio e codice: importo unitario, output previsto, pagato e base storica");
     expect(fonteUnitAmountIntervento('SRD01')).toMatch(/^Fonte: TX-0030 con intervento = SRD01\./);

@@ -75,7 +75,7 @@ export function quotaDpOltreDs(t: Pick<TotaliCampagna, 'domandeDpOltreDs' | 'dom
 
 /**
  * Perche' un intervento manca dai grafici della campagna: nessuna superficie in nessuna campagna (risposta letta senza il
- * filtro Campagna: intervento non a superficie o non SIGC), superfici solo in altre campagne della risposta, oppure nessuna
+ * filtro Campagna: intervento non a superficie o NO SIGC), superfici solo in altre campagne della risposta, oppure nessuna
  * superficie nella campagna filtrata. Con il filtro la risposta ha le sole superfici di quella campagna e NON_VALORIZZATO
  * per ogni altro intervento scelto, anche se ne ha in altre campagne (SC-FS_SUPERFICIE_CAMPAGNA): mai "in nessuna campagna".
  */

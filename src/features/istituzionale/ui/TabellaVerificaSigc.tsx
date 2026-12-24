@@ -1,6 +1,6 @@
 // TabellaVerificaSigc — la card "Dati per intervento" della verifica SMP SIGC (flusso verifica-smp-sigc approvato il
 // 30/10/2026, RF015, TX-0015; la stessa tabella della pagina /finanziario/sigc/verifica-smp, portata qui col riallineamento
-// degli ambiti del 29/10/2026 e resa come quella della verifica non SIGC): TabellaInterattiva del kit (cerca, ordina,
+// degli ambiti del 29/10/2026 e resa come quella della verifica NO SIGC): TabellaInterattiva del kit (cerca, ordina,
 // colonne, 20 righe per pagina) coi venti dati di lib/verificaSigc nell'ordine e coi titoli della pagina del finanziario,
 // l'intervento come intestazione di riga, visibili di partenza le colonne del low-fi (le altre da "Colonne"), i si'/no e
 // gli indicatori come colonne di testo; ogni dato mancante dice il motivo, mai uno 0 o un "no" inventati. Riga apribile

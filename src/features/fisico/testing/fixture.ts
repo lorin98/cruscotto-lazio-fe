@@ -196,7 +196,7 @@ export const OUTPUT: MonitoraggioOutput = {
     SRA01_OUTPUT,
     // il 2027 in entrambi i monitoraggi: non attribuibile
     { codiceIntervento: 'SRA16', indicatoreOutput: 'O.14', unitaMisura: 'ettari', targetFinePeriodo: v(300), annoTarget: 2029, anni: anni({ 2027: { realizzatoSigc: AMBIGUA, realizzatoNonSigc: AMBIGUA } }), importiUnitari: [] },
-    // un intervento strutturale: il solo target, nessuna Unit Amount, realizzato non SIGC 2025 = 12
+    // un intervento strutturale: il solo target, nessuna Unit Amount, realizzato NO SIGC 2025 = 12
     { codiceIntervento: 'SRD01', indicatoreOutput: 'O.20', unitaMisura: 'numero di operazioni', targetFinePeriodo: v(10), annoTarget: 2029, anni: anni({ 2025: { realizzatoNonSigc: v(12) } }), importiUnitari: [] },
     // senza riga PROGRAMMATO: indicatore, unita', target e anno del target assenti
     { codiceIntervento: 'SRG01', indicatoreOutput: null, unitaMisura: null, targetFinePeriodo: NV, annoTarget: null, anni: anni(), importiUnitari: [] },

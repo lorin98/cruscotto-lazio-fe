@@ -1,9 +1,9 @@
 // VerificaSmpSigc — pagina /istituzionale/verifica-smp-sigc (flusso verifica-smp-sigc approvato il 30/10/2026, pattern
-// report v2 come la verifica SMP non SIGC, RF015, TX-0015): i dati SIGC per intervento da confrontare con SMP - Data
+// report v2 come la verifica SMP NO SIGC, RF015, TX-0015): i dati SIGC per intervento da confrontare con SMP - Data
 // Platform, per l'esercizio scelto (obbligatorio). Viene dalla pagina /finanziario/sigc/verifica-smp col riallineamento
 // degli ambiti del 29/10/2026 (A-1, A-5; nessun alias della vecchia route). Barra dei filtri a chip col pannello (voci da
 // TX-0060, G2), le pill del perimetro regionale, dell'esercizio coi suoi estremi e "Dati al" (ultimiDatiSincronizzati di
-// TX-0015); percorso e un solo h1 col focus, con sotto la frase verso la verifica SMP non SIGC coi filtri comuni
+// TX-0015); percorso e un solo h1 col focus, con sotto la frase verso la verifica SMP NO SIGC coi filtri comuni
 // (link verifica-smp-non-sigc, scelta di disegno 1: non l'esercizio), resa solo col grant di TX-0016; il selettore
 // dell'esercizio (2023-2030, "Mostra"; senza esercizio nessuna lettura e la pagina chiede di sceglierlo); i riferimenti
 // della risposta (esercizio, anno delle domande, pagamenti senza data, perimetro), la card a barre della spesa erogata
@@ -51,8 +51,8 @@ function FraseVerificaNonSigc() {
   const filtri = filtriDaRicerca(useLocation().search);
   return (
     <>
-      {'La stessa verifica per i dati ASR non SIGC, con gli stessi filtri: '}
-      <Link to={verificaNonSigcConFiltri(filtri)}>Verifica SMP non SIGC</Link>.
+      {'La stessa verifica per i dati ASR NO SIGC, con gli stessi filtri: '}
+      <Link to={verificaNonSigcConFiltri(filtri)}>Verifica SMP NO SIGC</Link>.
     </>
   );
 }

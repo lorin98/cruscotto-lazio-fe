@@ -46,7 +46,7 @@ const CON_FILE = {
   concessioniPreviste: v(false),
 };
 
-/** Un intervento SIGC, senza file NOSIGC ne' avviso: dati di programma NON_VALORIZZATO, zero domande e zero spesa non SIGC. */
+/** Un intervento SIGC, senza file NOSIGC ne' avviso: dati di programma NON_VALORIZZATO, zero domande e zero spesa NO SIGC. */
 const SENZA_FILE: typeof CON_FILE = {
   indicatoreOutput: NV,
   indicatoreRisultato: NV,

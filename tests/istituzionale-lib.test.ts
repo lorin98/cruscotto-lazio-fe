@@ -83,9 +83,9 @@ describe('RF016 e RF015: grant e pagine dell istituzionale (menu e Home)', () =>
     expect(puoLeggere(undefined, 'verifica')).toBe(false);
   });
 
-  it('le due verifiche nel menu per grant, prima la non SIGC; il dettaglio con la non SIGC; i filtri restano fra i due report, anno ed esercizio no', () => {
+  it('le due verifiche nel menu per grant, prima la NO SIGC; il dettaglio con la NO SIGC; i filtri restano fra i due report, anno ed esercizio no', () => {
     expect(PAGINE_ISTITUZIONALE.map((p) => [p.percorso, p.voceMenu])).toEqual([
-      ['/istituzionale/verifica-smp-non-sigc', 'Verifica SMP non SIGC'],
+      ['/istituzionale/verifica-smp-non-sigc', 'Verifica SMP NO SIGC'],
       ['/istituzionale/verifica-smp-sigc', 'Verifica SMP SIGC'],
     ]);
     expect(pagineVisibili((g) => g === 'csr.tx-0015.read').map((p) => p.percorso)).toEqual([PERCORSI.verificaSigc]);
@@ -195,7 +195,7 @@ describe('RF016 e RF015: i link dello uiplan (dettaglio, report filtrati, elenco
     expect([verificaSigcConFiltri({}), verificaNonSigcConFiltri({})]).toEqual(['/istituzionale/verifica-smp-sigc', '/istituzionale/verifica-smp-non-sigc']);
   });
 
-  it('elenco operativo: ricevute = domande di sostegno, spesa = righe PAGATA non SIGC (sigc=false come nel wireframe); link solo con un valore positivo', () => {
+  it('elenco operativo: ricevute = domande di sostegno, spesa = righe PAGATA NO SIGC (sigc=false come nel wireframe); link solo con un valore positivo', () => {
     expect(elencoRicevute('SRD01')).toBe('/elenco-operativo/domande?tipo=SOSTEGNO&intervento=SRD01');
     expect(elencoSpesa('SRD01')).toBe('/elenco-operativo/pagamenti?esito=PAGATA&sigc=false&intervento=SRD01');
     expect([conValore(3), conValore(0), conValore(null), conValore(undefined), conValore(-1)]).toEqual([true, false, false, false, false]);
@@ -237,7 +237,7 @@ describe('RF016 e RF015: testi (perimetro, anno, esercizio, quantita, assenze, d
   });
 });
 
-describe('RF016: i ventuno dati della verifica SMP non SIGC (TX-0016)', () => {
+describe('RF016: i ventuno dati della verifica SMP NO SIGC (TX-0016)', () => {
   it('ordine del wireframe; visibili di partenza le colonne del low-fi; due soli link verso l elenco', () => {
     expect(DATI_VERIFICA).toHaveLength(20);
     expect(DATI_VERIFICA.filter((d) => !d.nascosta).map((d) => d.colonna)).toEqual([
@@ -286,7 +286,7 @@ describe('RF016: i ventuno dati della verifica SMP non SIGC (TX-0016)', () => {
     expect(indirizzoDelDato(SRD01, dato('spesaErogata'), tutto, 'NO SIGC')).toBe('/elenco-operativo/pagamenti?esito=PAGATA&sigc=false&intervento=SRD01');
     // review K-02: sigc nell'elenco vale per intervento; per un intervento SIGC o non classificato l'elenco sarebbe vuoto
     expect([indirizzoDelDato(SRD01, dato('spesaErogata'), tutto, 'SIGC'), indirizzoDelDato(SRD01, dato('spesaErogata'), tutto, null), indirizzoDelDato(SRD01, dato('spesaErogata'), tutto)]).toEqual([null, null, null]);
-    // SRA01 e' SIGC: zero domande e zero spesa non SIGC, niente link verso un elenco vuoto
+    // SRA01 e' SIGC: zero domande e zero spesa NO SIGC, niente link verso un elenco vuoto
     expect(indirizzoDelDato(VERIFICA.righe[0], dato('domandeRicevute'), tutto)).toBeNull();
     expect(indirizzoDelDato(VERIFICA.righe[0], dato('spesaErogata'), tutto)).toBeNull();
     expect(indirizzoDelDato(SRD01, dato('spesaErogata'), (l) => l === 'ricevute')).toBeNull();
@@ -297,7 +297,7 @@ describe('RF016: i ventuno dati della verifica SMP non SIGC (TX-0016)', () => {
       expect(indirizzoDelDato({ ...SRD01, codiceIntervento: codice }, dato('spesaErogata'), tutto)).toBeNull();
     }
     expect(TESTI_LINK.ricevute('SRD01')).toEqual({ descrizione: "le domande di sostegno correnti dell'intervento SRD01" });
-    expect(TESTI_LINK.spesa('SRD01')).toEqual({ testo: 'Apri nei pagamenti', descrizione: "i pagamenti non SIGC con esito Pagata dell'intervento SRD01" });
+    expect(TESTI_LINK.spesa('SRD01')).toEqual({ testo: 'Apri nei pagamenti', descrizione: "i pagamenti NO SIGC con esito Pagata dell'intervento SRD01" });
   });
 
   it('riferimenti della risposta e testo della ricerca', () => {
@@ -321,11 +321,11 @@ describe('RF016 e RF015: il dettaglio dell intervento (testata, schede, KPI per 
     expect(BADGE_INTERVENTO).toEqual(['Perimetro regionale']);
   });
 
-  it('KPI della scheda non SIGC: domande e spesa cumulative da TX-0016, col periodo nella nota; assenze in frase', () => {
+  it('KPI della scheda NO SIGC: domande e spesa cumulative da TX-0016, col periodo nella nota; assenze in frase', () => {
     expect(kpiVerifica(SRD01).map((k) => [k.etichetta, k.valore ?? k.assente, k.nota])).toEqual([
-      ['Domande ricevute non SIGC', '3', 'TX-0016, cumulative'],
-      ['Domande finanziate non SIGC', '2', 'TX-0016, cumulative'],
-      ['Spesa pubblica erogata non SIGC', euro(90000), 'TX-0016, anticipi inclusi, cumulativa'],
+      ['Domande ricevute NO SIGC', '3', 'TX-0016, cumulative'],
+      ['Domande finanziate NO SIGC', '2', 'TX-0016, cumulative'],
+      ['Spesa pubblica erogata NO SIGC', euro(90000), 'TX-0016, anticipi inclusi, cumulativa'],
     ]);
     expect(kpiVerifica({ ...SRD01, spesaErogata: { valore: null, motivo: 'NON_VALORIZZATO', fonte: null } }).at(-1)?.assente).toBe('Non valorizzato: il dato non è presente nella fonte');
   });
@@ -373,7 +373,7 @@ describe('RF016 e RF015: il dettaglio dell intervento (testata, schede, KPI per 
     const errore = { data: undefined, isError: true };
     // dal clic della verifica SIGC (la sola lettura partita) senza la riga dell'intervento: la pagina ha le schede
     expect(statoDelDettaglio(lettureDelloStato(null, vuota), false)).toBe('dati');
-    // la verifica non SIGC senza righe (AT001) e' il vuoto della pagina
+    // la verifica NO SIGC senza righe (AT001) e' il vuoto della pagina
     expect(statoDelDettaglio(lettureDelloStato(vuota, null), false)).toBe('vuoto');
     expect(statoDelDettaglio(lettureDelloStato(vuota, vuota), false)).toBe('dati');
     expect(statoDelDettaglio(lettureDelloStato(null, errore), false)).toBe('errore');
@@ -392,11 +392,11 @@ describe('RF016 e RF015: il dettaglio dell intervento (testata, schede, KPI per 
   });
 
   it('schede per grant nell ordine del wireframe; la scheda iniziale dalla pagina di partenza; la scheda attiva fra le visibili', () => {
-    expect(schedeVisibili(true, true).map((s) => TITOLI_SCHEDE[s])).toEqual(['Verifica SMP non SIGC', 'Verifica SMP SIGC']);
+    expect(schedeVisibili(true, true).map((s) => TITOLI_SCHEDE[s])).toEqual(['Verifica SMP NO SIGC', 'Verifica SMP SIGC']);
     expect(schedeVisibili(false, true)).toEqual(['verificaSigc']);
     expect(schedeVisibili(true, false)).toEqual(['verifica']);
     expect(schedeVisibili(false, false)).toEqual([]);
-    // con l'esercizio e senza l'anno (dalla verifica SIGC) la SIGC; altrimenti la non SIGC
+    // con l'esercizio e senza l'anno (dalla verifica SIGC) la SIGC; altrimenti la NO SIGC
     expect([schedaIniziale(undefined, 2025), schedaIniziale(2024, 2025), schedaIniziale(2024, undefined), schedaIniziale(undefined, undefined)]).toEqual(['verificaSigc', 'verifica', 'verifica', 'verifica']);
     expect(schedaAttiva(['verifica', 'verificaSigc'], 'verificaSigc')).toBe('verificaSigc');
     expect(schedaAttiva(['verifica'], 'verificaSigc')).toBe('verifica');
@@ -404,7 +404,7 @@ describe('RF016 e RF015: il dettaglio dell intervento (testata, schede, KPI per 
   });
 
   it('didascalie delle voci col periodo; testi degli stati e dell aggiornamento', () => {
-    expect(captionVociVerifica(2025)).toBe("I dati ASR non SIGC dell'intervento da confrontare con SMP (anno di riferimento 2025), con i valori assenti e il loro motivo");
+    expect(captionVociVerifica(2025)).toBe("I dati ASR NO SIGC dell'intervento da confrontare con SMP (anno di riferimento 2025), con i valori assenti e il loro motivo");
     expect(captionVociVerifica(null)).toContain('(anno di riferimento nessun file)');
     expect(captionVociVerificaSigc(2025, 2024)).toBe("I dati SIGC dell'intervento da confrontare con SMP (esercizio 2025, domande della campagna 2024), con i valori assenti e il loro motivo");
     // lo stato dice l'anno dei dati che restano, lo stesso della didascalia (review X1): indietro, avanti, senza file
@@ -504,7 +504,7 @@ describe('RF015: i venti dati della verifica SMP SIGC (TX-0015) nella tabella e 
   });
 });
 
-describe('RF016 e RF015: grafici (spesa per intervento non SIGC e SIGC)', () => {
+describe('RF016 e RF015: grafici (spesa per intervento NO SIGC e SIGC)', () => {
   it('spesa erogata: una barra per intervento con valore (lo zero e un valore vero), gli assenti omessi col motivo', () => {
     const conAssente = [...VERIFICA.righe, { ...SRD01, codiceIntervento: 'SRD04', spesaErogata: { valore: null, motivo: 'NON_VALORIZZATO', fonte: null } }];
     const g = graficoSpesa(conAssente);
@@ -580,7 +580,7 @@ describe('fixture: le risposte di prova filtrano come il backend (SC-IS_FILTRI, 
   });
 });
 
-describe('RF016: card della Home coi totali della verifica SMP non SIGC (OP-IS-11, decisione dell utente del 26/10/2026)', () => {
+describe('RF016: card della Home coi totali della verifica SMP NO SIGC (OP-IS-11, decisione dell utente del 26/10/2026)', () => {
   const assente = (motivo: string) => ({ valore: null, motivo, fonte: null });
   const conSpesa = (spesa: (r: RigaVerifica) => RigaVerifica['spesaErogata']): RigaVerifica[] => VERIFICA.righe.map((r): RigaVerifica => ({ ...r, spesaErogata: spesa(r) }));
 
@@ -590,7 +590,7 @@ describe('RF016: card della Home coi totali della verifica SMP non SIGC (OP-IS-1
 
   it('un dato motivato assente anche in una sola riga: totale non calcolabile col motivo, nessuna quota; i conteggi restano', () => {
     const a = anteprimaVerifica({ righe: conSpesa((r) => (r.codiceIntervento === 'SRA16' ? assente('FONTE_AMBIGUA') : r.spesaErogata)) });
-    expect(a.spesaErogata).toEqual({ valore: null, motivo: 'Non calcolabile: manca per 1 intervento (SRA16); non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC)' });
+    expect(a.spesaErogata).toEqual({ valore: null, motivo: 'Non calcolabile: manca per 1 intervento (SRA16); non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC)' });
     expect(a.quotaSpesa).toEqual({ valore: null, motivo: 'non calcolabile: manca il totale della spesa' });
     expect([a.domandeFinanziate, a.domandeRicevute]).toEqual([2, 4]);
   });
@@ -609,26 +609,26 @@ describe('RF016: card della Home coi totali della verifica SMP non SIGC (OP-IS-1
     expect(anteprimaVerifica({ righe: oltre }).quotaSpesa).toEqual({ valore: 125.8 });
   });
 
-  it('colonna non SIGC della tabella a confronto (rework 2): celle senza domande pagate, intestazione col perimetro, quota', () => {
+  it('colonna NO SIGC della tabella a confronto (rework 2): celle senza domande pagate, intestazione col perimetro, quota', () => {
     expect(celleNonSigc(anteprimaVerifica(VERIFICA))).toEqual({ ricevute: { valore: 4 }, finanziate: { valore: 2 }, spesa: { valore: 91200.5 } });
     const motivata = celleNonSigc(anteprimaVerifica({ righe: conSpesa((r) => (r.codiceIntervento === 'SRA16' ? assente('FONTE_AMBIGUA') : r.spesaErogata)) }));
     expect(motivata.spesa.motivo).toContain('manca per 1 intervento (SRA16)');
     // decisione D1 dell'utente del 31/10/2026 (review V-01): TX-0016 ha solo le domande saldate al 100%
-    expect(SENZA_DATO_NON_SIGC).toEqual({ righe: ['pagate'], testo: 'dato non confrontabile: la verifica non SIGC conta solo le domande saldate al 100%' });
-    expect(intestazioneNonSigc('REGIONALE')).toEqual({ titolo: 'Non SIGC', nomeNelTesto: 'non SIGC', dettaglio: 'cumulativi' });
-    expect(intestazioneNonSigc('ADA')).toEqual({ titolo: 'Non SIGC', nomeNelTesto: 'non SIGC', dettaglio: 'cumulativi della tua area' });
+    expect(SENZA_DATO_NON_SIGC).toEqual({ righe: ['pagate'], testo: 'dato non confrontabile: la verifica NO SIGC conta solo le domande saldate al 100%' });
+    expect(intestazioneNonSigc('REGIONALE')).toEqual({ titolo: 'NO SIGC', nomeNelTesto: 'NO SIGC', dettaglio: 'cumulativi' });
+    expect(intestazioneNonSigc('ADA')).toEqual({ titolo: 'NO SIGC', nomeNelTesto: 'NO SIGC', dettaglio: 'cumulativi della tua area' });
     expect([titoloTabella(true, true), titoloTabella(true, false), titoloTabella(false, true)]).toEqual([
-      "L'istituzionale in cifre: verifica SMP non SIGC e SIGC",
-      "L'istituzionale in cifre: verifica SMP non SIGC",
+      "L'istituzionale in cifre: verifica SMP NO SIGC e SIGC",
+      "L'istituzionale in cifre: verifica SMP NO SIGC",
       "L'istituzionale in cifre: verifica SMP SIGC",
     ]);
-    expect(QUOTA_NON_SIGC).toBe('Spesa non SIGC sul valore finanziato');
+    expect(QUOTA_NON_SIGC).toBe('Spesa NO SIGC sul valore finanziato');
   });
 
   it('nota dei riferimenti (conserva D3: anno dell ultimo file) e righe della tabella, dalle ricevute alla spesa', () => {
     // decisione D2 dell'utente del 31/10/2026 (review X-01): la parte SIGC dice a quali righe valgono periodo e anno
-    expect(notaRiferimenti({ annoRiferimento: 2025 }, { esercizio: 2026, annoDomande: 2025 })).toBe("Non SIGC: ultimo file SMP 2025. SIGC: pagate e spesa dal 16/10/2025 al 15/10/2026; ricevute e finanziate, domande dell'anno 2025.");
-    expect(notaRiferimenti({ annoRiferimento: null }, undefined)).toBe('Non SIGC: nessun file SMP.');
+    expect(notaRiferimenti({ annoRiferimento: 2025 }, { esercizio: 2026, annoDomande: 2025 })).toBe("NO SIGC: ultimo file SMP 2025. SIGC: pagate e spesa dal 16/10/2025 al 15/10/2026; ricevute e finanziate, domande dell'anno 2025.");
+    expect(notaRiferimenti({ annoRiferimento: null }, undefined)).toBe('NO SIGC: nessun file SMP.');
     expect(notaRiferimenti(undefined, undefined)).toBe('');
     expect(righeCard(true).map((r) => [r.chiave, r.etichetta])).toEqual([
       ['ricevute', 'Domande ricevute'],

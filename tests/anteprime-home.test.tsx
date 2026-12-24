@@ -246,10 +246,10 @@ describe('RF026 e RF027: card Procedurale della Home (OP-PR-10)', () => {
 describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a confronto, rework 2 della card del 31/10/2026)', () => {
   // l'output regionale (TX-0017) e' del fisico dal 29/10/2026; la colonna SIGC legge TX-0015 con l'ultimo esercizio chiuso
   const ESERCIZIO = esercizioUltimoChiuso(new Date());
-  const TABELLA = "L'istituzionale in cifre: verifica SMP non SIGC e SIGC";
+  const TABELLA = "L'istituzionale in cifre: verifica SMP NO SIGC e SIGC";
   const NOTA_SIGC = `SIGC: pagate e spesa dal 16/10/${ESERCIZIO - 1} al 15/10/${ESERCIZIO}; ricevute e finanziate, domande dell'anno ${ESERCIZIO - 1}.`;
   // decisione D1 dell'utente del 31/10/2026 (review V-01): TX-0016 ha solo le domande saldate al 100%, non confrontabili
-  const TRATTINO = '—dato non confrontabile: la verifica non SIGC conta solo le domande saldate al 100%';
+  const TRATTINO = '—dato non confrontabile: la verifica NO SIGC conta solo le domande saldate al 100%';
   // nella tabella lo spazio fisso prima di "€" diventa normale (review A-01): l'unita' puo' andare a capo
   // R20 (revisioni del 31/10/2026): numero e unita' restano insieme, lo spazio fisso prima di € non diventa piu' normale
   const euroInCella = (v: number) => formatEuro(v);
@@ -285,7 +285,7 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     const righe = VERIFICA.righe.map((r, k) => (k === 0 ? { ...r, spesaErogata: { ...r.spesaErogata, valore: 12_345_678 } } : r));
     lettura(VERIFICA_PATH, { ...VERIFICA, righe });
     renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
-    const t = await tabella("L'istituzionale in cifre: verifica SMP non SIGC");
+    const t = await tabella("L'istituzionale in cifre: verifica SMP NO SIGC");
     // la cella della spesa: il compatto a vista, il pieno per i lettori di schermo e nel suggerimento
     const valore = await waitFor(() => {
       const v = within(t).getByRole('rowheader', { name: 'Spesa pubblica erogata' }).closest('tr')?.querySelector('td span[title]');
@@ -298,40 +298,40 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     expect(valore.querySelector('[aria-hidden="true"]')?.textContent).toMatch(/^12,\d.M€$/);
   });
 
-  it('col solo grant di TX-0016: la sola colonna non SIGC (cumulativi), senza domande pagate, la quota e la nota col file (D3); una lettura senza filtri ne anno', async () => {
+  it('col solo grant di TX-0016: la sola colonna NO SIGC (cumulativi), senza domande pagate, la quota e la nota col file (D3); una lettura senza filtri ne anno', async () => {
     conRuoli(['csr.tx-0016.read']);
     const query = lettura(VERIFICA_PATH, VERIFICA);
     const sigc = lettura(VERIFICA_SIGC_PATH, VERIFICA_SMP);
     const { container } = renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
     const cifre = await screen.findByRole('group', { name: "L'istituzionale in cifre" });
-    expect(await within(cifre).findByText('Non SIGC: ultimo file SMP 2025.')).toBeTruthy();
-    const t = await tabella("L'istituzionale in cifre: verifica SMP non SIGC");
-    expect(colonne(t)).toEqual(['Non SIGC (cumulativi)']);
+    expect(await within(cifre).findByText('NO SIGC: ultimo file SMP 2025.')).toBeTruthy();
+    const t = await tabella("L'istituzionale in cifre: verifica SMP NO SIGC");
+    expect(colonne(t)).toEqual(['NO SIGC (cumulativi)']);
     expect(within(t).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Domande ricevute', 'Domande finanziate', 'Spesa pubblica erogata']);
-    expect([cella(t, 'Domande ricevute', 'Non SIGC'), cella(t, 'Domande finanziate', 'Non SIGC'), cella(t, 'Spesa pubblica erogata', 'Non SIGC')]).toEqual(['4', '2', euroInCella(91200.5)]);
-    expect(within(cifre).getByText('Spesa non SIGC sul valore finanziato')).toBeTruthy();
+    expect([cella(t, 'Domande ricevute', 'NO SIGC'), cella(t, 'Domande finanziate', 'NO SIGC'), cella(t, 'Spesa pubblica erogata', 'NO SIGC')]).toEqual(['4', '2', euroInCella(91200.5)]);
+    expect(within(cifre).getByText('Spesa NO SIGC sul valore finanziato')).toBeTruthy();
     expect(within(cifre).getByText(formatPercentuale(57))).toBeTruthy();
     expect(query).toEqual(['']);
     expect(sigc).toEqual([]);
     await expectNoA11yViolations(container);
   });
 
-  it('coi grant di TX-0016 e TX-0015: le due colonne affiancate, la SIGC letta senza filtri con l ultimo esercizio chiuso; trattino delle domande pagate non SIGC; una sola barra; nessuna violazione axe', async () => {
+  it('coi grant di TX-0016 e TX-0015: le due colonne affiancate, la SIGC letta senza filtri con l ultimo esercizio chiuso; trattino delle domande pagate NO SIGC; una sola barra; nessuna violazione axe', async () => {
     conRuoli(['csr.tx-0015.read', 'csr.tx-0016.read']);
     const query = lettura(VERIFICA_PATH, VERIFICA);
     const sigc = letturaSigc();
     const { container } = renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
     const cifre = await screen.findByRole('group', { name: "L'istituzionale in cifre" });
-    expect(await within(cifre).findByText(`Non SIGC: ultimo file SMP 2025. ${NOTA_SIGC}`)).toBeTruthy();
+    expect(await within(cifre).findByText(`NO SIGC: ultimo file SMP 2025. ${NOTA_SIGC}`)).toBeTruthy();
     const t = await tabella();
     expect(cifre.contains(t)).toBe(true);
-    expect(colonne(t)).toEqual(['Non SIGC (cumulativi)', `SIGC (esercizio ${ESERCIZIO})`]);
+    expect(colonne(t)).toEqual(['NO SIGC (cumulativi)', `SIGC (esercizio ${ESERCIZIO})`]);
     expect(within(t).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Domande ricevute', 'Domande finanziate', 'Domande pagate', 'Spesa pubblica erogata']);
     // spesa dell'esercizio = campagna precedente (400.000) + campagne anteriori (0)
     expect(['Domande ricevute', 'Domande finanziate', 'Domande pagate', 'Spesa pubblica erogata'].map((r) => cella(t, r, 'SIGC'))).toEqual(['120', '100', '80', euroInCella(400000)]);
-    expect(cella(t, 'Domande ricevute', 'Non SIGC')).toBe('4');
-    // la riga che la verifica non SIGC non ha: un trattino per gli occhi, il perche' per i lettori di schermo
-    expect(cella(t, 'Domande pagate', 'Non SIGC')).toBe(TRATTINO);
+    expect(cella(t, 'Domande ricevute', 'NO SIGC')).toBe('4');
+    // la riga che la verifica NO SIGC non ha: un trattino per gli occhi, il perche' per i lettori di schermo
+    expect(cella(t, 'Domande pagate', 'NO SIGC')).toBe(TRATTINO);
     expect(within(t).getByText('—').getAttribute('aria-hidden')).toBe('true');
     expect(within(t).getByText(TRATTINO.slice(1)).className).toBe('visually-hidden');
     expect(cifre.querySelectorAll('.ui-barra')).toHaveLength(1);
@@ -377,7 +377,7 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     const vista = renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
     const cifre = await screen.findByRole('group', { name: "L'istituzionale in cifre" });
     const t = await tabella();
-    await waitFor(() => expect(cella(t, 'Domande ricevute', 'Non SIGC')).toBe('4'));
+    await waitFor(() => expect(cella(t, 'Domande ricevute', 'NO SIGC')).toBe('4'));
     // la colonna SIGC in attesa: scheletro nelle celle, annunciato una volta
     expect(within(cifre).getByRole('status').getAttribute('aria-live')).toBe('polite');
     expect(within(cifre).getByRole('status').textContent).toBe('Caricamento in corso…');
@@ -388,18 +388,18 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     expect(cella(t, 'Spesa pubblica erogata', 'SIGC')).toBe('non disponibile');
     expect(within(cifre).queryByRole('status')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(cella(t, 'Spesa pubblica erogata', 'Non SIGC')).toBe(euroInCella(91200.5));
+    expect(cella(t, 'Spesa pubblica erogata', 'NO SIGC')).toBe(euroInCella(91200.5));
     vista.unmount();
 
     server.use(indisponibile(VERIFICA_PATH));
     letturaSigc();
     renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
-    expect(await screen.findByText('Dati della verifica SMP non SIGC non disponibili in questo momento.')).toBeTruthy();
+    expect(await screen.findByText('Dati della verifica SMP NO SIGC non disponibili in questo momento.')).toBeTruthy();
     const altra = await tabella();
     await waitFor(() => expect(cella(altra, 'Domande ricevute', 'SIGC')).toBe('120'));
-    expect(cella(altra, 'Domande ricevute', 'Non SIGC')).toBe('non disponibile');
-    // il trattino resta: la riga non e' della verifica non SIGC, anche quando la lettura fallisce
-    expect(cella(altra, 'Domande pagate', 'Non SIGC')).toBe(TRATTINO);
+    expect(cella(altra, 'Domande ricevute', 'NO SIGC')).toBe('non disponibile');
+    // il trattino resta: la riga non e' della verifica NO SIGC, anche quando la lettura fallisce
+    expect(cella(altra, 'Domande pagate', 'NO SIGC')).toBe(TRATTINO);
     expect(screen.getByText(NOTA_SIGC)).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -443,12 +443,12 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     expect(cella(t, 'Domande ricevute', 'SIGC')).toBe('240');
   });
 
-  it('errore: una frase, nessun avviso; nessun file SMP non SIGC: la nota lo dice e i numeri restano', async () => {
+  it('errore: una frase, nessun avviso; nessun file SMP NO SIGC: la nota lo dice e i numeri restano', async () => {
     conRuoli(['csr.tx-0016.read']);
     server.use(indisponibile(VERIFICA_PATH));
     const errore = renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
-    expect(await screen.findByText('Dati della verifica SMP non SIGC non disponibili in questo momento.')).toBeTruthy();
-    expect(cella(await tabella("L'istituzionale in cifre: verifica SMP non SIGC"), 'Domande ricevute', 'Non SIGC')).toBe('non disponibile');
+    expect(await screen.findByText('Dati della verifica SMP NO SIGC non disponibili in questo momento.')).toBeTruthy();
+    expect(cella(await tabella("L'istituzionale in cifre: verifica SMP NO SIGC"), 'Domande ricevute', 'NO SIGC')).toBe('non disponibile');
     expect(document.querySelector('.ui-barra')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
     errore.unmount();
@@ -456,8 +456,8 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     lettura(VERIFICA_PATH, { ...VERIFICA, annoRiferimento: null });
     renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
     const cifre = await screen.findByRole('group', { name: "L'istituzionale in cifre" });
-    expect(await within(cifre).findByText('Non SIGC: nessun file SMP.')).toBeTruthy();
-    expect(cella(await tabella("L'istituzionale in cifre: verifica SMP non SIGC"), 'Domande ricevute', 'Non SIGC')).toBe('4');
+    expect(await within(cifre).findByText('NO SIGC: nessun file SMP.')).toBeTruthy();
+    expect(cella(await tabella("L'istituzionale in cifre: verifica SMP NO SIGC"), 'Domande ricevute', 'NO SIGC')).toBe('4');
   });
 
   it('spesa assente in una riga: non disponibile col motivo sotto la tabella, niente quota, mai una somma parziale', async () => {
@@ -466,11 +466,11 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     lettura(VERIFICA_PATH, { ...VERIFICA, righe });
     renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
     const cifre = await screen.findByRole('group', { name: "L'istituzionale in cifre" });
-    const t = await tabella("L'istituzionale in cifre: verifica SMP non SIGC");
-    await waitFor(() => expect(cella(t, 'Spesa pubblica erogata', 'Non SIGC')).toBe('non disponibile'));
+    const t = await tabella("L'istituzionale in cifre: verifica SMP NO SIGC");
+    await waitFor(() => expect(cella(t, 'Spesa pubblica erogata', 'NO SIGC')).toBe('non disponibile'));
     // il nome della colonna nelle frasi e' minuscolo, come nel wireframe (review V-02)
-    expect(within(cifre).getByText('Spesa pubblica erogata, non SIGC: Non calcolabile: manca per 1 intervento (SRA16); non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC)')).toBeTruthy();
-    expect(within(cifre).getByText('Spesa non SIGC sul valore finanziato: non calcolabile: manca il totale della spesa')).toBeTruthy();
+    expect(within(cifre).getByText('Spesa pubblica erogata, NO SIGC: Non calcolabile: manca per 1 intervento (SRA16); non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC)')).toBeTruthy();
+    expect(within(cifre).getByText('Spesa NO SIGC sul valore finanziato: non calcolabile: manca il totale della spesa')).toBeTruthy();
     expect(cifre.querySelector('.ui-barra')).toBeNull();
   });
 
@@ -482,20 +482,20 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />, client);
     const cifre = await screen.findByRole('group', { name: "L'istituzionale in cifre" });
     const t = await tabella();
-    await waitFor(() => expect(cella(t, 'Domande ricevute', 'Non SIGC')).toBe('4'));
+    await waitFor(() => expect(cella(t, 'Domande ricevute', 'NO SIGC')).toBe('4'));
     await waitFor(() => expect(cella(t, 'Domande ricevute', 'SIGC')).toBe('120'));
     server.use(indisponibile(VERIFICA_PATH));
     await act(async () => {
       await client.refetchQueries();
     });
-    await waitFor(() => expect(cella(t, 'Domande ricevute', 'Non SIGC')).toBe('non disponibile'));
-    expect(within(cifre).getByText('Dati della verifica SMP non SIGC non disponibili in questo momento.')).toBeTruthy();
+    await waitFor(() => expect(cella(t, 'Domande ricevute', 'NO SIGC')).toBe('non disponibile'));
+    expect(within(cifre).getByText('Dati della verifica SMP NO SIGC non disponibili in questo momento.')).toBeTruthy();
     expect(cifre.querySelector('.ui-barra')).toBeNull();
     expect(within(cifre).getByText(NOTA_SIGC)).toBeTruthy();
     expect(cella(t, 'Domande ricevute', 'SIGC')).toBe('120');
   });
 
-  it('col solo grant SIGC e una risposta di TX-0016 in cache: nessuna barra, nessuna parte non SIGC della nota; una rilettura non legge TX-0016 (review A-02, A-03)', async () => {
+  it('col solo grant SIGC e una risposta di TX-0016 in cache: nessuna barra, nessuna parte NO SIGC della nota; una rilettura non legge TX-0016 (review A-02, A-03)', async () => {
     conRuoli(['csr.tx-0015.read']);
     const query = lettura(VERIFICA_PATH, VERIFICA);
     const sigc = letturaSigc();
@@ -506,7 +506,7 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     expect(await within(cifre).findByText(NOTA_SIGC)).toBeTruthy();
     expect(colonne(await tabella("L'istituzionale in cifre: verifica SMP SIGC"))).toEqual([`SIGC (esercizio ${ESERCIZIO})`]);
     expect(cifre.querySelector('.ui-barra')).toBeNull();
-    expect(within(cifre).queryByText(/Non SIGC/)).toBeNull();
+    expect(within(cifre).queryByText(/NO SIGC/)).toBeNull();
     await act(async () => {
       await client.refetchQueries();
       await client.invalidateQueries();
@@ -527,7 +527,7 @@ describe('RF016 e RF015: card Istituzionale della Home (OP-IS-11; tabella a conf
     conRuoli(['csr.tx-0016.read']);
     lettura(VERIFICA_PATH, { ...VERIFICA, perimetro: 'ADA' });
     renderConQuery(<AnteprimaIstituzionale altrimenti={ALTRIMENTI} />);
-    expect(await screen.findByRole('columnheader', { name: 'Non SIGC (cumulativi della tua area)' })).toBeTruthy();
+    expect(await screen.findByRole('columnheader', { name: 'NO SIGC (cumulativi della tua area)' })).toBeTruthy();
   });
 });
 

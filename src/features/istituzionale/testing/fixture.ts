@@ -68,7 +68,7 @@ function rigaVerifica(codiceIntervento: string, motivo: Dato<never>, dati: Parti
   };
 }
 
-/** SC-IS_SMP_NONSIGC: SRD01 col file 2025 e i suoi conti; SRA01 SIGC (zero domande e zero spesa non SIGC). */
+/** SC-IS_SMP_NONSIGC: SRD01 col file 2025 e i suoi conti; SRA01 SIGC (zero domande e zero spesa NO SIGC). */
 export const SRD01: VerificaSmpNonSigcRiga = rigaVerifica('SRD01', NV, {
   indicatoreOutput: v('O.20'),
   indicatoreRisultato: v('R.9'),

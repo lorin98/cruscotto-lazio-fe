@@ -1,7 +1,7 @@
 // verificaSigc.ts — la verifica SMP SIGC come DATI (PURO, zero React; flussi verifica-smp-sigc e intervento approvati il
 // 30/10/2026): i venti dati di TX-0015 per intervento nell'ordine della pagina del finanziario da cui viene, col titolo
 // della colonna (tabella della pagina) e della voce (scheda Verifica SMP SIGC del dettaglio), il tipo del valore e le
-// colonne nascoste di partenza (visibili quelle del low-fi, le altre da "Colonne", come nella verifica non SIGC); il valore
+// colonne nascoste di partenza (visibili quelle del low-fi, le altre da "Colonne", come nella verifica NO SIGC); il valore
 // per l'ordinamento, il testo della ricerca, il periodo della risposta (esercizio e anno delle domande, anche per la card
 // della Home) e i riferimenti della risposta (pagina e scheda). I componenti li rendono con un map: qui nessun calcolo
 // resta nei componenti.

@@ -1,5 +1,5 @@
 // comuni.tsx — mattoni di DOMINIO dei report istituzionali (UI v2, wireframe approvati del 22/10 e del 30/10/2026): la
-// resa di un dato della verifica SMP non SIGC (il valore, oppure l'assenza col motivo in badge: mai uno 0 o un "no"
+// resa di un dato della verifica SMP NO SIGC (il valore, oppure l'assenza col motivo in badge: mai uno 0 o un "no"
 // inventati) col suo link verso l'elenco operativo, e quella di un dato della verifica SMP SIGC (tabella della pagina e
 // scheda SIGC del dettaglio, stesse regole). Lo stato "valori dei filtri non disponibili" della pagina e' quello comune di
 // entities/filtri (ValoriFiltriNonDisponibili, nato qui), le righe di contesto del PNG dei grafici (NFR-50) quelle del kit

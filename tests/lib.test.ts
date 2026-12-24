@@ -323,7 +323,7 @@ describe('entities/importo: totaleMotivato, la regola dei totali senza somme par
   it('una riga senza valore: non calcolabile coi codici (fino a tre), il motivo unico solo se richiesto', () => {
     const righe = [riga('A', 1), riga('B', null, 'FONTE_AMBIGUA')];
     expect(totale(righe)).toEqual({ valore: null, motivo: 'Non calcolabile: manca per 1 intervento (B)' });
-    expect(totale(righe, true)).toEqual({ valore: null, motivo: 'Non calcolabile: manca per 1 intervento (B); non attribuibile (riga presente sia nel monitoraggio SIGC sia nel non SIGC)' });
+    expect(totale(righe, true)).toEqual({ valore: null, motivo: 'Non calcolabile: manca per 1 intervento (B); non attribuibile (riga presente sia nel monitoraggio SIGC sia nel NO SIGC)' });
     // motivi diversi: nessun motivo unico; oltre tre righe solo il numero
     expect(totale([riga('A', null, 'NON_VALORIZZATO'), riga('B', null, 'FONTE_AMBIGUA')], true).motivo).toBe('Non calcolabile: manca per 2 interventi (A, B)');
     expect(totale(['A', 'B', 'C', 'D'].map((c) => riga(c, null))).motivo).toBe('Non calcolabile: manca per 4 interventi');

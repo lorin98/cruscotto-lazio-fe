@@ -11,7 +11,7 @@
 // sua scheda si apre (la SIGC solo con un esercizio); anno ed esercizio stanno nell'indirizzo (?anno=, ?esercizio=).
 // Stati: caricamento (scheletro, alla prima apertura), errore (un solo avviso della pagina, problem-type, Riprova: ogni
 // lettura vi registra il suo errore una volta; tablist e selettori restano, la scheda in errore dice il testo statico),
-// intervento senza dati nella verifica non SIGC (es. AT001) con il ritorno al report; la scheda SIGC dice da se'
+// intervento senza dati nella verifica NO SIGC (es. AT001) con il ritorno al report; la scheda SIGC dice da se'
 // l'esercizio non scelto e l'intervento senza dati nell'esercizio.
 // Design system: classi bootstrap-italia e del kit v2 (hero, badge, KPI); react-aria solo nelle schede (tablist) e nel
 // popover della pill.
@@ -69,7 +69,7 @@ function useSchede(conVerifica: boolean, conSigc: boolean, anno: number | undefi
 
 /** Il codice dell'indirizzo non e' un codice di intervento: nessuna richiesta, lo dice la pagina (InterventoNonValido dell'entity). */
 function CodiceNonValido() {
-  return <InterventoNonValido area="Istituzionale" ingresso={useIngressoArea()} suggerimento="Scegli l'intervento dalla verifica SMP non SIGC o dalla verifica SMP SIGC." titoloDocumento="Intervento non valido - Istituzionale" />;
+  return <InterventoNonValido area="Istituzionale" ingresso={useIngressoArea()} suggerimento="Scegli l'intervento dalla verifica SMP NO SIGC o dalla verifica SMP SIGC." titoloDocumento="Intervento non valido - Istituzionale" />;
 }
 
 interface PropsTestata {
@@ -91,7 +91,7 @@ function TestataIntervento({ h1, codice, titolo, anno, esercizio, conVerifica, c
     <>
       {conVerifica && (
         <Link className="btn btn-light btn-sm" to={verificaDellIntervento(codice, anno)}>
-          Verifica SMP non SIGC filtrata su questo intervento
+          Verifica SMP NO SIGC filtrata su questo intervento
         </Link>
       )}
       {conSigc && (
@@ -105,7 +105,7 @@ function TestataIntervento({ h1, codice, titolo, anno, esercizio, conVerifica, c
 }
 
 /**
- * Intervento senza righe nella verifica non SIGC: lo stato col ritorno alla verifica SMP non SIGC, con l'anno appena scelto
+ * Intervento senza righe nella verifica NO SIGC: lo stato col ritorno alla verifica SMP NO SIGC, con l'anno appena scelto
  * (la verifica lo chiede: review step9 del 04/11/2026, J-14).
  */
 function SenzaDati({ anno }: { anno: number | undefined }) {
@@ -113,7 +113,7 @@ function SenzaDati({ anno }: { anno: number | undefined }) {
     <Vuoto>
       <span className="me-2">{SENZA_DATI}</span>
       <Link className="btn btn-primary btn-sm" to={verificaDellAnno(anno)}>
-        Torna alla verifica SMP non SIGC
+        Torna alla verifica SMP NO SIGC
       </Link>
     </Vuoto>
   );
