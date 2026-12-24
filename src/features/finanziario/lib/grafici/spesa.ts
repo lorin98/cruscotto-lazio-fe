@@ -248,6 +248,67 @@ export interface RigaDotazionePagato {
   /** L'impegnato di spesa pubblica (uguale al cofinanziato FEASR e non), rilevato piu' stimato. */
   impegnato?: ImportoLike | null;
   pagato?: ImportoLike | null;
+  /** D-18 (24/12/2026): top-up della dotazione (oltre la dotazione), di cui top-up dell'impegnato e del pagato, trascinamenti. */
+  dotazioneTopUp?: ImportoLike | null;
+  impegnatoTopUp?: ImportoLike | null;
+  impegnatoTrascinamenti?: ImportoLike | null;
+  pagatoTopUp?: ImportoLike | null;
+}
+
+/** Il tratteggio dei segmenti di top-up (lo stesso nelle tre barre: dotazione, impegnato, pagamenti). */
+const TRATTEGGIO = { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [3, 3], rotation: Math.PI / 4, color: 'rgba(255, 255, 255, 0.55)' };
+const TITOLI_TOP_UP = ['Top-up della dotazione', 'Impegnato di cui top-up', 'Impegnato di cui trascinamenti PSR 2014-2020', 'Pagamenti di cui top-up'];
+
+/** Vero se almeno un intervento ha un top-up (della dotazione, dell'impegnato o del pagato) maggiore di zero. */
+export function conTopUp(righe: readonly RigaDotazionePagato[]): boolean {
+  return righe.some((r) => [r.dotazioneTopUp, r.impegnatoTopUp, r.pagatoTopUp].some((x) => (valoreDi(x) ?? 0) > 0));
+}
+
+/**
+ * Le colonne D-18 nella tabella equivalente e, con un top-up, i segmenti tratteggiati (revisioni del 24/12/2026, wireframe
+ * dotazione): la dotazione impilata col suo top-up, impegnato e pagamenti col "di cui top-up" in coda alla barra. Le barre
+ * restano affiancate per intervento (uno stack per misura).
+ */
+function conSegmentiTopUp(dati: DatiGrafico, righe: readonly RigaDotazionePagato[]): DatiGrafico {
+  const perCodice = new Map(righe.map((r) => [codiceDi(r), r]));
+  const tabella: TabellaEquivalente = {
+    ...dati.tabella,
+    colonne: [...dati.tabella.colonne, ...TITOLI_TOP_UP],
+    righe: dati.tabella.righe.map((riga, k) => {
+      const r = righe[k];
+      return [...riga, ...[r?.dotazioneTopUp, r?.impegnatoTopUp, r?.impegnatoTrascinamenti, r?.pagatoTopUp].map((x) => cellaImporto(x))];
+    }),
+  };
+  if (dati.opzioni === null || !conTopUp(righe)) return { ...dati, tabella };
+  const serie = (dati.opzioni.series ?? []) as BarSeriesOption[];
+  const parti: { stack: string; topUp: (r: RigaDotazionePagato) => number; nome: string; sopra: boolean }[] = [
+    { stack: 'dotazione', topUp: (r) => valoreDi(r.dotazioneTopUp) ?? 0, nome: 'Top-up della dotazione', sopra: true },
+    { stack: 'impegnato', topUp: (r) => valoreDi(r.impegnatoTopUp) ?? 0, nome: 'di cui top-up (impegnato)', sopra: false },
+    { stack: 'pagato', topUp: (r) => valoreDi(r.pagatoTopUp) ?? 0, nome: 'di cui top-up (pagamenti)', sopra: false },
+  ];
+  const nuove: BarSeriesOption[] = [];
+  serie.forEach((s, k) => {
+    const parte = parti[k];
+    if (!parte) return;
+    const colore = (s.itemStyle as { color?: string } | undefined)?.color;
+    const dato = (d: unknown) => d as (DatoSerie & { codice?: string }) | null;
+    const base = (s.data ?? []).map((d) => {
+      const x = dato(d);
+      const r = x?.codice === undefined ? undefined : perCodice.get(x.codice);
+      // la parte di top-up esce dalla barra (impegnato e pagamenti la comprendono; la dotazione no: il top-up sta sopra)
+      return x == null || r === undefined || parte.sopra ? x : { ...x, value: x.value - Math.min(parte.topUp(r), x.value) };
+    });
+    const topUp = (s.data ?? []).map((d) => {
+      const x = dato(d);
+      const r = x?.codice === undefined ? undefined : perCodice.get(x.codice);
+      const v = r === undefined ? 0 : parte.topUp(r);
+      return x == null || v <= 0 ? null : { value: parte.sopra ? v : Math.min(v, x.value), name: x.name, codice: x.codice, dettaglio: `${String(x.name)}, ${parte.nome}: ${importoBreve(v)}` };
+    });
+    nuove.push({ ...s, stack: parte.stack, data: base as BarSeriesOption['data'] });
+    nuove.push({ type: 'bar', name: parte.nome, stack: parte.stack, data: topUp as BarSeriesOption['data'], itemStyle: { color: colore, decal: TRATTEGGIO } });
+  });
+  const opzioni: EChartsOption = { ...dati.opzioni, aria: { ...(dati.opzioni.aria as object), decal: { show: true } }, series: nuove };
+  return { ...dati, opzioni, tabella };
 }
 
 /** La serie dell'impegnato nel grafico per intervento (revisione del 04/11/2026). */
@@ -288,5 +349,7 @@ export function graficoDotazionePagamenti(righe: RigaDotazionePagato[], perimetr
   };
   const serie = [{ nome: 'Dotazione', soggetto: 'dotazione', colore: COLORI.primario }, impegnato, pagatoVerde];
   // in orizzontale: tutti gli interventi con la loro etichetta, uno per riga (R02, wireframe "tutte le etichette"; review K-01)
-  return barreRaggruppate(righe.map((r) => voce(r, [r.dotazione, r.impegnato, r.pagato])), serie, testi, { orizzontale: true });
+  const dati = barreRaggruppate(righe.map((r) => voce(r, [r.dotazione, r.impegnato, r.pagato])), serie, testi, { orizzontale: true });
+  // D-18 (24/12/2026): solo dove le righe portano i campi del top-up (TX-0002); il riepilogo (TX-0011) resta com'era
+  return righe.some((r) => r.dotazioneTopUp !== undefined) ? conSegmentiTopUp(dati, righe) : dati;
 }

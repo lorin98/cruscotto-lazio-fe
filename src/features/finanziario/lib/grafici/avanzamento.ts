@@ -277,7 +277,41 @@ function quotaSullaDotazione(v: number | null, dotazione: number | null): string
   return v != null && dotazione != null && dotazione > 0 ? formatPercentuale(percentuale(v, dotazione)) : NON_CALCOLABILE;
 }
 
-/** Ciambella della dotazione fra quota FEASR e non FEASR; la tabella porta la dotazione del contratto e l'eventuale scarto. */
+/** Etichetta del top-up nella ciambella e nella tabella (Allegato V del PSP, colonna BILANCIO). */
+export const TOP_UP = 'Top-up (Allegato V del PSP)';
+
+/**
+ * Ciambella a tre parti (quota FEASR, quota non FEASR, top-up) col totale delle risorse al centro (revisioni del 24/12/2026,
+ * D-18, wireframe dotazione): solo con le tre parti valorizzate e non negative.
+ */
+function ciambellaConTopUp(feasr: number, nonFeasr: number, topUp: number, tabella: TabellaEquivalente): DatiGrafico {
+  const totale = feasr + nonFeasr + topUp;
+  const quota = (v: number) => formatPercentuale(percentuale(v, totale));
+  const dati = (
+    [
+      ['Quota FEASR', feasr, COLORI.primario],
+      ['Quota non FEASR', nonFeasr, COLORI.positivo],
+      [TOP_UP, topUp, COLORI.attenzione],
+    ] as const
+  ).map(([nome, v, colore]) => ({ value: v, name: nome, itemStyle: { color: colore }, etichetta: `${importoBreve(v)} (${quota(v)})`, dettaglio: `${nome}: ${importoBreve(v)} (${quota(v)})` }));
+  return {
+    opzioni: {
+      aria: aria(`Risorse tra quota FEASR, quota non FEASR e top-up: totale ${importoBreve(totale)}; ${dati.map((x) => `${x.name} ${x.etichetta}`).join(', ')}.`),
+      tooltip: { trigger: 'item', formatter: tooltipDettaglio },
+      legend: { bottom: 0 },
+      graphic: { type: 'text', left: 'center', top: '39%', silent: true, style: { text: `Totale risorse\n${importoBreve(totale)}`, align: 'center', fill: COLORI.testo, fontSize: 14, fontWeight: 600, lineHeight: 19 } },
+      series: [{ type: 'pie', name: 'Risorse', radius: ['52%', '78%'], center: ['50%', '45%'], itemStyle: { borderColor: COLORI.superficie, borderWidth: 3 }, label: { formatter: etichettaDato }, data: dati }],
+    },
+    tabella,
+    omessi: [],
+  };
+}
+
+/**
+ * Ciambella della dotazione fra quota FEASR e non FEASR; la tabella porta la dotazione del contratto e l'eventuale scarto.
+ * Dal 24/12/2026 (D-18) con un top-up maggiore di zero la ciambella ha tre parti e al centro il totale delle risorse; la
+ * tabella porta sempre il top-up (col motivo se la fonte non e' attiva) e il totale delle risorse.
+ */
 export function graficoQuotaFeasr(d: DistribuzioneDotazioneLike): DatiGrafico {
   const [dotazione, feasr, nonFeasr] = [valoreDi(d.dotazioneSpesaPubblica), valoreDi(d.quotaFeasr), valoreDi(d.quotaNonFeasr)];
   const righe = [
@@ -291,7 +325,15 @@ export function graficoQuotaFeasr(d: DistribuzioneDotazioneLike): DatiGrafico {
     // con uno scarto le percentuali della ciambella (sulla somma delle quote) non coincidono con quelle della tabella
     righe.push(['Nota', 'il grafico ripartisce la somma delle due quote, la tabella le confronta con la dotazione']);
   }
+  const topUp = valoreDi(d.importoTopUp);
+  if (d.importoTopUp !== undefined) {
+    righe.push([TOP_UP, cellaImporto(d.importoTopUp, true), 'oltre la dotazione']);
+    righe.push(['Totale risorse (dotazione + top-up)', cellaImporto(d.totaleRisorse, true), '']);
+  }
   const tabella = { caption: 'Dotazione: quota FEASR e quota non FEASR', colonne: ['Voce', 'Importo', 'Sulla dotazione'], righe };
+  if (topUp != null && topUp > 0 && feasr != null && nonFeasr != null && feasr >= 0 && nonFeasr >= 0) {
+    return ciambellaConTopUp(feasr, nonFeasr, topUp, { ...tabella, caption: 'Risorse: quota FEASR, quota non FEASR e top-up' });
+  }
   const parti = [
     { nome: 'Quota FEASR', valore: feasr, assenza: assenzaImporto(d.quotaFeasr, true) },
     { nome: 'Quota non FEASR', valore: nonFeasr, assenza: assenzaImporto(d.quotaNonFeasr, true) },

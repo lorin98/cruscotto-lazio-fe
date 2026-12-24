@@ -1636,3 +1636,43 @@ describe('revisioni del 04/11/2026', () => {
     expect(larghezzaEtichetta('41,9 M€ (24,3 %)')).toBe(124);
   });
 });
+
+// revisioni del 24/12/2026 (D-18 del backend, wireframe dotazione): top-up nella ciambella e nelle barre per intervento
+describe('top-up della dotazione (D-18)', () => {
+  const nonAttiva: ImportoLike = { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'TOP_UP' };
+  it('ciambella a tre parti col totale delle risorse al centro; senza top-up due parti e la riga col motivo', () => {
+    const tre = graficoQuotaFeasr({ dotazioneSpesaPubblica: imp(100), quotaFeasr: imp(40), quotaNonFeasr: imp(60), importoTopUp: imp(25), totaleRisorse: imp(125) });
+    const serie = (tre.opzioni?.series as { data: { name: string; value: number }[] }[])[0];
+    expect(serie.data.map((d) => [d.name, d.value])).toEqual([
+      ['Quota FEASR', 40],
+      ['Quota non FEASR', 60],
+      ['Top-up (Allegato V del PSP)', 25],
+    ]);
+    expect(JSON.stringify(tre.opzioni?.graphic)).toContain('Totale risorse');
+    expect(tre.tabella.righe.map((r) => r[0])).toContain('Totale risorse (dotazione + top-up)');
+    const due = graficoQuotaFeasr({ dotazioneSpesaPubblica: imp(100), quotaFeasr: imp(40), quotaNonFeasr: imp(60), importoTopUp: nonAttiva, totaleRisorse: imp(100) });
+    expect((due.opzioni?.series as { data: unknown[] }[])[0].data).toHaveLength(2);
+    expect(due.tabella.righe.find((r) => r[0] === 'Top-up (Allegato V del PSP)')?.[1]).toMatch(/fonte top-up \(Allegato V del PSP\) non attiva/);
+    // un contratto senza i campi D-18 resta com'era
+    expect(graficoQuotaFeasr({ dotazioneSpesaPubblica: imp(100), quotaFeasr: imp(40), quotaNonFeasr: imp(60) }).tabella.righe).toHaveLength(3);
+  });
+  it('barre per intervento: top-up impilato sulla dotazione e dentro impegnato e pagamenti, tratteggiato; colonne nuove nella tabella', () => {
+    const righe = [{ codiceIntervento: 'SRA01', dotazione: imp(100), impegnato: imp(80), pagato: imp(50), dotazioneTopUp: imp(20), impegnatoTopUp: imp(10), impegnatoTrascinamenti: imp(5), pagatoTopUp: imp(4) }];
+    const dati = graficoDotazionePagamenti(righe);
+    const serie = dati.opzioni?.series as { name: string; stack: string; data: ({ value: number } | null)[]; itemStyle?: { decal?: unknown } }[];
+    expect(serie.map((s) => [s.name, s.stack, s.data[0]?.value ?? null])).toEqual([
+      ['Dotazione', 'dotazione', 100],
+      ['Top-up della dotazione', 'dotazione', 20],
+      ['Impegnato spesa pubblica', 'impegnato', 70],
+      ['di cui top-up (impegnato)', 'impegnato', 10],
+      ['Pagamenti totali (lordi, elenchi di liquidazione)', 'pagato', 46],
+      ['di cui top-up (pagamenti)', 'pagato', 4],
+    ]);
+    expect(serie[1].itemStyle?.decal).toBeTruthy();
+    expect(dati.tabella.colonne.slice(-4)).toEqual(['Top-up della dotazione', 'Impegnato di cui top-up', 'Impegnato di cui trascinamenti PSR 2014-2020', 'Pagamenti di cui top-up']);
+    // senza top-up maggiore di zero le barre restano tre, le colonne nuove ci sono
+    const senza = graficoDotazionePagamenti([{ ...righe[0], dotazioneTopUp: nonAttiva, impegnatoTopUp: nonAttiva, pagatoTopUp: imp(0) }]);
+    expect((senza.opzioni?.series as unknown[]).length).toBe(3);
+    expect(senza.tabella.colonne).toHaveLength(8);
+  });
+});

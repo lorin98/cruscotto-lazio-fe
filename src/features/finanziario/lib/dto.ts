@@ -105,6 +105,9 @@ export interface DistribuzioneDotazioneLike {
   dotazioneSpesaPubblica?: Importo;
   quotaFeasr?: Importo;
   quotaNonFeasr?: Importo;
+  /** D-18 (24/12/2026): top-up degli interventi (Allegato V del PSP) e totale delle risorse (dotazione + top-up). */
+  importoTopUp?: Importo;
+  totaleRisorse?: Importo;
 }
 
 /** MonitoraggioRiserva (TX-0014): utilizzo progressivo con data ISO AAAA-MM-GG. */

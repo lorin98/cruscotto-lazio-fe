@@ -364,6 +364,12 @@ describe('DotazioneReport: casi limite', () => {
       'Impegnato spesa pubblica',
       'di cui stimato',
       'Pagamenti totali (lordi, elenchi di liquidazione)',
+      // D-18 (24/12/2026)
+      'Top-up della dotazione (regionale)',
+      'Impegnato di cui top-up',
+      'Impegnato di cui trascinamenti PSR 2014-2020',
+      'Pagamenti di cui top-up',
+      'Pagamenti di cui trascinamenti',
     ]);
     const celle = Array.from((within(t).getByRole('row', { name: /SRA01/ }) as HTMLTableRowElement).cells, (c) => testo(c.textContent)).slice(1);
     expect(celle.every((c) => c === 'non disponibile')).toBe(true);

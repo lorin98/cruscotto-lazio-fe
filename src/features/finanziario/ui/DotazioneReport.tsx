@@ -11,9 +11,9 @@ import type { ColonnaTabella } from '../../../shared/ui';
 import { useDistribuzioneDotazione, useSpesaPerIntervento } from '../api';
 import type { SpesaPerIntervento, SpesaPerInterventoRiga } from '../api';
 import { NOTA_RICERCA_FILE, datiDelReport } from './esportazioni';
-import { ricercaDaFiltri } from '../lib/filtri';
+import { NON_DIPENDE_DALL_ANNO, conFiltroAnno, ricercaDaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
-import { PAGAMENTI_LORDI, graficoDotazionePagamenti, graficoQuotaFeasr } from '../lib/grafici';
+import { PAGAMENTI_LORDI, conTopUp, graficoDotazionePagamenti, graficoQuotaFeasr } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
 import { GRANT } from '../lib/report';
 import { ConGrant, NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, vuotoConPerimetro } from './comuni';
@@ -29,6 +29,12 @@ const CAMPI: CampoImporto<Riga>[] = [
   { chiave: 'impegnatoSpesaPubblica', titolo: 'Impegnato spesa pubblica' },
   { chiave: 'impegnatoStimato', titolo: 'di cui stimato' },
   { chiave: 'pagamentiTotali', titolo: PAGAMENTI_LORDI },
+  // D-18 (revisioni del 24/12/2026): top-up (Allegato V del PSP) e trascinamenti PSR 2014-2020
+  { chiave: 'dotazioneTopUp', titolo: 'Top-up della dotazione', programma: true },
+  { chiave: 'impegnatoTopUp', titolo: 'Impegnato di cui top-up' },
+  { chiave: 'impegnatoTrascinamenti', titolo: 'Impegnato di cui trascinamenti PSR 2014-2020' },
+  { chiave: 'pagatoTopUp', titolo: 'Pagamenti di cui top-up' },
+  { chiave: 'pagatoTrascinamenti', titolo: 'Pagamenti di cui trascinamenti' },
 ];
 
 const TITOLO_SPESA = 'Spesa pubblica per intervento (RF002)';
@@ -54,7 +60,21 @@ function CardDotazione({ filtri }: { filtri: Filtri }) {
         <CardGrafico
           titolo={TITOLO_GRAFICO}
           sottotitolo="Un intervento per riga, tutti con la loro etichetta; clic su una barra per il dettaglio"
-          dati={graficoDotazionePagamenti((d.righe ?? []).map((r) => ({ codiceIntervento: r.codiceIntervento, dotazione: r.dotazioneSpesaPubblica, impegnato: r.impegnatoSpesaPubblica, pagato: r.pagamentiTotali })), d.perimetro, PAGAMENTI_LORDI)}
+          dati={graficoDotazionePagamenti(
+            (d.righe ?? []).map((r) => ({
+              codiceIntervento: r.codiceIntervento,
+              dotazione: r.dotazioneSpesaPubblica,
+              impegnato: r.impegnatoSpesaPubblica,
+              pagato: r.pagamentiTotali,
+              dotazioneTopUp: r.dotazioneTopUp ?? null,
+              impegnatoTopUp: r.impegnatoTopUp ?? null,
+              impegnatoTrascinamenti: r.impegnatoTrascinamenti ?? null,
+              pagatoTopUp: r.pagatoTopUp ?? null,
+            })),
+            d.perimetro,
+            PAGAMENTI_LORDI,
+          )}
+          nota={conTopUp((d.righe ?? []).map((r) => ({ dotazioneTopUp: r.dotazioneTopUp, impegnatoTopUp: r.impegnatoTopUp, pagatoTopUp: r.pagatoTopUp }))) ? 'Tratteggio: il top-up (Allegato V del PSP), sopra la dotazione e dentro impegnato e pagamenti.' : undefined}
           fonte={`Fonte: TX-0002 · Perimetro ${d.perimetro ?? 'non indicato'}`}
           altezza="alto"
           onClic={dalClic}
@@ -103,7 +123,17 @@ function Distribuzione({ filtri }: { filtri: Filtri }) {
   const segnale = useSelezioneSenzaInterventi(filtri);
   return (
     <VistaQuery stato={stato} inAttesa={segnale === 'in-attesa'} eVuoto={() => segnale === 'vuota'} vuoto={VUOTO}>
-      {(d) => <CardGrafico titolo={TITOLO_QUOTE} sottotitolo="Ripartizione della dotazione di spesa pubblica" dati={graficoQuotaFeasr(d)} fonte={`Fonte: TX-0003 · Perimetro ${d.perimetro ?? 'non indicato'}`} scaricamenti={datiDelReport(TITOLO_QUOTE, 'distribuzioneDotazione', filtri)} />}
+      {(d) => (
+        <CardGrafico
+          titolo={TITOLO_QUOTE}
+          // dotazione, quote e top-up sono dati di programma: col filtro anno non cambiano (D-15)
+          sottotitolo={`Ripartizione della dotazione di spesa pubblica${(d.importoTopUp?.valore ?? 0) > 0 ? ' e top-up' : ''}${conFiltroAnno(filtri) ? ` (${NON_DIPENDE_DALL_ANNO})` : ''}`}
+          dati={graficoQuotaFeasr(d)}
+          nota={d.importoTopUp?.motivo === 'FONTE_NON_ATTIVA' ? 'Top-up: fonte non attiva (Allegato V del PSP)' : undefined}
+          fonte={`Fonte: TX-0003 · Perimetro ${d.perimetro ?? 'non indicato'}`}
+          scaricamenti={datiDelReport(TITOLO_QUOTE, 'distribuzioneDotazione', filtri)}
+        />
+      )}
     </VistaQuery>
   );
 }

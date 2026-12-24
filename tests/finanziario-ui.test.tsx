@@ -1098,6 +1098,12 @@ describe('DotazioneReport (TX-0002, TX-0003)', () => {
       'Impegnato spesa pubblica',
       'di cui stimato',
       'Pagamenti totali (lordi, elenchi di liquidazione)',
+      // D-18 (24/12/2026)
+      'Top-up della dotazione',
+      'Impegnato di cui top-up',
+      'Impegnato di cui trascinamenti PSR 2014-2020',
+      'Pagamenti di cui top-up',
+      'Pagamenti di cui trascinamenti',
     ]);
     expect(within(t).getByRole('rowheader', { name: 'SRA01' })).toBeTruthy();
     const sra01 = testo(within(t).getByRole('row', { name: /SRA01/ }).textContent);
