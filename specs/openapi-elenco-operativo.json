@@ -1197,7 +1197,7 @@
             "type": "integer"
           },
           "pagate": {
-            "description": "Domande con un importo pagato maggiore di zero (pagate per intero o in parte)",
+            "description": "Domande pagate per intero o in parte, come pagate + pagateInParte del sinottico: ammesso e pagato valorizzati, pagato maggiore di zero (le domande senza importi non contano)",
             "format": "int64",
             "type": "integer"
           },

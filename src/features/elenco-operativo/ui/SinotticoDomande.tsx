@@ -282,7 +282,7 @@ function CardAnnoAnnualita({ sinottico, onFiltra }: { sinottico: SinotticoElenco
         'Clic su un segmento, o "Filtra" nella vista Tabella: aggiunge anno e annualità.'
       }
       dati={dati}
-      fonte="Fonte: TX-0057 (perAnnoAnnualita). Pagate: domande con un importo pagato (pagate per intero o in parte)."
+      fonte="Fonte: TX-0057 (perAnnoAnnualita). Pagate: domande pagate per intero o in parte, come nel sinottico (le domande senza importi non contano)."
       nota={notaSenzaImporto(voci)}
       vistaIniziale="tabella"
       onClic={onClic}

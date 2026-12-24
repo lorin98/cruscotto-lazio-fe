@@ -65,6 +65,8 @@ describe('sinottico delle domande: Presentate per SIGC e NO SIGC, anno di raccol
     // una riga per voce, nell'ordine del server; le NO SIGC dicono "senza annualità" e perche'
     expect(within(tabella).getAllByRole('row')).toHaveLength(6);
     expect(tabella.textContent).toContain("senza annualità (NO SIGC: solo l'anno)");
+    // review step11 J24 del backend: le pagate della voce con la regola del sinottico
+    expect(card.textContent).toContain('Pagate: domande pagate per intero o in parte, come nel sinottico (le domande senza importi non contano).');
     await userEvent.click(within(card).getByRole('button', { name: 'Filtra per 2025, 2a annualità' }));
     await waitFor(() => expect(parametri(router.state.location.search)).toEqual({ anno: '2025', numeroAnnualita: '2' }));
     await expectNoA11yViolations(card);
