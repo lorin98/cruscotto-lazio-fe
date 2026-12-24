@@ -11,7 +11,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { ricercaDeiSoliFiltri } from '../entities/filtri';
 import { pagineVisibili as pagineElenco } from '../features/elenco-operativo';
-import { AnteprimaFinanziario, pagineVisibili as pagineFinanziario } from '../features/finanziario';
+import { AnteprimaFinanziario, pagineVisibili as pagineFinanziario, ricercaDeiFiltriFinanziari } from '../features/finanziario';
 import { AnteprimaFisico, pagineVisibili as pagineFisico } from '../features/fisico';
 import { AnteprimaIstituzionale, pagineVisibili as pagineIstituzionale, ricercaConservata as ricercaIstituzionale } from '../features/istituzionale';
 import { AnteprimaProcedurale, pagineVisibili as pagineProcedurale, ricercaConservata as ricercaProcedurale } from '../features/procedurale';
@@ -75,7 +75,8 @@ export const AREE: readonly DiAmbito<Area>[] = [
     // la verifica SMP SIGC (TX-0015) e' dell'istituzionale dal riallineamento degli ambiti del 29/10/2026 (OP-FE-10)
     contenuti: ['Dotazione, impegni e pagamenti per intervento', 'Domande e importi per anno di raccolta', 'SIGC e riserva di efficacia'],
     pagineVisibili: pagineFinanziario,
-    ricercaConservata: ricercaDeiSoliFiltri,
+    // dal 24/12/2026 anche l'anno di raccolta (D-15), solo nel finanziario
+    ricercaConservata: ricercaDeiFiltriFinanziari,
     Anteprima: AnteprimaFinanziario,
   },
   {

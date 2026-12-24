@@ -12,6 +12,11 @@
             "description": "Di cui stimato",
             "type": "object"
           },
+          "impegnatoTrascinamenti": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui trascinamenti PSR 2014-2020 dell'impegnato (gia' nell'impegnato); FONTE_NON_ATTIVA IMPEGNI_TRASCINAMENTI senza righe; NON_CALCOLABILE_CON_FILTRO_ANNO col filtro anno",
+            "type": "object"
+          },
           "pagamentiTotali": {
             "$ref": "#/components/schemas/Importo"
           },
@@ -70,6 +75,11 @@
           "dotazioneSpesaPubblica": {
             "$ref": "#/components/schemas/Importo"
           },
+          "importoTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Top-up degli interventi selezionati (Allegato V del PSP, D-18 (a)); FONTE_NON_ATTIVA TOP_UP senza top-up nel database",
+            "type": "object"
+          },
           "perimetro": {
             "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
@@ -83,6 +93,11 @@
           },
           "quotaNonFeasr": {
             "$ref": "#/components/schemas/Importo"
+          },
+          "totaleRisorse": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Totale delle risorse = dotazione piu' top-up; la sola dotazione senza la fonte del top-up",
+            "type": "object"
           }
         },
         "type": "object"
@@ -90,6 +105,13 @@
       "DomandePerAnno": {
         "description": "TX-0008: anno di raccolta = anno di campagna, altrimenti anno di rilascio della domanda di sostegno; null per le domande senza nessuno dei due",
         "properties": {
+          "perIntervento": {
+            "description": "D-16 (d): per intervento e anno di raccolta le classi di annualita', solo per le combinazioni con almeno una domanda, in ordine di intervento e anno",
+            "items": {
+              "$ref": "#/components/schemas/DomandePerAnnoIntervento"
+            },
+            "type": "array"
+          },
           "perimetro": {
             "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
@@ -107,9 +129,31 @@
         },
         "type": "object"
       },
+      "DomandePerAnnoIntervento": {
+        "properties": {
+          "annoRaccolta": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "annualita": {
+            "items": {
+              "$ref": "#/components/schemas/DomandePerAnnualita"
+            },
+            "type": "array"
+          },
+          "codiceIntervento": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DomandePerAnnoRiga": {
         "properties": {
           "altreAnnualita": {
+            "description": "Annualita' 2 e oltre",
             "format": "int64",
             "type": "integer"
           },
@@ -120,7 +164,15 @@
               "null"
             ]
           },
+          "annualita": {
+            "description": "D-16 (b): una voce per classe presente, in ordine 1, 2, 3... poi NON_CLASSIFICATA e DOMANDA_UNICA",
+            "items": {
+              "$ref": "#/components/schemas/DomandePerAnnualita"
+            },
+            "type": "array"
+          },
           "nonClassificate": {
+            "description": "Domande SIGC senza numero di annualita' e domande di sostegno NO SIGC",
             "format": "int64",
             "type": "integer"
           },
@@ -129,6 +181,49 @@
             "type": "integer"
           },
           "totali": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "DomandePerAnnualita": {
+        "description": "Domande e importi di una classe di annualita' (D-16)",
+        "properties": {
+          "classe": {
+            "description": "ANNUALITA (domanda SIGC col numero), NON_CLASSIFICATA (SIGC senza numero), DOMANDA_UNICA (sostegno NO SIGC, senza annualita')",
+            "enum": [
+              "ANNUALITA",
+              "NON_CLASSIFICATA",
+              "DOMANDA_UNICA"
+            ],
+            "type": "string"
+          },
+          "conPagamento": {
+            "description": "Domande con almeno un pagamento, anche in parte: SIGC con pagato maggiore di zero, sostegno con una riga di elenco PAGATA sua o di una sua domanda di pagamento",
+            "format": "int64",
+            "type": "integer"
+          },
+          "importoAmmesso": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "importoPagato": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "SIGC: pagato della domanda (ASR2-20); sostegno: righe di elenco PAGATA sue e delle sue domande di pagamento",
+            "type": "object"
+          },
+          "importoRichiesto": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "numero": {
+            "description": "Numero dell'annualita' (1 = prima); null per NON_CLASSIFICATA e DOMANDA_UNICA",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "presentate": {
             "format": "int64",
             "type": "integer"
           }
@@ -181,6 +276,14 @@
       "FiltriFinanziari": {
         "description": "TX-0001: valori selezionabili dei filtri",
         "properties": {
+          "anniRaccolta": {
+            "description": "Valori del filtro anno (D-15 (e)): anni di raccolta delle domande presentate uniti agli anni dell'impegnato, in ordine crescente; vuoto se non ce ne sono",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "azioniPortanti": {
             "items": {
               "$ref": "#/components/schemas/VoceFiltro"
@@ -589,6 +692,11 @@
             "description": "Di cui stimato",
             "type": "object"
           },
+          "impegnatoTrascinamenti": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui trascinamenti PSR 2014-2020 dell'impegnato (gia' nell'impegnato); FONTE_NON_ATTIVA IMPEGNI_TRASCINAMENTI senza righe; NON_CALCOLABILE_CON_FILTRO_ANNO col filtro anno",
+            "type": "object"
+          },
           "importoImpegnato": {
             "$ref": "#/components/schemas/Importo"
           },
@@ -776,8 +884,51 @@
         },
         "type": "object"
       },
+      "RiepilogoFinanziarioAzione": {
+        "description": "Voce d'azione di una riga del riepilogo (D-17)",
+        "properties": {
+          "codiceAzione": {
+            "description": "Codice d'azione come nel quadro sinottico (es. SRA29.1); null = senza azione o non attribuibile",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domandePresentate": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "impegnatoCofinanziatoFeasr": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "impegnatoCofinanziatoFeasrENon": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "impegnatoSpesaPubblica": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "impegnatoStimato": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui stimato",
+            "type": "object"
+          },
+          "pagamentiLordi": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Pagato lordo delle domande attribuite all'azione",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "RiepilogoFinanziarioRiga": {
         "properties": {
+          "azioni": {
+            "description": "D-17: voci d'azione dell'intervento (vuoto senza codici d'azione nei dati); la voce con codice null raccoglie l'impegnato senza azione e le domande non attribuibili",
+            "items": {
+              "$ref": "#/components/schemas/RiepilogoFinanziarioAzione"
+            },
+            "type": "array"
+          },
           "codiceIntervento": {
             "type": "string"
           },
@@ -803,6 +954,11 @@
           "dotazioneSpesaPubblica": {
             "$ref": "#/components/schemas/Importo"
           },
+          "dotazioneTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Dotazione top-up dell'intervento (Allegato V del PSP), aggiuntiva alla dotazione; FONTE_NON_ATTIVA TOP_UP senza top-up nel database",
+            "type": "object"
+          },
           "impegnatoCofinanziatoFeasr": {
             "$ref": "#/components/schemas/Importo"
           },
@@ -812,6 +968,16 @@
           "impegnatoStimato": {
             "$ref": "#/components/schemas/Importo",
             "description": "Di cui stimato",
+            "type": "object"
+          },
+          "impegnatoTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui top-up dell'impegnato; FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO finche' nessuna riga d'impegno lo porta",
+            "type": "object"
+          },
+          "impegnatoTrascinamenti": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui trascinamenti PSR 2014-2020 dell'impegnato (gia' nell'impegnato); FONTE_NON_ATTIVA IMPEGNI_TRASCINAMENTI senza righe; NON_CALCOLABILE_CON_FILTRO_ANNO col filtro anno",
             "type": "object"
           },
           "importoRettifiche": {
@@ -832,11 +998,46 @@
           "pagamentiNettoRettifiche": {
             "$ref": "#/components/schemas/Importo"
           },
+          "pagatoAiutiRegionali": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui aiuti regionali aggiuntivi del pagato lordo (tipologia AIUTI_REGIONALI); FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO",
+            "type": "object"
+          },
+          "pagatoQuotaFeasr": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Somma delle quote FEASR delle righe di elenco PAGATA (D-18 (c))",
+            "type": "object"
+          },
+          "pagatoQuotaNazionale": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Somma delle quote nazionali delle righe di elenco PAGATA",
+            "type": "object"
+          },
+          "pagatoQuotaRegionale": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Somma delle quote regionali delle righe di elenco PAGATA",
+            "type": "object"
+          },
+          "pagatoTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui top-up del pagato lordo (righe di elenco PAGATA con tipologia TOP_UP); FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO",
+            "type": "object"
+          },
+          "pagatoTrascinamenti": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui trascinamenti del pagato lordo (righe di elenco PAGATA con programmazione TRASCINAMENTI_PSR); FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO",
+            "type": "object"
+          },
           "rettifiche": {
             "items": {
               "$ref": "#/components/schemas/Rettifica"
             },
             "type": "array"
+          },
+          "righeSenzaQuote": {
+            "description": "Righe di elenco PAGATA senza alcuna quota, fuori dalle tre somme",
+            "format": "int64",
+            "type": "integer"
           },
           "risorseQuotaFeasr": {
             "$ref": "#/components/schemas/Importo"
@@ -887,6 +1088,11 @@
           "dotazioneSpesaPubblica": {
             "$ref": "#/components/schemas/Importo"
           },
+          "dotazioneTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Dotazione top-up dell'intervento (Allegato V del PSP), aggiuntiva alla dotazione; FONTE_NON_ATTIVA TOP_UP senza top-up nel database",
+            "type": "object"
+          },
           "impegnatoCofinanziatoFeasrENon": {
             "$ref": "#/components/schemas/Importo"
           },
@@ -900,8 +1106,28 @@
             "description": "Di cui stimato (previsione SIGC per bando fino all'orizzonte)",
             "type": "object"
           },
+          "impegnatoTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui top-up dell'impegnato; FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO finche' nessuna riga d'impegno lo porta",
+            "type": "object"
+          },
+          "impegnatoTrascinamenti": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui trascinamenti PSR 2014-2020 dell'impegnato (gia' nell'impegnato); FONTE_NON_ATTIVA IMPEGNI_TRASCINAMENTI senza righe; NON_CALCOLABILE_CON_FILTRO_ANNO col filtro anno",
+            "type": "object"
+          },
           "pagamentiTotali": {
             "$ref": "#/components/schemas/Importo"
+          },
+          "pagatoTopUp": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui top-up del pagato lordo (righe di elenco PAGATA con tipologia TOP_UP); FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO",
+            "type": "object"
+          },
+          "pagatoTrascinamenti": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Di cui trascinamenti del pagato lordo (righe di elenco PAGATA con programmazione TRASCINAMENTI_PSR); FONTE_NON_ATTIVA TIPOLOGIA_FINANZIAMENTO",
+            "type": "object"
           }
         },
         "type": "object"
@@ -1059,6 +1285,17 @@
       "get": {
         "operationId": "TX-0003",
         "parameters": [
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
           {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
@@ -1231,6 +1468,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -1412,6 +1660,17 @@
         "operationId": "TX-0008",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -1583,6 +1842,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -1858,6 +2128,17 @@
         "operationId": "TX-0010",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -2029,6 +2310,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -2210,6 +2502,17 @@
         "operationId": "TX-0005",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -2381,6 +2684,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -2562,6 +2876,17 @@
         "operationId": "TX-0006",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -2733,6 +3058,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -2914,6 +3250,17 @@
         "operationId": "TX-0007",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -3085,6 +3432,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -3266,6 +3624,17 @@
         "operationId": "TX-0011",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -3437,6 +3806,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -3876,6 +4256,17 @@
         "operationId": "TX-0012",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -4047,6 +4438,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -4228,6 +4630,17 @@
         "operationId": "TX-0013",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -4399,6 +4812,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -4580,6 +5004,17 @@
         "operationId": "TX-0002",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -4751,6 +5186,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -4932,6 +5378,17 @@
         "operationId": "TX-0004",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -5103,6 +5560,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -5284,6 +5752,17 @@
         "operationId": "TX-0009",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
             "name": "azione",
@@ -5455,6 +5934,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori): la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno (D-15 di finanziario). Filtra le misure per domanda e l'impegnato (IMPEGNO.ANNO); non la dotazione, il top-up e lo stanziato del periodo. Con il filtro residui, rettifiche, netto e trascinamenti escono null con NON_CALCOLABILE_CON_FILTRO_ANNO",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {

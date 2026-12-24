@@ -7,12 +7,18 @@ import {
   CHIAVI_FILTRO,
   ETICHETTE_FILTRO,
   codiceDelPercorso,
+  conFamiglia,
+  conFamiglieNellaBarra,
   descrizioneIntervento,
+  famigliaIntervento,
   filtriAttivi,
   filtriDaRicerca,
+  filtriNellaBarra,
+  interventiPerFamiglia,
   ricercaDaFiltri,
   ricercaDeiSoliFiltri,
   rigaDellIntervento,
+  sceltaFamiglia,
   senzaAzioneSeNonDisponibile,
   senzaValore,
   valoreFiltroValido,
@@ -93,9 +99,14 @@ describe('entities/filtri: i filtri del programma comuni a finanziario e fisico'
     expect(descrizioneIntervento([{ chiave: 'SRA29', descrizione: null }], 'SRA29')).toBeUndefined();
   });
 
-  it('il finanziario riesporta le stesse funzioni dalla entity (nessuna copia)', () => {
-    expect(Finanziario.filtriDaRicerca).toBe(filtriDaRicerca);
-    expect(Finanziario.ricercaDaFiltri).toBe(ricercaDaFiltri);
+  // dal 24/12/2026 il finanziario ha anche l'anno di raccolta (D-15): lettura e scrittura estendono quelle della entity, che per
+  // i filtri del programma resta l'unica regola
+  it('il finanziario usa le regole della entity per i filtri del programma e vi aggiunge solo l anno di raccolta', () => {
+    const ricerca = 'intervento=SRA01&intervento=SRB01&os=SO4&sigc=NO_SIGC&azione=x';
+    expect(Finanziario.filtriDaRicerca(ricerca)).toEqual(filtriDaRicerca(ricerca));
+    expect(Finanziario.ricercaDaFiltri(filtriDaRicerca(ricerca))).toBe(ricercaDaFiltri(filtriDaRicerca(ricerca)));
+    expect(Finanziario.filtriDaRicerca(`${ricerca}&anno=2024`)).toEqual({ ...filtriDaRicerca(ricerca), anno: ['2024'] });
+    expect(filtriDaRicerca(`${ricerca}&anno=2024`)).toEqual(filtriDaRicerca(ricerca));
     expect(Finanziario.ETICHETTE_FILTRO).toBe(ETICHETTE_FILTRO);
   });
 
@@ -126,5 +137,40 @@ describe('entities/domanda: codice a barre e scheda della domanda comuni a elenc
     expect(etichettaTipo).toBe(etichettaTipoDomanda);
     expect(Collegamenti.percorsoDettaglio).toBe(percorsoSchedaDomanda);
     expect(Collegamenti.riferimentoValido).toBe(riferimentoDomandaValido);
+  });
+});
+
+// revisioni del 24/12/2026, F1 (scelta D3): famiglia di intervento nel pannello e nella barra, senza parametri nuovi
+describe('entities/filtri: famiglia di intervento (F1)', () => {
+  const voci = [{ chiave: 'SRA01' }, { chiave: 'SRB01' }, { chiave: 'SRA03' }, { chiave: 'SRD07' }, { chiave: '' }];
+  it('famiglia = prefisso alfabetico del codice; interventi raggruppati per famiglia in ordine', () => {
+    expect(famigliaIntervento('SRA29')).toBe('SRA');
+    expect(famigliaIntervento('AT001')).toBe('AT');
+    expect(famigliaIntervento('123')).toBe('123');
+    expect([...interventiPerFamiglia(voci).entries()]).toEqual([
+      ['SRA', ['SRA01', 'SRA03']],
+      ['SRB', ['SRB01']],
+      ['SRD', ['SRD07']],
+    ]);
+    expect(interventiPerFamiglia(undefined).size).toBe(0);
+  });
+  it('stato della famiglia e scelta o tolta per intero', () => {
+    expect(sceltaFamiglia(['SRA01', 'SRA03'], [])).toBe('nessuno');
+    expect(sceltaFamiglia(['SRA01', 'SRA03'], ['SRA01', 'SRB01'])).toBe('parte');
+    expect(sceltaFamiglia(['SRA01', 'SRA03'], ['SRA03', 'SRA01'])).toBe('tutti');
+    expect(conFamiglia(['SRB01', 'SRA01'], ['SRA01', 'SRA03'], true)).toEqual(['SRB01', 'SRA01', 'SRA03']);
+    expect(conFamiglia(['SRB01', 'SRA01'], ['SRA01', 'SRA03'], false)).toEqual(['SRB01']);
+  });
+  it('nella barra una famiglia intera (piu di un intervento) e un solo chip che li toglie tutti; una parte resta a chip singoli', () => {
+    const tutta = { intervento: ['SRA01', 'SRA03', 'SRB01'], os: ['SO4'] };
+    const chip = conFamiglieNellaBarra(filtriNellaBarra(tutta), tutta, voci);
+    expect(chip.map((c) => `${c.etichetta}: ${c.valore}`)).toEqual(['Famiglia SRA: tutti gli interventi (2)', 'Intervento: SRB01', 'OS: SO4']);
+    expect(chip[0]?.senza).toEqual({ intervento: ['SRB01'], os: ['SO4'] });
+    const parte = { intervento: ['SRA01', 'SRB01'] };
+    expect(conFamiglieNellaBarra(filtriNellaBarra(parte), parte, voci).map((c) => c.valore)).toEqual(['SRA01', 'SRB01']);
+    // senza le voci degli interventi (valori non letti) i chip restano singoli
+    expect(conFamiglieNellaBarra(filtriNellaBarra(tutta), tutta, undefined)).toEqual(filtriNellaBarra(tutta));
+    const sola = { intervento: ['SRA01', 'SRA03'] };
+    expect(conFamiglieNellaBarra(filtriNellaBarra(sola), sola, voci)[0]?.senza).toEqual({});
   });
 });

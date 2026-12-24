@@ -9,11 +9,15 @@ import {
   MAX_VALORI_FILTRO,
   PARAMETRI_DI_PAGINA,
   anniDellaRiserva,
+  conFiltroAnno,
+  filtriNellaBarra,
   filtriDaRicerca,
   isAnnoValido,
   ricercaConParametri,
   ricercaDaFiltri,
+  ricercaDeiFiltriFinanziari,
   senzaAzioneSeNonDisponibile,
+  senzaFiltri,
   valoreFiltroValido,
 } from '../src/features/finanziario/lib/filtri';
 import { PERIMETRO_ADA, etichettaDellArea, etichettaDiProgramma, etichettaPerimetro, perimetroBreve, perimetroCombinato } from '../src/features/finanziario/lib/perimetro';
@@ -213,15 +217,36 @@ describe('chip dei filtri e parametri di pagina', () => {
     expect(ETICHETTE_FILTRO.os).toEqual({ breve: 'OS', estesa: 'Obiettivo specifico (OS)' });
     expect(ETICHETTE_FILTRO.azione.breve).toBe('Azione portante');
   });
-  it('ricercaConParametri: i filtri nuovi e i parametri di pagina della ricerca corrente (anno, scheda)', () => {
-    expect(PARAMETRI_DI_PAGINA).toEqual(['anno', 'scheda']);
+  // dal 24/12/2026 l'anno e' il filtro per anno di raccolta (D-15): va coi filtri, non coi parametri di pagina
+  it('ricercaConParametri: i filtri nuovi (anno compreso) e i parametri di pagina della ricerca corrente (scheda)', () => {
+    expect(PARAMETRI_DI_PAGINA).toEqual(['scheda']);
     expect(ricercaConParametri('scheda=sigc&x=1', {})).toBe('scheda=sigc');
-    expect(ricercaConParametri('anno=2025&intervento=SRA01&x=1', { os: ['OS4'] })).toBe('os=OS4&anno=2025');
-    expect(ricercaConParametri('?esercizio=2026&anno=2025', { intervento: ['SRA01'] })).toBe('intervento=SRA01&anno=2025');
+    expect(ricercaConParametri('anno=2025&intervento=SRA01&x=1', { os: ['OS4'] })).toBe('os=OS4');
+    expect(ricercaConParametri('?esercizio=2026&anno=2025', { intervento: ['SRA01'], anno: ['2025'] })).toBe('intervento=SRA01&anno=2025');
     expect(ricercaConParametri('intervento=SRA01', {})).toBe('');
     expect(ricercaConParametri('', { intervento: ['SRA01'] })).toBe('intervento=SRA01');
-    expect(ricercaConParametri('anno=2025', {})).toBe('anno=2025');
+    expect(ricercaConParametri('anno=2025', {})).toBe('');
+    expect(ricercaConParametri('scheda=sigc', { anno: ['2025', '2024'] })).toBe('anno=2024&anno=2025&scheda=sigc');
     expect(ricercaConParametri('anno=&scheda=', {})).toBe('');
+  });
+
+  it('filtro anno di raccolta: lettura, scrittura, chip e conservazione fra le pagine', () => {
+    expect(filtriDaRicerca('anno=2025&anno=2024&anno=1999&anno=x&intervento=SRA01')).toEqual({ intervento: ['SRA01'], anno: ['2024', '2025'] });
+    expect(filtriDaRicerca('anno=')).toEqual({});
+    expect(ricercaDaFiltri({ anno: ['2025'], intervento: ['SRA01'] })).toBe('intervento=SRA01&anno=2025');
+    expect(ricercaDeiFiltriFinanziari('anno=2024&scheda=sigc&x=1&os=SO4')).toBe('os=SO4&anno=2024');
+    expect(conFiltroAnno({})).toBe(false);
+    expect(conFiltroAnno({ anno: ['2024'] })).toBe(true);
+    expect(senzaFiltri({ anno: ['2024'] })).toBe(false);
+    const chip = filtriNellaBarra({ intervento: ['SRA01'], anno: ['2024', '2025'] });
+    expect(chip.map((c) => [c.etichetta, c.valore])).toEqual([
+      ['Intervento', 'SRA01'],
+      ['Anno di raccolta', '2024'],
+      ['Anno di raccolta', '2025'],
+    ]);
+    expect(chip[1]?.senza).toEqual({ intervento: ['SRA01'], anno: ['2025'] });
+    expect(chip[2]?.senza).toEqual({ intervento: ['SRA01'], anno: ['2024'] });
+    expect(filtriNellaBarra({ anno: ['2024'] })[0]?.senza).toEqual({});
   });
 });
 

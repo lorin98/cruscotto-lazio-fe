@@ -3,10 +3,10 @@
 // portante senza il legame interventi - azioni (chip "non applicato", attesa X-03 finche' TX-0001 non risponde) e' quella
 // comune di entities/filtri (useFiltriProgrammaNellIndirizzo, review del fisico H2): qui la lettura dei valori (TX-0001,
 // col grant del pannello) e la scrittura dell'indirizzo coi parametri di pagina.
-import { filtriNellaBarra, useFiltriProgrammaNellIndirizzo } from '../../../entities/filtri';
+import { useFiltriProgrammaNellIndirizzo } from '../../../entities/filtri';
 import { hasGrant, useAuthStatus } from '../../../shared/api/auth/use-auth-status';
 import { useFiltri } from '../api';
-import { filtriDaRicerca, ricercaConParametri } from '../lib/filtri';
+import { filtriDaRicerca, filtriNellaBarra, ricercaConParametri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import { GRANT } from '../lib/report';
 

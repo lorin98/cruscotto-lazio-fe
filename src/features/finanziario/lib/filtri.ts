@@ -3,20 +3,81 @@
 // I filtri vivono nella query string (uiplan: la pagina dei filtri li applica, ogni report li legge e li mostra). I cinque
 // filtri del programma (intervento, OS, OG, OP, azione portante) sono gli stessi del fisico: formato, lettura, scrittura,
 // etichette e chip stanno in entities/filtri e qui si riesportano, cosi' i moduli della feature non cambiano.
-import { CHIAVI_FILTRO, ricercaDaFiltri } from '../../../entities/filtri';
-import { anniProposti } from '../../../shared/lib';
-import type { Filtri } from '../../../entities/filtri';
-
-export {
+import {
   CHIAVI_FILTRO,
-  ETICHETTE_FILTRO,
-  MAX_VALORI_FILTRO,
-  filtriDaRicerca,
-  ricercaDaFiltri,
-  senzaAzioneSeNonDisponibile,
-  valoreFiltroValido,
+  filtriDaRicerca as filtriProgrammaDaRicerca,
+  filtriNellaBarra as filtriProgrammaNellaBarra,
+  ricercaDaFiltri as ricercaDaFiltriProgramma,
 } from '../../../entities/filtri';
-export type { ChiaveFiltro, Filtri } from '../../../entities/filtri';
+import type { Filtri as FiltriProgramma, FiltroNellaBarra } from '../../../entities/filtri';
+import { anniProposti, leggiRipetuti, scriviRipetuti } from '../../../shared/lib';
+
+export { CHIAVI_FILTRO, ETICHETTE_FILTRO, MAX_VALORI_FILTRO, senzaAzioneSeNonDisponibile, valoreFiltroValido } from '../../../entities/filtri';
+export type { ChiaveFiltro } from '../../../entities/filtri';
+
+// --- filtro per anno di raccolta (revisioni del 24/12/2026, R5 della mail del 14/12/2026, scelta D7; D-15 del backend): solo
+// nel finanziario. Parametro `anno` ripetibile (anni in alternativa), nell'indirizzo accanto ai filtri del programma e
+// conservato fra le pagine del finanziario; va a TX-0002..TX-0013 e ai loro file. Non filtra i dati di programma (dotazione,
+// quote, top-up, stanziato del periodo); con un anno residui, rettifiche e netto sono "non calcolabile con il filtro anno".
+
+/** Parametro dell'anno di raccolta. */
+export const PARAMETRO_ANNO = 'anno';
+/** Etichetta del gruppo del pannello e del chip della barra. */
+export const ETICHETTA_ANNO = 'Anno di raccolta';
+/** Testo dei dati di programma col filtro anno. */
+export const NON_DIPENDE_DALL_ANNO = "non dipende dall'anno";
+
+/** Un anno di raccolta ammesso dal backend: quattro cifre fra 2000 e 2100. */
+export function annoRaccoltaValido(v: string): boolean {
+  if (!/^[0-9]{4}$/.test(v)) return false;
+  const n = Number(v);
+  return n >= 2000 && n <= 2100;
+}
+
+/** I filtri del finanziario: quelli del programma (con SIGC) e gli anni di raccolta. */
+export type Filtri = FiltriProgramma & { anno?: string[] };
+
+/** Filtri dalla query string: programma, SIGC e anni di raccolta validi, in ordine crescente. */
+export function filtriDaRicerca(ricerca: string | URLSearchParams): Filtri {
+  const p = typeof ricerca === 'string' ? new URLSearchParams(ricerca) : ricerca;
+  const filtri: Filtri = filtriProgrammaDaRicerca(p);
+  const anni = leggiRipetuti(p, PARAMETRO_ANNO, annoRaccoltaValido).sort();
+  if (anni.length > 0) filtri.anno = anni;
+  return filtri;
+}
+
+/** Query string dei filtri (senza "?"): programma, SIGC, poi gli anni di raccolta. */
+export function ricercaDaFiltri(filtri: Filtri): string {
+  const anni = scriviRipetuti([PARAMETRO_ANNO], () => [...(filtri.anno ?? [])].sort());
+  return [ricercaDaFiltriProgramma(filtri), anni].filter(Boolean).join('&');
+}
+
+/** La parte dell'indirizzo che resta passando da una pagina all'altra del finanziario: i filtri, anno compreso. */
+export function ricercaDeiFiltriFinanziari(ricerca: string): string {
+  return ricercaDaFiltri(filtriDaRicerca(ricerca));
+}
+
+/** Gli anni di raccolta scelti (vuoto senza filtro anno). */
+export function anniScelti(filtri: Filtri): string[] {
+  return filtri.anno ?? [];
+}
+
+/** Vero se il filtro anno e' attivo: i valori misti col periodo sono "non calcolabile con il filtro anno". */
+export function conFiltroAnno(filtri: Filtri): boolean {
+  return anniScelti(filtri).length > 0;
+}
+
+/** Le voci della barra: quelle del programma e un chip per anno di raccolta ("Anno di raccolta 2024"). */
+export function filtriNellaBarra(filtri: Filtri): FiltroNellaBarra<Filtri>[] {
+  const anni = anniScelti(filtri).map((anno) => {
+    const resto = anniScelti(filtri).filter((a) => a !== anno);
+    const senza: Filtri = { ...filtri };
+    if (resto.length > 0) senza.anno = resto;
+    else delete senza.anno;
+    return { chiave: `anno:${anno}`, etichetta: ETICHETTA_ANNO, valore: anno, dimensione: null, senza };
+  });
+  return [...filtriProgrammaNellaBarra(filtri), ...anni];
+}
 
 // anno della riserva: la regola dell'anno dei parametri del contratto (shared/lib/anni), la stessa della campagna del
 // fisico
@@ -33,10 +94,11 @@ export function anniDellaRiserva(corrente?: number): number[] {
 }
 
 /**
- * Parametri di pagina (non filtri) che restano nell'indirizzo quando i filtri cambiano: anno della riserva, scheda del
- * dettaglio dell'intervento (cosi' tornando indietro dall'elenco operativo la scheda si ritrova).
+ * Parametri di pagina (non filtri) che restano nell'indirizzo quando i filtri cambiano: la scheda del dettaglio dell'intervento
+ * (cosi' tornando indietro dall'elenco operativo la scheda si ritrova). Dal 24/12/2026 `anno` e' il filtro per anno di raccolta
+ * (scritto coi filtri, D-15); la riserva lo legge come suo anno n.
  */
-export const PARAMETRI_DI_PAGINA = ['anno', 'scheda'] as const;
+export const PARAMETRI_DI_PAGINA = ['scheda'] as const;
 
 /** Imposta (o toglie, con null) un parametro di pagina, lasciando gli altri. */
 export function conParametroDiPagina(ricerca: URLSearchParams, chiave: (typeof PARAMETRI_DI_PAGINA)[number], valore: string | null): URLSearchParams {
@@ -46,7 +108,7 @@ export function conParametroDiPagina(ricerca: URLSearchParams, chiave: (typeof P
   return nuova;
 }
 
-/** Query string con i filtri dati e i parametri di pagina della ricerca corrente (anno della riserva, scheda). */
+/** Query string con i filtri dati (anno di raccolta compreso) e i parametri di pagina della ricerca corrente (scheda). */
 export function ricercaConParametri(ricercaCorrente: string, filtri: Filtri): string {
   const corrente = new URLSearchParams(ricercaCorrente);
   const pagina = new URLSearchParams();
@@ -63,5 +125,6 @@ export function ricercaConParametri(ricercaCorrente: string, filtri: Filtri): st
  * filtrato: richiesta dell'utente del 10/12/2026, scelta D7 (D-08 Rev. 1 del backend, stessa regola nei file).
  */
 export function senzaFiltri(filtri: Filtri): boolean {
-  return CHIAVI_FILTRO.every((k) => (filtri[k] ?? []).length === 0) && filtri.sigc === undefined;
+  // anno compreso (revisioni del 24/12/2026, wireframe del riepilogo): la riga dell'Assistenza tecnica c'e' solo senza filtri
+  return CHIAVI_FILTRO.every((k) => (filtri[k] ?? []).length === 0) && filtri.sigc === undefined && !conFiltroAnno(filtri);
 }

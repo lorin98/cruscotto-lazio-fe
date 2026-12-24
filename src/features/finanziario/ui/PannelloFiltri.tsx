@@ -5,10 +5,29 @@
 // "Applica" (note di revisione del 17/11/2026, punto 1: come nell'elenco operativo). Valori ammessi solo quelli di TX-0001; stesso
 // filtro = valori in alternativa, filtri diversi = insieme.
 import { GruppiProgramma, useBozzaFiltri } from '../../../entities/filtri';
-import { ErroreVista, PannelloLaterale, VistaQuery } from '../../../shared/ui';
+import { ErroreVista, Gruppo, PannelloLaterale, Scelte, VistaQuery } from '../../../shared/ui';
 import { useFiltri } from '../api';
-import { senzaAzioneSeNonDisponibile } from '../lib/filtri';
+import { ETICHETTA_ANNO, senzaAzioneSeNonDisponibile } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
+
+/**
+ * Il gruppo "Anno di raccolta" (revisioni del 24/12/2026, R5 e scelta D7; D-15 del backend): gli anni di TX-0001 (anniRaccolta)
+ * come chip, piu' anni in alternativa; solo nel finanziario.
+ */
+function GruppoAnnoRaccolta({ anni, scelti, onCambia }: { anni: readonly number[]; scelti: readonly string[]; onCambia: (v: string[]) => void }) {
+  return (
+    <Gruppo titolo={ETICHETTA_ANNO} scelti={scelti.length}>
+      {anni.length === 0 ? (
+        <p className="ui-nota mb-0">Nessun anno di raccolta nei dati.</p>
+      ) : (
+        <Scelte etichetta={ETICHETTA_ANNO} opzioni={anni.map((a) => ({ valore: String(a) }))} scelti={scelti} onCambia={onCambia} />
+      )}
+      <p className="ui-nota mb-0">
+        {"Campagna della domanda (per le domande di sostegno NO SIGC l'anno di rilascio). Filtra domande, pagamenti e impegnato; non la dotazione, le quote, il top-up e lo stanziato del periodo."}
+      </p>
+    </Gruppo>
+  );
+}
 
 export function PannelloFiltri({ aperto, valori, onApplica, onChiudi }: { aperto: boolean; valori: Filtri; onApplica: (f: Filtri) => void; onChiudi: () => void }) {
   const stato = useFiltri(aperto);
@@ -42,7 +61,12 @@ export function PannelloFiltri({ aperto, valori, onApplica, onChiudi }: { aperto
         eVuoto={(d) => (d.interventi ?? []).length === 0}
         vuoto="Nessun intervento in programmazione: i filtri non sono disponibili."
       >
-        {(dati) => <GruppiProgramma valori={dati} bozza={bozza} imposta={imposta} />}
+        {(dati) => (
+          <>
+            <GruppiProgramma valori={dati} bozza={bozza} imposta={imposta} />
+            <GruppoAnnoRaccolta anni={dati.anniRaccolta ?? []} scelti={bozza.anno ?? []} onCambia={(v) => setBozza((b) => ({ ...b, anno: v.length > 0 ? v : undefined }))} />
+          </>
+        )}
       </VistaQuery>
     </PannelloLaterale>
   );

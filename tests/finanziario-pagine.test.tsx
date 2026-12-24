@@ -74,16 +74,18 @@ describe('pagine del finanziario (step6)', () => {
     expect(within(briciole).getByText('Riepilogo per intervento').getAttribute('aria-current')).toBe('page');
   });
 
-  // dal 29/10/2026 la verifica SMP SIGC (che aveva l'esercizio) e' dell'istituzionale: il parametro di pagina della prova
-  // e' l'anno, sulla pagina del riepilogo (la regola dell'indirizzo e' la stessa per ogni pagina con la barra)
-  it('togliere un filtro o tutti conserva i parametri di pagina (anno)', async () => {
+  // dal 24/12/2026 l'anno e' il filtro per anno di raccolta (D-15): ha il suo chip e "Togli tutti" lo toglie; il parametro di
+  // pagina che resta e' la scheda del dettaglio
+  it("togliere un filtro conserva gli altri, anno compreso; il chip dell'anno lo toglie; Togli tutti toglie tutto", async () => {
     server.use(rispondi('/api/finanziario/filtri', F.FILTRI), rispondi('/api/finanziario/riepilogo', F.RIEPILOGO));
-    const { router } = renderPagina(PaginaRiepilogo, '/finanziario/riepilogo', '/finanziario/riepilogo?intervento=SRA01&og=OG2&anno=2025');
+    const { router } = renderPagina(PaginaRiepilogo, '/finanziario/riepilogo', '/finanziario/riepilogo?intervento=SRA01&og=OG2&anno=2025&anno=2024');
     const barra = screen.getByRole('region', { name: 'Filtri attivi' });
     await userEvent.click(within(barra).getByRole('button', { name: 'Togli il filtro OG OG2' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRA01&anno=2024&anno=2025'));
+    await userEvent.click(within(barra).getByRole('button', { name: 'Togli il filtro Anno di raccolta 2024' }));
     await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRA01&anno=2025'));
     await userEvent.click(within(barra).getByRole('button', { name: 'Togli tutti' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?anno=2025'));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
     expect(within(barra).getByText('Nessun filtro: tutti gli interventi del perimetro')).toBeTruthy();
   });
 
