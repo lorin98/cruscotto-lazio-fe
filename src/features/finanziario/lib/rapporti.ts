@@ -6,8 +6,9 @@
 // l'eccedenza, in colore di avviso, con importo e percentuale.
 import type { EChartsOption } from 'echarts';
 import type { ImportoLike } from '../../../entities/importo';
-import { COLORI, aria, formatEuro, importoBreve } from '../../../shared/lib';
+import { COLORI, aria, centesimi, formatEuro, importoBreve } from '../../../shared/lib';
 import type { DatiGrafico } from '../../../shared/lib';
+import type { ResiduoSuImpegniLike } from './dto';
 import { valoreDi } from './importi';
 
 /** Un rapporto: la percentuale (una cifra decimale) oppure il motivo per cui non c'e'. */
@@ -54,6 +55,36 @@ export function notaOltreLaDotazione(soggetto: string, oltre: { importo: number;
   const t = valoreDi(topUp);
   const base = `${soggetto} supera la dotazione di ${importoBreve(oltre.importo)} (+${percentualeUnDecimale(oltre.percentuale)}): l'eccedenza è coperta da top-up e risorse regionali`;
   return t == null ? base : `${base}; top-up degli interventi selezionati ${importoBreve(t)}`;
+}
+
+/** L'impegnato ripartito fra la dotazione e quello che sta oltre (top-up ed eccedenza), da TX-0006. */
+export interface ImpegnatoSullaDotazione {
+  /** La parte dell'impegnato sulla dotazione: la dotazione meno il residuo (tutta la dotazione col residuo negativo). */
+  sullaDotazione: number;
+  /** Il resto dell'impegnato, oltre la dotazione: il top-up e l'eventuale eccedenza. */
+  oltre: number;
+  /** Il top-up dell'impegnato, quando il residuo e' positivo (allora e' tutto l'oltre); null altrimenti. */
+  topUp: number | null;
+}
+
+/**
+ * Dal 24/12/2026 il residuo sugli impegni di TX-0006 e' la dotazione meno l'impegnato senza la parte top-up, come nel riepilogo
+ * (review step11, J18): l'impegnato sulla dotazione e' quindi la dotazione meno il residuo e il resto dell'impegnato sta oltre
+ * la dotazione. Senza top-up il resto e' l'eccedenza dell'impegnato sulla dotazione, come prima. Null se non c'e' niente
+ * oltre la dotazione o manca un valore (col filtro anno il residuo non si calcola).
+ */
+export function impegnatoSullaDotazione(i: ResiduoSuImpegniLike): ImpegnatoSullaDotazione | null {
+  const [impegnato, dotazione, residuo] = [valoreDi(i.importoImpegnato), valoreDi(i.dotazioneSpesaPubblica), valoreDi(i.dotazioneResidua)];
+  if (impegnato == null || dotazione == null || residuo == null || dotazione <= 0) return null;
+  const sullaDotazione = centesimi(dotazione - Math.max(residuo, 0));
+  const oltre = centesimi(impegnato - sullaDotazione);
+  if (sullaDotazione < 0 || oltre <= 0) return null;
+  return { sullaDotazione, oltre, topUp: residuo > 0 ? oltre : null };
+}
+
+/** La nota del top-up compreso nell'impegnato: non consuma la dotazione, il residuo si calcola senza (J18). */
+export function notaTopUpNellImpegnato(topUp: number): string {
+  return `L'impegnato comprende ${importoBreve(topUp)} di top-up (Allegato V del PSP), fuori dalla dotazione: la dotazione residua si calcola senza`;
 }
 
 /**

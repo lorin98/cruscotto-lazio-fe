@@ -679,10 +679,12 @@
         "type": "object"
       },
       "ResiduoSuImpegni": {
-        "description": "TX-0006: residuo = dotazione meno impegnato di spesa pubblica, come il riepilogo",
+        "description": "TX-0006: residuo = dotazione meno impegnato di spesa pubblica senza la parte top-up, come il riepilogo",
         "properties": {
           "dotazioneResidua": {
-            "$ref": "#/components/schemas/Importo"
+            "$ref": "#/components/schemas/Importo",
+            "description": "Dotazione meno impegnato di spesa pubblica senza la parte top-up, che ha la sua dotazione (con la fonte della tipologia di finanziamento attiva; senza, meno l'impegnato com'e'); la stessa regola in TX-0006 e nel riepilogo",
+            "type": "object"
           },
           "dotazioneSpesaPubblica": {
             "$ref": "#/components/schemas/Importo"
@@ -945,7 +947,7 @@
           },
           "dotazioneResiduaSuImpegni": {
             "$ref": "#/components/schemas/Importo",
-            "description": "Dotazione meno impegnato di spesa pubblica, come TX-0006",
+            "description": "Dotazione meno impegnato di spesa pubblica senza la parte top-up, che ha la sua dotazione (con la fonte della tipologia di finanziamento attiva; senza, meno l'impegnato com'e'); la stessa regola in TX-0006 e nel riepilogo",
             "type": "object"
           },
           "dotazioneResiduaSuPagamenti": {

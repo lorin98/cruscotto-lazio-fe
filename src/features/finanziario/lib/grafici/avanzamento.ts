@@ -28,6 +28,7 @@ import type { DatiGrafico, MotiviNegativi, TabellaEquivalente } from '../../../.
 import type { AvanzamentoPagamentiLike, DistribuzioneDotazioneLike, ResiduoSuImpegniLike, ResiduoSuPagamentiLike } from '../dto';
 import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 import { PERIMETRO_ADA } from '../perimetro';
+import { impegnatoSullaDotazione } from '../rapporti';
 import { MOTIVO_ADA_RAPPORTO } from './spesa';
 
 type Voce = [string, ImportoLike | null | undefined];
@@ -74,26 +75,21 @@ const DA_IMPEGNARE = 'Da impegnare';
 export const OLTRE_LA_DOTAZIONE = 'Oltre la dotazione';
 
 /**
- * Con l'impegnato oltre la dotazione (il da impegnare e' l'unico ramo negativo) la dotazione va tutta all'impegnato e
- * l'eccedenza entra nell'impegnato dal nodo "Oltre la dotazione", al posto del "grafico non disponibile" (punto 15).
+ * Con una parte dell'impegnato oltre la dotazione la dotazione va all'impegnato per la sua parte (tutta, col da impegnare
+ * negativo) e il resto entra nell'impegnato dal nodo "Oltre la dotazione", al posto del "grafico non disponibile" (punto 15).
+ * Dal 24/12/2026 il resto comprende il top-up dell'impegnato, che non consuma la dotazione (il residuo di TX-0006 si calcola
+ * senza: review step11, J18): col residuo positivo resta anche il ramo del da impegnare. Con un altro ramo negativo no.
  */
-/** L'eccedenza dell'impegnato sulla dotazione positiva del contratto; null se non la supera o manca un valore. */
-function eccedenzaImpegnato(impegnato: number | null, dotazione: number | null): number | null {
-  if (impegnato == null || dotazione == null || dotazione <= 0) return null;
-  return impegnato > dotazione ? impegnato - dotazione : null;
-}
-
-function conOltreLaDotazione(rami: readonly Ramo[], dotazione: number | null): Ramo[] {
+function conOltreLaDotazione(rami: readonly Ramo[], impegni: ResiduoSuImpegniLike, dotazione: number | null): Ramo[] {
   const daImpegnare = rami.find(([s, t]) => s === 'Dotazione' && t === DA_IMPEGNARE);
   const impegnato = rami.find(([s, t]) => s === 'Dotazione' && t === IMPEGNATO);
-  // solo con il da impegnare negativo, l'impegnato davvero oltre la dotazione del contratto e nessun altro ramo negativo
-  const negativo = (valoreDi(daImpegnare?.[2]) ?? 0) < 0;
   const altriNegativi = rami.some(([, t, x]) => t !== DA_IMPEGNARE && (valoreDi(x) ?? 0) < 0);
-  const eccedenza = eccedenzaImpegnato(valoreDi(impegnato?.[2]), dotazione);
-  if (!negativo || altriNegativi || eccedenza === null || dotazione === null) return [...rami];
+  const parti = daImpegnare && impegnato && !altriNegativi ? impegnatoSullaDotazione({ ...impegni, dotazioneSpesaPubblica: { valore: dotazione, motivo: null, fonte: null } }) : null;
+  if (parti === null || daImpegnare === undefined) return [...rami];
   const importo = (valore: number): ImportoLike => ({ valore: centesimi(valore), motivo: null, fonte: null });
   const resto = rami.filter((r) => r !== daImpegnare && r !== impegnato);
-  return [['Dotazione', IMPEGNATO, importo(dotazione)], [OLTRE_LA_DOTAZIONE, IMPEGNATO, importo(eccedenza)], ...resto];
+  const conResiduo: Ramo[] = (valoreDi(daImpegnare[2]) ?? 0) > 0 ? [daImpegnare] : [];
+  return [['Dotazione', IMPEGNATO, importo(parti.sullaDotazione)], [OLTRE_LA_DOTAZIONE, IMPEGNATO, importo(parti.oltre)], ...conResiduo, ...resto];
 }
 
 /**
@@ -151,7 +147,7 @@ export function graficoSankey(impegni: ResiduoSuImpegniLike, pagamenti: Avanzame
   if (perimetro === PERIMETRO_ADA) return nonDisegnabile(MOTIVO_ADA_FLUSSO, tabella, []);
   const letti = ramiFlusso(impegni, pagamenti, residuo);
   const omessi = letti.omessi;
-  const rami = conOltreLaDotazione(letti.rami, valoreDi(dotazioneFlusso(impegni, residuo)));
+  const rami = conOltreLaDotazione(letti.rami, impegni, valoreDi(dotazioneFlusso(impegni, residuo)));
   const motivo = motivoFlusso(rami);
   if (motivo) return nonDisegnabile(motivo, tabella, omessi);
   const collegamenti = rami.flatMap(([s, t, x]) => {

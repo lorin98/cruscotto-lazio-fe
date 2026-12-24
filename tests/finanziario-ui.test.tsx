@@ -2154,6 +2154,23 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
     ]);
     expect(testo(card(RF006).textContent)).toMatch(/L'impegnato supera la dotazione di .* \(\+25,0 ?%\): l'eccedenza è coperta da top-up e risorse regionali/);
   });
+
+  // review step11 del 24/12/2026, J18: il residuo di TX-0006 senza la parte top-up dell'impegnato, come il riepilogo
+  it("top-up nell'impegnato: la ciambella fra impegnato senza top-up e residuo, la nota del top-up in RF006 e nel flusso", async () => {
+    // dotazione 200.000, impegnato 125.000 di cui top-up 25.000: residuo 200.000 - 100.000
+    servi({ ...IMPEGNI, dotazioneResidua: euro(100_000) });
+    renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(graficoDi(RF006).opzioni.length).toBeGreaterThan(0));
+    const parti = ((ultimeOpzioni(graficoDi(RF006)).series as { data?: { name: string; value: number }[] }[])[0].data ?? []).map((d) => [d.name, d.value]);
+    expect(parti).toEqual([
+      ['Importo impegnato senza top-up', 100_000],
+      ['Dotazione residua', 100_000],
+    ]);
+    const nota = /L'impegnato comprende .* di top-up \(Allegato V del PSP\), fuori dalla dotazione: la dotazione residua si calcola senza/;
+    expect(testo(card(RF006).textContent)).toMatch(nota);
+    expect(testo(card(RF006).textContent)).not.toMatch(/supera la dotazione/);
+    await waitFor(() => expect(testo(card('Distribuzione dotazione spesa pubblica').textContent)).toMatch(nota));
+  });
 });
 
 // revisioni del 24/12/2026 (D-17 e D-15 del backend, wireframe riepilogo): righe d'azione e filtro anno
