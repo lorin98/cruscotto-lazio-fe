@@ -1,7 +1,7 @@
 // Funzioni pure spostate dai componenti in lib (review step9 del 24/12/2026, J22): righe d'azione del riepilogo, righe e
 // ordine della tabella per intervento delle domande, dotazione dello stanziato.
 import { describe, expect, it } from 'vitest';
-import { conAzioniAperte, nomeAzione, rigaAzione, testoRicercaAzioni } from '../src/features/finanziario/lib/riepilogo-azioni';
+import { conAzioniAperte, nomeAzione, rigaAzione, testoDomandePresentate, testoRicercaAzioni } from '../src/features/finanziario/lib/riepilogo-azioni';
 import { ordineVoce, righeInterventoAnno } from '../src/features/finanziario/lib/annualita';
 import { dotazioneDelloStanziato } from '../src/features/finanziario/lib/rapporti';
 
@@ -48,5 +48,11 @@ describe('dotazione dello stanziato (lib/rapporti)', () => {
   it('stanziato piu da stanziare, solo con entrambi valorizzati', () => {
     expect(dotazioneDelloStanziato({ importoStanziato: imp(60.1), importoDaStanziare: imp(39.9) })).toEqual(imp(100));
     expect(dotazioneDelloStanziato({ importoStanziato: imp(60), importoDaStanziare: { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'QUADRO_SINOTTICO' } })).toBeUndefined();
+  });
+});
+
+describe('testo delle domande presentate di un azione (J27)', () => {
+  it('numero formattato, singolare, assenza dichiarata invece dello zero', () => {
+    expect([testoDomandePresentate(12000), testoDomandePresentate(1), testoDomandePresentate(null)]).toEqual(['12.000 domande presentate', '1 domanda presentata', 'domande presentate non disponibili']);
   });
 });

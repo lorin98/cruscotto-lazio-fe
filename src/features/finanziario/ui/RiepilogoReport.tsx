@@ -26,7 +26,7 @@ import { graficoDotazionePagamenti } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
 import { conFiltri, percorsoIntervento } from '../lib/report';
 import { VOCI_D18 } from '../lib/voci-d18';
-import { conAzioniAperte as conAzioniAperteLib, nomeAzione, testoRicercaAzioni } from '../lib/riepilogo-azioni';
+import { conAzioniAperte as conAzioniAperteLib, nomeAzione, testoDomandePresentate, testoRicercaAzioni } from '../lib/riepilogo-azioni';
 import { NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, diProgramma, vuotoConPerimetro } from './comuni';
 import { TabellaRettifiche } from './rettifiche';
 import { testoRettificato } from '../lib/rettifiche';
@@ -254,7 +254,7 @@ function AzioniAnteprima({ riga }: { riga: Riga }) {
         {azioni.map((a) => (
           <li key={nomeAzione(a)}>
             <b>{nomeAzione(a)}</b>
-            {`: ${formatNumber(a.domandePresentate ?? 0)} domande presentate; impegnato `}
+            {`: ${testoDomandePresentate(a.domandePresentate)}; impegnato `}
             <ValoreImporto importo={a.impegnatoCofinanziatoFeasrENon} />
             {'; pagamenti lordi '}
             <ValoreImporto importo={a.pagamentiLordi} />

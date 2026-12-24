@@ -34,7 +34,17 @@ function descrizione(r: DomandePerAnnoRiga, oggetto: string, titolo: string | nu
  */
 export function colonneDomandePerAnno(indirizzo: IndirizzoCellaAnno, oggetto = '', classi: readonly ClasseDomande[] = []): Colonna<DomandePerAnnoRiga>[] {
   if (classi.length > 0) {
+    // il totale dopo l'anno (wireframe domande, J27), poi una colonna per classe
     return [
+      [
+        'Totale',
+        (r) => (
+          <>
+            <span className="font-monospace">{cellaTotaleClassi(r)}</span>
+            <ApriNellElenco variante="testo" indirizzo={indirizzo(r, {})} descrizione={descrizione(r, oggetto, null)} />
+          </>
+        ),
+      ],
       ...classi.map((c): Colonna<DomandePerAnnoRiga> => [
         c.nome,
         (r) => {
@@ -47,15 +57,6 @@ export function colonneDomandePerAnno(indirizzo: IndirizzoCellaAnno, oggetto = '
           );
         },
       ]),
-      [
-        'Totale',
-        (r) => (
-          <>
-            <span className="font-monospace">{cellaTotaleClassi(r)}</span>
-            <ApriNellElenco variante="testo" indirizzo={indirizzo(r, {})} descrizione={descrizione(r, oggetto, null)} />
-          </>
-        ),
-      ],
     ];
   }
   return CELLE_ANNO.map((c) => [

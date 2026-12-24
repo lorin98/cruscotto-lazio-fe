@@ -2081,7 +2081,7 @@ describe("DomandeReport: classi di annualita' e domande per intervento (D-16)", 
     await waitFor(() => expect(valoriSerie()).toEqual([2, 1, 0, 1]));
     expect(within(interruttore).getByRole('button', { name: 'Con pagamento' }).getAttribute('aria-pressed')).toBe('true');
     const dettaglio = screen.getByRole('table', { name: "Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento" });
-    expect(within(dettaglio).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Anno di raccolta', '1a annualità', '2a annualità', '5a annualità e oltre', 'NO SIGC: domanda unica', 'Totale']);
+    expect(within(dettaglio).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Anno di raccolta', 'Totale', '1a annualità', '2a annualità', '5a annualità e oltre', 'NO SIGC: domanda unica']);
     expect(testo(within(dettaglio).getByRole('row', { name: /^2024/ }).textContent)).toContain('4 (2)');
   });
 

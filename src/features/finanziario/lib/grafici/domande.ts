@@ -71,8 +71,9 @@ function graficoPerClasse(ordinate: RigaConClassi[], categorie: string[], misura
   const classi = classiPresenti(ordinate);
   const tabella = {
     caption: CAPTION_CLASSI,
-    colonne: ['Anno di raccolta', ...classi.map((c) => c.nome), 'Totale'],
-    righe: ordinate.map((r, k) => [categorie[k], ...classi.map((c) => cellaClasse(r.annualita, c)), cellaTotaleClassi(r)]),
+    // il totale dopo l'anno, come la tabella di dettaglio del wireframe domande (review step9 del 24/12/2026, J27)
+    colonne: ['Anno di raccolta', 'Totale', ...classi.map((c) => c.nome)],
+    righe: ordinate.map((r, k) => [categorie[k], cellaTotaleClassi(r), ...classi.map((c) => cellaClasse(r.annualita, c))]),
   };
   const serie: BarSeriesOption[] = classi.map((c) => ({
     type: 'bar',

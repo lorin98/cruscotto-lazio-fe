@@ -2,6 +2,7 @@
 // d'azione sotto il suo intervento, le righe con le azioni aperte, il testo della ricerca e il nome dell'azione. Prima stavano
 // nel componente e si provavano solo attraverso la pagina (review step9 del 24/12/2026, J22).
 import type { ImportoLike } from '../../../entities/importo';
+import { formatNumber } from '../../../shared/lib';
 
 /** Un'azione di una riga del riepilogo (TX-0011 azioni[]), quanto basta qui. */
 export interface AzioneLike {
@@ -25,6 +26,12 @@ export type ConAzione<R, A> = R & { azioneDi?: { padre: R; azione: A } };
 /** Il nome dell'azione: il codice, oppure "Senza azione o non attribuibile" (NO SIGC, o SIGC con righe su piu' azioni). */
 export function nomeAzione(a: { codiceAzione?: string | null }): string {
   return a.codiceAzione ?? 'Senza azione o non attribuibile';
+}
+
+/** "3 domande presentate", "1 domanda presentata"; un numero assente si dichiara, non diventa zero (J27). */
+export function testoDomandePresentate(n: number | null | undefined): string {
+  if (n == null) return 'domande presentate non disponibili';
+  return n === 1 ? '1 domanda presentata' : `${formatNumber(n)} domande presentate`;
 }
 
 /** La riga d'azione sotto il suo intervento: i valori dell'azione e il codice dell'intervento (ricerca, ordine). */

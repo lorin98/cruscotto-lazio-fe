@@ -15,6 +15,7 @@ import { testoRettificato } from '../rettifiche';
 import { opzioniBarreImpilate } from './barre-impilate';
 import type { Segmento } from './barre-impilate';
 import { vociD18 as vociDelDizionario } from '../voci-d18';
+import { nomeAzione, testoDomandePresentate } from '../riepilogo-azioni';
 import type { CampoD18 } from '../voci-d18';
 
 const MOTIVO_ADA_BARRE = "perimetro ADA: la dotazione è regionale, i pagamenti sono dell'area e il residuo è fuori perimetro";
@@ -41,9 +42,10 @@ function vociD18(riga: RigaRiepilogo, programma: (nome: string) => string): stri
   // le voci dal dizionario unico (J24), nell'ordine del wireframe del dettaglio
   const campi: CampoD18[] = ['dotazioneTopUp', 'impegnatoTopUp', 'impegnatoTrascinamenti', 'pagatoQuotaFeasr', 'pagatoQuotaNazionale', 'pagatoQuotaRegionale', 'pagatoTopUp', 'pagatoAiutiRegionali', 'pagatoTrascinamenti'];
   const voci: Array<[string, ImportoLike | null | undefined]> = vociDelDizionario(campi).map((v) => [v.programma ? programma(v.titolo) : v.titolo, riga[v.campo]]);
+  // il nome dell'azione come nel riepilogo; il numero formattato e l'assenza dichiarata, mai uno zero (J27)
   const azioni = (riga.azioni ?? []).map((a) => [
-    `Azione ${a.codiceAzione ?? 'senza azione o non attribuibile'}`,
-    `${a.domandePresentate ?? 0} domande presentate; impegnato ${cellaImporto(a.impegnatoCofinanziatoFeasrENon)}; pagamenti lordi ${cellaImporto(a.pagamentiLordi)}`,
+    a.codiceAzione ? `Azione ${a.codiceAzione}` : nomeAzione(a),
+    `${testoDomandePresentate(a.domandePresentate)}; impegnato ${cellaImporto(a.impegnatoCofinanziatoFeasrENon)}; pagamenti lordi ${cellaImporto(a.pagamentiLordi)}`,
   ]);
   return [...voci.map(([nome, importo]) => [nome, cellaImporto(importo)]), ...azioni];
 }
