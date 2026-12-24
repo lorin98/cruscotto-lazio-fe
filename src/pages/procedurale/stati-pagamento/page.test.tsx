@@ -98,7 +98,8 @@ describe('RF025: filtro per stato area programmazione nella pagina degli stati d
     expect(await screen.findByRole('button', { name: 'Togli il filtro Stato area programmazione Revocata' })).toBeTruthy();
     const t = await tabella();
     expect(lette.pagamento).toEqual(['?stato=REVOCATA']);
-    expect(testo(within(t).getByRole('row', { name: /^Totale/ }).textContent)).toMatch(/^Totale \(dal backend, tutti gli interventi dei filtri\)10/);
+    // P4 del 22/12/2026: la riga si chiama Totale (piu' interventi nella risposta)
+    expect(testo(within(t).getByRole('row', { name: /^Totale/ }).textContent)).toMatch(/^Totale10/);
   });
 });
 

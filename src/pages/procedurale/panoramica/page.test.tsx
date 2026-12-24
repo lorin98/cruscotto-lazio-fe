@@ -1,7 +1,9 @@
 // Pagina /procedurale (green-fe step7): describe taggati coi REQ della route (RF024..RF029), dati dagli scenari del
 // backend (fixture del procedurale) con letture che rispondono ai parametri della query, MSW seminato con
 // onUnhandledRequest 'error' (ogni lettura e' dichiarata qui), axe-core diretto. ECharts e' il grafico finto del setup:
-// i clic sulle barre sono quelli del dato disegnato.
+// i clic sulle barre sono quelli del dato disegnato. Dalla revisione del procedurale del 22/12/2026 (wireframe approvato il
+// 24/12/2026): cinque KPI (P1, "Importo richiesto" col suo riquadro) e, al posto dei grafici per stato, due card di sintesi
+// degli stati col pulsante verso la pagina degli stati (P2, scelta D5).
 import { describe, expect, it } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -32,12 +34,14 @@ function servi(basi?: Basi) {
 const apri = (indirizzo = PERCORSO) => renderPagina(Pagina, PERCORSO, indirizzo);
 const h1 = () => screen.getByRole('heading', { level: 1, name: TITOLO });
 const dove = (router: ReturnType<typeof apri>['router']) => `${router.state.location.pathname}${router.state.location.search}`;
+/** La card di sintesi degli stati di un tipo (scelta D5): una sezione col titolo, che arriva coi dati di TX-0027 o TX-0028. */
+const sintesi = (tipo: 'sostegno' | 'pagamento') => screen.findByRole('region', { name: `Stati delle domande di ${tipo}` });
 
 describe('RF024: filtri dei report procedurali e ultimo dato sincronizzato (TX-0024)', () => {
   it('le quattro letture coi filtri dell indirizzo, una sola dei valori; un solo h1 col focus; nessuna violazione axe', async () => {
     const lette = servi();
     const { container } = apri(`${PERCORSO}?intervento=SRD01&os=OS4`);
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     await trovaCard('Importo richiesto e contributo ammesso per intervento');
     await trovaCard('Domande per stato area programmazione');
     for (const l of [lette.ammesse, lette.sostegno, lette.pagamento, lette.riepilogo]) expect(l).toEqual(['?intervento=SRD01&os=OS4']);
@@ -51,7 +55,7 @@ describe('RF024: filtri dei report procedurali e ultimo dato sincronizzato (TX-0
   it('Applica i filtri dal pannello della barra: l indirizzo, le letture coi filtri nuovi, il focus torna al bottone Filtri', async () => {
     const lette = servi();
     const { router } = apri();
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     await userEvent.click(screen.getByRole('button', { name: /^Filtri/ }));
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     await userEvent.click(within(pannello).getByRole('button', { name: 'OS5' }));
@@ -74,7 +78,7 @@ describe('RF024: filtri dei report procedurali e ultimo dato sincronizzato (TX-0
     const stato = (await screen.findByText(/^Valori dei filtri non disponibili: /)).closest('[role="status"]') as HTMLElement;
     expect(screen.getByText('Ultimo dato sincronizzato: non disponibile')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Togli il filtro Intervento SRD01' })).toBeTruthy();
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     await userEvent.click(within(stato).getByRole('button', { name: 'Riprova' }));
     await waitFor(() => expect(screen.queryByText(/^Valori dei filtri non disponibili: /)).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(h1()));
@@ -99,7 +103,7 @@ describe('RF025: filtro per stato domanda area programmazione (TX-0025)', () => 
   it('lo stato dell indirizzo va in tutte le letture e nel chip con la descrizione di TX-0025; tolto il chip le letture ripartono', async () => {
     const lette = servi();
     apri(`${PERCORSO}?stato=AMMESSA&stato=SENZA_STATO`);
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     expect(lette.ammesse).toEqual(['?stato=AMMESSA&stato=SENZA_STATO']);
     expect(lette.riepilogo).toEqual(['?stato=AMMESSA&stato=SENZA_STATO']);
     await userEvent.click(await screen.findByRole('button', { name: 'Togli il filtro Stato area programmazione Senza stato area programmazione' }));
@@ -110,7 +114,7 @@ describe('RF025: filtro per stato domanda area programmazione (TX-0025)', () => 
   it('un valore di stato fuori formato nell indirizzo non arriva alle letture ne diventa un chip', async () => {
     const lette = servi();
     apri(`${PERCORSO}?stato=%3Cscript%3E&intervento=SRD01`);
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     expect(lette.ammesse).toEqual(['?intervento=SRD01']);
     expect(screen.queryByRole('button', { name: /^Togli il filtro Stato area programmazione/ })).toBeNull();
   });
@@ -126,7 +130,7 @@ describe('RF025: filtro per stato domanda area programmazione (TX-0025)', () => 
 });
 
 describe('RF026: domande ammesse, atto di concessione e contributo nella panoramica (TX-0026)', () => {
-  it('i quattro KPI dal totale del backend (mai sommati nel browser), col link delle ammesse verso l elenco', async () => {
+  it('i cinque KPI dal totale del backend (mai sommati nel browser), col link delle ammesse verso l elenco', async () => {
     servi();
     const corpo = ammessePer(new URLSearchParams());
     server.use(http.get('*/api/procedurale/domande-ammesse', () => HttpResponse.json({ ...corpo, totale: { ...corpo.totale, domandeAmmesse: 7 } })));
@@ -136,6 +140,11 @@ describe('RF026: domande ammesse, atto di concessione e contributo nella panoram
     expect(within(ammesse).getByRole('link', { name: "Apri nell'elenco operativo le domande ammesse" }).getAttribute('href')).toBe('/elenco-operativo/domande?voceProgrammazione=AMMESSA');
     expect(testo(screen.getByRole('region', { name: 'Domande con atto di concessione' }).textContent)).toContain('Non disponibile: fonte atto di concessione non attiva');
     expect(testo(screen.getByRole('region', { name: 'Interventi attivati' }).textContent)).toContain('2 su 3');
+    // P1 del 22/12/2026: l'importo richiesto ha il suo riquadro, fra l'atto e il contributo
+    expect(corpo.totale?.importoRichiesto?.valore).toBe(1500);
+    expect(testo(screen.getByRole('region', { name: 'Importo richiesto' }).textContent)).toContain('Importo richiesto1.500,00 €');
+    const kpi = screen.getAllByRole('region').filter((r) => r.classList.contains('ui-kpi')).map((r) => r.getAttribute('aria-label'));
+    expect(kpi).toEqual(['Domande ammesse', 'Domande con atto di concessione', 'Importo richiesto', 'Contributo ammesso', 'Interventi attivati']);
   });
 
   it('contributo ammesso: la nota dice gli interventi con domande ammesse senza contributo, che il totale non comprende (D1)', async () => {
@@ -147,7 +156,9 @@ describe('RF026: domande ammesse, atto di concessione e contributo nella panoram
     // con un filtro che lascia fuori SRA01 la nota non c'e'
     const solo = apri(`${PERCORSO}?intervento=SRD01`);
     const filtrato = (await within(solo.container).findAllByRole('region', { name: 'Contributo ammesso' }))[0];
-    await waitFor(() => expect(testo(filtrato.textContent)).toContain('su importo richiesto'));
+    // il contributo dice la quota del richiesto, senza ripeterne l'importo (P1)
+    await waitFor(() => expect(testo(filtrato.textContent)).toContain('del richiesto'));
+    expect(testo(filtrato.textContent)).not.toContain('su importo richiesto');
     expect(testo(filtrato.textContent)).not.toContain('manca il contributo');
   });
 
@@ -165,7 +176,7 @@ describe('RF026: domande ammesse, atto di concessione e contributo nella panoram
     const ammesse = await screen.findByRole('region', { name: 'Domande ammesse' });
     expect(within(ammesse).queryByRole('link')).toBeNull();
     await trovaCard('Importo richiesto e contributo ammesso per intervento');
-    expect(screen.queryByRole('region', { name: 'Domande di sostegno per stato' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Stati delle domande di sostegno' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Domande per stato area programmazione' })).toBeNull();
     expect([lette.sostegno, lette.pagamento, lette.riepilogo]).toEqual([[], [], []]);
     expect(lette.statiArea).toBe(0);
@@ -173,14 +184,20 @@ describe('RF026: domande ammesse, atto di concessione e contributo nella panoram
 });
 
 describe('RF027 e RF028: stati delle domande di sostegno e di pagamento nella panoramica (TX-0027, TX-0028)', () => {
-  it('le due card nel totale con la voce senza fonte dichiarata; il clic su una barra e il link della card aprono la pagina degli stati', async () => {
+  it('le due card di sintesi (scelta D5): totale e di cui non rilasciate in una frase, la fonte senza valori detta (mai 0), il pulsante apre la pagina degli stati coi filtri', async () => {
     servi();
-    const { router } = apri(`${PERCORSO}?intervento=SRD01&stato=AMMESSA&stato=REVOCATA`);
-    const sostegno = await trovaCard('Domande di sostegno per stato');
-    expect(testo(sostegno.textContent)).toContain('In compilazione: non disponibile (fonte domande in compilazione non attiva)');
-    const pagamento = await trovaCard('Domande di pagamento per stato');
+    const { router, container } = apri(`${PERCORSO}?intervento=SRD01&stato=AMMESSA&stato=REVOCATA`);
+    const sostegno = await sintesi('sostegno');
+    expect(testo(sostegno.textContent)).toMatch(/\d+ domande? di sostegno, di cui non rilasciate: non disponibile \(fonte non attiva\)\./);
+    // niente grafico ne' file nella panoramica: sono nella pagina degli stati
+    expect(sostegno.hasAttribute('data-card-grafico')).toBe(false);
+    expect(within(sostegno).queryByRole('button', { name: /^Scarica / })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Domande di sostegno per stato' })).toBeNull();
+    const pagamento = await sintesi('pagamento');
+    expect(testo(pagamento.textContent)).toContain('(CSR-DP)');
     expect(within(pagamento).getByRole('link', { name: 'Apri gli stati delle domande di pagamento' }).getAttribute('href')).toBe('/procedurale/stati-pagamento?intervento=SRD01&stato=AMMESSA&stato=REVOCATA');
-    clicSulCodice(graficoDi(sostegno), 'RILASCIATO');
+    await expectNoA11yViolations(container);
+    await userEvent.click(within(sostegno).getByRole('link', { name: 'Apri gli stati delle domande di sostegno' }));
     await waitFor(() => expect(dove(router)).toBe('/procedurale/stati-sostegno?intervento=SRD01&stato=AMMESSA&stato=REVOCATA'));
   });
 
@@ -188,7 +205,7 @@ describe('RF027 e RF028: stati delle domande di sostegno e di pagamento nella pa
     servi();
     const { router } = apri(`${PERCORSO}?intervento=SRA01`);
     const vuoto = (await screen.findByText('Nessuna domanda di pagamento CSR-DP per i filtri scelti.')).closest('[role="status"]') as HTMLElement;
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     await userEvent.click(within(vuoto).getByRole('button', { name: 'Modifica i filtri' }));
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     await userEvent.click(within(pannello).getByRole('button', { name: 'Azzera' }));
@@ -197,7 +214,7 @@ describe('RF027 e RF028: stati delle domande di sostegno e di pagamento nella pa
     await waitFor(() => expect(router.state.location.search).toBe(''));
     // il bottone che aveva aperto il pannello sparisce con lo stato vuoto: il focus va sul titolo della pagina
     await waitFor(() => expect(document.activeElement).toBe(h1()));
-    await trovaCard('Domande di pagamento per stato');
+    await sintesi('pagamento');
   });
 });
 
@@ -241,8 +258,8 @@ describe('Revisioni del 31/10/2026: filtro SIGC nella panoramica (natura mista, 
     for (const l of [lette.ammesse, lette.sostegno, lette.pagamento]) expect(l.every((q) => !q.includes('sigc'))).toBe(true);
     // la card dell'area e' normale; le altre dicono il motivo
     expect(within(area).queryByText('Non pertinente al filtro SIGC')).toBeNull();
-    for (const titolo of ['Domande di sostegno per stato', 'Domande di pagamento per stato', 'Importo richiesto e contributo ammesso per intervento']) {
-      expect(within(await trovaCard(titolo)).getAllByText('Non pertinente al filtro SIGC')).toHaveLength(1);
+    for (const card of [await sintesi('sostegno'), await sintesi('pagamento'), await trovaCard('Importo richiesto e contributo ammesso per intervento')]) {
+      expect(within(card).getAllByText('Non pertinente al filtro SIGC')).toHaveLength(1);
     }
     expect(await screen.findByRole('region', { name: 'Domande ammesse, non pertinente al filtro SIGC' })).toBeTruthy();
     // J-06: i link dello stato area programmazione portano sigc=true
@@ -251,8 +268,15 @@ describe('Revisioni del 31/10/2026: filtro SIGC nella panoramica (natura mista, 
     expect(links.every((l) => new URLSearchParams(l.getAttribute('href')?.split('?')[1]).get('sigc') === 'true')).toBe(true);
     // nelle card non pertinenti nessun controllo nella tabulazione
     // review X-10 della passata 2: prima un every su un array che poteva essere vuoto
-    const sostegno = await trovaCard('Domande di sostegno per stato');
-    const corpo = sostegno.querySelector('.ui-non-pertinente__corpo') as HTMLElement;
+    // la card di sintesi: il pulsante verso la pagina degli stati non si attiva (niente href)
+    const sostegno = await sintesi('sostegno');
+    const corpoSintesi = sostegno.querySelector('.ui-non-pertinente__corpo') as HTMLElement;
+    expect(corpoSintesi).not.toBeNull();
+    expect(within(corpoSintesi).getByText('Apri gli stati delle domande di sostegno')).toBeTruthy();
+    await waitFor(() => expect(corpoSintesi.querySelectorAll('a[href]')).toHaveLength(0));
+    // la card col grafico (importi)
+    const importi = await trovaCard('Importo richiesto e contributo ammesso per intervento');
+    const corpo = importi.querySelector('.ui-non-pertinente__corpo') as HTMLElement;
     expect(corpo).not.toBeNull();
     expect(corpo.querySelectorAll('a[href]')).toHaveLength(0);
     // la tabella dei dati nascosta alla vista c'e' e non prende il focus; nessun altro elemento nella tabulazione
@@ -285,10 +309,10 @@ describe('RF024: stati della panoramica (caricamento, errore, vuoto, perimetro)'
       }),
     );
     apri();
-    await trovaCard('Domande di pagamento per stato');
+    await sintesi('pagamento');
     expect(screen.getAllByText('Caricamento in corso…')[0].closest('[role="status"]')?.getAttribute('aria-live')).toBe('polite');
     await act(async () => t.libera());
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
   });
 
   it('errore di una lettura: un solo avviso della pagina dal problem-type con Riprova; le altre sezioni restano', async () => {
@@ -304,7 +328,7 @@ describe('RF024: stati della panoramica (caricamento, errore, vuoto, perimetro)'
     const avviso = await screen.findByRole('alert');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(avviso.textContent).not.toContain('403');
-    await trovaCard('Domande di sostegno per stato');
+    await sintesi('sostegno');
     expect(screen.queryByRole('region', { name: 'Domande ammesse' })).toBeNull();
     await userEvent.click(within(avviso).getByRole('button', { name: 'Riprova' }));
     expect(await screen.findByRole('region', { name: 'Domande ammesse' })).toBeTruthy();

@@ -4,7 +4,8 @@
 // con onUnhandledRequest 'error' (ogni lettura dichiarata qui), axe-core diretto, tastiera e focus del modulo di ricerca.
 // Dal wireframe del procedurale approvato il 30/10/2026: il badge del perimetro della risposta (regionale, ADA del P4) e
 // un solo messaggio, stato e focus per la domanda inesistente e per quella fuori dal perimetro del P4 (404 con lo stesso
-// corpo).
+// corpo). Dalla revisione del procedurale del 22/12/2026 (P8, wireframe approvato il 24/12/2026): determine valide in card
+// (una per determina, con la tipologia), due KPI, niente "riga aperta", "corrente" o "domanda corrente" nei testi.
 import { describe, expect, it } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -54,6 +55,26 @@ function apri(indirizzo: InitialEntry, { client = clientDiTest(), prima }: { cli
   return { ...renderConQuery(<RouterProvider router={router} />, client), router, client };
 }
 const campo = () => screen.getByRole('searchbox', { name: 'Codice a barre della domanda' });
+
+/**
+ * Le determine valide della domanda (P8): la sezione delle card arriva coi dati, sotto il titolo della domanda del codice
+ * (prima della revisione del 22/12/2026 era la tabella "Determine da cui la domanda ... prende le informazioni").
+ */
+async function determineDi(codice: string): Promise<HTMLElement> {
+  const sezione = await screen.findByRole('region', { name: 'Determine valide, dalla più recente' });
+  expect(screen.getByRole('heading', { level: 1, name: `Determine della domanda ${codice}` })).toBeTruthy();
+  return sezione;
+}
+
+/** Le determine valide gia' a schermo (risposta dalla cache, nessuna attesa). */
+function determineGiaDi(codice: string): HTMLElement {
+  expect(screen.getByRole('heading', { level: 1, name: `Determine della domanda ${codice}` })).toBeTruthy();
+  return screen.getByRole('region', { name: 'Determine valide, dalla più recente' });
+}
+
+/** I titoli delle card di una sezione, nell'ordine (dalla piu' recente). */
+const titoliDelleCard = (sezione: HTMLElement) => within(sezione).getAllByRole('heading', { level: 2, name: / del \d{2}\/\d{2}\/\d{4}$/ }).map((h) => h.textContent);
+
 /**
  * La sessione (/auth/status) e' letta e React ne ha avuto la notifica (notifyManager la pianifica su un timer a 0): prima
  * di asserire l'assenza di un link legato a un grant, che finche' la sessione non e' letta manca comunque (review step9
@@ -76,32 +97,41 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
     await expectNoA11yViolations(container);
     // il conteggio si chiude con una ricerca valida: una lettura partita senza codice sarebbe gia' registrata (review step9 PRO-01)
     await userEvent.type(campo(), '54810769585{Enter}');
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585/ });
+    await determineDi('54810769585');
     expect(lette).toEqual(['54810769585']);
   });
 
-  it('con il codice: la corrente, le determine con riga aperta e da dove vengono i campi, in testo; nessuna violazione axe', async () => {
+  it('con il codice: due KPI, una card per determina valida con tipologia e da dove vengono i campi, in testo; nessuna violazione axe', async () => {
     const lette = servi();
     const { container } = apri('/procedurale/determine/54810769585');
-    const tabella = await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585 prende le informazioni/ });
+    const sezione = await determineDi('54810769585');
     expect(lette).toEqual(['54810769585']);
     expect(screen.getByRole('heading', { level: 1, name: 'Determine della domanda 54810769585' })).toBeTruthy();
     expect(screen.getByText('Domanda di pagamento 54810769585 - fonte delle informazioni')).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Dati principali' })).getAllByRole('listitem').map((l) => l.textContent)).toEqual([
       'Domanda di pagamento',
-      'Domanda corrente',
-      '3 determine con riga aperta',
+      '3 determine valide',
       'Perimetro: regionale',
     ]);
-    expect(testo(screen.getByRole('region', { name: 'Determina corrente' }).textContent)).toContain('G00003del 30/06/2025 (la più recente con riga aperta: data, poi codice)');
-    expect(testo(screen.getByRole('region', { name: /^Stato area programmazione da:/ }).textContent)).toContain('G00001del 10/01/2025');
-    expect(testo(screen.getByRole('region', { name: /^Comparto da:/ }).textContent)).toContain('G00002del 30/06/2025');
-    const righe = within(tabella).getAllByRole('row').slice(1).map((r) => Array.from(r.querySelectorAll('th, td')).map((c) => c.textContent));
-    expect(righe).toEqual([
-      ['G00003', '30/06/2025', 'sì, corrente', 'no', 'no'],
-      ['G00002', '30/06/2025', 'no', 'no', 'sì'],
-      ['G00001', '10/01/2025', 'no', 'sì', 'no'],
-    ]);
+    // due KPI (P8): quante determine valide e la determina attuale con data e tipologia; i riquadri delle fonti sono usciti
+    expect(testo(screen.getByRole('region', { name: 'Numero di determine' }).textContent)).toContain('3determine valide per la domanda, dalla più recente');
+    expect(testo(screen.getByRole('region', { name: 'Determina attuale' }).textContent)).toContain('G00003del 30/06/2025, altro atto: la più recente (data, poi codice)');
+    expect(screen.queryByRole('region', { name: /^Stato area programmazione da/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: /^Comparto da/ })).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+    // le card dalla piu' recente: badge in testo (attuale, tipologia), campi della tipologia, da dove vengono stato e comparto
+    expect(titoliDelleCard(sezione)).toEqual(['G00003 del 30/06/2025', 'G00002 del 30/06/2025', 'G00001 del 10/01/2025']);
+    const card = (titolo: string) => within(sezione).getByRole('region', { name: titolo });
+    const badge = (titolo: string) => within(within(card(titolo)).getByRole('list', { name: 'Tipologia della determina' })).getAllByRole('listitem').map((l) => l.textContent);
+    expect(badge('G00003 del 30/06/2025')).toEqual(['Determina attuale', 'Altro atto']);
+    expect(badge('G00002 del 30/06/2025')).toEqual(['Altro atto']);
+    expect(badge('G00001 del 10/01/2025')).toEqual(['Determina di ammissibilità']);
+    const campi = (titolo: string) => within(card(titolo)).getAllByRole('term').map((dt) => testo(`${dt.textContent}: ${dt.nextElementSibling?.textContent ?? ''}`));
+    expect(campi('G00003 del 30/06/2025')).toEqual(['Stato assegnato alla domanda: non indicato nella determina', 'Importo richiesto: non indicato nella determina', 'Importo ammesso: non indicato nella determina']);
+    expect(campi('G00002 del 30/06/2025')).toContain('Da questa determina la domanda prende: il comparto');
+    expect(campi('G00001 del 10/01/2025')).toEqual(['Esito istruttorio: Ammessa', 'Importo richiesto: non indicato nella determina', 'Importo ammesso: non indicato nella determina', 'Da questa determina la domanda prende: lo stato area programmazione']);
+    // nessun termine tecnico nei testi della pagina (P8)
+    expect(testo(document.body.textContent)).not.toMatch(/riga aperta|corrente/i);
     // link scheda-domanda verso l'elenco operativo: tipo e codice dalla risposta
     expect(screen.getByRole('link', { name: 'Apri la scheda della domanda' }).getAttribute('href')).toBe('/elenco-operativo/domande/PAGAMENTO/54810769585');
     await expectNoA11yViolations(container);
@@ -119,38 +149,39 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
     const caricamento = await screen.findByText('Caricamento in corso…');
     expect(caricamento.closest('[role="status"]')?.getAttribute('aria-live')).toBe('polite');
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Determine valide, dalla più recente' })).toBeNull();
     // il titolo della domanda c'e' gia', senza dati: niente badge ne' link alla scheda
     expect(screen.getByRole('heading', { level: 1, name: 'Determine della domanda 54810769585' })).toBeTruthy();
     expect(screen.queryByRole('list', { name: 'Dati principali' })).toBeNull();
     await act(async () => t.libera());
-    expect(await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585 prende le informazioni/ })).toBeTruthy();
+    expect(await determineDi('54810769585')).toBeTruthy();
     expect(screen.queryByText('Caricamento in corso…')).toBeNull();
   });
 
-  it('domanda chiusa: lo dice in testo e non offre la scheda (risponde solo per le domande correnti); le determine restano', async () => {
+  it('domanda non più negli scarichi SIAN: lo dice in testo e non offre la scheda (risponde solo per le domande negli scarichi); le determine restano', async () => {
     servi({ [DETERMINE_CHIUSA.codiceABarre]: DETERMINE_CHIUSA });
     apri('/procedurale/determine/34810063735');
-    expect(await screen.findByText('Domanda chiusa: non è più nelle fonti SIAN')).toBeTruthy();
+    expect(await screen.findByText('Domanda non più negli scarichi SIAN')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Apri la scheda della domanda' })).toBeNull();
-    expect(screen.getByRole('table', { name: /^Determine da cui la domanda 34810063735/ })).toBeTruthy();
+    expect(determineGiaDi('34810063735')).toBeTruthy();
   });
 
   it('senza il grant della scheda (csr.tx-0058.read) il link alla scheda non si vede (gate di UX)', async () => {
     profilo(['csr.tx-0020.read']);
     servi();
     const { client } = apri('/procedurale/determine/54810769585');
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585/ });
+    await determineDi('54810769585');
     await sessioneLetta(client);
     expect(screen.queryByRole('link', { name: 'Apri la scheda della domanda' })).toBeNull();
   });
 
-  it('nessuna determina aperta: lo stato lo dice (non valorizzato), niente tabella vuota', async () => {
+  it('nessuna determina valida: lo stato lo dice, niente card né KPI vuoti', async () => {
     servi({ [DETERMINE_NESSUNA.codiceABarre]: DETERMINE_NESSUNA });
     apri('/procedurale/determine/54810000001');
-    expect(await screen.findByText('Nessuna determina aperta per la domanda 54810000001 (non valorizzato): la domanda non prende informazioni da nessuna determina.')).toBeTruthy();
-    expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.getByText('0 determine con riga aperta')).toBeTruthy();
+    expect(await screen.findByText('Nessuna determina valida per la domanda 54810000001: la domanda non è in nessuna determina caricata, o le sue righe sono state ritirate.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Determine valide, dalla più recente' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Determina attuale' })).toBeNull();
+    expect(screen.getByText('0 determine valide')).toBeTruthy();
   });
 
   it('404 NOT_FOUND: domanda non trovata fra quelle che il profilo puo consultare, col link che riporta al campo', async () => {
@@ -172,7 +203,7 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
     // il conteggio si chiude con una ricerca valida: una lettura del codice non valido sarebbe gia' registrata (review step9 PRO-01)
     await userEvent.clear(c);
     await userEvent.type(c, '54810769585{Enter}');
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585/ });
+    await determineDi('54810769585');
     expect(lette).toEqual(['54810769585']);
   });
 
@@ -196,7 +227,7 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
     expect(avviso.textContent).toContain('Il servizio è occupato da altre letture');
     expect(within(avviso).getByRole('link', { name: 'Cerca un altro codice' })).toBeTruthy();
     await userEvent.click(within(avviso).getByRole('button', { name: 'Riprova' }));
-    expect(await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585/ })).toBeTruthy();
+    expect(await determineDi('54810769585')).toBeTruthy();
   });
 });
 
@@ -212,9 +243,9 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     profiloP4();
     servi({ [DETERMINE.codiceABarre]: { ...DETERMINE, perimetro: 'ADA' } });
     const { container } = apri('/procedurale/determine/54810769585');
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585/ });
+    await determineDi('54810769585');
     const badge = within(screen.getByRole('list', { name: 'Dati principali' })).getAllByRole('listitem').map((l) => l.textContent);
-    expect(badge).toEqual(['Domanda di pagamento', 'Domanda corrente', '3 determine con riga aperta', 'Perimetro: ADA, domande della tua area']);
+    expect(badge).toEqual(['Domanda di pagamento', '3 determine valide', 'Perimetro: ADA, domande della tua area']);
     expect(screen.queryByText('Perimetro: regionale')).toBeNull();
     expect(screen.getByRole('link', { name: 'Apri la scheda della domanda' }).getAttribute('href')).toBe('/elenco-operativo/domande/PAGAMENTO/54810769585');
     await expectNoA11yViolations(container);
@@ -235,9 +266,10 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     expect({ testo: avvisoP4.textContent, classi: avvisoP4.className, focus: document.activeElement?.textContent, titolo: document.title }).toEqual(comeRegionale);
     expect(comeRegionale.testo).toBe('Domanda non trovata: nessuna domanda con il codice a barre 54810769585 fra quelle che puoi consultare. Cerca un altro codice');
     expect(comeRegionale.focus).toBe('Determine della domanda 54810769585');
-    // niente testata coi badge, KPI o tabella: la pagina non dice altro della domanda
+    // niente testata coi badge, KPI o card: la pagina non dice altro della domanda
     expect(screen.queryByRole('list', { name: 'Dati principali' })).toBeNull();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Determine valide, dalla più recente' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Determina attuale' })).toBeNull();
   });
 
   // review step9 PRO2-05: lo state della decisione D1 insieme al perimetro del P4; l'avviso non legge il perimetro
@@ -245,10 +277,10 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     profiloP4();
     servi({ [DETERMINE_P4_SOSTEGNO.codiceABarre]: DETERMINE_P4_SOSTEGNO });
     const { client, container } = apri({ pathname: '/procedurale/determine/54810769588', state: { tipoDellaScheda: 'SOSTEGNO' } });
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769588/ });
+    await determineDi('54810769588');
     await sessioneLetta(client);
     const badge = within(screen.getByRole('list', { name: 'Dati principali' })).getAllByRole('listitem').map((l) => l.textContent);
-    expect(badge).toEqual(['Domanda di sostegno', 'Domanda corrente', '1 determina con riga aperta', 'Perimetro: ADA, domande della tua area']);
+    expect(badge).toEqual(['Domanda di sostegno', '1 determina valida', 'Perimetro: ADA, domande della tua area']);
     // il tipo di partenza e' arrivato (la regione c'e'), ma la risposta e' dello stesso tipo: vuota e nascosta
     expect(container.querySelector('.visually-hidden[role="status"]')?.textContent).toBe('');
     expect(screen.queryAllByRole('status').filter((s) => s.textContent?.startsWith('Il codice a barre'))).toEqual([]);
@@ -369,7 +401,7 @@ describe("RF020: domanda dell'altro tipo in arrivo dalla scheda dell'elenco, SC-
   const dallaScheda = (tipoDellaScheda: unknown) => ({ pathname: INDIRIZZO, state: { tipoDellaScheda } });
   const AVVISO = 'Il codice a barre 34810022870 è anche di una domanda di pagamento: questa pagina mostra quella domanda, non la domanda di sostegno da cui arrivi.';
   const PARTENZA = 'Apri la scheda della domanda di sostegno, scheda Determine';
-  const tabella = () => screen.findByRole('table', { name: /^Determine da cui la domanda 34810022870/ });
+  const tabella = () => determineDi('34810022870');
   /** La regione dell'avviso: role=status col testo dell'avviso (le altre regioni di stato della pagina hanno altri testi). */
   const avviso = () => screen.queryAllByRole('status').find((s) => s.textContent?.startsWith('Il codice a barre')) ?? null;
 
@@ -420,19 +452,19 @@ describe("RF020: domanda dell'altro tipo in arrivo dalla scheda dell'elenco, SC-
   it('dalla scheda SOSTEGNO senza determine aperte (34810063735): la PAGAMENTO chiusa con G00016, avviso neutro e scheda di partenza, niente scheda della risposta', async () => {
     servi({ [DETERMINE_CHIUSA.codiceABarre]: DETERMINE_CHIUSA });
     apri({ pathname: '/procedurale/determine/34810063735', state: { tipoDellaScheda: 'SOSTEGNO' } });
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 34810063735/ });
+    await determineDi('34810063735');
     const regione = avviso() as HTMLElement;
     expect(regione.textContent).toBe(`Il codice a barre 34810063735 è anche di una domanda di pagamento: questa pagina mostra quella domanda, non la domanda di sostegno da cui arrivi. ${PARTENZA}`);
     expect(within(regione).getByRole('link', { name: PARTENZA }).getAttribute('href')).toBe('/elenco-operativo/domande/SOSTEGNO/34810063735');
-    expect(screen.getByText('Domanda chiusa: non è più nelle fonti SIAN')).toBeTruthy();
-    // la PAGAMENTO e' chiusa: la scheda della risposta non si offre (la scheda risponde solo per le domande correnti)
+    expect(screen.getByText('Domanda non più negli scarichi SIAN')).toBeTruthy();
+    // la PAGAMENTO non e' piu' negli scarichi: la scheda della risposta non si offre
     expect(screen.queryByRole('link', { name: 'Apri la scheda della domanda' })).toBeNull();
   });
 
   it('dalla scheda PAGAMENTO senza determine aperte (34810063736): la SOSTEGNO con G00017, avviso neutro e scheda di partenza', async () => {
     servi({ [DETERMINE_TIPO_SOSTEGNO.codiceABarre]: DETERMINE_TIPO_SOSTEGNO });
     apri({ pathname: '/procedurale/determine/34810063736', state: { tipoDellaScheda: 'PAGAMENTO' } });
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 34810063736/ });
+    await determineDi('34810063736');
     const regione = avviso() as HTMLElement;
     const partenza = 'Apri la scheda della domanda di pagamento, scheda Determine';
     expect(regione.textContent).toBe(`Il codice a barre 34810063736 è anche di una domanda di sostegno: questa pagina mostra quella domanda, non la domanda di pagamento da cui arrivi. ${partenza}`);
@@ -513,8 +545,8 @@ describe("RF020: domanda dell'altro tipo in arrivo dalla scheda dell'elenco, SC-
     osservatore.observe(document.body, { childList: true, subtree: true });
     try {
       apri(dallaScheda('SOSTEGNO'), { client });
-      // la risposta dalla cache: la tabella c'e' gia' al primo render
-      expect(screen.getByRole('table', { name: /^Determine da cui la domanda 34810022870/ })).toBeTruthy();
+      // la risposta dalla cache: le card ci sono gia' al primo render
+      expect(determineGiaDi('34810022870')).toBeTruthy();
       await waitFor(() => expect(avviso()?.textContent).toBe(`${AVVISO} ${PARTENZA}`));
       await waitFor(() => expect(riempite).toContain(avviso()));
     } finally {
@@ -575,7 +607,7 @@ describe("RF020: domanda dell'altro tipo in arrivo dalla scheda dell'elenco, SC-
     expect(router.state.location.pathname).toBe(INDIRIZZO);
     await userEvent.clear(campo());
     await userEvent.type(campo(), '54810769585{Enter}');
-    await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585/ });
+    await determineDi('54810769585');
     expect(avviso()).toBeNull();
     expect(lette).toEqual(['34810022870', '54810769585']);
   });
