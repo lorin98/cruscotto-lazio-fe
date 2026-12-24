@@ -16,6 +16,7 @@ export {
   conFamiglia,
   conFamiglieNellaBarra,
   descrizioneIntervento,
+  FAMIGLIA_ALTRO,
   famigliaIntervento,
   filtriAttivi,
   filtriDaRicerca,

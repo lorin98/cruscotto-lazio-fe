@@ -25,7 +25,7 @@ import {
   asseCategorieOrizzontale,
 } from '../../../../shared/lib';
 import type { DatiGrafico, DatoSerie, TabellaEquivalente } from '../../../../shared/lib';
-import { famigliaDi } from '../famiglie';
+import { famigliaIntervento } from '../../../../entities/filtri';
 import { MOTIVO_QUOTA_CON_ANNO } from '../aggregati';
 import { avanzamentoPonderato, esclusione } from '../avanzamento';
 import type { InterventoAvanzamento } from '../avanzamento';
@@ -170,7 +170,7 @@ function raggruppaFamiglie(righe: readonly RigaSpesa[]) {
   const omessi: string[] = [];
   for (const r of righe) {
     const codice = codiceDi(r);
-    const f = famigliaDiNome(famigliaDi(r.codiceIntervento ?? ''));
+    const f = famigliaDiNome(famigliaIntervento(r.codiceIntervento ?? ''));
     const problema = problemaDotazione(r.dotazioneSpesaPubblica);
     const valore = valoreDi(r.dotazioneSpesaPubblica);
     if (!problema) {

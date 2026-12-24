@@ -190,9 +190,19 @@ export function rigaDellIntervento<R extends { codiceIntervento?: string }>(righ
 // nuovo, la scelta resta intervento=..., quindi vale per pagine, file e drill-down senza toccare il backend. La famiglia non
 // coincide con SIGC / NO SIGC.
 
-/** La famiglia di un intervento: le lettere iniziali del codice (SRA01 -> SRA). */
+/** La famiglia di un codice che non comincia con lettere seguite da cifre. */
+export const FAMIGLIA_ALTRO = 'Altro';
+
+const PREFISSO_FAMIGLIA = /^([A-Za-z]+)\d/;
+
+/**
+ * La famiglia di un intervento: le lettere iniziali del codice seguite da cifre (SRA01 -> SRA, AT001 -> AT); un altro codice
+ * finisce in "Altro". L'unica regola per il pannello dei filtri, la barra e la treemap del finanziario (review step9 del
+ * 24/12/2026, J19).
+ */
 export function famigliaIntervento(codice: string): string {
-  return /^[A-Z]+/.exec(codice)?.[0] ?? codice;
+  const trovato = PREFISSO_FAMIGLIA.exec(codice.trim());
+  return trovato ? trovato[1].toUpperCase() : FAMIGLIA_ALTRO;
 }
 
 /** Gli interventi delle voci per famiglia, nell'ordine delle voci (le famiglie in ordine alfabetico). */

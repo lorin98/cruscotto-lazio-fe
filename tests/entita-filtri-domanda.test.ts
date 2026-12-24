@@ -146,7 +146,10 @@ describe('entities/filtri: famiglia di intervento (F1)', () => {
   it('famiglia = prefisso alfabetico del codice; interventi raggruppati per famiglia in ordine', () => {
     expect(famigliaIntervento('SRA29')).toBe('SRA');
     expect(famigliaIntervento('AT001')).toBe('AT');
-    expect(famigliaIntervento('123')).toBe('123');
+    // J19: la regola unica, la stessa della treemap del finanziario
+    expect(famigliaIntervento('123')).toBe('Altro');
+    expect(famigliaIntervento('sra01')).toBe('SRA');
+    expect(famigliaIntervento('XX')).toBe('Altro');
     expect([...interventiPerFamiglia(voci).entries()]).toEqual([
       ['SRA', ['SRA01', 'SRA03']],
       ['SRB', ['SRB01']],
