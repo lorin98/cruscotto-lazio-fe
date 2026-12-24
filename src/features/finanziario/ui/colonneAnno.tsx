@@ -52,7 +52,8 @@ export function colonneDomandePerAnno(indirizzo: IndirizzoCellaAnno, oggetto = '
           return (
             <>
               <span className="font-monospace">{testo}</span>
-              {testo !== '-' && (classeNonApribile(c) ? <span className="d-block small">{NOTA_NON_APRIBILE}</span> : <ApriNellElenco variante="testo" indirizzo={indirizzo(r, { classe: c })} descrizione={descrizione(r, oggetto, c.nome)} />)}
+              {/* la nota di D1 solo a chi vedrebbe i link: il link del totale fa da prova del grant dell'elenco (review step9 passata 2, N1) */}
+              {testo !== '-' && (classeNonApribile(c) ? indirizzo(r, {}) != null && <span className="d-block small">{NOTA_NON_APRIBILE}</span> : <ApriNellElenco variante="testo" indirizzo={indirizzo(r, { classe: c })} descrizione={descrizione(r, oggetto, c.nome)} />)}
             </>
           );
         },

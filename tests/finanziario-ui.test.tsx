@@ -2147,6 +2147,27 @@ describe("DomandeReport: classi di annualita' e domande per intervento (D-16)", 
     expect(testo(cellaNc.textContent)).toContain("non apribile nell'elenco");
     expect(within(celle[intestazioni.indexOf('1a annualità') - 1]).getByRole('link').getAttribute('href')).toBe('/elenco-operativo/domande?presentata=true&anno=2024&numeroAnnualita=1&sigc=false');
   });
+
+  // review step9 passata 2, N1: la nota di D1 solo a chi vedrebbe i link (wireframe domande)
+  it('senza il grant dell elenco la cella delle non classificate non ha ne link ne nota', async () => {
+    profilo('csr.tx-0008.read', 'csr.tx-0009.read', 'csr.tx-0010.read');
+    const conNonClassificate = {
+      ...DOMANDE,
+      righe: [{ ...DOMANDE.righe[0], annualita: [...DOMANDE.righe[0].annualita, voce('NON_CLASSIFICATA', null, 1, 0, 3)] }],
+    };
+    server.use(
+      rispondi('/api/finanziario/totale-domande', F.TOTALE_DOMANDE),
+      rispondi('/api/finanziario/domande-per-anno', conNonClassificate),
+      rispondi('/api/finanziario/importi-per-anno', F.IMPORTI_PER_ANNO),
+    );
+    conRouter(<DomandeReport filtri={{ sigc: 'false' }} />);
+    const dettaglio = await screen.findByRole('table', { name: "Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento" });
+    const celle = within(within(dettaglio).getByRole('row', { name: /^2024/ })).getAllByRole('cell');
+    const intestazioni = within(dettaglio).getAllByRole('columnheader').map((c) => c.textContent);
+    const cellaNc = celle[intestazioni.indexOf('Non classificate') - 1];
+    expect(testo(cellaNc.textContent)).not.toContain("non apribile nell'elenco");
+    expect(within(dettaglio).queryAllByRole('link')).toHaveLength(0);
+  });
 });
 
 // revisioni del 24/12/2026 (punti 14 e 15 della riunione del 18/12/2026, D-15): rapporti, oltre la dotazione, filtro anno
