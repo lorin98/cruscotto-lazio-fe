@@ -15,7 +15,7 @@ import type { ValoriFiltriElenco } from '../api';
 import { ETICHETTE_FILTRI } from '../lib/chip';
 import { conFiltro, testoInviabile, valoreAccettabile } from '../lib/criteri';
 import type { Criteri, Elenco, NomeFiltro } from '../lib/criteri';
-import { ETICHETTE_VALORI } from '../lib/formato';
+import { ETICHETTE_VALORI, testoNumeroAnnualita } from '../lib/formato';
 import { CampiFascia, CampoFiltro, Caselle } from './controlli';
 
 const daCodici = (codici: readonly (string | number)[] | undefined, nome?: NomeFiltro): OpzioneFiltro[] =>
@@ -81,10 +81,20 @@ function GruppoProgramma({ id, dati, sel, imposta, conta }: Scelta) {
 function GruppoDomanda({ dati, sel, imposta, conta, aperto }: Scelta & { aperto: boolean }) {
   return (
     // il filtro SIGC e' nella barra (controllo comune "Tutti | SIGC | NO SIGC", per intervento: revisioni del 31/10/2026, D-12 Rev.)
-    <Gruppo titolo="Domanda" scelti={conta('tipo', 'presentata', 'annualita')} aperto={aperto}>
+    <Gruppo titolo="Domanda" scelti={conta('tipo', 'presentata', 'annualita', 'numeroAnnualita')} aperto={aperto}>
       <Scelte etichetta={ETICHETTE_FILTRI.tipo} opzioni={daCodici(dati.tipi, 'tipo')} scelti={sel('tipo')} onCambia={imposta('tipo')} />
       <Scelte etichetta={ETICHETTE_FILTRI.presentata} opzioni={booleano('Solo presentate')} scelti={sel('presentata')} esclusive onCambia={imposta('presentata')} />
       <Scelte etichetta={ETICHETTE_FILTRI.annualita} opzioni={fisse('annualita')} scelti={sel('annualita')} onCambia={imposta('annualita')} />
+      {/* F3 (D-02 Rev. 8 del backend): i numeri di annualita' presenti nel perimetro (TX-0060) */}
+      {(dati.numeriAnnualita ?? []).length > 0 && (
+        <Scelte
+          etichetta={ETICHETTE_FILTRI.numeroAnnualita}
+          opzioni={(dati.numeriAnnualita ?? []).map((n) => ({ valore: String(n), etichetta: testoNumeroAnnualita(n) }))}
+          scelti={sel('numeroAnnualita')}
+          onCambia={imposta('numeroAnnualita')}
+        />
+      )}
+      <p className="ui-nota">{"Senza annualità: le domande NO SIGC, che non hanno annualità (conta solo l'anno di raccolta), e le SIGC senza il dato."}</p>
     </Gruppo>
   );
 }

@@ -16,8 +16,18 @@ import { AvvisoAggiornamento, CardGrafico, Griglia, Kpi, TabellaStatica, ValoreC
 import type { ClicGrafico, ColonnaStatica } from '../../../shared/ui';
 import type { SinotticoElenco } from '../api';
 import { unitaElenco } from '../lib/criteri';
-import type { Voce } from '../lib/dto';
-import { TESTI_RIPARTIZIONE, filtroDalClic, filtroDellaVoce, graficoRipartizione, nomeVoce } from '../lib/grafici';
+import type { Voce, VoceAnnoAnnualita } from '../lib/dto';
+import {
+  TESTI_RIPARTIZIONE,
+  filtroDalClic,
+  filtroDellaVoce,
+  graficoAnnoAnnualita,
+  graficoRipartizione,
+  nomeAnno,
+  nomeAnnualita,
+  nomeVoce,
+  voceDelCodice,
+} from '../lib/grafici';
 import type { Ripartizione } from '../lib/grafici';
 import { testoAggregato, testoConteggio, testoQuotaPagata, testoSenzaImporto, testoSommaCompatta } from '../lib/formato';
 import type { Indicatore, Vista } from '../lib/viste';
@@ -59,6 +69,19 @@ function voceNumero(chiave: string, v: number | null | undefined, singolare: str
   };
 }
 
+/** Una voce "SIGC: 645" (card Presentate, P9): un conteggio assente dice "non disponibile", mai zero. */
+function voceEtichetta(chiave: string, etichetta: string, v: number | null | undefined) {
+  return {
+    chiave,
+    contenuto: (
+      <>
+        {`${etichetta}: `}
+        <strong>{v == null ? NON_DISPONIBILE : formatNumber(v)}</strong>
+      </>
+    ),
+  };
+}
+
 /** Una voce del riepilogo degli importi: la somma compatta col valore pieno per i lettori di schermo e il suggerimento (R09). */
 function voceImporto(chiave: string, etichetta: string, somma: SinotticoElenco['richiesto']) {
   const t = testoSommaCompatta(somma);
@@ -95,7 +118,19 @@ const INDICATORI: Record<Indicatore, (s: SinotticoElenco, vista: Vista) => React
       icona="it-files"
     />
   ),
-  presentate: (s) => <Kpi etichetta="Presentate" valore={n(s.presentate)} nota={`di cui SIGC per domanda ${n(s.sigc)}`} icona="it-file-signed" tono="verde" />,
+  // revisione interna del procedurale del 22/12/2026 (P9): "Di cui:" SIGC e NO SIGC per domanda, che sommano alle presentate
+  presentate: (s) => (
+    <Kpi
+      etichetta="Presentate"
+      valore={n(s.presentate)}
+      elenco={{
+        intestazione: 'Di cui:',
+        voci: [voceEtichetta('sigc', 'SIGC', s.sigc), voceEtichetta('noSigc', 'NO SIGC', s.presentateNoSigc)],
+      }}
+      icona="it-file-signed"
+      tono="verde"
+    />
+  ),
   beneficiari: (s) => <Kpi etichetta="Beneficiari distinti" valore={n(s.beneficiari)} icona="it-user" tono="scuro" />,
   // le cinque voci esclusive dello stato di pagamento (D-05 Rev. 3 del backend): sommano alle domande totali
   esitiPagamento: (s) => (
@@ -202,17 +237,74 @@ function GraficoRipartizione({ r, sinottico, onFiltra, senzaClic }: { r: Riparti
   );
 }
 
+/** La tabella della card per anno e annualita' col comando "Filtra per 2025, 1a annualità" per voce (percorso da tastiera). */
+function TabellaAnnoAnnualita({ voci, onFiltra }: { voci: readonly VoceAnnoAnnualita[]; onFiltra: (v: VoceAnnoAnnualita) => void }) {
+  const tabella = graficoAnnoAnnualita(voci).tabella;
+  const righe = voci.map((voce, k) => ({ voce, dati: tabella.righe[k] ?? [] }));
+  const colonne: ColonnaStatica<(typeof righe)[number]>[] = tabella.colonne.map((titolo, c) => ({ chiave: `c${c}`, titolo, resa: (x) => x.dati[c], numerica: c >= 2 }));
+  colonne.push({
+    chiave: 'filtro',
+    titolo: 'Filtro',
+    resa: ({ voce }) => (
+      <button type="button" className="btn btn-link btn-sm p-0" onClick={() => onFiltra(voce)}>
+        {`Filtra per ${nomeAnno(voce.anno)}, ${nomeAnnualita(voce.annualita, true)}`}
+      </button>
+    ),
+  });
+  return <TabellaStatica caption={tabella.caption} colonne={colonne} righe={righe} chiaveRiga={({ voce }, k) => `${voce.anno ?? ''}-${voce.annualita ?? ''}-${k}`} />;
+}
+
+/** Quante domande non hanno un importo nelle voci della card: la nota sotto la tabella, solo se serve. */
+function notaSenzaImporto(voci: readonly VoceAnnoAnnualita[]): string | undefined {
+  const conta = (campo: 'richiesto' | 'ammesso' | 'pagato') => voci.reduce((s, v) => s + (v[campo]?.senzaValore ?? 0), 0);
+  const parti = (['richiesto', 'ammesso', 'pagato'] as const).flatMap((c) => (conta(c) > 0 ? [`${c} ${formatNumber(conta(c))}`] : []));
+  return parti.length > 0 ? `Somme delle domande con l'importo: senza importo ${parti.join(', ')}` : undefined;
+}
+
+/**
+ * Domande per anno di raccolta e annualita' (revisioni della riunione del 18/12/2026, F3; perAnnoAnnualita di TX-0057, D-05
+ * Rev. 4 del backend): barre impilate e la vista Tabella di partenza; il clic, o "Filtra", aggiunge anno e numero di
+ * annualita' (oppure annualita=ALTRE o NON_CLASSIFICATE per le voci senza numero).
+ */
+function CardAnnoAnnualita({ sinottico, onFiltra }: { sinottico: SinotticoElenco; onFiltra: (v: VoceAnnoAnnualita) => void }) {
+  const voci = useMemo(() => sinottico.perAnnoAnnualita ?? [], [sinottico.perAnnoAnnualita]);
+  const dati = useMemo(() => graficoAnnoAnnualita(voci), [voci]);
+  const onClic = (p: ClicGrafico) => {
+    const codice = filtroDalClic(p);
+    const voce = codice ? voceDelCodice(voci, codice) : undefined;
+    if (voce) onFiltra(voce);
+  };
+  return (
+    <CardGrafico
+      titolo="Domande per anno di raccolta e annualità"
+      sottotitolo={
+        'Per ogni anno di raccolta, le domande di ogni annualità: presentate, pagate e importi. Le domande NO SIGC non hanno annualità (conta solo l\'anno). ' +
+        'Clic su un segmento, o "Filtra" nella vista Tabella: aggiunge anno e annualità.'
+      }
+      dati={dati}
+      fonte="Fonte: TX-0057 (perAnnoAnnualita). Pagate: domande con un importo pagato (pagate per intero o in parte)."
+      nota={notaSenzaImporto(voci)}
+      vistaIniziale="tabella"
+      onClic={onClic}
+      tabella={<TabellaAnnoAnnualita voci={voci} onFiltra={onFiltra} />}
+    />
+  );
+}
+
 export function SinotticoDomande({
   sinottico,
   vista,
   inAggiornamento,
   onFiltra,
+  onFiltraAnnualita,
   statoSenzaClic = false,
 }: {
   sinottico: SinotticoElenco;
   vista: Vista;
   inAggiornamento: boolean;
   onFiltra: (r: Ripartizione, valore: string) => void;
+  /** Clic su una voce della card per anno e annualita': aggiunge i suoi filtri (F3). */
+  onFiltraAnnualita?: (v: VoceAnnoAnnualita) => void;
   /** Il grafico per stato senza clic (chiavi dei report procedurali attive: review v2 X-04). */
   statoSenzaClic?: boolean;
 }) {
@@ -234,6 +326,7 @@ export function SinotticoDomande({
           ))}
         </Griglia>
       )}
+      {(vista.card ?? []).includes('perAnnoAnnualita') && <CardAnnoAnnualita sinottico={sinottico} onFiltra={(v) => onFiltraAnnualita?.(v)} />}
       <p className="ui-fonte">{FONTE}</p>
     </section>
   );

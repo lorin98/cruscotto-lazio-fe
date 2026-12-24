@@ -14,7 +14,7 @@ import type { ColonnaStatica } from '../../../shared/ui';
 import type { AnomaliaDellaDomanda, DeterminaDellaDomandaElenco, DomandaCollegata, PagamentoElenco, RecuperoDellaDomanda } from '../api';
 import { percorsoDettaglio } from '../lib/collegamenti';
 import type { StatoScheda } from '../lib/collegamenti';
-import { cellaImporto, etichettaEsito, etichettaTipo, testoResponsabile } from '../lib/formato';
+import { cellaImporto, etichettaEsito, etichettaTipo, testoProgrammazione, testoResponsabile, testoTipologiaFinanziamento } from '../lib/formato';
 
 // le liste della scheda non hanno un identificativo unico garantito: la posizione e' stabile (una lettura sola)
 const perPosizione = (_: unknown, k: number) => String(k);
@@ -58,11 +58,12 @@ const COLONNE_DETERMINE: readonly ColonnaStatica<DeterminaDellaDomandaElenco>[] 
   { chiave: 'richiesto', titolo: 'Contributo richiesto', resa: (t) => cellaImporto(t.contributoRichiesto), numerica: true },
   { chiave: 'ammesso', titolo: 'Contributo ammesso', resa: (t) => cellaImporto(t.contributoAmmesso), numerica: true },
   { chiave: 'differenza', titolo: 'Differenza', resa: (t) => cellaImporto(t.deltaRichiestoAmmesso), numerica: true },
+  // revisione interna del procedurale del 22/12/2026 (P12): le due spese visibili di partenza, in fondo
+  { chiave: 'spesa', titolo: 'Spesa imponibile', resa: (t) => cellaImporto(t.spesaImponibile), numerica: true },
+  { chiave: 'spesaAmmessa', titolo: 'Spesa imponibile ammessa', resa: (t) => cellaImporto(t.spesaImponibileAmmessa), numerica: true },
   { chiave: 'ada', titolo: 'ADA', resa: (t) => t.ada ?? 'non indicata', nascosta: true },
   { chiave: 'provincia', titolo: 'Provincia', resa: (t) => t.provincia ?? 'non indicata', nascosta: true },
   { chiave: 'comparto', titolo: 'Comparto', resa: (t) => t.comparto ?? 'non indicato', nascosta: true },
-  { chiave: 'spesa', titolo: 'Spesa imponibile', resa: (t) => cellaImporto(t.spesaImponibile), numerica: true, nascosta: true },
-  { chiave: 'spesaAmmessa', titolo: 'Spesa imponibile ammessa', resa: (t) => cellaImporto(t.spesaImponibileAmmessa), numerica: true, nascosta: true },
 ];
 
 /**
@@ -108,6 +109,8 @@ const COLONNE_PAGAMENTI: readonly ColonnaStatica<PagamentoElenco>[] = [
   { chiave: 'protocollo', titolo: 'Protocollo elenco', resa: (p) => p.protocollo ?? 'non indicato' },
   { chiave: 'data', titolo: 'Data di autorizzazione', resa: (p) => formatDate(p.dataAutorizzazione) },
   { chiave: 'esito', titolo: 'Esito', resa: (p) => etichettaEsito(p.esito) },
+  // F4 (D-06 Rev. 3 del backend): la tipologia di finanziamento del decreto visibile dopo l'Esito
+  { chiave: 'tipologiaFinanziamento', titolo: 'Tipologia di finanziamento', resa: (p) => testoTipologiaFinanziamento(p.tipologiaFinanziamento) },
   { chiave: 'decretato', titolo: 'Decretato', resa: decretatoOMotivi, numerica: true },
   { chiave: 'pagato', titolo: 'Pagato', resa: importoDellaRiga((p) => p.importoPagato), numerica: true },
   { chiave: 'feasr', titolo: 'Quota FEASR', resa: importoDellaRiga((p) => p.quotaFeasr), numerica: true },
@@ -115,6 +118,7 @@ const COLONNE_PAGAMENTI: readonly ColonnaStatica<PagamentoElenco>[] = [
   { chiave: 'regionale', titolo: 'Quota regionale', resa: importoDellaRiga((p) => p.quotaRegionale), numerica: true },
   { chiave: 'tipologiaElenco', titolo: 'Tipologia di elenco', resa: (p) => p.tipologiaElenco ?? 'non indicata', nascosta: true },
   { chiave: 'tipologiaPagamento', titolo: 'Tipologia di pagamento', resa: (p) => p.tipologiaPagamento ?? 'non indicata', nascosta: true },
+  { chiave: 'programmazione', titolo: 'Programmazione', resa: (p) => testoProgrammazione(p.programmazione), nascosta: true },
 ];
 
 export function TabellaPagamentiDomanda({ pagamenti }: { pagamenti: PagamentoElenco[] }) {

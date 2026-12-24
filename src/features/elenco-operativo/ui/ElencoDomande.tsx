@@ -15,10 +15,11 @@ import { useDomande, useSinottico } from '../api';
 import type { SinotticoElenco } from '../api';
 import { ETICHETTE_FILTRI, valoreLeggibile } from '../lib/chip';
 import { percorsoPagamentiDelleDomande } from '../lib/collegamenti';
-import { conValore, criteriSinottico, unitaElenco } from '../lib/criteri';
+import { conFiltro, conValore, criteriSinottico, unitaElenco } from '../lib/criteri';
 import type { Criteri, NomeFiltro } from '../lib/criteri';
 import { perimetroDellaRisposta, testoAggregato, testoSomma } from '../lib/formato';
-import { TESTI_RIPARTIZIONE } from '../lib/grafici';
+import { TESTI_RIPARTIZIONE, filtriDellaVoceAnnualita } from '../lib/grafici';
+import type { VoceAnnoAnnualita } from '../lib/dto';
 import type { Ripartizione } from '../lib/grafici';
 import { puoAprireLeDetermine, puoLeggere } from '../lib/grant';
 import { VISTE, vistaDi } from '../lib/viste';
@@ -101,13 +102,24 @@ function useFiltroDalGrafico(i: Interrogazione) {
     i.applicaRitardato(conValore(i.criteriVisti, nome, valore));
     setAnnuncio((a) => ({ n: (a?.n ?? 0) + 1, nome, valore, testo: `Filtro aggiunto: ${ETICHETTE_FILTRI[nome]} ${valoreLeggibile(nome, valore, i.valori?.data)}.` }));
   };
+  // F3: anno e annualita' della voce insieme (una sola applicazione); la voce gia' tutta nei filtri non si riapplica. Un
+  // anno o un'annualita' scelti prima restano (valori in alternativa dello stesso filtro, come il clic sugli altri grafici)
+  const filtraAnnualita = (v: VoceAnnoAnnualita) => {
+    const filtri = filtriDellaVoceAnnualita(v);
+    if (filtri.every((f) => (i.criteriVisti[f.nome] ?? []).includes(f.valore))) return;
+    const criteri = filtri.reduce((c, f) => conFiltro(c, f.nome, [...new Set([...(c[f.nome] ?? []), f.valore])]), i.criteriVisti);
+    i.applicaRitardato(criteri);
+    const ultimo = filtri[filtri.length - 1];
+    const testo = `Filtri aggiunti: ${filtri.map((f) => `${ETICHETTE_FILTRI[f.nome]} ${valoreLeggibile(f.nome, f.valore, i.valori?.data)}`).join(', ')}.`;
+    setAnnuncio((a) => ({ n: (a?.n ?? 0) + 1, nome: ultimo.nome, valore: ultimo.valore, testo }));
+  };
   const attivo = annuncio !== null && (i.criteriVisti[annuncio.nome] ?? []).includes(annuncio.valore);
   const regione = (
     <p className="visually-hidden" role="status">
       {attivo && <span key={annuncio.n}>{annuncio.testo}</span>}
     </p>
   );
-  return { regione, filtra };
+  return { regione, filtra, filtraAnnualita };
 }
 
 /**
@@ -116,12 +128,31 @@ function useFiltroDalGrafico(i: Interrogazione) {
  */
 const conChiaviDeiReport = (c: Criteri) => (c.statoSostegno?.length ?? 0) + (c.statoPagamento?.length ?? 0) > 0;
 
-function Contenuto({ i, l, vista, nascoste, onNascoste, onFiltra }: { i: Interrogazione; l: ReturnType<typeof useLettureDomande>; vista: Vista; nascoste: string[] | undefined; onNascoste: (n: string[]) => void; onFiltra: (r: Ripartizione, valore: string) => void }) {
+interface PropsContenuto {
+  i: Interrogazione;
+  l: ReturnType<typeof useLettureDomande>;
+  vista: Vista;
+  nascoste: string[] | undefined;
+  onNascoste: (n: string[]) => void;
+  onFiltra: (r: Ripartizione, valore: string) => void;
+  onFiltraAnnualita: (v: VoceAnnoAnnualita) => void;
+}
+
+function Contenuto({ i, l, vista, nascoste, onNascoste, onFiltra, onFiltraAnnualita }: PropsContenuto) {
   return (
     <AvvisoPagina>
       {l.conSinottico && (
         <VistaQuery stato={l.sinottico}>
-          {(s) => <SinotticoDomande sinottico={s} vista={vista} inAggiornamento={l.sinotticoInAggiornamento} onFiltra={onFiltra} statoSenzaClic={conChiaviDeiReport(i.criteriVisti)} />}
+          {(s) => (
+            <SinotticoDomande
+              sinottico={s}
+              vista={vista}
+              inAggiornamento={l.sinotticoInAggiornamento}
+              onFiltra={onFiltra}
+              onFiltraAnnualita={onFiltraAnnualita}
+              statoSenzaClic={conChiaviDeiReport(i.criteriVisti)}
+            />
+          )}
         </VistaQuery>
       )}
       {l.conDomande ? (
@@ -202,7 +233,7 @@ export function ElencoDomande() {
         />
         {grafico.regione}
         <ContestoIntestazione.Provider value={righe}>
-          <Contenuto i={i} l={l} vista={vista} nascoste={scelte.nascoste} onNascoste={(n) => setScelte({ ...scelte, nascoste: n })} onFiltra={grafico.filtra} />
+          <Contenuto i={i} l={l} vista={vista} nascoste={scelte.nascoste} onNascoste={(n) => setScelte({ ...scelte, nascoste: n })} onFiltra={grafico.filtra} onFiltraAnnualita={grafico.filtraAnnualita} />
         </ContestoIntestazione.Provider>
       </main>
       <PannelloInterrogazione i={i} elenco="domande" lettura={l.stato} aggiornando={l.aggiornando} altriErrori={[l.sinottico.error]} unita={unitaElenco('domande')} />

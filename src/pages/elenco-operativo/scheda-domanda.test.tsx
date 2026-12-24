@@ -195,12 +195,15 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
       'Protocollo elenco',
       'Data di autorizzazione',
       'Esito',
+      // F4 (D-06 Rev. 3 del backend): la tipologia di finanziamento visibile dopo l'Esito, col testo del decreto
+      'Tipologia di finanziamento',
       'Decretato',
       'Pagato',
       'Quota FEASR',
       'Quota nazionale',
       'Quota regionale',
     ]);
+    expect(within(tabella).getByText('Co-Finanziato')).toBeTruthy();
     const riga = within(tabella).getAllByRole('row')[1];
     // formato italiano degli importi: le migliaia si separano sempre (dal 04/11/2026, anche sotto 10.000)
     expect(riga.textContent).toMatch(/1\.000,00.*1\.050,00.*450,00/);
@@ -209,6 +212,9 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
     await userEvent.click(within(pannello).getByText('Colonne'));
     expect(within(pannello).getByRole('checkbox', { name: 'Protocollo elenco' })).toHaveProperty('checked', true);
     expect(within(pannello).getByRole('checkbox', { name: 'Tipologia di elenco' })).toHaveProperty('checked', false);
+    expect(within(pannello).getByRole('checkbox', { name: 'Programmazione' })).toHaveProperty('checked', false);
+    await userEvent.click(within(pannello).getByRole('checkbox', { name: 'Programmazione' }));
+    expect(within(screen.getByRole('table', { name: nome })).getByText('PSP Programmazione 2023/2027')).toBeTruthy();
   });
 
   it('riga esclusa: i motivi al posto del decretato, gli altri importi non si mostrano', async () => {
@@ -219,7 +225,7 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
     await userEvent.click(screen.getByRole('tab', { name: 'Pagamenti (1)' }));
     const tabella = await screen.findByRole('table', { name: 'Pagamenti della domanda (elenchi di liquidazione correnti)' });
     const celle = within(within(tabella).getAllByRole('row')[1]).getAllByRole('cell').map((c) => c.textContent);
-    expect(celle).toEqual(['P-1', '30/06/2025', 'Esclusa', 'Motivi di esclusione: M01, M02', '-', '-', '-', '-']);
+    expect(celle).toEqual(['P-1', '30/06/2025', 'Esclusa', 'Co-Finanziato', 'Motivi di esclusione: M01, M02', '-', '-', '-', '-']);
   });
 
   // R3 (D-09 Rev. 4, review step9 J16): un elenco senza protocollo dice "non indicato", non lascia la cella vuota
@@ -233,7 +239,7 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
     expect(within(within(tabella).getAllByRole('row')[1]).getAllByRole('cell')[0].textContent).toBe('non indicato');
   });
 
-  it('Determine: la differenza fra richiesto e ammesso; ADA, provincia, comparto e spese a scelta', async () => {
+  it('Determine: la differenza fra richiesto e ammesso, le spese visibili in fondo (P12); ADA, provincia e comparto a scelta', async () => {
     servi();
     apri('/elenco-operativo/domande/PAGAMENTO/54230000001');
     await screen.findByRole('heading', { level: 1, name: 'COOPERATIVA VERDI' });
@@ -247,19 +253,19 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
       'Contributo richiesto',
       'Contributo ammesso',
       'Differenza',
+      'Spesa imponibile',
+      'Spesa imponibile ammessa',
     ]);
-    expect(within(tabella).getAllByRole('row')[1].textContent).toMatch(/2\.000,00/);
+    expect(within(tabella).getAllByRole('row')[1].textContent).toMatch(/2\.000,00.*12\.000,00.*9\.000,00/);
     const pannello = screen.getByRole('tabpanel');
     await userEvent.click(within(pannello).getByText('Colonne'));
     expect(within(pannello).getAllByRole('checkbox').filter((c) => !(c as HTMLInputElement).checked).map((c) => c.parentElement?.textContent)).toEqual([
       'ADA',
       'Provincia',
       'Comparto',
-      'Spesa imponibile',
-      'Spesa imponibile ammessa',
     ]);
-    await userEvent.click(within(pannello).getByRole('checkbox', { name: 'Spesa imponibile' }));
-    expect(within(screen.getByRole('table', { name: /^Determine della domanda/ })).getByRole('columnheader', { name: 'Spesa imponibile' })).toBeTruthy();
+    await userEvent.click(within(pannello).getByRole('checkbox', { name: 'ADA' }));
+    expect(within(screen.getByRole('table', { name: /^Determine della domanda/ })).getByRole('columnheader', { name: 'ADA' })).toBeTruthy();
   });
 });
 

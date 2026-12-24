@@ -22,8 +22,9 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { schedaInizialeDalloState } from '../../../entities/domanda';
 import type { SchedaDellaDomanda } from '../../../entities/domanda';
 import { useAuthStatus } from '../../../shared/api/auth/use-auth-status';
-import { formatNumber, formatPercentuale, righeContesto } from '../../../shared/lib';
-import { AvvisoPagina, CardGrafico, ContestoIntestazione, Griglia, Kpi, Sezione, TestataDettaglio, VistaQuery, useFocusTitolo } from '../../../shared/ui';
+import { formatEuro, formatNumber, formatPercentuale, righeContesto } from '../../../shared/lib';
+import { AvvisoPagina, CardGrafico, ContestoIntestazione, Griglia, Kpi, Sezione, TabellaStatica, TestataDettaglio, VistaQuery, Vuoto, useFocusTitolo } from '../../../shared/ui';
+import type { ColonnaStatica } from '../../../shared/ui';
 import { rispostaDomandaAssente, rispostaRiferimentoNonValido, useDettaglioDomanda, useValoriFiltri } from '../api';
 import type { DettaglioDomanda, DomandaElenco } from '../api';
 import {
@@ -41,7 +42,8 @@ import type { StatoRitorno, StatoScheda } from '../lib/collegamenti';
 import { cellaImporto, etichettaTipo, perimetroDellaRisposta, quotaSu } from '../lib/formato';
 import { graficoAmmessoPagato } from '../lib/grafici';
 import { puoAprireLeDetermine, puoLeggere } from '../lib/grant';
-import { badgeDellaDomanda, sopratitoloDomanda, vociSintesi } from '../lib/voci';
+import { badgeDellaDomanda, righeTranche, sopratitoloDomanda, vociSintesi } from '../lib/voci';
+import type { RigaTranche } from '../lib/voci';
 import { ElencoVoci } from './anteprime';
 import { TabellaAnomalie, TabellaCollegate, TabellaDetermine, TabellaPagamentiDomanda, TabellaRecuperi } from './TabelleScheda';
 import { Briciole } from './testata';
@@ -130,6 +132,96 @@ function DomandaDiSostegno({ codice, scheda, ricerca }: { codice: string | null 
   );
 }
 
+/** Il link alla scheda di una domanda, con la ricerca di partenza; il solo codice se il riferimento non e' valido. */
+function LinkDomanda({ tipo, codice, ricerca }: { tipo: string | null | undefined; codice: string | undefined; ricerca: StatoScheda | undefined }) {
+  const percorso = percorsoDettaglio(tipo, codice);
+  return percorso ? (
+    <Link to={percorso} state={ricerca}>
+      {codice}
+    </Link>
+  ) : (
+    <>{codice ?? ''}</>
+  );
+}
+
+/**
+ * Domanda rettificata e domande che la rettificano (M2, D-06 Rev. 3 del backend): il codice e' un link solo se la domanda e'
+ * consultabile (corrente e nel perimetro), altrimenti "non consultabile" senza dire perche' (come il 404 della scheda).
+ */
+function DomandaRettificata({ scheda, ricerca }: { scheda: DettaglioDomanda; ricerca: StatoScheda | undefined }) {
+  const r = scheda.domandaRettificata;
+  if (!r?.codiceABarre) return <>nessuna</>;
+  if (!r.consultabile) return <>{`rettifica la domanda ${r.codiceABarre} (non consultabile)`}</>;
+  return (
+    <>
+      {'rettifica la domanda '}
+      <LinkDomanda tipo={r.tipo} codice={r.codiceABarre} ricerca={ricerca} />
+    </>
+  );
+}
+
+function Rettifiche({ scheda, ricerca }: { scheda: DettaglioDomanda; ricerca: StatoScheda | undefined }) {
+  const da = scheda.rettificataDa ?? [];
+  return (
+    <dl className="ui-dl">
+      <div>
+        <dt>Domanda rettificata</dt>
+        <dd>
+          <DomandaRettificata scheda={scheda} ricerca={ricerca} />
+        </dd>
+      </div>
+      <div>
+        <dt>Rettificata da</dt>
+        <dd>
+          {da.length === 0
+            ? 'nessuna domanda'
+            : da.map((x, k) => (
+                <span key={`${x.tipo ?? ''}-${x.codiceABarre ?? ''}`}>
+                  {k > 0 && ', '}
+                  <LinkDomanda tipo={x.tipo} codice={x.codiceABarre} ricerca={ricerca} />
+                </span>
+              ))}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+const COLONNE_TRANCHE: readonly ColonnaStatica<RigaTranche>[] = [
+  { chiave: 'voce', titolo: 'Tranche', resa: (r) => r.voce },
+  { chiave: 'pagamenti', titolo: 'Pagamenti', resa: (r) => formatNumber(r.pagamenti), numerica: true },
+  { chiave: 'pagato', titolo: 'Pagato', resa: (r) => formatEuro(r.pagato), numerica: true },
+];
+
+/**
+ * Pagato per tranche (M1, D-06 Rev. 3 del backend): Anticipo, Acconti (SAL) e Saldo sempre, anche a zero, le altre tipologie
+ * presenti e quella non indicata, col totale; per una domanda di sostegno anche i pagamenti delle domande di pagamento
+ * collegate (correnti e nel perimetro), per una di pagamento il totale e' il liquidato.
+ */
+function PagatoPerTranche({ scheda }: { scheda: DettaglioDomanda }) {
+  const t = righeTranche(scheda.pagatoPerTranche);
+  return (
+    <Sezione titolo="Pagato per tranche">
+      {t ? (
+        <TabellaStatica
+          caption="Pagato per tranche: pagamenti con esito Pagata per tipologia di pagamento (anticipo, acconti, saldo)"
+          colonne={COLONNE_TRANCHE}
+          righe={[...t.righe, { voce: 'Totale', pagamenti: t.pagamenti, pagato: t.totale }]}
+          chiaveRiga={(r, k) => `${k}-${r.voce}`}
+        />
+      ) : (
+        <Vuoto>Nessun pagamento per questa domanda.</Vuoto>
+      )}
+      <p className="form-text">
+        {scheda.domanda?.tipo === 'SOSTEGNO'
+          ? 'Comprende i pagamenti delle domande di pagamento collegate, correnti e nel tuo perimetro. I pagamenti esclusi non contano.'
+          : 'Il totale è il liquidato della domanda. I pagamenti esclusi non contano.'}
+      </p>
+      <p className="ui-fonte">Fonte: TX-0058 (pagatoPerTranche).</p>
+    </Sezione>
+  );
+}
+
 /**
  * attoConcessioneDisponibile di TX-0060 (review delta 21/10 X2, decisione F1 dell'utente): la stessa lettura (wrapper e
  * query-key) del pannello dei filtri, col suo grant (i profili di TX-0058 hanno tutti TX-0060) e solo con un riferimento
@@ -157,6 +249,7 @@ function Sintesi({ d, scheda, ricerca, attoConcessioneDisponibile }: { d: Domand
       <Sezione titolo="Dati della domanda">
         <ElencoVoci voci={vociSintesi(d, scheda, { attoConcessioneDisponibile })} />
         {d.tipo === 'PAGAMENTO' && <DomandaDiSostegno codice={scheda.codiceDomandaSostegno} scheda={scheda} ricerca={ricerca} />}
+        <Rettifiche scheda={scheda} ricerca={ricerca} />
         <p className="ui-fonte">{"Fonte: TX-0058; disponibilità dell'atto di concessione: TX-0060. Valori assenti: indicato il motivo, mai zero."}</p>
       </Sezione>
       <CardGrafico
@@ -165,6 +258,7 @@ function Sintesi({ d, scheda, ricerca, attoConcessioneDisponibile }: { d: Domand
         fonte="Fonte: TX-0058 (ammesso, pagato, ancora da pagare della domanda)."
         nomeFile={`Dall'ammesso al pagato ${etichettaTipo(d.tipo).toLowerCase()} ${d.codiceABarre ?? ''}`}
       />
+      <PagatoPerTranche scheda={scheda} />
     </Griglia>
   );
 }
