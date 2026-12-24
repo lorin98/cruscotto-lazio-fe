@@ -75,6 +75,7 @@ function KpiImpegnatoEPagato({ d, filtroAnno }: { d: SpesaPerIntervento; filtroA
         valore={k.quotaImpegnata.valore === null ? undefined : formatPercentuale(k.quotaImpegnata.valore)}
         assente={assente(k.quotaImpegnata)}
         quota={k.quotaImpegnata.valore === null ? null : k.quotaImpegnata.valore / 100}
+        nota={k.quotaImpegnata.nota}
       />
       <Kpi etichetta={PAGAMENTI_LORDI} icona="it-chart-line" tono="verde" {...importoKpi(k.pagato.valore)} assente={assente(k.pagato)} />
       <Kpi

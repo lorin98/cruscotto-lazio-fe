@@ -4,7 +4,7 @@
 // Dati di prova inventati, numeri tondi.
 import { describe, expect, it } from 'vitest';
 import type { ImportoLike } from '../src/entities/importo';
-import { cellaTotale, kpiImportiPerAnno, kpiSpesa, notaSenzaAmmesso, quotaPagata, sommaSeCompleta, totaleImporti } from '../src/features/finanziario/lib/aggregati';
+import { NOTA_TOP_UP_QUOTA_IMPEGNATA, cellaTotale, kpiImportiPerAnno, kpiSpesa, notaSenzaAmmesso, quotaPagata, sommaSeCompleta, totaleImporti } from '../src/features/finanziario/lib/aggregati';
 import { avanzamentoPonderato } from '../src/features/finanziario/lib/avanzamento';
 import { graficoAvanzamento } from '../src/features/finanziario/lib/grafici';
 import type { RigaSpesa } from '../src/features/finanziario/lib/grafici';
@@ -180,6 +180,17 @@ describe('quotaPagata e kpiSpesa', () => {
     const senzaImpegno = kpiSpesa([...conImpegni.slice(1), { ...conImpegni[0], impegnatoSpesaPubblica: { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'IMPEGNI' } }]);
     expect(senzaImpegno.impegnato.valore).toBeNull();
     expect(senzaImpegno.quotaImpegnata).toEqual({ valore: null, motivo: "Non calcolabile: manca il totale dell'impegnato" });
+  });
+
+  // decisione D2 del 24/12/2026: senza la parte top-up, con la ripartizione di Dotazione e avanzamento (J1)
+  it("kpiSpesa, D2: l'impegnato sulla dotazione senza top-up, con la nota; senza la fonte del top-up l'impegnato com'e'", () => {
+    // dotazione 40 M, impegnato 42 M di cui top-up 4 M: 38 M sulla dotazione, 95 %
+    const conTopUp = righe.map((r, k) => ({ ...r, impegnatoSpesaPubblica: imp(k === 0 ? 42_000_000 : 0), impegnatoTopUp: imp(k === 0 ? 4_000_000 : 0) }));
+    expect(kpiSpesa(conTopUp).quotaImpegnata).toEqual({ valore: 95, nota: NOTA_TOP_UP_QUOTA_IMPEGNATA });
+    const senzaFonte = conTopUp.map((r) => ({ ...r, impegnatoTopUp: assente('FONTE_NON_ATTIVA', 'TIPOLOGIA_FINANZIAMENTO') }));
+    expect(kpiSpesa(senzaFonte).quotaImpegnata).toEqual({ valore: 105 });
+    const zero = conTopUp.map((r) => ({ ...r, impegnatoTopUp: imp(0) }));
+    expect(kpiSpesa(zero).quotaImpegnata).toEqual({ valore: 105 });
   });
 
   it('kpiSpesa senza righe: tutto non calcolabile, nessuno zero', () => {

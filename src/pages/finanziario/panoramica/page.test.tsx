@@ -228,3 +228,18 @@ describe('Revisioni del 31/10/2026: il filtro SIGC resta con "Azzera" e con "Tog
     await waitFor(() => expect(router.state.location.search).toBe('?sigc=false'));
   });
 });
+
+// decisioni dell'utente del 24/12/2026 (review step9 FULL): D2, la quota impegnata senza top-up
+describe('Decisioni del 24/12/2026: impegnato sulla dotazione senza top-up (D2)', () => {
+  const euro = (valore: number) => ({ valore, motivo: null, fonte: null });
+  const conTopUp = { perimetro: 'REGIONALE', righe: [{ ...SPESA.righe[0], impegnatoSpesaPubblica: euro(1_050_000), impegnatoStimato: euro(0), impegnatoTopUp: euro(100_000) }] };
+
+  it('il box toglie il top-up (950.000 su 1.000.000) e lo dice nella nota', async () => {
+    servi();
+    server.use(http.get('*/api/finanziario/spesa-per-intervento', () => HttpResponse.json(conTopUp)));
+    renderPagina(Pagina, '/finanziario');
+    const box = await screen.findByRole('region', { name: 'Impegnato sulla dotazione' });
+    await waitFor(() => expect(box.textContent).toMatch(/95 ?%/));
+    expect(box.textContent).toContain('il top-up ha una dotazione sua, non conta sulla dotazione');
+  });
+});

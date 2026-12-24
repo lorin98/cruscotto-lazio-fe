@@ -14,6 +14,8 @@ export interface RigaSpesa {
   impegnatoStimato?: Importo;
   /** D-18 (24/12/2026): di cui trascinamenti PSR 2014-2020 dell'impegnato. */
   impegnatoTrascinamenti?: Importo;
+  /** D-18: di cui top-up dell'impegnato (la quota impegnata della panoramica lo toglie, decisione D2 del 24/12/2026). */
+  impegnatoTopUp?: Importo;
 }
 
 /** Riga di RiepilogoFinanziario (TX-0011). */

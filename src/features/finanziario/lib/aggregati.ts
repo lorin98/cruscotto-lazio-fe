@@ -4,11 +4,12 @@
 // ponderata del grafico dell'avanzamento (stessi interventi inclusi ed esclusi).
 import { totaleMotivato } from '../../../entities/importo';
 import type { ImportoLike } from '../../../entities/importo';
-import { formatEuro, plurale, sommaSeCompleta } from '../../../shared/lib';
+import { centesimi, formatEuro, plurale, sommaSeCompleta } from '../../../shared/lib';
 import { avanzamentoPonderato } from './avanzamento';
 import type { RigaImportiAnno, RigaSpesa } from './dto';
 import { assenzaImporto, codiceDi, valoreDi } from './importi';
 import { PERIMETRO_ADA } from './perimetro';
+import { ripartizioneImpegnato } from './rapporti';
 
 /** Un totale o un indicatore: il valore, oppure null con il motivo (frase completa, con l'iniziale maiuscola). */
 export interface Aggregato {
@@ -53,16 +54,25 @@ export interface KpiSpesa {
 /** Il motivo delle quote sulla dotazione col filtro anno (D-15): la dotazione e' del periodo, impegnato e pagato no. */
 export const MOTIVO_QUOTA_CON_ANNO = "Non calcolabile con il filtro anno: la dotazione è dell'intero periodo";
 
+/** La nota del box "Impegnato sulla dotazione" quando l'impegnato comprende un top-up (decisione D2 del 24/12/2026). */
+export const NOTA_TOP_UP_QUOTA_IMPEGNATA = 'il top-up ha una dotazione sua, non conta sulla dotazione';
+
 /**
  * Impegnato sulla dotazione (0-100) dagli stessi totali dei box accanto (R03, stessa lettura di TX-0002): solo se impegnato
- * e dotazione sono valorizzati e la dotazione e' positiva; col perimetro ADA non confrontabile, come la quota pagata.
+ * e dotazione sono valorizzati e la dotazione e' positiva; col perimetro ADA non confrontabile, come la quota pagata. Dal
+ * 24/12/2026 (decisione D2) senza la parte top-up, con la ripartizione di Dotazione e avanzamento (lib/rapporti, J1): il
+ * residuo e' quello del BE, dotazione meno l'impegnato senza top-up; senza la fonte del top-up l'impegnato com'e'.
  */
-function quotaImpegnata(impegnato: Aggregato, dotazione: Aggregato, perimetro?: string | null): Aggregato {
+function quotaImpegnata(impegnato: Aggregato, dotazione: Aggregato, topUp: Aggregato, perimetro?: string | null): Aggregato {
   if (perimetro === PERIMETRO_ADA) return { valore: null, motivo: "Non confrontabile: dotazione regionale e impegni dell'area (perimetro ADA)" };
   const mancanti = [dotazione.valore === null ? 'della dotazione' : null, impegnato.valore === null ? "dell'impegnato" : null].filter((m) => m !== null);
   if (mancanti.length > 0) return { valore: null, motivo: `Non calcolabile: manca il totale ${mancanti.join(' e ')}` };
-  if ((dotazione.valore as number) <= 0) return { valore: null, motivo: 'Non calcolabile: dotazione pari a zero' };
-  return { valore: Math.round(((impegnato.valore as number) / (dotazione.valore as number)) * 1000) / 10 };
+  const [d, i] = [dotazione.valore as number, impegnato.valore as number];
+  if (d <= 0) return { valore: null, motivo: 'Non calcolabile: dotazione pari a zero' };
+  const importo = (valore: number): ImportoLike => ({ valore, motivo: null, fonte: null });
+  const r = ripartizioneImpegnato({ dotazioneSpesaPubblica: importo(d), importoImpegnato: importo(i), dotazioneResidua: importo(centesimi(d - i + (topUp.valore ?? 0))) });
+  if (r === null) return { valore: Math.round((i / d) * 1000) / 10 };
+  return r.topUp > 0 ? { valore: r.percentuale, nota: NOTA_TOP_UP_QUOTA_IMPEGNATA } : { valore: r.percentuale };
 }
 
 /**
@@ -80,6 +90,7 @@ export function kpiSpesa(righe: readonly RigaSpesa[], perimetro?: string | null,
   const impegnato = totaleImporti(righe, (r) => r.impegnatoSpesaPubblica);
   const stimato = totaleImporti(righe, (r) => r.impegnatoStimato);
   const trascinamenti = totaleImporti(righe, (r) => r.impegnatoTrascinamenti);
+  const topUp = totaleImporti(righe, (r) => r.impegnatoTopUp);
   // con il filtro anno (D-15, wireframe panoramica) le due quote sulla dotazione del periodo non sono calcolabili
   const conAnno = { valore: null, motivo: MOTIVO_QUOTA_CON_ANNO };
   return {
@@ -88,7 +99,7 @@ export function kpiSpesa(righe: readonly RigaSpesa[], perimetro?: string | null,
     quota: filtroAnno ? conAnno : quota,
     impegnato,
     stimato,
-    quotaImpegnata: filtroAnno ? conAnno : quotaImpegnata(impegnato, dotazione, perimetro),
+    quotaImpegnata: filtroAnno ? conAnno : quotaImpegnata(impegnato, dotazione, topUp, perimetro),
     trascinamenti,
   };
 }
