@@ -53,7 +53,8 @@
             "og",
             "op",
             "azione",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         }
       ]
@@ -110,8 +111,10 @@
           "path_params": [],
           "query": [
             "presentata",
+            "sigc",
             "anno",
             "annualita",
+            "numeroAnnualita",
             "intervento",
             "os",
             "og",
@@ -162,7 +165,8 @@
           "path_params": [],
           "query": [
             "presentata",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
@@ -173,7 +177,8 @@
           "path_params": [],
           "query": [
             "esito",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         }
       ]
@@ -262,7 +267,8 @@
             "og",
             "op",
             "azione",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
@@ -279,7 +285,8 @@
             "og",
             "op",
             "azione",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
@@ -292,6 +299,7 @@
             "presentata",
             "anno",
             "annualita",
+            "numeroAnnualita",
             "intervento",
             "os",
             "og",
@@ -352,7 +360,8 @@
             "os",
             "og",
             "op",
-            "azione"
+            "azione",
+            "anno"
           ]
         },
         {
@@ -367,7 +376,8 @@
             "os",
             "og",
             "op",
-            "azione"
+            "azione",
+            "anno"
           ]
         }
       ]

@@ -9,23 +9,26 @@
 import { useId, useState } from 'react';
 import { ApriNellElenco } from '../../../entities/domanda';
 import { formatNumber, importoKpi } from '../../../shared/lib';
-import { CardGrafico, Griglia, Kpi, PulsantiScarica, Sezione, TabellaRighe, VistaQuery } from '../../../shared/ui';
-import type { ClicGrafico, Colonna } from '../../../shared/ui';
+import { CardGrafico, Griglia, Interruttore, Kpi, PulsantiScarica, Sezione, TabellaInterattiva, TabellaRighe, VistaQuery } from '../../../shared/ui';
+import type { ClicGrafico, Colonna, ColonnaTabella } from '../../../shared/ui';
 import { useDomandePerAnno, useImportiPerAnno, useTotaleDomande } from '../api';
 import type { DomandePerAnno, DomandePerAnnoRiga, ImportiPerAnno, ImportiPerAnnoRiga } from '../api';
+import { ETICHETTE_MISURA, classeDi, classiPresenti, conClassi, etichettaVoce, importoDellaVoce } from '../lib/annualita';
+import type { AnnualitaLike, ClasseDomande, MisuraDomande } from '../lib/annualita';
+import { cellaImporto } from '../lib/importi';
 import { datiDelReport } from './esportazioni';
 import { kpiImportiPerAnno } from '../lib/aggregati';
 import { ricercaDaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import { annoDiRaccolta } from '../lib/formato';
 import { perAnno } from '../lib/importi';
-import { COLONNE_IMPORTI_PER_ANNO, IMPORTI_PER_ANNO, TITOLO_ANNO_DI_RACCOLTA, TITOLO_SENZA_AMMESSO, graficoDomandePerAnno, graficoImportiPerAnno } from '../lib/grafici';
+import { CAPTION_CLASSI, COLONNE_IMPORTI_PER_ANNO, IMPORTI_PER_ANNO, TITOLO_ANNO_DI_RACCOLTA, TITOLO_SENZA_AMMESSO, graficoDomandePerAnno, graficoImportiPerAnno } from '../lib/grafici';
 import { GRANT } from '../lib/report';
 import { ConGrant, KpiImporto, Numero, PerimetroSezione, ScaricaKpi, colonnaImporto, erroreGiaMostrato, vuotoConPerimetro } from './comuni';
 import { useLinkElenco } from './LinkElenco';
 import { colonneDomandePerAnno } from './colonneAnno';
 import { useStatoNellaHistory } from './useStatoNellaHistory';
-import { criteriAnnoAnnualita } from '../lib/link-elenco';
+import { criteriAnnoClasse, criteriCellaAnno } from '../lib/link-elenco';
 import type { CriteriLink, IdLinkElenco } from '../lib/link-elenco';
 
 const TITOLI = {
@@ -96,18 +99,21 @@ function KpiImporti({ filtri }: { filtri: Filtri }) {
 
 type LinkDelReport = (id: IdLinkElenco, criteri?: CriteriLink) => string | null;
 
-/** Ogni cella (anno per annualita', e il totale dell'anno) apre l'elenco con quell'anno e quell'annualita' (wireframe domande). */
-function colonneAnno(link: LinkDelReport): Colonna<DomandePerAnnoRiga>[] {
-  return colonneDomandePerAnno((r, annualita) => link('elenco-anno-annualita', criteriAnnoAnnualita(r.annoRaccolta, annualita)));
+/**
+ * Ogni cella (anno per annualita' o classe, e il totale dell'anno) apre l'elenco con quell'anno e quell'annualita' (wireframe
+ * domande); con le classi (D-16) il link porta il numero dell'annualita'.
+ */
+function colonneAnno(link: LinkDelReport, classi: readonly ClasseDomande[]): Colonna<DomandePerAnnoRiga>[] {
+  return colonneDomandePerAnno((r, cella) => link('elenco-anno-annualita', criteriCellaAnno(r.annoRaccolta, cella)), '', classi);
 }
 
-/** Cosa sono l'anno di raccolta e le non classificate (D-09 del backend), accanto alla tabella che le mostra. */
-function NotaAnnualita() {
+/** Cosa sono l'anno di raccolta e le classi (D-09 e D-16 del backend), accanto alla tabella che le mostra. */
+function NotaAnnualita({ classi }: { classi: boolean }) {
   return (
     <p className="small mb-0">
-      {
-        "Anno di raccolta: la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno. Non classificate: le domande di sostegno NO SIGC, per cui prima e altre annualità non si applicano, e quelle delle campagne senza dati di annualità."
-      }
+      {classi
+        ? "Anno di raccolta: la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno. Annualità: il numero dell'annualità d'impegno della domanda SIGC; non classificate: le domande SIGC senza numero di annualità; NO SIGC: domanda unica, le domande di sostegno, senza annualità. Con pagamento: almeno un pagamento, anche in parte."
+        : "Anno di raccolta: la campagna della domanda, altrimenti l'anno di rilascio della domanda di sostegno. Non classificate: le domande di sostegno NO SIGC, per cui prima e altre annualità non si applicano, e quelle delle campagne senza dati di annualità."}
     </p>
   );
 }
@@ -132,24 +138,34 @@ function SceltaAnno({ id, anni, anno, onCambia }: { id: string; anni: readonly s
 }
 
 const SOTTOTITOLO_PER_ANNO = "Prima annualità, altre annualità e non classificate. Clic su un anno (o scelta sopra la tabella): la tabella mostra quell'anno.";
+const SOTTOTITOLO_PER_CLASSE = "Per annualità: 1ª, 2ª, 3ª, 4ª, 5ª e oltre, non classificate, NO SIGC: domanda unica. Clic su un anno (o scelta sopra la tabella): la tabella mostra quell'anno.";
+const MISURE: { valore: MisuraDomande; etichetta: string }[] = [
+  { valore: 'presentate', etichetta: ETICHETTE_MISURA.presentate },
+  { valore: 'conPagamento', etichetta: ETICHETTE_MISURA.conPagamento },
+];
 const ELENCO_DALLE_CELLE = " Dalle celle della vista Tabella e della tabella di dettaglio si apre l'elenco operativo.";
 
 /** Il grafico (RF008) con la sua tabella equivalente: con il grant dell'elenco, "Apri nell'elenco" su ogni cella. */
 function CardDomandePerAnno({ d, filtri, link, anni, onAnno }: { d: DomandePerAnno; filtri: Filtri; link: LinkDelReport; anni: readonly string[]; onAnno: (anno: string | null) => void }) {
   const righe = d.righe ?? [];
   const conLink = link('elenco-anno-annualita', { presentata: true }) !== null;
-  const dati = graficoDomandePerAnno(righe);
+  const [misura, setMisura] = useState<MisuraDomande>('presentate');
+  const perClasse = conClassi(righe);
+  const classi = classiPresenti(righe);
+  const dati = graficoDomandePerAnno(righe, misura);
   return (
     <CardGrafico
       titolo={TITOLI.perAnno}
-      sottotitolo={SOTTOTITOLO_PER_ANNO + (conLink ? ELENCO_DALLE_CELLE : '')}
+      sottotitolo={(perClasse ? SOTTOTITOLO_PER_CLASSE : SOTTOTITOLO_PER_ANNO) + (conLink ? ELENCO_DALLE_CELLE : '')}
+      // "Con pagamento": almeno un pagamento, anche in parte (non le "pagate per intero" della pagina SIGC)
+      strumenti={perClasse ? <Interruttore etichetta="Domande mostrate" opzioni={MISURE} scelta={misura} onScelta={setMisura} /> : undefined}
       dati={dati}
       fonte={`Fonte: TX-0008 · Perimetro ${d.perimetro ?? 'non indicato'}`}
       onClic={(p: ClicGrafico) => onAnno(p.name && anni.includes(p.name) ? p.name : null)}
       scaricamenti={datiDelReport(TITOLI.perAnno, 'domandePerAnno', filtri)}
       tabella={
         // la tabella equivalente con "Apri nell'elenco" su ogni cella (wireframe domande, link:elenco-anno-annualita)
-        conLink ? <TabellaRighe caption={dati.tabella.caption} intestazione={dati.tabella.colonne[0]} chiave={(r) => annoDiRaccolta(r.annoRaccolta)} colonne={colonneAnno(link)} righe={perAnno(righe)} /> : undefined
+        conLink ? <TabellaRighe caption={dati.tabella.caption} intestazione={dati.tabella.colonne[0]} chiave={(r) => annoDiRaccolta(r.annoRaccolta)} colonne={colonneAnno(link, classi)} righe={perAnno(righe)} /> : undefined
       }
     />
   );
@@ -159,6 +175,7 @@ function CardDomandePerAnno({ d, filtri, link, anni, onAnno }: { d: DomandePerAn
 function DettaglioPerAnno({ d, filtri, link, anni, anno, onAnno }: { d: DomandePerAnno; filtri: Filtri; link: LinkDelReport; anni: readonly string[]; anno: string | null; onAnno: (anno: string | null) => void }) {
   const id = useId();
   const righe = (d.righe ?? []).filter((r) => anno === null || annoDiRaccolta(r.annoRaccolta) === anno);
+  const classi = classiPresenti(d.righe ?? []);
   return (
     <Sezione
       titolo="Domande per anno: dettaglio"
@@ -174,8 +191,8 @@ function DettaglioPerAnno({ d, filtri, link, anni, anno, onAnno }: { d: DomandeP
     >
       {/* il backend non filtra per anno: il file ha sempre tutti gli anni (review v3 X-04) */}
       {anno !== null && <p className="ui-nota">{`I file CSV e XLSX contengono tutti gli anni di raccolta, non solo il ${anno}.`}</p>}
-      <TabellaRighe caption="Domande per anno di raccolta" intestazione="Anno di raccolta" chiave={(r) => annoDiRaccolta(r.annoRaccolta)} colonne={colonneAnno(link)} righe={righe} />
-      <NotaAnnualita />
+      <TabellaRighe caption={classi.length > 0 ? CAPTION_CLASSI : 'Domande per anno di raccolta'} intestazione="Anno di raccolta" chiave={(r) => annoDiRaccolta(r.annoRaccolta)} colonne={colonneAnno(link, classi)} righe={righe} />
+      <NotaAnnualita classi={classi.length > 0} />
     </Sezione>
   );
 }
@@ -207,10 +224,94 @@ function DomandePerAnnoSezione({ filtri }: { filtri: Filtri }) {
           <div>
             <CardDomandePerAnno d={d} filtri={filtri} link={link} anni={anni} onAnno={onAnno} />
             <DettaglioPerAnno d={d} filtri={filtri} link={link} anni={anni} anno={anno} onAnno={onAnno} />
+            {(d.perIntervento ?? []).length > 0 && <DomandePerIntervento d={d} filtri={filtri} link={link} />}
           </div>
         );
       }}
     </VistaQuery>
+  );
+}
+
+// ---------------------------------------------------------------- domande per intervento, anno e annualita' (D-16)
+
+/** Una riga della tabella per intervento: intervento, anno e voce di classe del backend (il numero vero, senza raggruppare). */
+interface RigaInterventoAnno {
+  chiave: string;
+  codiceIntervento: string;
+  annoRaccolta: number | null;
+  voce: AnnualitaLike;
+}
+
+const TITOLO_PER_INTERVENTO = "Domande per intervento, anno e annualità";
+
+function righeInterventoAnno(d: DomandePerAnno): RigaInterventoAnno[] {
+  return (d.perIntervento ?? []).flatMap((p) =>
+    (p.annualita ?? []).map((voce) => ({
+      chiave: `${p.codiceIntervento ?? ''}|${p.annoRaccolta ?? 'senza'}|${voce.classe ?? ''}|${voce.numero ?? ''}`,
+      codiceIntervento: p.codiceIntervento ?? '',
+      annoRaccolta: p.annoRaccolta ?? null,
+      voce,
+    })),
+  );
+}
+
+/** Ordine della classe nella colonna Annualita': il numero, poi non classificate e domanda unica. */
+function ordineVoce(v: AnnualitaLike): number {
+  if (v.classe === 'ANNUALITA') return v.numero ?? 0;
+  return v.classe === 'NON_CLASSIFICATA' ? 100 : 101;
+}
+
+function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaInterventoAnno>[] {
+  const importo = (chiave: string, titolo: string, campo: 'importoRichiesto' | 'importoAmmesso' | 'importoPagato'): ColonnaTabella<RigaInterventoAnno> => ({
+    chiave,
+    titolo,
+    numerica: true,
+    valore: (r) => importoDellaVoce(r.voce, campo),
+    resa: (r) => cellaImporto(r.voce[campo]),
+  });
+  return [
+    { chiave: 'intervento', titolo: 'Intervento', valore: (r) => r.codiceIntervento, fissa: true },
+    { chiave: 'anno', titolo: 'Anno di raccolta', valore: (r) => r.annoRaccolta, resa: (r) => annoDiRaccolta(r.annoRaccolta) },
+    { chiave: 'annualita', titolo: 'Annualità', valore: (r) => ordineVoce(r.voce), resa: (r) => etichettaVoce(r.voce) },
+    { chiave: 'presentate', titolo: 'Presentate', numerica: true, valore: (r) => r.voce.presentate ?? null, resa: (r) => formatNumber(r.voce.presentate ?? 0) },
+    { chiave: 'conPagamento', titolo: 'Con pagamento', numerica: true, valore: (r) => r.voce.conPagamento ?? null, resa: (r) => formatNumber(r.voce.conPagamento ?? 0) },
+    importo('richiesto', 'Importo richiesto', 'importoRichiesto'),
+    importo('ammesso', 'Importo ammesso', 'importoAmmesso'),
+    importo('pagato', 'Importo pagato', 'importoPagato'),
+    {
+      chiave: 'elenco',
+      titolo: 'Elenco operativo',
+      valore: () => null,
+      resa: (r) => {
+        const classe = classeDi(r.voce) ?? undefined;
+        return (
+          <ApriNellElenco
+            variante="testo"
+            indirizzo={link('elenco-anno-annualita', { ...criteriAnnoClasse(r.annoRaccolta, classe), intervento: r.codiceIntervento })}
+            descrizione={`le domande dell'intervento ${r.codiceIntervento} ${r.annoRaccolta == null ? annoDiRaccolta(null) : `del ${r.annoRaccolta}`}, ${etichettaVoce(r.voce).toLowerCase()}`}
+          />
+        );
+      },
+    },
+  ];
+}
+
+/** La tabella nuova "Domande per intervento, anno e annualita'" (TX-0008 perIntervento, D-16): ricerca, ordine, 25 righe. */
+function DomandePerIntervento({ d, filtri, link }: { d: DomandePerAnno; filtri: Filtri; link: LinkDelReport }) {
+  return (
+    <Sezione titolo={TITOLO_PER_INTERVENTO} strumenti={<PulsantiScarica oggetto={`la tabella ${TITOLO_PER_INTERVENTO}`} scaricamenti={datiDelReport(TITOLO_PER_INTERVENTO, 'domandePerAnno', filtri)} />}>
+      <TabellaInterattiva
+        key={ricercaDaFiltri(filtri)}
+        caption={TITOLO_PER_INTERVENTO}
+        righe={righeInterventoAnno(d)}
+        colonne={colonnePerIntervento(link)}
+        chiaveRiga={(r) => r.chiave}
+        testoRicerca={(r) => `${r.codiceIntervento} ${annoDiRaccolta(r.annoRaccolta)} ${etichettaVoce(r.voce)}`}
+        segnapostoRicerca="Cerca per intervento, anno o annualità"
+        ordineIniziale={{ chiave: 'intervento', verso: 'crescente' }}
+        perPagina={25}
+      />
+    </Sezione>
   );
 }
 

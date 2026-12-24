@@ -9,12 +9,12 @@
 // rettifiche (R08), importi SIGC in due barre impilate (R13 forma B), nessun "flusso ASR2-20" nei testi (R16). Note di
 // Leonardo del 10/11/2026: gauge "Avanzamento dei pagamenti rispetto alla dotazione" (dotazione al centro, importo netto alla
 // fine dell'arco) e "Dalla dotazione al residuo" in due barre impilate al posto della cascata.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { ApriNellElenco } from '../../../entities/domanda';
 import { codiceDalClic, formatNumber, importoBreve, senzaSigc } from '../../../shared/lib';
-import { CardGrafico, Griglia, Kpi, Sezione, TabellaDati, TabellaRighe, VistaQuery, Vuoto, eVistaGrafico } from '../../../shared/ui';
+import { CardGrafico, Griglia, Interruttore, Kpi, Sezione, TabellaDati, TabellaRighe, VistaQuery, Vuoto, eVistaGrafico } from '../../../shared/ui';
 import type { ClicGrafico, VistaGrafico } from '../../../shared/ui';
 import { useDomandePerAnno, useImportiPerAnno, useRiepilogo, useSigcDomande, useSigcImporti } from '../api';
 import type { DomandePerAnno as DomandePerAnnoDto, RiepilogoFinanziarioRiga } from '../api';
@@ -24,7 +24,9 @@ import type { Filtri } from '../lib/filtri';
 import { VOCI_DOMANDE_SIGC, SOTTOTITOLO_GAUGE_PAGAMENTI, TITOLO_GAUGE_PAGAMENTI, graficoBarreIntervento, graficoDomandePerAnno, graficoDomandeSigc, graficoImportiPerAnno, graficoImportiSigc, graficoPagatoNetto, sottotitoloBarreIntervento, vociIntervento } from '../lib/grafici';
 import { perAnno } from '../lib/importi';
 import { annoDiRaccolta } from '../lib/formato';
-import { criteriAnnoAnnualita, criteriDomandePerAnno, criteriVoceSigc } from '../lib/link-elenco';
+import { criteriCellaAnno, criteriDomandePerAnno, criteriVoceSigc } from '../lib/link-elenco';
+import { ETICHETTE_MISURA, classiPresenti, conClassi } from '../lib/annualita';
+import type { MisuraDomande } from '../lib/annualita';
 import type { CriteriLink } from '../lib/link-elenco';
 import type { Perimetro } from '../lib/perimetro';
 import { GRANT, PERCORSI, conFiltri } from '../lib/report';
@@ -187,17 +189,36 @@ function DomandePerAnno({ filtri, da }: { filtri: Filtri; da: Provenienza }) {
 }
 
 function CardDomandePerAnno({ d, filtri, da, vista, onVista }: { d: DomandePerAnnoDto; filtri: Filtri; da: Provenienza; vista?: VistaGrafico; onVista: (v: VistaGrafico) => void }) {
-  const apri = useApriNellElenco(da.selezione);
-  const link = useLinkElenco(da.selezione);
+  // il dettaglio non applica il filtro SIGC (F5): le classi portano il loro SIGC (D-16)
+  const selezione = useMemo(() => senzaSigc(da.selezione), [da.selezione]);
+  const apri = useApriNellElenco(selezione);
+  const link = useLinkElenco(selezione);
+  const [misura, setMisura] = useState<MisuraDomande>('presentate');
   // la tabella equivalente del grafico porta in ogni cella lo stesso link del segmento: il percorso da tastiera del clic
   // (solo col grant dell'elenco; senza, resta la tabella generata dai dati)
   const conLink = link('elenco-anno-intervento', { presentata: true, intervento: da.codice }) !== null;
-  const dati = graficoDomandePerAnno(d.righe ?? []);
+  const righe = d.righe ?? [];
+  const dati = graficoDomandePerAnno(righe, misura);
+  // dal 24/12/2026 (D-16): barre per classe di annualita' e interruttore "Presentate | Con pagamento"
+  const perClasse = conClassi(righe);
   return (
     <CardGrafico
       titolo="Domande per anno di raccolta"
       // il clic si promette solo su un grafico disegnato (review v4 V-04)
       sottotitolo={conLink && dati.opzioni !== null ? "Clic su un segmento, o sulla cella della vista Tabella: le domande dell'anno e dell'annualità nell'elenco operativo" : undefined}
+      strumenti={
+        perClasse ? (
+          <Interruttore
+            etichetta="Domande mostrate"
+            opzioni={[
+              { valore: 'presentate', etichetta: ETICHETTE_MISURA.presentate },
+              { valore: 'conPagamento', etichetta: ETICHETTE_MISURA.conPagamento },
+            ]}
+            scelta={misura}
+            onScelta={setMisura}
+          />
+        ) : undefined
+      }
       dati={dati}
       vistaIniziale={vista}
       onVista={onVista}
@@ -210,8 +231,8 @@ function CardDomandePerAnno({ d, filtri, da, vista, onVista }: { d: DomandePerAn
             caption={dati.tabella.caption}
             intestazione={dati.tabella.colonne[0]}
             chiave={(r) => annoDiRaccolta(r.annoRaccolta)}
-            colonne={colonneDomandePerAnno((r, annualita) => link('elenco-anno-intervento', { ...criteriAnnoAnnualita(r.annoRaccolta, annualita), intervento: da.codice }), ` dell'intervento ${da.codice}`)}
-            righe={perAnno(d.righe ?? [])}
+            colonne={colonneDomandePerAnno((r, cella) => link('elenco-anno-intervento', { ...criteriCellaAnno(r.annoRaccolta, cella), intervento: da.codice }), ` dell'intervento ${da.codice}`, classiPresenti(righe))}
+            righe={perAnno(righe)}
           />
         ) : undefined
       }

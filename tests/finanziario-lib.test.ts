@@ -151,6 +151,11 @@ describe('resa dell Importo (mai uno zero al posto di un dato assente)', () => {
     // la resa non dipende da `aggregato`: non sono totali
     expect(descriviAssenza({ motivo: 'FONTE_AMBIGUA' }, true)).toEqual(descriviAssenza({ motivo: 'FONTE_AMBIGUA' }));
     expect(descriviImporto({ valore: null, motivo: 'ANNO_NON_CONSERVATO' }).testo).toBe("non disponibile per l'anno scelto");
+    // revisioni del 24/12/2026 (D-15 e D-18 del finanziario)
+    expect(descriviAssenza({ motivo: 'NON_CALCOLABILE_CON_FILTRO_ANNO' }).testo).toBe('non calcolabile con il filtro anno');
+    expect(descriviAssenza({ motivo: 'FONTE_NON_ATTIVA', fonte: 'TOP_UP' }).nota).toBe('fonte top-up (Allegato V del PSP) non attiva');
+    expect(etichettaFonte('IMPEGNI_TRASCINAMENTI')).toBe('impegni dei trascinamenti PSR 2014-2020');
+    expect(etichettaFonte('TIPOLOGIA_FINANZIAMENTO')).toBe('tipologia di finanziamento');
   });
   it('testoConNota: la forma testuale unica di una resa, con la nota fra parentesi (review delta 21/10 passata 2 H3)', () => {
     expect(testoConNota(descriviAssenza({ motivo: 'FONTE_NON_ATTIVA', fonte: 'ATTO_CONCESSIONE' }))).toBe('non disponibile (fonte atto di concessione non attiva)');

@@ -50,6 +50,11 @@ const FONTI: Record<string, string> = {
   MISURE_AGRICOLE: 'misure agricole',
   INTERVENTI_SETTORIALI: 'interventi settoriali',
   CSR_CON_SGR: 'CSR con SGR',
+  // revisioni del 24/12/2026 (D-18 del finanziario): top-up dell'Allegato V del PSP, impegni dei trascinamenti PSR 2014-2020,
+  // tipologia di finanziamento delle righe d'impegno e di pagamento
+  TOP_UP: 'top-up (Allegato V del PSP)',
+  IMPEGNI_TRASCINAMENTI: 'impegni dei trascinamenti PSR 2014-2020',
+  TIPOLOGIA_FINANZIAMENTO: 'tipologia di finanziamento',
 };
 
 /** Etichetta leggibile di una fonte attesa; un codice non noto resta il codice (mai una stringa vuota). */
@@ -63,6 +68,17 @@ export function etichettaFonte(codice: string | null | undefined): string {
  * `aggregato`: il dato e' un totale su piu' interventi o domande. Per il backend un totale e' NON_VALORIZZATO quando manca
  * anche per un solo intervento o una sola domanda (niente somme parziali): non e' "assente nella fonte", e' non calcolabile.
  */
+// Le rese dei motivi che non dipendono dalla fonte ne' dall'aggregato (una Map: nessuna chiave ereditata dall'oggetto).
+const RESE_DEI_MOTIVI: ReadonlyMap<string, ImportoResa> = new Map<string, ImportoResa>([
+  ['FUORI_PERIMETRO', { disponibile: false, testo: 'fuori perimetro', nota: 'non visibile nel perimetro del profilo' }],
+  // TX-0016: l'avviso SMP non SIGC e' uno per intervento e porta i dati del file piu' recente (D-05 Rev. 2 del backend)
+  ['ANNO_NON_CONSERVATO', { disponibile: false, testo: "non disponibile per l'anno scelto", nota: "l'avviso porta i dati del file più recente" }],
+  // TX-0016 e TX-0017: la stessa riga di output e' in entrambi i monitoraggi, mai lo stesso valore nei due (D-04 Rev. 2)
+  ['FONTE_AMBIGUA', { disponibile: false, testo: 'non attribuibile', nota: 'riga presente sia nel monitoraggio SIGC sia nel non SIGC' }],
+  // finanziario dal 24/12/2026 (D-15): residui, rettifiche e netto misti col periodo non si danno per gli anni scelti
+  ['NON_CALCOLABILE_CON_FILTRO_ANNO', { disponibile: false, testo: 'non calcolabile con il filtro anno', nota: 'il dato mescola anni diversi: togli il filtro per anno di raccolta per vederlo' }],
+]);
+
 export function descriviAssenza(dato: Pick<DatoMotivatoLike<unknown>, 'motivo' | 'fonte'> | null | undefined, aggregato = false): ImportoResa {
   switch (dato?.motivo) {
     case 'FONTE_NON_ATTIVA':
@@ -72,16 +88,8 @@ export function descriviAssenza(dato: Pick<DatoMotivatoLike<unknown>, 'motivo' |
       return aggregato
         ? { disponibile: false, testo: 'non calcolabile', nota: 'manca per almeno un intervento della selezione: vedi il riepilogo per intervento' }
         : { disponibile: false, testo: 'non valorizzato', nota: 'il dato non è presente nella fonte' };
-    case 'FUORI_PERIMETRO':
-      return { disponibile: false, testo: 'fuori perimetro', nota: 'non visibile nel perimetro del profilo' };
-    // TX-0016: l'avviso SMP non SIGC e' uno per intervento e porta i dati del file piu' recente (D-05 Rev. 2 del backend)
-    case 'ANNO_NON_CONSERVATO':
-      return { disponibile: false, testo: "non disponibile per l'anno scelto", nota: "l'avviso porta i dati del file più recente" };
-    // TX-0016 e TX-0017: la stessa riga di output e' in entrambi i monitoraggi, mai lo stesso valore nei due (D-04 Rev. 2)
-    case 'FONTE_AMBIGUA':
-      return { disponibile: false, testo: 'non attribuibile', nota: 'riga presente sia nel monitoraggio SIGC sia nel non SIGC' };
     default:
-      return { disponibile: false, testo: 'non disponibile' };
+      return RESE_DEI_MOTIVI.get(dato?.motivo ?? '') ?? { disponibile: false, testo: 'non disponibile' };
   }
 }
 

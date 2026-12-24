@@ -2010,3 +2010,70 @@ describe('Stato vuoto azionabile (V-21) e perimetro del vuoto (X-04)', () => {
     expect(screen.getAllByText(/^Nessun dato nella tua area/)).toHaveLength(2);
   });
 });
+
+// revisioni del 24/12/2026 (D-16 del backend, wireframe domande): classi di annualita', interruttore e tabella per intervento
+describe("DomandeReport: classi di annualita' e domande per intervento (D-16)", () => {
+  const RF008 = 'Domande per anno di raccolta (RF008)';
+  const voce = (classe: string, numero: number | null, presentate: number, conPagamento: number, ammesso: number) => ({
+    classe,
+    numero,
+    presentate,
+    conPagamento,
+    importoRichiesto: euro(ammesso * 2),
+    importoAmmesso: euro(ammesso),
+    importoPagato: { valore: null, motivo: 'NON_VALORIZZATO', fonte: null },
+  });
+  const DOMANDE = {
+    perimetro: 'REGIONALE',
+    righe: [
+      {
+        annoRaccolta: 2024,
+        totali: 10,
+        primaAnnualita: 4,
+        altreAnnualita: 5,
+        nonClassificate: 1,
+        annualita: [voce('ANNUALITA', 1, 4, 2, 100), voce('ANNUALITA', 2, 3, 1, 50), voce('ANNUALITA', 6, 2, 0, 10), voce('DOMANDA_UNICA', null, 1, 1, 5)],
+      },
+    ],
+    perIntervento: [
+      { codiceIntervento: 'SRA01', annoRaccolta: 2024, annualita: [voce('ANNUALITA', 1, 4, 2, 100), voce('ANNUALITA', 6, 2, 0, 10)] },
+      { codiceIntervento: 'SRD01', annoRaccolta: 2024, annualita: [voce('DOMANDA_UNICA', null, 1, 1, 5)] },
+    ],
+  };
+  const servi = () =>
+    server.use(
+      rispondi('/api/finanziario/totale-domande', F.TOTALE_DOMANDE),
+      rispondi('/api/finanziario/domande-per-anno', DOMANDE),
+      rispondi('/api/finanziario/importi-per-anno', F.IMPORTI_PER_ANNO),
+    );
+  const nomiSerie = () => ((ultimeOpzioni(graficoDi(RF008)).series ?? []) as { name?: string }[]).map((s) => s.name);
+  const valoriSerie = () => ((ultimeOpzioni(graficoDi(RF008)).series ?? []) as { data?: ({ value: number } | null)[] }[]).map((s) => s.data?.[0]?.value ?? null);
+
+  it("barre per classe (la sesta va nella quinta e oltre), interruttore Presentate | Con pagamento, celle con presentate e con pagamento", async () => {
+    servi();
+    conRouter(<DomandeReport filtri={{}} />);
+    await waitFor(() => expect(graficoDi(RF008).opzioni.length).toBeGreaterThan(0));
+    expect(nomiSerie()).toEqual(['1ª annualità', '2ª annualità', '5ª annualità e oltre', 'NO SIGC: domanda unica']);
+    expect(valoriSerie()).toEqual([4, 3, 2, 1]);
+    const interruttore = screen.getByRole('group', { name: 'Domande mostrate' });
+    await userEvent.click(within(interruttore).getByRole('button', { name: 'Con pagamento' }));
+    await waitFor(() => expect(valoriSerie()).toEqual([2, 1, 0, 1]));
+    expect(within(interruttore).getByRole('button', { name: 'Con pagamento' }).getAttribute('aria-pressed')).toBe('true');
+    const dettaglio = screen.getByRole('table', { name: "Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento" });
+    expect(within(dettaglio).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Anno di raccolta', '1ª annualità', '2ª annualità', '5ª annualità e oltre', 'NO SIGC: domanda unica', 'Totale']);
+    expect(testo(within(dettaglio).getByRole('row', { name: /^2024/ }).textContent)).toContain('4 (2)');
+  });
+
+  it("tabella per intervento, anno e annualita': il numero vero dell'annualita', gli importi e il link con il numero", async () => {
+    servi();
+    conRouter(<DomandeReport filtri={{ anno: ['2024'] }} />);
+    const tabella = await screen.findByRole('table', { name: /^Domande per intervento, anno e annualità/ });
+    const righe = within(tabella).getAllByRole('row').slice(1).map((r) => testo(r.textContent));
+    expect(righe).toHaveLength(3);
+    expect(righe[0]).toContain('1ª annualità');
+    expect(righe.some((r) => r.includes('6ª annualità'))).toBe(true);
+    expect(righe.some((r) => r.includes('NO SIGC: domanda unica'))).toBe(true);
+    expect(righe[0]).toContain('100,00 €');
+    expect(righe[0]).toContain('non valorizzato');
+  });
+});

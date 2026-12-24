@@ -7,6 +7,8 @@ import {
   GRANT_DESTINAZIONE,
   LINK_ELENCO,
   criteriAnnoAnnualita,
+  criteriAnnoClasse,
+  criteriCellaAnno,
   criteriDomandePerAnno,
   criteriVoceSigc,
   indirizzoDelLink,
@@ -14,6 +16,7 @@ import {
   parametriLink,
 } from '../src/features/finanziario/lib/link-elenco';
 import { ANNUALITA_DOMANDE, VOCI_DOMANDE_SIGC, graficoDomandePerAnno, graficoDomandeSigc } from '../src/features/finanziario/lib/grafici';
+import { CLASSI_DOMANDE } from '../src/features/finanziario/lib/annualita';
 
 const FILTRI_LINK = ['presentata', 'intervento', 'os', 'og', 'op', 'azione'] as const;
 
@@ -38,8 +41,33 @@ describe('parametri dei link verso l elenco operativo', () => {
     expect(p.os).toEqual(['OS4']);
   });
 
-  it('presentata e sigc falsi non diventano un parametro (non esiste il filtro delle non presentate)', () => {
-    expect(parametriLink({}, { presentata: false, sigc: false })).toEqual({});
+  it('presentata falso non diventa un parametro (non esiste il filtro delle non presentate); sigc falso si (domanda unica NO SIGC, D-16)', () => {
+    expect(parametriLink({}, { presentata: false })).toEqual({});
+    expect(parametriLink({}, { sigc: false })).toEqual({ sigc: ['false'] });
+  });
+
+  // revisioni del 24/12/2026 (D-15 e D-16 del finanziario)
+  it("l'anno di raccolta scelto passa all'elenco; l'anno della cella prevale; il dettaglio non lo porta", () => {
+    expect(parametriLink({ anno: ['2024', '2025'] })).toEqual({ anno: ['2024', '2025'] });
+    expect(parametriLink({ anno: ['2024'] }, { anno: [2023] })).toEqual({ anno: ['2023'] });
+    expect(indirizzoDelLink('elenco-presentate-domande', { anno: ['2024'], os: ['SO4'] }, { presentata: true })).toBe('/elenco-operativo/domande?presentata=true&os=SO4&anno=2024');
+    expect(indirizzoDelLink('elenco-presentate-riga', { anno: ['2024'], os: ['SO4'] }, { presentata: true, intervento: 'SRA01' })).toBe('/elenco-operativo/domande?presentata=true&intervento=SRA01&anno=2024');
+    expect(indirizzoDelLink('elenco-presentate-intervento', { anno: ['2024'] }, { presentata: true, intervento: 'SRA01' })).toBe('/elenco-operativo/domande?presentata=true&intervento=SRA01');
+  });
+
+  it("classi di annualita': il numero (la quinta e oltre 5..10), le non classificate SIGC, la domanda unica NO SIGC", () => {
+    const [prima, , , , quinta, nonClassificate, unica] = CLASSI_DOMANDE;
+    expect(criteriAnnoClasse(2024, prima)).toEqual({ presentata: true, anno: [2024], sigc: true, numeroAnnualita: [1] });
+    expect(criteriAnnoClasse(2024, quinta)?.numeroAnnualita).toEqual([5, 6, 7, 8, 9, 10]);
+    expect(criteriAnnoClasse(null, nonClassificate)).toEqual({ presentata: true, anno: [null], sigc: true, annualita: ['NON_CLASSIFICATE'] });
+    expect(criteriAnnoClasse(2024, unica)).toEqual({ presentata: true, anno: [2024], sigc: false, annualita: ['NON_CLASSIFICATE'] });
+    expect(criteriAnnoClasse(2024)).toEqual({ presentata: true, anno: [2024] });
+    expect(criteriCellaAnno(2024, { annualita: 'PRIMA' })).toEqual({ presentata: true, anno: [2024], annualita: ['PRIMA'] });
+    expect(criteriDomandePerAnno({ data: { value: 3, classe: '2', anno: 2025 } })).toEqual({ presentata: true, anno: [2025], sigc: true, numeroAnnualita: [2] });
+    expect(criteriDomandePerAnno({ data: { value: 3, classe: 'X', anno: 2025 } })).toBeNull();
+    // la classe prevale sul filtro SIGC corrente e il numero va nell'indirizzo
+    expect(indirizzoDelLink('elenco-anno-annualita', { sigc: 'false' }, criteriAnnoClasse(2024, prima))).toBe('/elenco-operativo/domande?presentata=true&anno=2024&numeroAnnualita=1&sigc=true');
+    expect(indirizzoDelLink('elenco-anno-intervento', {}, { ...criteriAnnoClasse(2024, unica), intervento: 'SRA01' })).toBe('/elenco-operativo/domande?presentata=true&sigc=false&anno=2024&annualita=NON_CLASSIFICATE&intervento=SRA01');
   });
 
   it('esiti del pagamento della domanda e delle righe di elenco', () => {
@@ -81,7 +109,7 @@ describe('indirizzo dei link verso l elenco operativo', () => {
   });
 
   it('ogni link del finanziario verso l elenco dichiara parametri che parametriLink sa produrre', () => {
-    const producibili = new Set(['presentata', 'sigc', 'anno', 'annualita', 'pagamento', 'esito', 'intervento', 'os', 'og', 'op', 'azione']);
+    const producibili = new Set(['presentata', 'sigc', 'anno', 'annualita', 'numeroAnnualita', 'pagamento', 'esito', 'intervento', 'os', 'og', 'op', 'azione']);
     const link = uiplan.routes.flatMap((r) => ('links' in r && Array.isArray(r.links) ? r.links : []));
     expect(link.length).toBeGreaterThan(0);
     for (const l of link) {

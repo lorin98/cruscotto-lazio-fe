@@ -25,16 +25,82 @@ import { annoDiRaccolta } from '../formato';
 import { assenzaImporto, cellaImporto, perAnno, valoreDi } from '../importi';
 import { ETICHETTE_ANNUALITA } from '../../../../entities/domanda';
 import type { Annualita } from '../../../../entities/domanda';
+import { ETICHETTE_MISURA, classiPresenti, conClassi, domandeDellaClasse } from '../annualita';
+import type { AnnualitaLike, ClasseDomande, MisuraDomande } from '../annualita';
 
 // ---------------------------------------------------------------- 1. domande per anno di raccolta
 
 /** Dato di un segmento di Domande per anno di raccolta: il valore e i codici del drill-down (lib/link-elenco li legge). */
 export interface DatoSegmentoAnno {
   value: number;
-  /** Annualita' della serie. */
-  codice: Annualita;
+  /** Annualita' della serie (senza le classi del backend). */
+  codice?: Annualita;
+  /** Chiave della classe di annualita' della serie (D-16: lib/annualita). */
+  classe?: string;
   /** Anno di raccolta; null = le domande senza anno (SENZA). */
   anno: number | null;
+}
+
+/** Una riga di TX-0008 con le classi di annualita' (D-16). */
+type RigaConClassi = RigaDomandeAnno & { annualita?: readonly AnnualitaLike[] };
+
+/** La cella di una classe: presentate e, fra parentesi, con pagamento (wireframe domande del 24/12/2026); "-" se assente. */
+export function cellaClasse(voci: readonly AnnualitaLike[] | undefined, c: ClasseDomande): string {
+  const presentate = domandeDellaClasse(voci, c.chiave, 'presentate');
+  return presentate === null ? '-' : `${numeroOpzionale(presentate)} (${numeroOpzionale(domandeDellaClasse(voci, c.chiave, 'conPagamento'))})`;
+}
+
+/** Le domande con pagamento di una riga (somma delle classi); null senza classi. */
+function conPagamentoDellaRiga(r: RigaConClassi): number | null {
+  return (r.annualita ?? []).length === 0 ? null : (r.annualita ?? []).reduce((s, a) => s + (a.conPagamento ?? 0), 0);
+}
+
+/** La cella del totale dell'anno: presentate e, fra parentesi, con pagamento. */
+export function cellaTotaleClassi(r: RigaConClassi): string {
+  return `${numeroOpzionale(r.totali)} (${numeroOpzionale(conPagamentoDellaRiga(r))})`;
+}
+
+/** Titolo della tabella per classe (con il formato delle celle). */
+export const CAPTION_CLASSI = "Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento";
+
+/**
+ * Barre impilate per classe di annualita' (D-16): 1ª..5ª e oltre, non classificate, "NO SIGC: domanda unica"; un colore per
+ * classe nell'ordine delle annualita', legenda sempre visibile. `misura`: presentate o con pagamento (interruttore).
+ */
+function graficoPerClasse(ordinate: RigaConClassi[], categorie: string[], misura: MisuraDomande): DatiGrafico {
+  const classi = classiPresenti(ordinate);
+  const tabella = {
+    caption: CAPTION_CLASSI,
+    colonne: ['Anno di raccolta', ...classi.map((c) => c.nome), 'Totale'],
+    righe: ordinate.map((r, k) => [categorie[k], ...classi.map((c) => cellaClasse(r.annualita, c)), cellaTotaleClassi(r)]),
+  };
+  const serie: BarSeriesOption[] = classi.map((c) => ({
+    type: 'bar',
+    name: c.nome,
+    stack: 'domande',
+    itemStyle: { color: c.colore },
+    data: ordinate.map((r): DatoSegmentoAnno | null => {
+      const v = domandeDellaClasse(r.annualita, c.chiave, misura);
+      return v == null ? null : { value: v, classe: c.chiave, anno: r.annoRaccolta ?? null };
+    }) as BarSeriesOption['data'],
+  }));
+  if (!serie.some((s) => (s.data ?? []).some((v) => v != null && (v as DatoSegmentoAnno).value > 0))) {
+    return nonDisegnabile(misura === 'presentate' ? 'nessuna domanda per anno di raccolta' : 'nessuna domanda con pagamento', tabella, []);
+  }
+  const totale = misura === 'presentate' ? sommaSeCompleta(ordinate.map((r) => r.totali)) : sommaSeCompleta(ordinate.map(conPagamentoDellaRiga));
+  const soggetto = misura === 'presentate' ? 'domande presentate' : 'domande con pagamento';
+  const descrizione =
+    `Barre impilate delle ${soggetto} per anno di raccolta (${categorie.join(', ')}) e annualità: ${classi.map((c) => c.nome.toLowerCase()).join(', ')}` +
+    `${totale == null ? '' : `; ${plurale(totale, misura === 'presentate' ? 'domanda' : 'domanda con pagamento', misura === 'presentate' ? 'domande' : 'domande con pagamento')} in tutto`}.`;
+  const opzioni: EChartsOption = {
+    aria: aria(descrizione),
+    legend: { show: true },
+    tooltip: { trigger: 'axis', valueFormatter: valoreInNumero },
+    xAxis: { type: 'category', data: categorie, axisLabel: { interval: 0, hideOverlap: false } },
+    yAxis: { type: 'value', name: ETICHETTE_MISURA[misura] },
+    series: serie,
+  };
+  return { opzioni, tabella, omessi: [] };
 }
 
 /**
@@ -47,10 +113,14 @@ export const ANNUALITA_DOMANDE = [
   { codice: 'NON_CLASSIFICATE', nome: ETICHETTE_ANNUALITA.NON_CLASSIFICATE, campo: 'nonClassificate' },
 ] as const satisfies readonly { codice: Annualita; nome: string; campo: string }[];
 
-/** Barre impilate delle domande per anno di raccolta (senza anno in coda): prima annualita', altre, non classificate. */
-export function graficoDomandePerAnno(righe: RigaDomandeAnno[]): DatiGrafico {
+/**
+ * Barre impilate delle domande per anno di raccolta (senza anno in coda): per classe di annualita' quando il backend le da'
+ * (D-16), altrimenti prima annualita', altre, non classificate.
+ */
+export function graficoDomandePerAnno(righe: RigaConClassi[], misura: MisuraDomande = 'presentate'): DatiGrafico {
   const ordinate = perAnno(righe);
   const categorie = ordinate.map((r) => annoDiRaccolta(r.annoRaccolta));
+  if (conClassi(ordinate)) return graficoPerClasse(ordinate, categorie, misura);
   const tabella = {
     caption: 'Domande per anno di raccolta',
     colonne: ['Anno di raccolta', ...ANNUALITA_DOMANDE.map((a) => a.nome), 'Totale'],
