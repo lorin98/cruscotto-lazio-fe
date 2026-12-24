@@ -264,6 +264,16 @@
           "query": []
         },
         {
+          "id": "domanda-rettificata",
+          "trigger": "Clic sul codice a barre della domanda rettificata o di una domanda che la rettifica, nella scheda (M2, D-06 Rev. 3 del backend; wireframe dettaglio-domanda): link solo se la domanda e' consultabile (corrente e nel perimetro), altrimenti 'non consultabile' senza link. Review step9 del 24/12/2026, J15.",
+          "target": "/elenco-operativo/domande/:tipo/:codiceABarre",
+          "path_params": [
+            "tipo",
+            "codiceABarre"
+          ],
+          "query": []
+        },
+        {
           "id": "domande-del-beneficiario",
           "trigger": "Altre domande del beneficiario (testo = CUAA)",
           "target": "/elenco-operativo/domande",

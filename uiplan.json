@@ -291,7 +291,27 @@
         },
         {
           "id": "elenco-anno-annualita",
-          "trigger": "Azione 'Apri nell'elenco' su una cella (anno per annualita') della tabella equivalente di Domande per anno di raccolta (il clic sulle barre filtra la tabella in pagina) e sulle righe di Domande per intervento, anno e annualita': presentata=true, anno (SENZA per la riga senza anno), con i filtri correnti (SIGC compreso, nessun SIGC forzato). Senza le classi l'annualita della colonna; con le classi (D-16) numeroAnnualita della classe (1..4, 5..10 per la quinta e oltre; nella tabella per intervento il numero esatto della voce), tipo=SOSTEGNO per 'NO SIGC: domanda unica' (il criterio delle domande di sostegno dell'elenco). 'Non classificate' senza link, con la nota 'non apribile nell'elenco' (decisione D1 del 24/12/2026); una voce non riconosciuta o un numero oltre 10 senza link (fail-closed). Review step9 del 24/12/2026, J3.",
+          "trigger": "Azione 'Apri nell'elenco' su una cella (anno per annualita') della tabella equivalente di Domande per anno di raccolta (il clic sulle barre filtra la tabella in pagina): presentata=true, anno (SENZA per la riga senza anno), con i filtri correnti (SIGC compreso, nessun SIGC forzato). Senza le classi l'annualita della colonna; con le classi (D-16) numeroAnnualita della classe (1..4, 5..10 per la quinta e oltre), tipo=SOSTEGNO per 'NO SIGC: domanda unica' (il criterio delle domande di sostegno dell'elenco). 'Non classificate' senza link, con la nota 'non apribile nell'elenco' solo a chi ha il grant dell'elenco (decisione D1 del 24/12/2026); una voce non riconosciuta senza link (fail-closed). Review step9 del 24/12/2026, J3.",
+          "target_feature": "elenco-operativo",
+          "target": "/elenco-operativo/domande",
+          "path_params": [],
+          "query": [
+            "presentata",
+            "anno",
+            "annualita",
+            "numeroAnnualita",
+            "tipo",
+            "intervento",
+            "os",
+            "og",
+            "op",
+            "azione",
+            "sigc"
+          ]
+        },
+        {
+          "id": "elenco-intervento-anno-annualita",
+          "trigger": "Azione 'Apri nell'elenco' sulle righe di Domande per intervento, anno e annualita' (wireframe domande): presentata=true, intervento della riga, anno (SENZA per la riga senza anno), con i filtri correnti (SIGC compreso, nessun SIGC forzato); numeroAnnualita esatto della voce (fino a 10), tipo=SOSTEGNO per 'NO SIGC: domanda unica'. 'Non classificate' senza link, con la nota (D1); una voce non riconosciuta o un numero oltre 10 senza link (fail-closed). Review step9 del 24/12/2026, J3 e J15.",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],

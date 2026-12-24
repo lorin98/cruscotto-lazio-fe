@@ -116,6 +116,8 @@ export const LINK_ELENCO = {
   'elenco-presentate-domande': { destinazione: DOMANDE, query: ['presentata', ...CORRENTI_E_SIGC, 'anno'] },
   'elenco-prima-annualita': { destinazione: DOMANDE, query: ['presentata', 'annualita', ...CORRENTI_E_SIGC, 'anno'] },
   'elenco-anno-annualita': { destinazione: DOMANDE, query: ['presentata', 'anno', 'annualita', 'numeroAnnualita', 'tipo', ...CORRENTI_E_SIGC] },
+  // le righe di Domande per intervento, anno e annualita': stessa query, con l'intervento della riga (wireframe domande, J15)
+  'elenco-intervento-anno-annualita': { destinazione: DOMANDE, query: ['presentata', 'anno', 'annualita', 'numeroAnnualita', 'tipo', ...CORRENTI_E_SIGC] },
   'elenco-anno': { destinazione: DOMANDE, query: ['presentata', 'anno', ...CORRENTI_E_SIGC] },
   'elenco-sigc': { destinazione: DOMANDE, query: ['sigc', 'pagamento', ...FILTRI_CORRENTI, 'anno'] },
   'elenco-sigc-importi': { destinazione: DOMANDE, query: ['sigc', ...FILTRI_CORRENTI, 'anno'] },

@@ -264,7 +264,7 @@ function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaIntervent
         return (
           <ApriNellElenco
             variante="testo"
-            indirizzo={link('elenco-anno-annualita', criteri && { ...criteri, intervento: r.codiceIntervento })}
+            indirizzo={link('elenco-intervento-anno-annualita', criteri && { ...criteri, intervento: r.codiceIntervento })}
             descrizione={`le domande dell'intervento ${r.codiceIntervento} ${r.annoRaccolta == null ? annoDiRaccolta(null) : `del ${r.annoRaccolta}`}, ${etichettaVoce(r.voce).toLowerCase()}`}
           />
         );
