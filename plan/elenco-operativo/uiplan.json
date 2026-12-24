@@ -54,6 +54,11 @@
           "multi": true
         },
         {
+          "name": "numeroAnnualita",
+          "source": "TX-0056.numeroAnnualita",
+          "multi": true
+        },
+        {
           "name": "anomalie",
           "source": "TX-0056.anomalie"
         },
@@ -193,6 +198,7 @@
             "ammessoDa",
             "anno",
             "annualita",
+            "numeroAnnualita",
             "anomalie",
             "azione",
             "concessione",
@@ -276,6 +282,7 @@
             "ammessoDa",
             "anno",
             "annualita",
+            "numeroAnnualita",
             "anomalie",
             "azione",
             "concessione",
@@ -314,6 +321,7 @@
             "ammessoDa",
             "anno",
             "annualita",
+            "numeroAnnualita",
             "anomalie",
             "azione",
             "concessione",
@@ -393,6 +401,11 @@
         {
           "name": "annualita",
           "source": "TX-0059.annualita",
+          "multi": true
+        },
+        {
+          "name": "numeroAnnualita",
+          "source": "TX-0059.numeroAnnualita",
           "multi": true
         },
         {
@@ -545,6 +558,7 @@
             "ammessoDa",
             "anno",
             "annualita",
+            "numeroAnnualita",
             "anomalie",
             "azione",
             "concessione",

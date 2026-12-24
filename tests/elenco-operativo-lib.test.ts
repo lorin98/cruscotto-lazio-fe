@@ -551,11 +551,11 @@ describe('elenco operativo, link della scheda e fra elenchi (review v1 A-01, V-0
     const query = (id: string) => [...(link.find((l) => l.id === id)?.query ?? [])].sort();
     const parametri = (percorso: string) => [...new Set(new URLSearchParams(percorso.split('?')[1] ?? '').keys())].sort();
     // revisioni della riunione del 18/12/2026 (F3): i filtri della domanda passano da 27 a 28 con numeroAnnualita, come dice il
-    // wireframe approvato; lo uiplan registrato allo step1 non lo ha ancora (si aggiunge al suo aggiornamento)
-    const conNumero = (q: string[]) => [...new Set([...q, 'numeroAnnualita'])].sort();
-    expect(conNumero(query('pagamenti-delle-domande'))).toHaveLength(28);
-    expect(parametri(percorsoPagamentiDelleDomande(tutti))).toEqual(conNumero(query('pagamenti-delle-domande')));
-    expect(parametri(percorsoDomandeDeiPagamenti(tutti))).toEqual(conNumero(query('domande-dei-pagamenti')));
+    // wireframe approvato e lo uiplan (url_params e query dei link aggiornati all'integrazione del 24/12/2026)
+    expect(query('pagamenti-delle-domande')).toHaveLength(28);
+    expect(query('pagamenti-delle-domande')).toContain('numeroAnnualita');
+    expect(parametri(percorsoPagamentiDelleDomande(tutti))).toEqual(query('pagamenti-delle-domande'));
+    expect(parametri(percorsoDomandeDeiPagamenti(tutti))).toEqual(query('domande-dei-pagamenti'));
   });
 
   it("i ritorni all'elenco dalla scheda: verso domande e pagamenti, con tutta la query di partenza (review v2 V-01)", () => {
