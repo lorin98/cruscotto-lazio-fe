@@ -107,7 +107,7 @@
           <dt>Esito istruttorio</dt><dd>Ammessa</dd>
           <dt>Importo richiesto</dt><dd>30.000,00 euro</dd>
           <dt>Importo ammesso</dt><dd>28.500,00 euro</dd>
-          <dt>Da questa determina la domanda prende</dt><dd>il comparto (Ortofrutta)</dd>
+          <dt>Da questa determina la domanda prende</dt><dd>il comparto</dd>
         </dl>
       </section>
       <section class="ui-card" aria-labelledby="d-3">
@@ -140,6 +140,7 @@
       </section>
     </div>
     <p class="ui-fonte">Fonte: TX-0020 (determine valide, tipologia, importi, responsabile e ADA della riga della domanda; data di presentazione e protocollo AGEA della domanda, dal report CSR-DS: "Data Protocollo Sian Ds" e "Num Protocollo Sian Ds"). Un campo senza valore si dice in testo: "non indicato nella determina" per importi, responsabile e ADA; "non disponibile" per data e protocollo delle domande che non li hanno (domande di pagamento, domande non rilasciate).</p>
+    <p class="wf-note">Correzione della review step9 del 24/12/2026 (D4, scelta dell&rsquo;utente delle 14:37:17Z): la riga "Da questa determina la domanda prende" rende i due indicatori di TX-0020 (fonteStatoAreaProgrammazione e fonteComparto, s&igrave; o no): dice "lo stato area programmazione", "il comparto" o entrambi quando l&rsquo;indicatore &egrave; s&igrave;, e non c&rsquo;&egrave; quando sono entrambi no. Il nome del comparto (prima "Ortofrutta" in questo esempio) non si mostra: TX-0020 non lo porta, come dice la tabella dei campi del flusso.</p>
     <p class="wf-note">Campi per tipologia (P8): presentazione = data di presentazione, protocollo AGEA, importo richiesto; istruttoria = importo richiesto, responsabile del procedimento, ADA; presentazione e istruttoria = data di presentazione, protocollo AGEA, importo richiesto, responsabile del procedimento (incaricato dell'istruttoria); ammissibilita' = esito istruttorio, importo richiesto, importo ammesso; altro atto = stato assegnato, importo richiesto, importo ammesso. In ogni riquadro, se la domanda prende da quella determina lo stato area programmazione o il comparto, la riga "Da questa determina la domanda prende" lo dice; altrimenti la riga non c'e'. Ordine dei riquadri: dalla piu' recente (data, poi codice); il primo ha il badge "Determina attuale". Le tipologie sono dette in testo nel badge, non con il colore.</p>
     <p class="wf-note">Esempi reali delle tipologie (revisione del 22/12): G06301 presa d'atto delle domande presentate = presentazione; G16950 domande avviate a controllo amministrativo = istruttoria; G01285 domande pervenute e incarico dell'istruttoria = presentazione e istruttoria (vale lo stato dell'istruttoria); G09005 elenco delle domande ammesse = ammissibilita'.</p>
     <h2>Stato: senza codice (ingresso dal menu)</h2>

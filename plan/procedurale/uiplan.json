@@ -1319,10 +1319,10 @@
         "Residuo manuale: ordine di lettura di testata, riquadri e tabella; comprensibilita' di 'stato area programmazione', 'comparto' e del messaggio 'fra quelle che puoi consultare'; contrasto della resa finale"
       ],
       "approval": {
-        "approved_hash": "sha256:9ac83f1e323d534ddb868687b75256b66937963e4a32a1888f048e0919e98d60",
+        "approved_hash": "sha256:d3f3a40463f90dd315d34362b997116a9f013496bed25ca38ad5863ba76ad492",
         "baseline_ref": "./wireframes/procedurale/determine",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-24T15:43:45Z",
+        "time_to_approve_s": 23,
         "rework_rounds": 0
       }
     }

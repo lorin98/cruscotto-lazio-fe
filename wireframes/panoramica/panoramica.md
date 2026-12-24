@@ -206,3 +206,17 @@ finanziario (da approvare insieme a queste bozze).
 
 - Box dell'impegnato: "di cui stimato" e "di cui trascinamenti" (D-18).
 - Il resto invariato; la treemap "Dotazione per famiglia" resta il raggruppamento per famiglia della dotazione.
+
+### Correzione della review step9 del 24/12/2026 (D1/D2/D3, scelte dell'utente delle 14:37:17Z)
+
+- **D2, box "Impegnato sulla dotazione"**: impegnato senza top-up sulla dotazione (impegnato meno impegnato di cui
+  top-up), la stessa regola della pagina Dotazione e avanzamento e del residuo sugli impegni. Con top-up nella selezione
+  il box dice "il top-up ha una dotazione sua, non conta sulla dotazione"; senza top-up nessuna nota.
+- **D3, card "Avanzamento per intervento" col filtro anno**: niente grafico e il motivo del box "Pagato lordo sulla
+  dotazione": "non calcolabile con il filtro anno: la dotazione e' dell'intero periodo"; sotto la tabella dei valori
+  disponibili per intervento (dotazione, pagato lordo degli anni scelti) con "non calcolabile con il filtro anno" nella
+  colonna del rapporto.
+- **D1, dettaglio dell'intervento**: nella tabella equivalente di "Domande per anno di raccolta" la cella "Non
+  classificate" ha la nota "non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualita'" al posto del link.
+- **J16, dettaglio dell'intervento**: la vista Tabella di "Domande per anno di raccolta" ha anche la tabella "Domande e
+  importi per anno di raccolta e annualita'" (presentate, con pagamento, richiesto, ammesso e pagato per anno e voce).

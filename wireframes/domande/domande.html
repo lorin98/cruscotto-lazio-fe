@@ -103,9 +103,10 @@
         <table class="ui-tabella">
           <caption>Domande per anno: dettaglio (tabella equivalente e di dettaglio): una riga per anno, una colonna per classe di annualita' con presentate e con pagamento; azione Apri nell'elenco in ogni cella</caption>
           <thead><tr><th scope="col">Anno di raccolta</th><th scope="col">Totale</th><th scope="col">1a annualita'</th><th scope="col">2a annualita'</th><th scope="col">3a annualita'</th><th scope="col">Non classificate</th><th scope="col">NO SIGC: domanda unica</th></tr></thead>
-          <tbody><tr><th scope="row">2025</th><td class="ui-num">n (con pagamento n)</td><td class="ui-num">n (n) <a href="../elenco-operativo/domande/domande.html">Apri nell'elenco</a></td><td class="ui-num">n (n)</td><td class="ui-num">n (n)</td><td class="ui-num">n (n)</td><td class="ui-num">n (n)</td></tr></tbody>
+          <tbody><tr><th scope="row">2025</th><td class="ui-num">n (con pagamento n)</td><td class="ui-num">n (n) <a href="../elenco-operativo/domande/domande.html">Apri nell'elenco</a></td><td class="ui-num">n (n)</td><td class="ui-num">n (n)</td><td class="ui-num">n (n) non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualita'</td><td class="ui-num">n (n)</td></tr></tbody>
         </table>
         <p class="ui-fonte">Fonte: TX-0008 (righe e annualita'). La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati; ogni cella (anno per classe di annualita') ha l'azione Apri nell'elenco, che apre l'elenco operativo con quell'anno e quell'annualita' (numero 1, 2, 3...; parametro dell'elenco a cura del filone elenco). Le colonne sono le classi presenti nei dati.</p>
+        <p class="wf-note">Correzione della review step9 del 24/12/2026 (D1/D2/D3, scelte dell'utente delle 14:37:17Z), D1: la cella "Non classificate" (SIGC senza numero di annualita') non ha l'azione Apri nell'elenco, perche' l'elenco aprirebbe un insieme diverso da quello della cella; al suo posto la nota "non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualita'". Le altre celle: le annualita' numerate aprono il loro numero (la colonna "5a annualita' e oltre" i numeri da 5 a 10, il massimo del filtro dell'elenco), "NO SIGC: domanda unica" apre le domande di sostegno (tipo SOSTEGNO), il totale tutto l'anno.</p>
       </section>
       <section class="ui-card" aria-labelledby="g-imp">
         <div class="ui-card__testa">
@@ -128,6 +129,7 @@
         <h2 id="t-int-ann">Domande per intervento, anno e annualita'</h2>
         <div class="ui-seg" role="group" aria-label="Strumenti di Domande per intervento, anno e annualita'"><button class="btn" type="button">Scarica</button></div>
       </div>
+      <p class="wf-note">Correzione della review step9 del 24/12/2026 (D1/D2/D3, scelte dell'utente delle 14:37:17Z), D1: anche qui la riga di una voce "Non classificate" ha la nota al posto di Apri nell'elenco; una voce numerata apre esattamente il suo numero (fino a 10), una voce non riconosciuta nessun link.</p>
       <p class="wf-note">Revisione del 24/12/2026 (mail di Deloitte del 18/12/2026, "per ogni intervento, va distinto per anno di raccolta il numero di domande e gli importi per ogni annualita'"; D-16 del backend, blocco perIntervento di TX-0008): una riga per intervento, anno e classe di annualita'; le domande NO SIGC hanno solo l'anno ("NO SIGC: domanda unica").</p>
       <div class="ui-strumenti">
         <label class="form-label" for="t-int-cerca">Cerca per intervento</label>

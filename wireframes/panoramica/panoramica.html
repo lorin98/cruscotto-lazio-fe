@@ -67,6 +67,7 @@
     <p class="wf-note">Ruoli (grant verbatim): csr.tx-0001.read, csr.tx-0002.read, csr.tx-0009.read, csr.tx-0012.read, csr.tx-0013.read - Transazioni: TX-0001 (filtri e ultimo dato sincronizzato), TX-0002, TX-0009, TX-0012, TX-0013. Ogni card compare solo con il grant della sua transazione (gate di UX).</p>
     <p class="wf-note">R03: sei box in griglia 3 x 2 a coppie per colonna (Dotazione / Domande presentate, Impegnato / Impegnato sulla dotazione, Pagamenti / Pagato sulla dotazione); 2 colonne sotto ~900 px, 1 sotto 576 px. R09: ogni valore su una riga, formato compatto, valore pieno accessibile e nel suggerimento.</p>
     <p class="wf-note">Revisione del 24/12/2026, filtro anno di raccolta (D-15): la dotazione resta quella del periodo e il box lo dice ("non dipende dall'anno"); impegnato, pagamenti e domande sono quelli degli anni scelti; "Impegnato sulla dotazione" e "Pagato lordo sulla dotazione" mostrano "non calcolabile con il filtro anno" (programma del periodo contro misure di un anno). Il box dell'impegnato dice anche "di cui trascinamenti n,n M euro" senza filtro anno (D-18).</p>
+    <p class="wf-note">Correzione della review step9 del 24/12/2026 (D1/D2/D3, scelte dell'utente delle 14:37:17Z), D2: il box "Impegnato sulla dotazione" usa l'impegnato senza top-up, la stessa regola della pagina Dotazione e avanzamento e del residuo sugli impegni: impegnato meno impegnato di cui top-up, sulla dotazione. Se nella selezione c'e' top-up il box lo dice con la nota "il top-up ha una dotazione sua, non conta sulla dotazione"; senza top-up la nota non compare. Prima il box contava anche il top-up.</p>
     <div class="ui-griglia">
       <section class="ui-kpi" aria-label="Dotazione spesa pubblica">
         <p>Dotazione spesa pubblica</p>
@@ -91,7 +92,7 @@
       <section class="ui-kpi" aria-label="Impegnato sulla dotazione">
         <p>Impegnato sulla dotazione</p>
         <p class="ui-kpi__valore">nn%</p>
-        <p class="ui-barra">solo se impegnato e dotazione sono valorizzati</p>
+        <p class="ui-barra">impegnato senza top-up sulla dotazione; il top-up ha una dotazione sua, non conta sulla dotazione</p>
       </section>
       <section class="ui-kpi" aria-label="Pagato lordo sulla dotazione">
         <p>Pagato lordo sulla dotazione</p>
@@ -108,6 +109,7 @@
         <figure class="ui-grafico ui-grafico--barre">
           <figcaption>Barre orizzontali: pagamenti totali sulla dotazione per intervento, ordinate, con la media come linea. Tutti gli interventi con la loro etichetta (R02): il grafico e' alto quanto serve al numero di interventi, zoom solo oltre una soglia alta. Clic su una barra: dettaglio dell'intervento. Interventi con dotazione assente: fuori dal grafico, dichiarati sotto.</figcaption>
         </figure>
+        <p class="wf-note">Correzione della review step9 del 24/12/2026 (D1/D2/D3, scelte dell'utente delle 14:37:17Z), D3: con il filtro anno di raccolta la card non disegna il grafico e dice il motivo, come il box "Pagato lordo sulla dotazione": "non calcolabile con il filtro anno: la dotazione e' dell'intero periodo"; sotto mostra la tabella dei valori disponibili per intervento (dotazione, pagato lordo degli anni scelti) con "non calcolabile con il filtro anno" nella colonna del rapporto. Il sottotitolo del clic sulle barre non compare.</p>
         <p class="ui-fonte">Fonte: TX-0002. La tabella equivalente mostra gli stessi valori, con i valori assenti dichiarati.</p>
       </section>
       <section class="ui-card" aria-labelledby="g-famiglie">

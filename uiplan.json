@@ -1610,10 +1610,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:b4db1f42c737b08634181ceac4dede5219a262faf1940cc48cee45b10d0b2fe0",
+        "approved_hash": "sha256:3873158b221790d4395ee8a2dceecb811db8f52655e1ba64f94f45d05fa5d000",
         "baseline_ref": "./wireframes/panoramica",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-24T15:43:45Z",
+        "time_to_approve_s": 23,
         "rework_rounds": 0
       }
     },
@@ -1672,10 +1672,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:1c25b1aeca59c48c115acd0f4527d1629a584fe7004c9beca47defde098042f3",
+        "approved_hash": "sha256:74ec2d08a566ca7b6dd1c4123a6d591dd672338062f2d2bac5342e5d38ce58a0",
         "baseline_ref": "./wireframes/domande",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-24T15:43:45Z",
+        "time_to_approve_s": 23,
         "rework_rounds": 0
       }
     },

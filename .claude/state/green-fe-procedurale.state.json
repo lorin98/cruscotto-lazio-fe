@@ -66,17 +66,18 @@
           ]
         },
         "wireframe_determine": {
-          "approved_hash": "sha256:9ac83f1e323d534ddb868687b75256b66937963e4a32a1888f048e0919e98d60",
+          "approved_hash": "sha256:d3f3a40463f90dd315d34362b997116a9f013496bed25ca38ad5863ba76ad492",
           "baseline_ref": "./wireframes/procedurale/determine",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-24T15:43:45Z",
+          "time_to_approve_s": 23,
           "deviations_reviewed": [
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Terza approvazione del 24/12/2026 15:43:45Z (tta 23, APPROVAZIONE-2412-C.md): correzioni della review step9 FE passata 1 secondo le decisioni D1-D4 dell utente delle 14:37:17Z; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-3"
           ]
         }
       },
-      "completed_at": "2026-12-24T09:45:03Z",
+      "completed_at": "2026-12-24T15:44:42Z",
       "artifacts": [
         "./plan/procedurale/uiplan.json"
       ]

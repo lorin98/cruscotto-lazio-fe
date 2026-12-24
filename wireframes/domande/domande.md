@@ -142,3 +142,13 @@ Backend: D-15 e D-16 di finanziario.
 - **Filtro anno di raccolta** (D-15): con anni scelti grafici e tabelle hanno solo quegli anni; KPI Importo stanziato =
   somma dello stanziato per anno degli anni scelti.
 - La "Panoramica domande" dell'elenco operativo (sinottico) e' del filone elenco: le stesse classi vanno usate li'.
+
+### Correzione della review step9 del 24/12/2026 (D1/D2/D3, scelte dell'utente delle 14:37:17Z)
+
+- **D1, "Non classificate"** (domande SIGC senza numero di annualita'): nessuna azione "Apri nell'elenco", ne' nella
+  tabella per anno e classe ne' nella tabella per intervento, perche' l'elenco operativo non ha un filtro esatto per quel
+  gruppo e aprirebbe un insieme diverso da quello della cella. Al posto del link la nota "non apribile nell'elenco: l'elenco non ha un filtro esatto per le domande senza numero di annualita'" (solo a chi ha il grant dell'elenco, cioe' a chi vedrebbe i link).
+- Le altre celle: le annualita' numerate col loro numero (la colonna "5a annualita' e oltre" con i numeri da 5 a 10, il
+  massimo del filtro dell'elenco); "NO SIGC: domanda unica" con le domande di sostegno (tipo SOSTEGNO); il totale
+  dell'anno senza annualita'. Nella tabella per intervento una voce numerata apre esattamente il suo numero (fino a 10),
+  una voce non riconosciuta nessun link.

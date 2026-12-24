@@ -208,7 +208,8 @@ attuale") e di trasformare l'elenco in card per determina con data, codice, tipo
   | altro atto | stato assegnato alla domanda, importo richiesto, importo ammesso |
 
   In ogni card, se la domanda prende da quella determina lo stato area programmazione o il comparto, la riga "Da questa
-  determina la domanda prende" lo dice (con il valore); altrimenti la riga non c'e'.
+  determina la domanda prende" lo dice ("lo stato area programmazione", "il comparto" o entrambi: gli indicatori si/no di
+  TX-0020, senza il valore); altrimenti la riga non c'e'. Vedi la correzione D4 qui sotto.
 - **Tipologia** (D-13 del backend): si ricava dagli stati area programmazione che la determina assegna alle sue righe valide,
   di tutte le domande. Con almeno un esito (ammessa, ammissibile ma non finanziabile, non ammissibile) = ammissibilita';
   altrimenti presentate e in istruttoria = presentazione e istruttoria; solo presentate = presentazione; solo in istruttoria
@@ -224,3 +225,17 @@ attuale") e di trasformare l'elenco in card per determina con data, codice, tipo
   piu' negli scarichi, perimetro ADA, caricamento (scheletro di testata e card), non trovata, errore.
 - **WCAG.** Tipologia e "attuale" in testo nei badge, non solo colore; titoli delle card come intestazioni h2 con id, una
   lista di definizioni per i campi; ordine di lettura: modulo, testata, KPI, card dalla piu' recente.
+
+## Correzione della review step9 del 24/12/2026 (D4, scelta dell'utente delle 14:37:17Z)
+
+La review step9 FULL del 24/12/2026 (passata 1, V16) ha notato che la riga "Da questa determina la domanda prende" chiedeva il
+valore del comparto ("il comparto (Ortofrutta)"), mentre la tabella dei campi del flusso mappa solo i due indicatori
+fonteStatoAreaProgrammazione e fonteComparto di DeterminaDellaDomanda, e TX-0020 non porta il comparto. L'utente ha scelto di
+correggere il wireframe (D4), senza aggiungere campi al contratto:
+
+- la riga rende i due indicatori si/no: "lo stato area programmazione" se fonteStatoAreaProgrammazione e' vero, "il comparto"
+  se fonteComparto e' vero, entrambi uniti da "e"; senza nessuno dei due la riga non c'e';
+- il nome del comparto non si mostra (l'esempio della card G01004 dice ora "il comparto"); nella scheda della domanda
+  dell'elenco operativo il comparto c'e' col codice e la descrizione, dalla domanda.
+
+Il codice del frontend rendeva gia' i soli indicatori (lib/determine.ts, testoDaQuestaDetermina): nessuna modifica.

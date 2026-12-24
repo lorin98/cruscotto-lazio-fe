@@ -23,10 +23,10 @@
       "status": "done",
       "gates": {
         "wireframe_panoramica": {
-          "approved_hash": "sha256:b4db1f42c737b08634181ceac4dede5219a262faf1940cc48cee45b10d0b2fe0",
+          "approved_hash": "sha256:3873158b221790d4395ee8a2dceecb811db8f52655e1ba64f94f45d05fa5d000",
           "baseline_ref": "./wireframes/panoramica",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-24T15:43:45Z",
+          "time_to_approve_s": 23,
           "deviations_reviewed": [
             "V-22 (review step9 v2, scelta dell utente del 09/10/2026): il pulsante del pannello dei filtri resta Applica i filtri e non Mostra n interventi; il conteggio richiede il legame intervento-OS-OG-OP (OP-FE-07), che TX-0001 non espone",
             "V-07 (review step9 v3, download per formato chiesto dall utente il 09/10/2026, deviazione confermata il 12/10/2026): al posto del solo Scarica per card e di Esporta CSV per le tabelle, un pulsante per formato con la sigla visibile; PNG del grafico come si vede con l intestazione di NFR-50 (V-01), CSV e XLSX scritti dal backend (D-08). Il PNG non e registrato in AUDIT_ESPORTAZIONE: punto aperto OP-FE-08, scelta dell utente del 12/10/2026",
@@ -37,7 +37,8 @@
             "Review step9 del 18/11/2026, J-02: titolo del grafico Domande SIGC: presentate e stato di pagamento e fonte importi della domanda, riapprovato dall utente il 18/11/2026 10:09:55Z sulla bozza di analisi-2026-11-18/wireframe-bozze/panoramica",
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
             "Voce di menu SIGC: riserva di efficacia con l iniziale minuscola (titolo della pagina invariato), richiesta e approvata dall utente il 15/12/2026",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Terza approvazione del 24/12/2026 15:43:45Z (tta 23, APPROVAZIONE-2412-C.md): correzioni della review step9 FE passata 1 secondo le decisioni D1-D4 dell utente delle 14:37:17Z; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-3"
           ]
         },
         "wireframe_riepilogo": {
@@ -75,17 +76,18 @@
           ]
         },
         "wireframe_domande": {
-          "approved_hash": "sha256:1c25b1aeca59c48c115acd0f4527d1629a584fe7004c9beca47defde098042f3",
+          "approved_hash": "sha256:74ec2d08a566ca7b6dd1c4123a6d591dd672338062f2d2bac5342e5d38ce58a0",
           "baseline_ref": "./wireframes/domande",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-24T15:43:45Z",
+          "time_to_approve_s": 23,
           "deviations_reviewed": [
             "V-07 (review step9 v3, download per formato chiesto dall utente il 09/10/2026, deviazione confermata il 12/10/2026): al posto del solo Scarica per card e di Esporta CSV per le tabelle, un pulsante per formato con la sigla visibile; PNG del grafico come si vede con l intestazione di NFR-50 (V-01), CSV e XLSX scritti dal backend (D-08). Il PNG non e registrato in AUDIT_ESPORTAZIONE: punto aperto OP-FE-08, scelta dell utente del 12/10/2026",
             "Note di Leonardo del 10/11/2026 (titoli e sottotitoli di Avanzamento, gauge con la dotazione al centro, Sankey col pagato sopra, tabelle di Domande compatte e a tutta larghezza, barre impilate al posto della cascata del dettaglio, avviso sulla provenienza dell'impegnato), approvate dall'utente l'11/11/2026 sulle bozze di analisi-2026-11-11/wireframe-bozze",
             "Riapprovazione dell'11/11/2026 dopo la review step9 passata 1 (J-04 fonte del gauge, J-06 Pagato (lordo), J-08 avviso dell'impegnato esatto, J-09 non valorizzato, J-10 tabelle compatte nel dettaglio, centro del gauge), bozze di analisi-2026-11-11/wireframe-bozze",
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
             "Voce di menu SIGC: riserva di efficacia con l iniziale minuscola (titolo della pagina invariato), richiesta e approvata dall utente il 15/12/2026",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Terza approvazione del 24/12/2026 15:43:45Z (tta 23, APPROVAZIONE-2412-C.md): correzioni della review step9 FE passata 1 secondo le decisioni D1-D4 dell utente delle 14:37:17Z; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-3"
           ]
         },
         "wireframe_sigc": {
@@ -103,7 +105,7 @@
           ]
         }
       },
-      "completed_at": "2026-12-24T13:25:43Z",
+      "completed_at": "2026-12-24T15:44:29Z",
       "artifacts": [
         "./uiplan.json"
       ]
