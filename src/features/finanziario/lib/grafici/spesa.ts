@@ -25,6 +25,7 @@ import {
 } from '../../../../shared/lib';
 import type { DatiGrafico, DatoSerie, TabellaEquivalente } from '../../../../shared/lib';
 import { famigliaDi } from '../famiglie';
+import { MOTIVO_QUOTA_CON_ANNO } from '../aggregati';
 import { avanzamentoPonderato, esclusione } from '../avanzamento';
 import type { InterventoAvanzamento } from '../avanzamento';
 import type { RigaSpesa } from '../dto';
@@ -95,8 +96,19 @@ function righeOmesseAvanzamento(righe: readonly RigaSpesa[], ada: boolean): stri
   return righe.filter((r) => ada || esclusione(r) != null).map((r) => [codiceDi(r), cellaImporto(r.dotazioneSpesaPubblica), cellaImporto(r.pagamentiTotali), esito]);
 }
 
-/** Barre orizzontali del pagato lordo (TX-0002) sulla dotazione per intervento, dalla quota maggiore, con la media ponderata. */
-export function graficoAvanzamento(righe: RigaSpesa[], perimetro?: string | null): DatiGrafico {
+/** Il valore della quota nella tabella col filtro anno (decisione D3 del 24/12/2026): come il KPI accanto. */
+const QUOTA_CON_ANNO = 'non calcolabile con il filtro anno';
+
+/**
+ * Barre orizzontali del pagato lordo (TX-0002) sulla dotazione per intervento, dalla quota maggiore, con la media ponderata.
+ * Col filtro anno non si disegna, col motivo del KPI "Pagato lordo sulla dotazione" (la dotazione e' dell'intero periodo), e la
+ * tabella porta i valori disponibili (decisione D3 dell'utente del 24/12/2026).
+ */
+export function graficoAvanzamento(righe: RigaSpesa[], perimetro?: string | null, filtroAnno = false): DatiGrafico {
+  if (filtroAnno) {
+    const disponibili = righe.map((r) => [codiceDi(r), cellaImporto(r.dotazioneSpesaPubblica), cellaImporto(r.pagamentiTotali), QUOTA_CON_ANNO]);
+    return nonDisegnabile(`${MOTIVO_QUOTA_CON_ANNO.charAt(0).toLowerCase()}${MOTIVO_QUOTA_CON_ANNO.slice(1)}`, { caption: CAPTION_AVANZAMENTO, colonne: COLONNE_AVANZAMENTO, righe: disponibili }, []);
+  }
   if (perimetro === PERIMETRO_ADA) {
     return nonDisegnabile(MOTIVO_ADA_RAPPORTO, { caption: CAPTION_AVANZAMENTO, colonne: COLONNE_AVANZAMENTO, righe: righeOmesseAvanzamento(righe, true) }, []);
   }

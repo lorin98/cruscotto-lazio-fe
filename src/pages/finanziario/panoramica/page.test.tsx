@@ -229,8 +229,8 @@ describe('Revisioni del 31/10/2026: il filtro SIGC resta con "Azzera" e con "Tog
   });
 });
 
-// decisioni dell'utente del 24/12/2026 (review step9 FULL): D2, la quota impegnata senza top-up
-describe('Decisioni del 24/12/2026: impegnato sulla dotazione senza top-up (D2)', () => {
+// decisioni dell'utente del 24/12/2026 (review step9 FULL): D2, la quota impegnata senza top-up; D3, l'avanzamento col filtro anno
+describe('Decisioni del 24/12/2026: impegnato sulla dotazione senza top-up (D2), avanzamento col filtro anno (D3)', () => {
   const euro = (valore: number) => ({ valore, motivo: null, fonte: null });
   const conTopUp = { perimetro: 'REGIONALE', righe: [{ ...SPESA.righe[0], impegnatoSpesaPubblica: euro(1_050_000), impegnatoStimato: euro(0), impegnatoTopUp: euro(100_000) }] };
 
@@ -241,5 +241,14 @@ describe('Decisioni del 24/12/2026: impegnato sulla dotazione senza top-up (D2)'
     const box = await screen.findByRole('region', { name: 'Impegnato sulla dotazione' });
     await waitFor(() => expect(box.textContent).toMatch(/95 ?%/));
     expect(box.textContent).toContain('il top-up ha una dotazione sua, non conta sulla dotazione');
+  });
+
+  it("col filtro anno la card Avanzamento per intervento dice non calcolabile col motivo del KPI, con la tabella dei valori", async () => {
+    servi();
+    renderPagina(Pagina, '/finanziario', '/finanziario?anno=2024');
+    const card = await trovaCard('Avanzamento per intervento');
+    await waitFor(() => expect(card.textContent).toContain("non calcolabile con il filtro anno: la dotazione è dell'intero periodo"));
+    expect(graficoDi(card)).toBeUndefined();
+    expect(card.textContent).not.toContain('Clic su una barra');
   });
 });

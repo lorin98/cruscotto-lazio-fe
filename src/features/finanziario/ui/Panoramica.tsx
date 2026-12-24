@@ -147,8 +147,12 @@ function GraficiSpesa({ filtri, clic }: { filtri: Filtri; clic: (p: ClicGrafico)
           <Griglia>
             <CardGrafico
               titolo="Avanzamento per intervento"
-              sottotitolo="Pagamenti totali (lordi, elenchi di liquidazione) sulla dotazione; la linea tratteggiata è la media. Clic su una barra: dettaglio dell'intervento."
-              dati={graficoAvanzamento(d.righe ?? [], d.perimetro)}
+              sottotitolo={
+                conFiltroAnno(filtri)
+                  ? 'Pagamenti totali (lordi, elenchi di liquidazione) sulla dotazione.'
+                  : "Pagamenti totali (lordi, elenchi di liquidazione) sulla dotazione; la linea tratteggiata è la media. Clic su una barra: dettaglio dell'intervento."
+              }
+              dati={graficoAvanzamento(d.righe ?? [], d.perimetro, conFiltroAnno(filtri))}
               fonte={`Fonte: TX-0002, dotazione e spesa per intervento · Perimetro ${d.perimetro ?? 'non indicato'}`}
               altezza="alto"
               onClic={clic}

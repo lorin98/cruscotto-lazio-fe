@@ -212,6 +212,15 @@ describe('resa delle assenze nei grafici (H-03): sempre descriviImporto di entit
 // ---------------------------------------------------------------- 1. avanzamento
 
 describe('graficoAvanzamento', () => {
+  // decisione D3 dell'utente del 24/12/2026: col filtro anno come il KPI "Pagato lordo sulla dotazione"
+  it('col filtro anno non calcolabile col motivo del KPI; la tabella porta i valori disponibili', () => {
+    const g = graficoAvanzamento(righeSpesa, 'REGIONALE', true);
+    controllaNonDisegnabile(g, "non calcolabile con il filtro anno: la dotazione è dell'intero periodo");
+    expect(g.tabella.righe).toHaveLength(righeSpesa.length);
+    expect(g.tabella.righe.every((r) => r[3] === 'non calcolabile con il filtro anno')).toBe(true);
+    expect(g.tabella.righe[0][0]).toBe(righeSpesa[0].codiceIntervento);
+  });
+
   it('barre orizzontali ordinate dalla quota maggiore, con il codice nel dato e la media ponderata', () => {
     const g = graficoAvanzamento(righeSpesa, 'REGIONALE');
     const o = opzioniDi(g);
