@@ -1,0 +1,52 @@
+[
+  {
+    "id": "J15",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Link elenco-intervento-anno-annualita e domanda-rettificata ancora assenti dagli uiplan",
+    "file": "plan/elenco-operativo/uiplan.json",
+    "riga": 1,
+    "fix": "Per io: aggiungere domanda-rettificata a plan/elenco-operativo/uiplan.json (trigger, destinazione /elenco-operativo/domande/:tipo/:codiceABarre, path_params tipo e codiceABarre, query della ricerca di partenza). Per il primo link: aggiungere l'id elenco-intervento-anno-annualita a uiplan.json e a LINK_ELENCO, oppure registrare nel wireframe domande che la tabella per intervento usa elenco-anno-annualita.",
+    "esito_correzione": "corretto dopo la passata 2 (1d2d8a1)"
+  },
+  {
+    "id": "J18",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo, procedurale",
+    "titolo": "Spec pinnate (handover/, spec_pins) ancora del giro A",
+    "file": "uiplan.json",
+    "riga": 9,
+    "fix": "Come nella passata 1, prima del gate step8: copiare specs/ in handover/, aggiornare spec_pins di uiplan.json e di plan/*/uiplan.json, riproiettare i route-manifest e rilanciare check-ui-authz sulle spec nuove.",
+    "esito_correzione": "si chiude con l handover dal BE sigillato, prima dei gate step2-8"
+  },
+  {
+    "id": "N1",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "D1: la nota 'non apribile nell'elenco' si vede anche senza il grant dell'elenco, nella sezione 'Domande per anno: dettaglio'",
+    "file": "src/features/finanziario/ui/colonneAnno.tsx",
+    "riga": 55,
+    "fix": "Passare a colonneDomandePerAnno un flag conLink, oppure mostrare la nota solo se indirizzo(r, {}) non è null (il link del totale fa da prova del grant). Aggiungere un test di DomandeReport senza il grant di TX-0056: nessuna nota nelle celle 'Non classificate'.",
+    "esito_correzione": "corretto dopo la passata 2 (cc07876, test senza il grant)"
+  },
+  {
+    "id": "N2",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "J24: nel dettaglio dell'intervento la voce 'Top-up della dotazione (Allegato V del PSP)' ha perso '(Allegato V del PSP)'",
+    "file": "src/features/finanziario/lib/grafici/intervento.ts",
+    "riga": 44,
+    "fix": "Aggiungere al dizionario un titolo del dettaglio (es. campo 'esteso' = 'Top-up della dotazione (Allegato V del PSP)') e usarlo in grafici/intervento.ts, oppure passare il titolo esteso solo lì. Aggiungere l'asserzione sulla voce in un test di vociIntervento.",
+    "esito_correzione": "corretto dopo la passata 2 (4ceeb48)"
+  },
+  {
+    "id": "N3",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "J14: il colore 'fisso' delle annualità si ripete dalla 7a (7a = 1a, 8a = 2a ...) nello stesso grafico impilato",
+    "file": "src/features/elenco-operativo/lib/grafici.ts",
+    "riga": 199,
+    "fix": "Usare per i numeri una scala di dieci colori distinti (es. la SCALA del finanziario estesa, o PALETTE più tonalità aggiuntive), riservando COLORI.scuro ad ALTRE e il grigio a SENZA. Nel test, coloreAnnualita('1') !== coloreAnnualita('7') e colori tutti distinti da '1' a '10'.",
+    "esito_correzione": "corretto dopo la passata 2 (16be6a9)"
+  }
+]

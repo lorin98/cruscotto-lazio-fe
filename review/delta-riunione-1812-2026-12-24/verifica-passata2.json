@@ -1,0 +1,279 @@
+[
+  {
+    "id": "J1",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Una sola regola per l'impegnato sulla dotazione (box, ciambella o barra RF006, nota, Sankey, panoramica)",
+    "file": "src/features/finanziario/lib/rapporti.ts",
+    "riga": 99,
+    "evidenza": "ripartizioneImpegnato (rapporti.ts:99) ricava senzaTopUp = dotazione - residuo, eccedenza = max(0, -residuo) e topUp = impegnato - senzaTopUp, anche con residuo 0. La usano tutti i punti: rapportoImpegnato per il box (:110); eccedenzaImpegnato e oltreDellImpegnato per la barra, solo con l'eccedenza (AvanzamentoReport.tsx:392); partiDelResiduo e vociDelResiduo (:378, :385); notaImpegnatoSullaDotazione, la stessa nota per RF006 e per il flusso (rapporti.ts:131; AvanzamentoReport.tsx:194 e :404); useImpegnatoOltre (:188); conOltreLaDotazione del Sankey (grafici/avanzamento.ts:88); quotaImpegnata della panoramica, D2 (aggregati.ts:73). La vecchia impegnatoSullaDotazione non ha più usi. Test in tests/finanziario-grafici.test.ts, 'ripartizioneImpegnato': residuo +5 con top-up, residuo 0, eccedenza con e senza top-up, dati incoerenti -> null. Test in tests/finanziario-ui.test.tsx: 'dotazione 100, impegnato 105 di cui top-up 10, residuo +5' (ciambella 95/5, box 95,0 %, niente 'supera') e 'residuo 0 ... eccedenza col top-up' (box 100,0 % e 120,0 %, barra 100+20, nota del flusso uguale a quella di RF006). Con la fonte non attiva il residuo del BE è dotazione - impegnato: topUp vale 0 e il comportamento resta quello di prima, senza nota. Il test di D2 è in src/pages/finanziario/panoramica/page.test.tsx (95 %, con la nota) e in tests/finanziario-aggregati.test.ts (fonte non attiva -> 105, senza nota)."
+  },
+  {
+    "id": "J2",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Anno n della riserva in un parametro suo (annoRiserva), distinto dal filtro anno",
+    "file": "src/pages/finanziario/sigc/riserva/page.tsx",
+    "riga": 9,
+    "evidenza": "La pagina usa useAnnoNellIndirizzo(PARAMETRO_ANNO_RISERVA) (page.tsx:9). PARAMETRO_ANNO_RISERVA = 'annoRiserva' sta in PARAMETRI_DI_PAGINA (lib/filtri.ts:99-106), quindi resta fuori da filtriDaRicerca e dal menu. Aggiornate anche la frase di RiservaReport.tsx:188 e la nota ux della rotta in uiplan.json. Test in tests/app-aree.test.tsx:378, nei due versi: dalla riserva con annoRiserva=2025 nessuna voce del menu porta anno o annoRiserva, e la Panoramica non ha il chip; dalla Dotazione con anno=2024&anno=2025 la voce della riserva non porta annoRiserva e il selettore è vuoto. Anche page.test.tsx della riserva e finanziario-pagine usano ?annoRiserva=. Nessun link interno costruisce sigc/riserva?anno=. Effetto collaterale noto e accettabile: un segnalibro vecchio con ?anno= sulla riserva apre senza anno n, e quel parametro vale come filtro anno. Dall'indirizzo non si può distinguere un filtro anno portato dal menu da un vecchio anno n, quindi un rimappaggio rimetterebbe il difetto."
+  },
+  {
+    "id": "J3",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Link delle classi di annualità esatti, fail-closed, coi filtri correnti; domanda unica con tipo=SOSTEGNO; OP-FE-11 nel dettaglio",
+    "file": "src/features/finanziario/lib/link-elenco.ts",
+    "riga": 199,
+    "evidenza": "(a) criteriVoceAnno (link-elenco.ts:211): la voce numerata apre esattamente [n] se n <= MAX_NUMERO_ANNUALITA. Restituisce null per una voce non riconosciuta, per un numero fuori dal filtro e per le non classificate. La usa DomandeReport.tsx:263. (b) criteriAnnoClasse (:199) non forza più il SIGC: restano i filtri correnti (CORRENTI_E_SIGC). (c) DOMANDA_UNICA usa tipo: ['SOSTEGNO']. Il criterio è esatto: per finanziario-decisions la domanda SIGC è di PAGAMENTO, quindi le SOSTEGNO sono le NO SIGC. 'tipo' è stato aggiunto alle query di elenco-anno-annualita ed elenco-anno-intervento, nel codice e in uiplan.json. (d) classeApribileNelDettaglio (:223) vale per clic e celle del dettaglio (DettaglioIntervento.tsx:233 e :243); il trigger di elenco-anno-intervento è riscritto senza sigc. Le NON_CLASSIFICATA restituiscono null (D1), con la nota al posto del link. Test: tests/finanziario-link-elenco.test.ts:63-97 (filtri correnti con sigc=false, tipo=SOSTEGNO, null per le non classificate, null per 11, 0 e BOH, OP-FE-11); tests/finanziario-ui.test.tsx, 'link delle classi: la 6a apre il suo numero...' (href esatti, nota al posto del link, voce non riconosciuta senza link). Per la nota mostrata anche senza grant vedi N1."
+  },
+  {
+    "id": "J4",
+    "esito": "CHIUSO",
+    "feature": "elenco-operativo",
+    "titolo": "Chiave di riga della voce nel sinottico anno x annualità",
+    "file": "src/features/elenco-operativo/ui/SinotticoDomande.tsx",
+    "riga": 258,
+    "evidenza": "La chiave è chiaveRiga={({ voce }) => codiceVoceAnnualita(voce)}, senza indice. Test in src/pages/elenco-operativo/revisioni-riunione-1812.test.tsx: l'handler sinotticoFiltrato filtra perAnnoAnnualita sui parametri della richiesta. Dopo 'Filtra per 2025, 2a annualità' la card scende a una riga; la voce era la seconda, quindi con la chiave posizionale la riga verrebbe rimontata. Il test verifica bottone.isConnected e document.activeElement === bottone: discrimina. La sequenza che non si poteva raggiungere è sostituita da due test che partono dall'elenco senza filtri."
+  },
+  {
+    "id": "J5",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Righe d'azione del riepilogo senza i link dell'intervento intero, con un nome accessibile proprio",
+    "file": "src/features/finanziario/ui/RiepilogoReport.tsx",
+    "riga": 122,
+    "evidenza": "linkDellaRiga restituisce null per r.azioneDi (:124). etichettaRiga (:82) aggiunge ', dalla riga dell'azione <nome>'. Test in tests/finanziario-ui.test.tsx, \"righe d'azione e filtro anno\": la riga 'Apri l'anteprima dell'intervento X, dalla riga dell'azione SRA01.1' ha 0 link e c'è la riga 'Senza azione o non attribuibile'."
+  },
+  {
+    "id": "J6",
+    "esito": "CHIUSO",
+    "feature": "procedurale (kit entities/filtri)",
+    "titolo": "Chip unico della famiglia anche nel procedurale",
+    "file": "src/entities/filtri/ui/useFiltriProgrammaNellIndirizzo.ts",
+    "riga": 83,
+    "evidenza": "Il hook ha il parametro interventi, indipendente da senzaAzione (:83). useCriteriNellIndirizzo.ts:38 passa valori.data?.interventi solo col grant di TX-0024. Test: tests/entita-filtri-ui.test.tsx (hook con senzaAzione e interventi -> 'famiglia:SRA'); src/pages/procedurale/panoramica/page.test.tsx ('Famiglia SRD tutti gli interventi (2)': la x toglie entrambi; senza grant di TX-0024 i chip restano singoli). La coppia di test discrimina."
+  },
+  {
+    "id": "J7",
+    "esito": "CHIUSO",
+    "feature": "elenco-operativo, finanziario (kit)",
+    "titolo": "Le colonne nuove nate nascoste restano nascoste per gli stati salvati prima del rilascio",
+    "file": "src/shared/lib/tabella.ts",
+    "riga": 106,
+    "evidenza": "nascosteConColonneNuove (tabella.ts:106), con la firma delle colonne salvata insieme alle nascoste. La usano TabellaInterattiva (:287; onStato salva colonne: firmaColonne) e RisultatiInterrogazione dell'elenco (interrogazione.tsx:123; StatoElenco.colonne convalidato in collegamenti.ts). Test: tests/shared-ui-kit.test.tsx (lib e tabella, stato senza firma e con firma); tests/finanziario-ui.test.tsx 'RiepilogoReport: colonne salvate prima delle colonne D-18'; src/pages/elenco-operativo/revisioni-riunione-1812.test.tsx (domande senza firma e con firma, pagamenti). Ogni coppia discrimina: se lo stato venisse ignorato, il caso 'con firma' fallirebbe. Effetto collaterale dichiarato (uno stato di prima del rilascio riparte con tutte le colonne opzionali nascoste, anche quelle che l'utente aveva mostrato): accettabile. Lo stato vive solo nella history (nessun localStorage o sessionStorage nel codice), quindi tocca solo le voci di history aperte prima del rilascio, una volta, e l'utente lo corregge col selettore Colonne. L'alternativa, una firma 'di prima' scritta a mano, costa più del beneficio."
+  },
+  {
+    "id": "J8",
+    "esito": "CHIUSO",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Una sola grafia del numero di annualità ('6a annualità')",
+    "file": "src/entities/domanda/lib/vocabolario.ts",
+    "riga": 67,
+    "evidenza": "testoNumeroAnnualita è unica in entities/domanda. La usano CLASSI_DOMANDE ed etichettaVoce (finanziario/lib/annualita.ts) e, nell'elenco, nomeAnnualita e la riesportazione di formato.ts. grep di 'ª' su src e tests: zero risultati. I test aggiornati (tests/finanziario-ui.test.tsx) fissano '1a annualità' e '5a annualità e oltre'."
+  },
+  {
+    "id": "J9",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Card delle quote come il wireframe: titolo, sottotitolo, centro con totaleRisorse e top-up tratteggiato",
+    "file": "src/features/finanziario/lib/grafici/avanzamento.ts",
+    "riga": 312,
+    "evidenza": "TITOLO_QUOTE = 'Quota FEASR, non FEASR e top-up' (DotazioneReport.tsx:40); sottotitolo in lib/report.ts:92. ciambellaConTopUp (:312) prende il totale da totaleRisorse, mette al centro 'dotazione X + top-up Y' (:324) e il decal TRATTEGGIO sul top-up, con aria.decal. Test: tests/finanziario-grafici.test.ts, 'J9: al centro il totale delle risorse...', e i test di pagina coi titoli nuovi."
+  },
+  {
+    "id": "J10",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Segmento dei trascinamenti nella barra dell'impegnato; colonne della tabella come il wireframe",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 292,
+    "evidenza": "colonneConD18 (:292) segue l'ordine di dotazione.html:80, con 'di cui stimato' (impegnatoStimato passato da DotazioneReport.tsx). SEGMENTI (:310) ha i trascinamenti dentro l'impegnato, con il decal PUNTINATO, diverso da TRATTEGGIO. Test: tests/finanziario-grafici.test.ts (serie con 'di cui trascinamenti PSR 2014-2020' 5, decal diverso, colonne nell'ordine del wireframe, solo trascinamenti -> il loro segmento)."
+  },
+  {
+    "id": "J11",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "'Top-up: fonte non attiva' nelle barre per intervento e nella nota dell'eccedenza",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 337,
+    "evidenza": "notaTopUpBarre (:337) dà la nota della card delle barre (DotazioneReport.tsx:79). conVociD18 mette TOP_UP_FONTE_NON_ATTIVA fra gli omessi e nella descrizione aria. notaOltreLaDotazione aggiunge '; top-up: fonte non attiva' con motivo FONTE_NON_ATTIVA (rapporti.ts:59) e tace senza il grant. Test: tests/finanziario-grafici.test.ts, 'J11: senza la fonte del top-up...'."
+  },
+  {
+    "id": "J12",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "\"non dipende dall'anno\" nei box, nella legenda e nella colonna top-up del riepilogo",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 75,
+    "evidenza": "\"non dipende dall'anno\" compare in questi punti: KpiStanziato e KpiResiduo('dotazione') con conAnno (AvanzamentoReport.tsx:75, 78, 93); KpiDotazione della panoramica (Panoramica.tsx:54); serie e intestazioni Dotazione e Top-up (spesa.ts:281 conAnno); colonna 'Top-up della dotazione' del riepilogo col filtro anno (RiepilogoReport.tsx:190). Test: tests/finanziario-grafici.test.ts, 'J12: col filtro anno...' (legenda e intestazioni); src/pages/finanziario/panoramica/page.test.tsx (box Dotazione). Non c'è un test dei due box dell'avanzamento né della colonna D-18 del riepilogo col filtro anno: il codice è semplice e il punto si chiude lo stesso, ma è una copertura parziale."
+  },
+  {
+    "id": "J13",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Un solo chip per gli anni di raccolta",
+    "file": "src/features/finanziario/lib/filtri.ts",
+    "riga": 72,
+    "evidenza": "filtriNellaBarra (:72) crea un solo chip { chiave: 'anno', valore: anni.join(', '), senza: filtri senza anno }. Test: tests/finanziario-lib.test.ts ('2024, 2025', senza = { intervento }); tests/finanziario-pagine.test.tsx ('Togli il filtro Anno di raccolta 2024, 2025' -> ?intervento=SRA01)."
+  },
+  {
+    "id": "J14",
+    "esito": "CHIUSO",
+    "feature": "elenco-operativo",
+    "titolo": "Annualità del grafico in ordine canonico e con un colore fisso",
+    "file": "src/features/elenco-operativo/lib/grafici.ts",
+    "riga": 245,
+    "evidenza": "La riga 245 ordina con sort(confrontaAnnualita) (:190): numeri crescenti, poi ALTRE, poi SENZA. itemStyle.color viene da coloreAnnualita (:196). Test: tests/elenco-operativo-lib.test.ts 'le annualità del grafico nell'ordine canonico...' (primo anno con solo SENZA e 1; colore per voce). Il colore fisso si ripete però dalla 7a annualità: vedi N3."
+  },
+  {
+    "id": "J15",
+    "esito": "APERTO",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo",
+    "titolo": "Link elenco-intervento-anno-annualita e domanda-rettificata ancora assenti dagli uiplan",
+    "file": "plan/elenco-operativo/uiplan.json",
+    "riga": 1,
+    "evidenza": "grep di 'elenco-intervento-anno-annualita' e 'domanda-rettificata' (o 'rettific') su uiplan.json e plan/: nessun risultato. I due link compaiono solo nei wireframe (domande.md:24 e :45; dettaglio-domanda.md:167). La correzione di J3 ha allargato il trigger di elenco-anno-annualita in uiplan.json:294 alle righe della tabella per intervento: è una copertura di fatto del primo link, ma senza l'id del wireframe e senza un id proprio in LINK_ELENCO (DomandeReport.tsx:267 usa ancora 'elenco-anno-annualita'). Il link domanda-rettificata della scheda manca del tutto da plan/elenco-operativo/uiplan.json.",
+    "fix": "Per io: aggiungere domanda-rettificata a plan/elenco-operativo/uiplan.json (trigger, destinazione /elenco-operativo/domande/:tipo/:codiceABarre, path_params tipo e codiceABarre, query della ricerca di partenza). Per il primo link: aggiungere l'id elenco-intervento-anno-annualita a uiplan.json e a LINK_ELENCO, oppure registrare nel wireframe domande che la tabella per intervento usa elenco-anno-annualita."
+  },
+  {
+    "id": "J16",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Dettaglio: importi per anno e annualità nella vista Tabella",
+    "file": "src/features/finanziario/lib/grafici/domande.ts",
+    "riga": 122,
+    "evidenza": "tabellaImportiPerClasse (:122) usa IMPORTI_VOCE, la stessa definizione della pagina Domande. DettaglioIntervento.tsx:249 la mostra sotto la tabella per anno e classe, con o senza grant. Test: tests/finanziario-ui.test.tsx 'Domande per anno di raccolta: nella vista Tabella anche richiesto, ammesso e pagato...'; tests/finanziario-lib-righe.test.ts 'tabellaImportiPerClasse (J16)' (ordine, assenza dichiarata, null senza voci)."
+  },
+  {
+    "id": "J17",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Tooltip delle barre per intervento a capo con \\n (richText), senza tag",
+    "file": "src/features/finanziario/lib/grafici/spesa.ts",
+    "riga": 375,
+    "evidenza": "tooltipDellIntervento (:358) unisce le righe con '\\n' (:375) e mostra tutti gli importi dell'intervento, coi 'di cui' maggiori di zero. Test: tests/finanziario-grafici.test.ts, 'tooltip ad asse con tutti gli importi...' (nessun '<', prima riga il codice, riga dei trascinamenti)."
+  },
+  {
+    "id": "J18",
+    "esito": "APERTO",
+    "severity": "MINORE",
+    "feature": "finanziario, elenco-operativo, procedurale",
+    "titolo": "Spec pinnate (handover/, spec_pins) ancora del giro A",
+    "file": "uiplan.json",
+    "riga": 9,
+    "evidenza": "sha256 dei contratti: specs/openapi-finanziario.json 07b89806… = BE; handover/ bfa86ad8… = spec_pins di uiplan.json:9. Lo stesso scarto c'è per elenco-operativo (specs 41e899d2…, handover 54d2f0c4…) e per procedurale (specs a7b42f0d…, handover 80e1a344…). fisico e istituzionale sono allineati. Il passata 2 non tocca handover/ né spec_pins.",
+    "fix": "Come nella passata 1, prima del gate step8: copiare specs/ in handover/, aggiornare spec_pins di uiplan.json e di plan/*/uiplan.json, riproiettare i route-manifest e rilanciare check-ui-authz sulle spec nuove."
+  },
+  {
+    "id": "J19",
+    "esito": "CHIUSO",
+    "feature": "kit entities/filtri, finanziario",
+    "titolo": "Una sola regola per la famiglia dell'intervento",
+    "file": "src/entities/filtri/lib/programma.ts",
+    "riga": 203,
+    "evidenza": "famigliaIntervento (:203) usa la regola lettere+cifre, con 'Altro' per i codici atipici e il prefisso in maiuscolo. finanziario/lib/famiglie.ts la riesporta come famigliaDi; la treemap (spesa.ts, raggruppaFamiglie) la importa dall'entity. Test: tests/entita-filtri-domanda.test.ts ('123' -> 'Altro', 'sra01' -> 'SRA', 'XX' -> 'Altro')."
+  },
+  {
+    "id": "J20",
+    "esito": "CHIUSO",
+    "feature": "kit entities/filtri",
+    "titolo": "CaselleFamiglie composta coi pezzi delle Caselle del kit",
+    "file": "src/entities/filtri/ui/CaselleFamiglie.tsx",
+    "riga": 32,
+    "evidenza": "CaselleFamiglie usa useRicercaOpzioni, Casella (TestoCasella con etichetta), AvvisiOpzioni e conValore estratti da ControlliPannello.tsx; disabilitato e vuoto vanno passati come props. Caselle è riscritta con gli stessi pezzi, quindi è equivalente. Test: tests/entita-filtri-ui.test.tsx 'CaselleFamiglie coi pezzi del kit (J20)' (nome accessibile dall'etichetta, fieldset disabilitato, testo vuoto)."
+  },
+  {
+    "id": "J21",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "annoRaccoltaValido sopra isAnnoValido; MAX_NUMERO_ANNUALITA costante del contratto in entities/domanda",
+    "file": "src/features/finanziario/lib/filtri.ts",
+    "riga": 31,
+    "evidenza": "annoRaccoltaValido = /^[0-9]{4}$/ && isAnnoValido. MAX_NUMERO_ANNUALITA sta in entities/domanda/lib/vocabolario.ts:61 e lo usano criteri.ts dell'elenco (numeroAnnualita), numeriDellaClasse e criteriVoceAnno. Test: tests/finanziario-lib.test.ts (1999, 2101, 24 e 20x4 rifiutati)."
+  },
+  {
+    "id": "J22",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Funzioni pure dei componenti spostate in lib, con test unitari",
+    "file": "src/features/finanziario/lib/riepilogo-azioni.ts",
+    "riga": 1,
+    "evidenza": "Le funzioni spostate sono rigaAzione, conAzioniAperte, testoRicercaAzioni e nomeAzione (lib/riepilogo-azioni.ts), righeInterventoAnno e ordineVoce (lib/annualita.ts) e dotazioneDelloStanziato (lib/rapporti.ts:64). Le ho confrontate col codice di b96ad6f e sono equivalenti. Due sole differenze, innocue: dotazioneDelloStanziato arrotonda ai centesimi; ordineVoce mette una classe sconosciuta dopo la domanda unica (prima le era pari). Test: tests/finanziario-lib-righe.test.ts."
+  },
+  {
+    "id": "J23",
+    "esito": "CHIUSO",
+    "feature": "elenco-operativo",
+    "titolo": "Nota senza importo da testoSenzaImporto; filtri della voce in conValori",
+    "file": "src/features/elenco-operativo/lib/grafici.ts",
+    "riga": 214,
+    "evidenza": "notaSenzaImportoDelleVoci (:214) applica testoSenzaImporto alle somme delle voci e dà lo stesso testo di prima (da pagare assente). conValori (criteri.ts:206) restituisce i criteri o null; lo usa ElencoDomande.filtraAnnualita. Test: tests/elenco-operativo-lib.test.ts, 'i filtri di una voce per anno e annualità insieme...'."
+  },
+  {
+    "id": "J24",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Dizionario unico delle voci D-18; colonne del grafico come lista di coppie",
+    "file": "src/features/finanziario/lib/voci-d18.ts",
+    "riga": 29,
+    "evidenza": "Da VOCI_D18 derivano CAMPI_D18 del riepilogo (breve ?? titolo, stesso ordine e stessi titoli di prima), i CAMPI della Dotazione, le voci del dettaglio (grafici/intervento.ts:44) e colonneConD18 (spesa.ts:292), una sola lista [titolo, campo]: niente più array paralleli. Una regressione di testo nel dettaglio è descritta in N2."
+  },
+  {
+    "id": "J25",
+    "esito": "CHIUSO",
+    "feature": "elenco-operativo",
+    "titolo": "Pagato per tranche: un importo assente del backend non diventa 0",
+    "file": "src/features/elenco-operativo/lib/voci.ts",
+    "riga": 168,
+    "evidenza": "RigaTranche.pagato e il totale sono ImportoLike. Lo ZERO vale solo per una tranche fissa assente; per le altre resta l'Importo del backend. La colonna usa cellaImporto (SchedaDomanda.tsx:194). Test: tests/elenco-operativo-lib.test.ts (pagato e totale senza valore -> 'non valorizzato'); src/pages/elenco-operativo/revisioni-riunione-1812.test.tsx ('un pagato del backend senza valore resta non valorizzato')."
+  },
+  {
+    "id": "J26",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Rapporti dell'avanzamento come il wireframe: fonte, etichetta, motivo completo, linea della dotazione",
+    "file": "src/features/finanziario/ui/AvanzamentoReport.tsx",
+    "riga": 122,
+    "evidenza": "FONTI_RAPPORTI (:122) mette le fonti come nota del box. PAGATO_SULLA_DOTAZIONE (:129) vale per il box e per ConGrant. MOTIVO_RAPPORTO_CON_ANNO è il testo completo di avanzamento.html:115 (rapporti.ts:21). graficoOltreLaDotazione ha la markLine 'dotazione' (rapporti.ts:175). Test: tests/finanziario-ui.test.tsx (fonte di 'Impegnato sulla dotazione' e di 'Pagato sulla dotazione'; markLine con 100000)."
+  },
+  {
+    "id": "J27",
+    "esito": "CHIUSO",
+    "feature": "finanziario",
+    "titolo": "Nome dell'azione, numero delle domande formattato e assenza dichiarata, colonna Totale dopo l'anno",
+    "file": "src/features/finanziario/ui/colonneAnno.tsx",
+    "riga": 40,
+    "evidenza": "La colonna 'Totale' è la seconda: colonneAnno.tsx:40 e la tabella equivalente di graficoPerClasse in domande.ts. Il dettaglio usa nomeAzione e testoDomandePresentate (grafici/intervento.ts:47), come AzioniAnteprima (RiepilogoReport.tsx:257). Test: tests/finanziario-ui.test.tsx (intestazioni ['Anno di raccolta', 'Totale', '1a annualità', ...]); tests/finanziario-grafici.test.ts ('Senza azione o non attribuibile'); tests/finanziario-lib-righe.test.ts (12.000, singolare, assenza)."
+  },
+  {
+    "id": "N1",
+    "severity": "MINORE",
+    "feature": "finanziario",
+    "titolo": "D1: la nota 'non apribile nell'elenco' si vede anche senza il grant dell'elenco, nella sezione 'Domande per anno: dettaglio'",
+    "file": "src/features/finanziario/ui/colonneAnno.tsx",
+    "riga": 55,
+    "evidenza": "colonneDomandePerAnno scrive NOTA_NON_APRIBILE in ogni cella 'Non classificate' con dati, senza guardare il grant. DettaglioPerAnno usa queste colonne per tutti, anche senza TX-0056 (DomandeReport.tsx:194); nella card (:168) e nel dettaglio dell'intervento c'è invece la guardia conLink. Il wireframe approvato (domande.md, correzione D1, commit 1748cf8) vuole la nota 'solo a chi ha il grant dell'elenco, cioè a chi vedrebbe i link'. La tabella per intervento lo rispetta (DomandeReport.tsx:262, conLink). Senza grant l'utente legge una frase su un link che non avrebbe comunque, e le altre celle sono senza link e senza nota. Nessun test copre il caso senza grant.",
+    "fix": "Passare a colonneDomandePerAnno un flag conLink, oppure mostrare la nota solo se indirizzo(r, {}) non è null (il link del totale fa da prova del grant). Aggiungere un test di DomandeReport senza il grant di TX-0056: nessuna nota nelle celle 'Non classificate'."
+  },
+  {
+    "id": "N2",
+    "severity": "COSMETICO",
+    "feature": "finanziario",
+    "titolo": "J24: nel dettaglio dell'intervento la voce 'Top-up della dotazione (Allegato V del PSP)' ha perso '(Allegato V del PSP)'",
+    "file": "src/features/finanziario/lib/grafici/intervento.ts",
+    "riga": 44,
+    "evidenza": "In b96ad6f vociD18 scriveva programma('Top-up della dotazione (Allegato V del PSP)'). Ora prende il titolo dal dizionario, VOCI_D18 dotazioneTopUp = 'Top-up della dotazione' (voci-d18.ts:30), quindi la voce dice solo 'Top-up della dotazione'. Il wireframe del dettaglio (wireframes/panoramica/intervento.html:190) vuole 'Top-up della dotazione (Allegato V del PSP)'. Lo spostamento in lib doveva essere equivalente, e nessun test fissa il testo della voce.",
+    "fix": "Aggiungere al dizionario un titolo del dettaglio (es. campo 'esteso' = 'Top-up della dotazione (Allegato V del PSP)') e usarlo in grafici/intervento.ts, oppure passare il titolo esteso solo lì. Aggiungere l'asserzione sulla voce in un test di vociIntervento."
+  },
+  {
+    "id": "N3",
+    "severity": "MINORE",
+    "feature": "elenco-operativo",
+    "titolo": "J14: il colore 'fisso' delle annualità si ripete dalla 7a (7a = 1a, 8a = 2a ...) nello stesso grafico impilato",
+    "file": "src/features/elenco-operativo/lib/grafici.ts",
+    "riga": 199,
+    "evidenza": "coloreAnnualita restituisce PALETTE[(n - 1) % 6]. numeroAnnualita va da 1 a 10 (D-02 Rev. 8, MAX_NUMERO_ANNUALITA), e perAnnoAnnualita porta il numero vero, senza raggruppare. Con domande dalla 7a in su due serie dello stesso stack hanno lo stesso colore: prima ECharts dava a ogni serie un colore diverso della sua tavolozza. La correzione chiedeva 'a ogni voce un colore fisso' per distinguerle. Legenda, tooltip e tabella (vista iniziale) restano, quindi il dato non si perde. Il test di J14 usa solo 1, 2, ALTRE e SENZA.",
+    "fix": "Usare per i numeri una scala di dieci colori distinti (es. la SCALA del finanziario estesa, o PALETTE più tonalità aggiuntive), riservando COLORI.scuro ad ALTRE e il grigio a SENZA. Nel test, coloreAnnualita('1') !== coloreAnnualita('7') e colori tutti distinti da '1' a '10'."
+  }
+]
