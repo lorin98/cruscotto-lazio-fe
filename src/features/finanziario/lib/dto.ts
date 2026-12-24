@@ -12,6 +12,8 @@ export interface RigaSpesa {
   /** Impegnato di spesa pubblica (rilevato piu' stimato) e la parte stimata: i sei box della panoramica (R03). */
   impegnatoSpesaPubblica?: Importo;
   impegnatoStimato?: Importo;
+  /** D-18 (24/12/2026): di cui trascinamenti PSR 2014-2020 dell'impegnato. */
+  impegnatoTrascinamenti?: Importo;
 }
 
 /** Riga di RiepilogoFinanziario (TX-0011). */

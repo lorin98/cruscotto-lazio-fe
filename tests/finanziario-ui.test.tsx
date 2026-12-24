@@ -1343,9 +1343,11 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     profilo('csr.tx-0004.read', 'csr.tx-0005.read', 'csr.tx-0007.read');
     const client = clientDiTest();
     renderConQuery(<AvanzamentoReport filtri={{}} />, client);
-    await waitFor(() => expect(screen.getAllByText(NON_DISPONIBILE_PROFILO)).toHaveLength(2));
+    // dal 24/12/2026 anche il rapporto "Impegnato sulla dotazione", che legge TX-0006
+    await waitFor(() => expect(screen.getAllByText(NON_DISPONIBILE_PROFILO)).toHaveLength(3));
     expect(within(card('Distribuzione dotazione spesa pubblica')).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
     expect(within(card(RF006)).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
+    expect(within(card('Impegnato sulla dotazione')).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
     await waitFor(() => expect(graficoDi(RF007).opzioni.length).toBeGreaterThan(0));
     await notifiche();
     expect(letture(client, '/api/finanziario/residuo-impegni')).toHaveLength(0);
@@ -1490,8 +1492,10 @@ describe('AvanzamentoReport (TX-0004..TX-0007)', () => {
     servi();
     profilo('csr.tx-0004.read', 'csr.tx-0006.read', 'csr.tx-0007.read');
     renderConQuery(<AvanzamentoReport filtri={{}} />);
-    await waitFor(() => expect(screen.getAllByText(NON_DISPONIBILE_PROFILO)).toHaveLength(3));
+    // dal 24/12/2026 anche il rapporto "Pagato sull'impegnato", che legge TX-0005
+    await waitFor(() => expect(screen.getAllByText(NON_DISPONIBILE_PROFILO)).toHaveLength(4));
     expect(within(card(RF005)).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
+    expect(within(card("Pagato sull'impegnato")).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
     expect(within(card('Totale impegnato')).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
     expect(within(card('Distribuzione dotazione spesa pubblica')).getByText(NON_DISPONIBILE_PROFILO)).toBeTruthy();
     await waitFor(() => expect(graficoDi(RF007).opzioni.length).toBeGreaterThan(0));
@@ -2081,5 +2085,49 @@ describe("DomandeReport: classi di annualita' e domande per intervento (D-16)", 
     expect(righe.some((r) => r.includes('NO SIGC: domanda unica'))).toBe(true);
     expect(righe[0]).toContain('100,00 €');
     expect(righe[0]).toContain('non valorizzato');
+  });
+});
+
+// revisioni del 24/12/2026 (punti 14 e 15 della riunione del 18/12/2026, D-15): rapporti, oltre la dotazione, filtro anno
+describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => {
+  const RF006 = 'Importo impegnato rispetto alla dotazione (RF006)';
+  const RF005 = "Pagamenti rispetto all'importo impegnato (RF005)";
+  const IMPEGNI = { perimetro: 'REGIONALE', dotazioneSpesaPubblica: euro(200_000), importoImpegnato: euro(125_000), dotazioneResidua: euro(75_000) };
+  const PAGAMENTI = { ...F.PAGAMENTI, totaleImpegnato: euro(125_000), pagamentiTotali: euro(50_000), impegnatoDaPagare: euro(75_000) };
+  const servi = (impegni: JsonBodyType = IMPEGNI) =>
+    server.use(
+      rispondi('/api/finanziario/spesa-per-intervento', F.SPESA),
+      rispondi('/api/finanziario/stanziato', F.STANZIATO),
+      rispondi('/api/finanziario/pagamenti-su-impegnato', PAGAMENTI),
+      rispondi('/api/finanziario/residuo-impegni', impegni),
+      rispondi('/api/finanziario/residuo-pagamenti', F.RESIDUO_PAGAMENTI),
+    );
+  const valore = (nome: string) => testo(card(nome).textContent);
+
+  it("quattro rapporti con una cifra decimale; col filtro anno solo Pagato sull'impegnato, gli altri non calcolabili", async () => {
+    servi();
+    const { unmount } = renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(valore('Impegnato sulla dotazione')).toContain('62,5 %'));
+    expect(valore("Pagato sull'impegnato")).toContain('40,0 %');
+    unmount();
+    servi();
+    renderConQuery(<AvanzamentoReport filtri={{ anno: ['2024'] }} />);
+    await waitFor(() => expect(valore('Impegnato sulla dotazione')).toContain('Non calcolabile con il filtro anno'));
+    expect(valore('Stanziato sulla dotazione')).toContain('Non calcolabile con il filtro anno');
+    expect(valore("Pagato sull'impegnato")).toContain('40,0 %');
+    await waitFor(() => expect(within(card(RF006)).getByText(/non calcolabile con il filtro anno/)).toBeTruthy());
+    await waitFor(() => expect(graficoDi(RF005).opzioni.length).toBeGreaterThan(0));
+  });
+
+  it("impegnato oltre la dotazione: barra impilata dotazione e oltre la dotazione, con la nota dell'eccedenza", async () => {
+    servi({ ...IMPEGNI, dotazioneSpesaPubblica: euro(100_000), dotazioneResidua: euro(-25_000) });
+    renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(graficoDi(RF006).opzioni.length).toBeGreaterThan(0));
+    const serie = (ultimeOpzioni(graficoDi(RF006)).series ?? []) as { name?: string; data?: number[] }[];
+    expect(serie.map((s) => [s.name, s.data?.[0]])).toEqual([
+      ['Dotazione (100%)', 100_000],
+      ['Oltre la dotazione', 25_000],
+    ]);
+    expect(testo(card(RF006).textContent)).toMatch(/L'impegnato supera la dotazione di .* \(\+25,0 ?%\): l'eccedenza è coperta da top-up e risorse regionali/);
   });
 });

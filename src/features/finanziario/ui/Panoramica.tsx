@@ -19,7 +19,8 @@ import { kpiSpesa } from '../lib/aggregati';
 import type { Aggregato } from '../lib/aggregati';
 import type { Filtri } from '../lib/filtri';
 import { PAGAMENTI_LORDI, PAGATO_LORDO_SULLA_DOTAZIONE, graficoAvanzamento, graficoDomandeSigc, graficoFamiglie, graficoImportiSigc } from '../lib/grafici';
-import { notaDiCuiStimato } from '../lib/stima';
+import { noteDellImpegnato } from '../lib/stima';
+import { conFiltroAnno } from '../lib/filtri';
 import { MOTIVO_SOLO_SIGC } from '../lib/natura';
 import { GRANT, PERCORSI, conFiltri } from '../lib/report';
 import { ConGrant, NotaPerimetroMisto, PerimetroSezione, ScaricaKpi, diProgramma, erroreGiaMostrato, vuotoConPerimetro } from './comuni';
@@ -35,8 +36,8 @@ const assente = (a: Aggregato) => (a.valore === null ? a.motivo : undefined);
 /** Le tessere della spesa (TX-0002): la dotazione, oppure le quattro dell'impegnato e del pagato (R03). */
 type TessereSpesa = 'dotazione' | 'impegnato-e-pagato';
 
-function KpiSpesa({ d, tessere }: { d: SpesaPerIntervento; tessere: TessereSpesa }) {
-  return tessere === 'dotazione' ? <KpiDotazione d={d} /> : <KpiImpegnatoEPagato d={d} />;
+function KpiSpesa({ d, tessere, filtroAnno }: { d: SpesaPerIntervento; tessere: TessereSpesa; filtroAnno: boolean }) {
+  return tessere === 'dotazione' ? <KpiDotazione d={d} /> : <KpiImpegnatoEPagato d={d} filtroAnno={filtroAnno} />;
 }
 
 function KpiDotazione({ d }: { d: SpesaPerIntervento }) {
@@ -54,8 +55,8 @@ function KpiDotazione({ d }: { d: SpesaPerIntervento }) {
   );
 }
 
-function KpiImpegnatoEPagato({ d }: { d: SpesaPerIntervento }) {
-  const k = kpiSpesa(d.righe ?? [], d.perimetro);
+function KpiImpegnatoEPagato({ d, filtroAnno }: { d: SpesaPerIntervento; filtroAnno: boolean }) {
+  const k = kpiSpesa(d.righe ?? [], d.perimetro, filtroAnno);
   // ordine del DOM a coppie per colonna (griglia 3 x 2 in colonna): impegnato e la sua quota, pagato e la sua quota
   return (
     <>
@@ -65,7 +66,7 @@ function KpiImpegnatoEPagato({ d }: { d: SpesaPerIntervento }) {
         tono="blu"
         {...importoKpi(k.impegnato.valore)}
         assente={assente(k.impegnato)}
-        nota={notaDiCuiStimato(k.stimato.valore === null ? null : { valore: k.stimato.valore })}
+        nota={noteDellImpegnato(k.stimato.valore === null ? null : { valore: k.stimato.valore }, k.trascinamenti.valore === null ? null : { valore: k.trascinamenti.valore })}
       />
       <Kpi
         etichetta="Impegnato sulla dotazione"
@@ -94,7 +95,7 @@ function KpiImpegnatoEPagato({ d }: { d: SpesaPerIntervento }) {
 function KpiSpesaSezione({ filtri, tessere }: { filtri: Filtri; tessere: TessereSpesa }) {
   return (
     <VistaQuery stato={useSpesaPerIntervento(filtri)} errorePersonalizzato={erroreGiaMostrato}>
-      {(d) => ((d.righe ?? []).length === 0 ? null : <KpiSpesa d={d} tessere={tessere} />)}
+      {(d) => ((d.righe ?? []).length === 0 ? null : <KpiSpesa d={d} tessere={tessere} filtroAnno={conFiltroAnno(filtri)} />)}
     </VistaQuery>
   );
 }

@@ -12,21 +12,28 @@
 // RF restano per riferimento), nel flusso il pagato sopra il da pagare, gauge con la dotazione al centro. Note di revisione
 // del 17/11/2026: il gauge esce (resta nel dettaglio dell'intervento) e il flusso prende tutta la larghezza; titoli e
 // sottotitoli nuovi delle quattro ciambelle; con lo stanziato o l'impegnato oltre la dotazione RF004, RF006 e il flusso dicono
-// la causa al posto del testo generico.
+// la causa al posto del testo generico. Revisioni del 24/12/2026 (punti 14 e 15 della riunione del 18/12, D-15 e D-18): i
+// quattro rapporti sotto i box, l'impegnato o lo stanziato oltre la dotazione come barra impilata con la nota, "di cui
+// trascinamenti" nel box dell'impegnato; col filtro anno solo RF005 e "Pagato sull'impegnato", il resto non calcolabile.
 import type { ReactNode } from 'react';
 import type { ImportoLike } from '../../../entities/importo';
-import type { MotiviNegativi } from '../../../shared/lib';
-import { Caricamento, CardGrafico, Griglia, VistaQuery } from '../../../shared/ui';
+import { nonDisegnabile } from '../../../shared/lib';
+import type { DatiGrafico, MotiviNegativi } from '../../../shared/lib';
+import { Caricamento, CardGrafico, Griglia, Kpi, VistaQuery } from '../../../shared/ui';
 import type { Scaricamento, StatoQuery } from '../../../shared/ui';
 import { hasGrant, useAuthStatus } from '../../../shared/api/auth/use-auth-status';
 import { usePagamentiSuImpegnato, useResiduoImpegni, useResiduoPagamenti, useStanziato } from '../api';
 import { datiDelReport } from './esportazioni';
+import { conFiltroAnno } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
+import { MOTIVO_RAPPORTO_CON_ANNO, graficoOltreLaDotazione, notaOltreLaDotazione, oltreLaDotazione, percentualeUnDecimale, rapporto } from '../lib/rapporti';
+import type { Rapporto } from '../lib/rapporti';
+import { valoreDi } from '../lib/importi';
 import { MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE, MOTIVO_STANZIATO_OLTRE_DOTAZIONE, PAGAMENTI_LORDI, graficoPartiImporto, graficoSankey, sottotitoloFlusso } from '../lib/grafici';
 import { PERIMETRO_ADA, perimetroCombinato } from '../lib/perimetro';
 import type { Perimetro } from '../lib/perimetro';
 import { GRANT } from '../lib/report';
-import { notaDiCuiStimato } from '../lib/stima';
+import { noteDellImpegnato } from '../lib/stima';
 import { ConGrant, KpiImporto, NotaStima, diProgramma, erroreGiaMostrato, vuotoConPerimetro } from './comuni';
 import { ResiduoPerIntervento } from './rettifiche';
 import { useSelezioneSenzaInterventi } from './selezione';
@@ -53,7 +60,7 @@ function KpiStanziato({ filtri }: { filtri: Filtri }) {
 }
 
 function KpiImpegnato({ filtri }: { filtri: Filtri }) {
-  return <VistaQuery stato={usePagamentiSuImpegnato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiImporto etichetta="Totale impegnato" importo={d.totaleImpegnato} icona="it-files" tono="blu" nota={notaDiCuiStimato(d.impegnatoStimato)} />}</VistaQuery>;
+  return <VistaQuery stato={usePagamentiSuImpegnato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiImporto etichetta="Totale impegnato" importo={d.totaleImpegnato} icona="it-files" tono="blu" nota={noteDellImpegnato(d.impegnatoStimato, d.impegnatoTrascinamenti)} />}</VistaQuery>;
 }
 
 /** I due box da TX-0007: il pagato lordo e la dotazione spesa pubblica della selezione (revisione del 04/11/2026: prima il residuo). */
@@ -90,6 +97,58 @@ function Indicatori({ filtri }: { filtri: Filtri }) {
   );
 }
 
+// ---------------------------------------------------------------- i quattro rapporti (punto 14)
+
+function KpiRapporto({ etichetta, r }: { etichetta: string; r: Rapporto }) {
+  return <Kpi etichetta={etichetta} icona="it-presentation" tono="blu" valore={r.valore === null ? undefined : percentualeUnDecimale(r.valore)} assente={r.valore === null ? r.motivo : undefined} quota={r.valore === null ? null : r.valore / 100} />;
+}
+
+/** La dotazione di TX-0004 (stanziato + da stanziare: il da stanziare e' dotazione - stanziato), se entrambi valorizzati. */
+function dotazioneDelloStanziato(d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): ImportoLike | undefined {
+  const [s, ds] = [valoreDi(d.importoStanziato), valoreDi(d.importoDaStanziare)];
+  return s == null || ds == null ? undefined : { valore: s + ds, motivo: null, fonte: null };
+}
+
+function RapportoStanziato({ filtri }: { filtri: Filtri }) {
+  return <VistaQuery stato={useStanziato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Stanziato sulla dotazione" r={rapporto(d.importoStanziato, dotazioneDelloStanziato(d), conFiltroAnno(filtri))} />}</VistaQuery>;
+}
+
+function RapportoImpegnato({ filtri }: { filtri: Filtri }) {
+  return <VistaQuery stato={useResiduoImpegni(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Impegnato sulla dotazione" r={rapporto(d.importoImpegnato, d.dotazioneSpesaPubblica, conFiltroAnno(filtri))} />}</VistaQuery>;
+}
+
+function RapportoPagatoImpegnato({ filtri }: { filtri: Filtri }) {
+  // l'unico rapporto che resta col filtro anno: pagato e impegnato sono entrambi degli anni scelti
+  return <VistaQuery stato={usePagamentiSuImpegnato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Pagato sull'impegnato" r={rapporto(d.pagamentiTotali, d.totaleImpegnato)} />}</VistaQuery>;
+}
+
+function RapportoNetto({ filtri }: { filtri: Filtri }) {
+  return (
+    <VistaQuery stato={useResiduoPagamenti(filtri)} errorePersonalizzato={silenzioso}>
+      {(d) => <KpiRapporto etichetta="Pagato (netto delle rettifiche) sulla dotazione" r={rapporto(d.pagamentiNettoRettifiche, d.dotazioneSpesaPubblica, conFiltroAnno(filtri))} />}
+    </VistaQuery>
+  );
+}
+
+function Rapporti({ filtri }: { filtri: Filtri }) {
+  return (
+    <Griglia colonne={4}>
+      <ConGrant grant={GRANT.stanziato} titolo="Stanziato sulla dotazione">
+        <RapportoStanziato filtri={filtri} />
+      </ConGrant>
+      <ConGrant grant={GRANT.residuoImpegni} titolo="Impegnato sulla dotazione">
+        <RapportoImpegnato filtri={filtri} />
+      </ConGrant>
+      <ConGrant grant={GRANT.pagamentiSuImpegnato} titolo="Pagato sull'impegnato">
+        <RapportoPagatoImpegnato filtri={filtri} />
+      </ConGrant>
+      <ConGrant grant={GRANT.residuoPagamenti} titolo="Pagato (netto delle rettifiche) sulla dotazione">
+        <RapportoNetto filtri={filtri} />
+      </ConGrant>
+    </Griglia>
+  );
+}
+
 function FlussoDotazione({ filtri }: { filtri: Filtri }) {
   const impegni = useResiduoImpegni(filtri);
   const pagamenti = usePagamentiSuImpegnato(filtri);
@@ -104,7 +163,7 @@ function FlussoDotazione({ filtri }: { filtri: Filtri }) {
                 <CardGrafico
                   titolo={FLUSSO}
                   sottotitolo={sottotitoloFlusso(i)}
-                  dati={graficoSankey(i, p, r, perimetroCombinato([i.perimetro, p.perimetro, r.perimetro]))}
+                  dati={conMotivoAnno(graficoSankey(i, p, r, perimetroCombinato([i.perimetro, p.perimetro, r.perimetro])), conFiltroAnno(filtri))}
                   fonte="Fonte: TX-0006 (impegni), TX-0005 (pagamenti sull'impegnato), TX-0007 (residuo sui pagamenti)"
                   altezza="alto"
                 />
@@ -141,6 +200,7 @@ function IndicatoriEFlussi({ filtri }: { filtri: Filtri }) {
   return (
     <>
       <Indicatori filtri={filtri} />
+      <Rapporti filtri={filtri} />
       <Flussi filtri={filtri} />
       <NotaStimaImpegnato filtri={filtri} />
     </>
@@ -163,6 +223,30 @@ function LetturaNotaStima({ filtri }: { filtri: Filtri }) {
 
 // ---------------------------------------------------------------- le quattro sezioni
 
+/** Col filtro anno il grafico non si disegna (la dotazione e i residui sono del periodo): resta la tabella dei valori disponibili. */
+function conMotivoAnno(dati: DatiGrafico, filtroAnno: boolean): DatiGrafico {
+  return filtroAnno ? nonDisegnabile(MOTIVO_RAPPORTO_CON_ANNO.toLowerCase(), dati.tabella, dati.omessi) : dati;
+}
+
+/** Un valore che puo' superare la dotazione (stanziato, impegnato): il nome, l'importo e la dotazione della sezione. */
+interface OltreDotazione {
+  nome: string;
+  soggetto: string;
+  valore: ImportoLike | undefined;
+  dotazione: ImportoLike | undefined;
+}
+
+/** Il grafico della sezione: la ciambella, oppure la barra oltre la dotazione (punto 15), oppure il motivo del filtro anno. */
+function datiDellaSezione(titoloGrafico: string, base: DatiGrafico, oltre: OltreDotazione | null, filtroAnno: boolean): { dati: DatiGrafico; nota?: string } {
+  if (filtroAnno) return { dati: conMotivoAnno(base, true) };
+  const eccedenza = oltre ? oltreLaDotazione(oltre.valore, oltre.dotazione) : null;
+  if (!oltre || !eccedenza) return { dati: base };
+  return {
+    dati: graficoOltreLaDotazione(titoloGrafico, oltre.nome, valoreDi(oltre.valore) as number, valoreDi(oltre.dotazione) as number),
+    nota: notaOltreLaDotazione(oltre.soggetto, eccedenza),
+  };
+}
+
 function Parti<T extends { perimetro?: Perimetro }>(props: {
   titolo: string;
   grafico: string;
@@ -176,19 +260,28 @@ function Parti<T extends { perimetro?: Perimetro }>(props: {
   misto?: boolean;
   /** Il motivo di una parte negativa, per nome (stanziato o impegnato oltre la dotazione). */
   negativi?: MotiviNegativi;
+  /** Il valore che puo' superare la dotazione: oltre, la barra impilata al posto della ciambella (24/12/2026, punto 15). */
+  oltre?: (d: T) => OltreDotazione;
+  /** Col filtro anno la sezione non si disegna (RF004, RF006, RF007; D-15). */
+  filtroAnno?: boolean;
 }) {
-  const { titolo, grafico, stato, segnale, parti, voci, fonte, scaricamenti, misto = false, negativi } = props;
+  const { titolo, grafico, stato, segnale, parti, voci, fonte, scaricamenti, misto = false, negativi, oltre, filtroAnno = false } = props;
   return (
     <VistaQuery stato={stato} inAttesa={segnale === 'in-attesa'} eVuoto={() => segnale === 'vuota'} vuoto={VUOTO}>
-      {(d) => (
-        <CardGrafico
-          titolo={titolo}
-          sottotitolo={misto && d.perimetro === PERIMETRO_ADA ? `${grafico}. La dotazione è regionale, i pagamenti sono della tua area: non confrontabili.` : grafico}
-          dati={graficoPartiImporto(`${titolo}, ${grafico.charAt(0).toLowerCase()}${grafico.slice(1)}`, parti(d), voci(d), true, negativi)}
-          fonte={`${fonte} · Perimetro ${d.perimetro ?? 'non indicato'}`}
-          scaricamenti={scaricamenti}
-        />
-      )}
+      {(d) => {
+        const titoloGrafico = `${titolo}, ${grafico.charAt(0).toLowerCase()}${grafico.slice(1)}`;
+        const { dati, nota } = datiDellaSezione(titoloGrafico, graficoPartiImporto(titoloGrafico, parti(d), voci(d), true, negativi), oltre ? oltre(d) : null, filtroAnno);
+        return (
+          <CardGrafico
+            titolo={titolo}
+            sottotitolo={misto && d.perimetro === PERIMETRO_ADA ? `${grafico}. La dotazione è regionale, i pagamenti sono della tua area: non confrontabili.` : grafico}
+            dati={dati}
+            nota={nota}
+            fonte={`${fonte} · Perimetro ${d.perimetro ?? 'non indicato'}`}
+            scaricamenti={scaricamenti}
+          />
+        );
+      }}
     </VistaQuery>
   );
 }
@@ -199,7 +292,8 @@ function Stanziato({ filtri, titolo }: PropsSezione) {
   const parti = (d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): [Voce, Voce] => [['Importo stanziato', d.importoStanziato], [DA_STANZIARE, d.importoDaStanziare]];
   return (
     <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo stanziato e da stanziare" stato={useStanziato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} parti={parti} voci={parti} fonte="Fonte: TX-0004"
-      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ [DA_STANZIARE]: MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} />
+      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ [DA_STANZIARE]: MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} filtroAnno={conFiltroAnno(filtri)}
+      oltre={(d) => ({ nome: 'Importo stanziato', soggetto: 'Lo stanziato', valore: d.importoStanziato, dotazione: dotazioneDelloStanziato(d) })} />
   );
 }
 
@@ -215,7 +309,8 @@ function PagamentiSuImpegnato({ filtri, titolo }: PropsSezione) {
 function ResiduoImpegni({ filtri, titolo }: PropsSezione) {
   return (
     <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo impegnato e dotazione residua" stato={useResiduoImpegni(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0006"
-      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ [DOTAZIONE_RESIDUA]: MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }}
+      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ [DOTAZIONE_RESIDUA]: MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }} filtroAnno={conFiltroAnno(filtri)}
+      oltre={(d) => ({ nome: 'Importo impegnato', soggetto: "L'impegnato", valore: d.importoImpegnato, dotazione: d.dotazioneSpesaPubblica })}
       parti={(d) => [['Importo impegnato', d.importoImpegnato], [DOTAZIONE_RESIDUA, d.dotazioneResidua]]}
       voci={(d) => [['Dotazione spesa pubblica', d.dotazioneSpesaPubblica], ['Importo impegnato', d.importoImpegnato], ['Dotazione residua', d.dotazioneResidua]]} />
   );
@@ -224,7 +319,7 @@ function ResiduoImpegni({ filtri, titolo }: PropsSezione) {
 function ResiduoPagamenti({ filtri, titolo }: PropsSezione) {
   return (
     <Parti titolo={titolo} grafico="Suddivisione della dotazione fra pagamenti al netto delle rettifiche e dotazione residua" stato={useResiduoPagamenti(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} misto fonte="Fonte: TX-0007"
-      scaricamenti={datiDelReport(titolo, 'residuoPagamenti', filtri)}
+      scaricamenti={datiDelReport(titolo, 'residuoPagamenti', filtri)} filtroAnno={conFiltroAnno(filtri)}
       parti={(d) => [['Pagamenti al netto delle rettifiche', d.pagamentiNettoRettifiche], ['Dotazione residua', d.dotazioneResidua]]}
       voci={(d) => [
         [diProgramma('Dotazione spesa pubblica', d.perimetro), d.dotazioneSpesaPubblica], [PAGATO_LORDO, d.importoPagato], ['Rettifiche', d.importoRettifiche],

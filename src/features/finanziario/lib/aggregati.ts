@@ -46,7 +46,12 @@ export interface KpiSpesa {
   impegnato: Aggregato;
   stimato: Aggregato;
   quotaImpegnata: Aggregato;
+  /** D-18 (24/12/2026): di cui trascinamenti PSR 2014-2020 dell'impegnato. */
+  trascinamenti: Aggregato;
 }
+
+/** Il motivo delle quote sulla dotazione col filtro anno (D-15): la dotazione e' del periodo, impegnato e pagato no. */
+export const MOTIVO_QUOTA_CON_ANNO = "Non calcolabile con il filtro anno: la dotazione è dell'intero periodo";
 
 /**
  * Impegnato sulla dotazione (0-100) dagli stessi totali dei box accanto (R03, stessa lettura di TX-0002): solo se impegnato
@@ -64,7 +69,7 @@ function quotaImpegnata(impegnato: Aggregato, dotazione: Aggregato, perimetro?: 
  * Indicatori della panoramica dalle righe di TX-0002. La quota pagata compare solo se entrambi i totali accanto sono
  * calcolabili (wireframe panoramica, review v3 V-05): altrimenti dice quale manca.
  */
-export function kpiSpesa(righe: readonly RigaSpesa[], perimetro?: string | null): KpiSpesa {
+export function kpiSpesa(righe: readonly RigaSpesa[], perimetro?: string | null, filtroAnno = false): KpiSpesa {
   const dotazione = totaleImporti(righe, (r) => r.dotazioneSpesaPubblica);
   const pagato = totaleImporti(righe, (r) => r.pagamentiTotali);
   const mancanti = [dotazione.valore === null ? 'della dotazione' : null, pagato.valore === null ? 'dei pagamenti' : null].filter((m) => m !== null);
@@ -74,7 +79,18 @@ export function kpiSpesa(righe: readonly RigaSpesa[], perimetro?: string | null)
       : quotaPagata(righe, perimetro);
   const impegnato = totaleImporti(righe, (r) => r.impegnatoSpesaPubblica);
   const stimato = totaleImporti(righe, (r) => r.impegnatoStimato);
-  return { dotazione, pagato, quota, impegnato, stimato, quotaImpegnata: quotaImpegnata(impegnato, dotazione, perimetro) };
+  const trascinamenti = totaleImporti(righe, (r) => r.impegnatoTrascinamenti);
+  // con il filtro anno (D-15, wireframe panoramica) le due quote sulla dotazione del periodo non sono calcolabili
+  const conAnno = { valore: null, motivo: MOTIVO_QUOTA_CON_ANNO };
+  return {
+    dotazione,
+    pagato,
+    quota: filtroAnno ? conAnno : quota,
+    impegnato,
+    stimato,
+    quotaImpegnata: filtroAnno ? conAnno : quotaImpegnata(impegnato, dotazione, perimetro),
+    trascinamenti,
+  };
 }
 
 /**

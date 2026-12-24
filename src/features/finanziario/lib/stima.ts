@@ -28,3 +28,15 @@ export function notaDiCuiStimato(stimato: ImportoLike | null | undefined): strin
   const v = stimato?.valore;
   return v == null || v === 0 ? undefined : `di cui stimato ${importoBreve(v)} (previsione sui bandi pluriennali SIGC)`;
 }
+
+/** "di cui trascinamenti 1,2 M€ (PSR 2014-2020)" sotto l'impegnato (D-18, 24/12/2026); niente nota senza un valore positivo. */
+export function notaDiCuiTrascinamenti(trascinamenti: ImportoLike | null | undefined): string | undefined {
+  const v = trascinamenti?.valore;
+  return v == null || v === 0 ? undefined : `di cui trascinamenti ${importoBreve(v)} (PSR 2014-2020)`;
+}
+
+/** Le note dell'impegnato (stimato e trascinamenti) in una riga. */
+export function noteDellImpegnato(stimato: ImportoLike | null | undefined, trascinamenti: ImportoLike | null | undefined): string | undefined {
+  const note = [notaDiCuiStimato(stimato), notaDiCuiTrascinamenti(trascinamenti)].filter((n): n is string => n !== undefined);
+  return note.length === 0 ? undefined : note.join('; ');
+}
