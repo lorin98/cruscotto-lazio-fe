@@ -6,10 +6,11 @@
 // TX-0020. Percorso, modulo di ricerca (link cerca-domanda), testata con un solo h1 (le determine della domanda o, senza
 // codice, il titolo della pagina: focus a ogni cambio di route e dopo una ricerca), badge in testo col perimetro della
 // risposta (regionale, o ADA per il P4: scelta 2 del dossier) e "Apri la scheda della
-// domanda" (link scheda-domanda verso l'elenco operativo: solo col grant di TX-0058 e con la domanda non chiusa), quattro
-// KPI (corrente, numero di determine, da dove vengono stato area programmazione e comparto), tabella delle determine con
-// riga aperta (si'/no in testo). Niente pill "Dati al" ne' download: TX-0020 non li ha (G3). Stati: senza codice, nessuna
-// determina, domanda chiusa, caricamento, domanda non trovata (404 sul problem-type: un solo messaggio, stato e focus per
+// domanda" (link scheda-domanda verso l'elenco operativo: solo col grant di TX-0058 e con la domanda non chiusa), due KPI
+// (numero di determine valide e determina attuale) e una card per determina valida, dalla piu' recente, con la tipologia in
+// un badge di testo, i campi della tipologia e la riga "Da questa determina la domanda prende" (revisione del procedurale
+// del 22/12/2026, P8, wireframe approvato il 24/12/2026). Niente pill "Dati al" ne' download: TX-0020 non li ha (G3).
+// Stati: senza codice, nessuna determina valida, domanda non piu' negli scarichi SIAN, caricamento, domanda non trovata (404 sul problem-type: un solo messaggio, stato e focus per
 // la domanda inesistente e per quella fuori dal perimetro del P4, scelta 3, con "Cerca un altro codice" che porta il
 // focus al campo), codice non valido (400 sul problem-type, sotto il campo), il resto (403, 429, 503) con l'avviso della
 // pagina: Riprova come nelle altre pagine e "Cerca un altro codice" col focus al campo, come nel 404 (decisione D2
@@ -19,37 +20,40 @@
 // 30/10/2026, review step9 EO-01; testo neutro della decisione D4). Il tipo si legge una volta sola all'arrivo e lo state
 // lascia subito la voce della cronologia (review step9 PRO2-01): senza state (ricarica, Indietro o Avanti, indirizzo
 // condiviso), con lo stesso tipo, dopo una ricerca dal modulo o un cambio d'utente nessun avviso.
-// Design system: classi bootstrap-italia e del kit v2 (hero, badge, KPI, tabella statica nativa); nessun primitivo
+// Design system: classi bootstrap-italia e del kit v2 (hero, badge, KPI, card con lista di definizioni); nessun primitivo
 // react-aria, che qui non serve (nessun dialogo, nessuna scheda).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { MouseEvent, Ref, RefObject } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { tipoDellaSchedaDiPartenza } from '../../../entities/domanda';
 import type { TipoDellaDomanda } from '../../../entities/domanda';
 import { improntaIdentita, useAuthStatus } from '../../../shared/api/auth/use-auth-status';
-import { formatDate, formatNumber } from '../../../shared/lib';
-import { AvvisoPagina, Briciole, Griglia, Kpi, Sezione, TabellaStatica, TestataDettaglio, VistaQuery, Vuoto, useFocusTitolo } from '../../../shared/ui';
-import type { ColonnaStatica } from '../../../shared/ui';
+import { formatNumber } from '../../../shared/lib';
+import { AvvisoPagina, Briciole, Griglia, Kpi, Sezione, TestataDettaglio, VistaQuery, Vuoto, useFocusTitolo } from '../../../shared/ui';
 import { rispostaDatoNonValido, rispostaDomandaAssente, useDetermine } from '../api';
 import {
   ARRIVO_SU_DETERMINE,
   badgeDetermine,
+  badgeTipologia,
+  campiDellaCard,
   codiceDalPercorso,
   eCorrente,
-  fonteDi,
   messaggioAltroTipo,
   messaggioDomandaNonTrovata,
   percorsoDetermine,
   percorsoSchedaDellaDomanda,
   percorsoSchedaDiPartenza,
+  notaDeterminaAttuale,
   sopratitoloDetermine,
+  testoDaQuestaDetermina,
+  testoNessunaDeterminaValida,
   testoSchedaDiPartenza,
   tipoDiPartenzaDiverso,
+  titoloCardDetermina,
   titoloDetermine,
 } from '../lib/determine';
 import type { CodiceDelPercorso } from '../lib/determine';
 import type { Determina, Determine } from '../lib/dto';
-import { siNo } from '../lib/formato';
 import { puoLeggere } from '../lib/grant';
 import { useIngressoArea } from './navigazione';
 import { CercaDomanda } from './CercaDomanda';
@@ -152,72 +156,76 @@ function DomandaDellAltroTipo({ arrivo, ...props }: PropsAltroTipo & { arrivo: A
   return arrivo === null ? null : <RegioneAltroTipo arrivo={arrivo} {...props} />;
 }
 
-/** KPI di una determina che fa da fonte, oppure l'assenza in testo. */
-function KpiFonte({ etichetta, nomeAccessibile, determina }: { etichetta: string; nomeAccessibile: string; determina: Determina | undefined }) {
-  return (
-    <Kpi
-      etichetta={etichetta}
-      nomeAccessibile={nomeAccessibile}
-      valore={determina?.codice}
-      nota={determina ? `del ${formatDate(determina.data)}` : undefined}
-      assente={determina ? undefined : 'Nessuna determina (non valorizzato)'}
-      icona="it-file-signed"
-      tono="scuro"
-    />
-  );
-}
-
+/** I due KPI (P8): quante determine valide e la determina attuale, con data e tipologia nel sottotitolo. */
 function Kpis({ d }: { d: Determine }) {
-  const corrente = d.corrente.valore;
+  const attuale = d.corrente.valore;
   return (
-    <>
-      <Griglia colonne={4}>
-        <Kpi
-          etichetta="Determina corrente"
-          valore={corrente?.codice}
-          nota={corrente ? `del ${formatDate(corrente.data)} (la più recente con riga aperta: data, poi codice)` : undefined}
-          assente={corrente ? undefined : 'Nessuna determina aperta (non valorizzato)'}
-          icona="it-file-signed"
-        />
-        <Kpi etichetta="Determine con riga aperta" valore={formatNumber(d.elenco.length)} nota="le righe chiuse non si elencano" icona="it-files" tono="verde" />
-        <KpiFonte etichetta="Stato area programmazione da" nomeAccessibile="Stato area programmazione da: determina da cui viene lo stato area programmazione" determina={fonteDi(d.elenco, 'fonteStatoAreaProgrammazione')} />
-        <KpiFonte etichetta="Comparto da" nomeAccessibile="Comparto da: determina da cui viene il comparto" determina={fonteDi(d.elenco, 'fonteComparto')} />
-      </Griglia>
-      <p className="small">
-        {
-          'Un campo della domanda viene dalla determina più recente che lo valorizza, che può non essere la corrente. Se nessuna determina aperta lo fornisce il riquadro dice "nessuna determina (non valorizzato)".'
-        }
-      </p>
-    </>
+    <Griglia colonne={4}>
+      <Kpi etichetta="Numero di determine" valore={formatNumber(d.elenco.length)} nota="determine valide per la domanda, dalla più recente" icona="it-files" tono="verde" />
+      <Kpi
+        etichetta="Determina attuale"
+        valore={attuale?.codice}
+        nota={attuale ? notaDeterminaAttuale(attuale) : undefined}
+        assente={attuale ? undefined : 'Nessuna determina valida (non valorizzato)'}
+        icona="it-file-signed"
+      />
+    </Griglia>
   );
 }
 
-function colonne(d: Determine): ColonnaStatica<Determina>[] {
-  return [
-    { chiave: 'codice', titolo: 'Codice della determina', resa: (r) => r.codice },
-    { chiave: 'data', titolo: 'Data', resa: (r) => formatDate(r.data) },
-    { chiave: 'corrente', titolo: 'Determina corrente', resa: (r) => siNo(eCorrente(r, d.corrente), 'sì, corrente') },
-    { chiave: 'stato', titolo: 'Da qui lo stato area programmazione', resa: (r) => siNo(r.fonteStatoAreaProgrammazione) },
-    { chiave: 'comparto', titolo: 'Da qui il comparto', resa: (r) => siNo(r.fonteComparto) },
-  ];
+/** Una card per determina (P8): titolo "codice del data", badge in testo (attuale, tipologia), campi della tipologia. */
+function CardDetermina({ det, d }: { det: Determina; d: Determine }) {
+  const id = useId();
+  const prende = testoDaQuestaDetermina(det);
+  return (
+    <section className="ui-card" aria-labelledby={id}>
+      <div className="ui-card__testa">
+        <h2 id={id}>{titoloCardDetermina(det)}</h2>
+      </div>
+      <ul className="ui-hero__badge-elenco mb-2" aria-label="Tipologia della determina">
+        {eCorrente(det, d.corrente) && <li className="ui-pill ui-pill--evidenza">Determina attuale</li>}
+        <li className="ui-pill">{badgeTipologia(det)}</li>
+      </ul>
+      <dl className="ui-dl">
+        {campiDellaCard(det, d).map((c) => (
+          <div key={c.termine}>
+            <dt>{c.termine}</dt>
+            <dd>{c.valore}</dd>
+          </div>
+        ))}
+        {prende && (
+          <div>
+            <dt>Da questa determina la domanda prende</dt>
+            <dd>{prende}</dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  );
 }
+
+const SPIEGAZIONE_TIPOLOGIA =
+  "Ogni riquadro è una determina: data, codice e tipologia, poi le informazioni della domanda che dipendono dalla tipologia. La tipologia si ricava dagli stati area programmazione che la determina assegna alle sue domande (tutte, non solo questa): solo presentate = presentazione; solo in istruttoria = istruttoria; presentate e in istruttoria = presentazione e istruttoria; con un esito (ammessa, ammissibile ma non finanziabile, non ammissibile) = ammissibilità; solo decadenze, rinunce, annullamenti o rettifiche, o nessuno stato = altro atto.";
 
 function Contenuto({ d }: { d: Determine }) {
-  if (d.elenco.length === 0) {
-    return <Vuoto>{`Nessuna determina aperta per la domanda ${d.codiceABarre} (non valorizzato): la domanda non prende informazioni da nessuna determina.`}</Vuoto>;
-  }
+  if (d.elenco.length === 0) return <Vuoto>{testoNessunaDeterminaValida(d.codiceABarre)}</Vuoto>;
   return (
     <>
       <Kpis d={d} />
-      <Sezione titolo="Determine con riga aperta, dalla più recente">
-        <TabellaStatica
-          caption={`Determine da cui la domanda ${d.codiceABarre} prende le informazioni: codice, data e campi della domanda che ne prendono il valore. Ordine per data, poi per codice, dalla più recente.`}
-          colonne={colonne(d)}
-          righe={d.elenco}
-          chiaveRiga={(r) => `${r.codice}-${r.data}`}
-        />
-        <p className="ui-fonte">Fonte: TX-0020 (determina corrente, determine con riga aperta). Responsabile, ADA, provincia e contributi delle determine sono nella scheda della domanda (elenco operativo, scheda Determine).</p>
-      </Sezione>
+      <section aria-labelledby="t-determine-valide">
+        <h2 id="t-determine-valide">Determine valide, dalla più recente</h2>
+        <p className="small">{SPIEGAZIONE_TIPOLOGIA}</p>
+        <Griglia>
+          {d.elenco.map((det) => (
+            <CardDetermina key={`${det.codice}-${det.data}`} det={det} d={d} />
+          ))}
+        </Griglia>
+        <p className="ui-fonte">
+          {
+            'Fonte: TX-0020 (determine valide, tipologia, importi, responsabile e ADA della riga della domanda; data di presentazione e protocollo AGEA della domanda, dal report CSR-DS). Un campo senza valore si dice in testo: "non indicato nella determina" per importi, responsabile e ADA; "non disponibile" per data e protocollo delle domande che non li hanno (domande di pagamento, domande non rilasciate). Una determina è valida per la domanda finché la sua riga non è stata ritirata o sostituita da un caricamento successivo.'
+          }
+        </p>
+      </section>
     </>
   );
 }

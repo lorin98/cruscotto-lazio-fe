@@ -66,3 +66,27 @@ export const NOTA_AMMESSE = `Domanda ammessa = domanda corrente di qualunque tip
 /** I file CSV e XLSX sono l'export dell'intero report della card o della tabella (scelta 7 approvata). */
 export const NOTA_FILE = 'I file CSV e XLSX contengono tutto il report coi filtri della pagina (tutte le righe e tutte le colonne), non solo quelle trovate dalla ricerca o scelte con Colonne.';
 
+
+// ---------------------------------------------------------------- revisione del procedurale del 22/12/2026 (P4, P5, P6)
+
+/** Il perimetro dell'intervento in testo: "NO SIGC" per il codice NO_SIGC del backend (P6), gli altri come sono; null se assente. */
+export function testoPerimetroIntervento(codice: string | null | undefined): string | null {
+  if (codice == null) return null;
+  return codice === 'NO_SIGC' ? 'NO SIGC' : codice;
+}
+
+/**
+ * La riga del totale del backend nelle tabelle per intervento c'e' solo con almeno due interventi nella risposta (P4): con uno
+ * coinciderebbe con la sua riga. I file CSV e XLSX la portano sempre.
+ */
+export function conRigaDelTotale(interventi: number): boolean {
+  return interventi >= 2;
+}
+
+/** Mentre si cerca, sopra la tabella (P5): il totale e' del backend, di tutti gli interventi dei filtri. */
+export const NOTA_TOTALE_RICERCA = 'Il totale resta quello di tutti gli interventi dei filtri, non solo di quelli cercati.';
+
+/** La nota della ricerca di una tabella per intervento: quella del totale (se la riga c'e') e quella dei file. */
+export function notaRicercaInterventi(conTotale: boolean): string {
+  return conTotale ? `${NOTA_TOTALE_RICERCA} ${NOTA_FILE}` : NOTA_FILE;
+}

@@ -14,7 +14,7 @@ import type { ColonnaTabella, RigaPiede, Scaricamento } from '../../../shared/ui
 import { percorsoIntervento } from '../lib/collegamenti';
 import type { CriteriProcedurali } from '../lib/criteri';
 import type { RigaAmmesse, TotaleAmmesse, ValoriFiltri } from '../lib/dto';
-import { NOTA_FILE, siNo } from '../lib/formato';
+import { conRigaDelTotale, notaRicercaInterventi, siNo, testoPerimetroIntervento } from '../lib/formato';
 import { CellaAmmesse, CellaConAtto } from './comuni';
 import type { LinkElenco } from './comuni';
 import { useLinkElenco } from './navigazione';
@@ -24,7 +24,8 @@ const testoIntervento = (r: RigaAmmesse, valori: ValoriFiltri | undefined) => [r
 function colonne(criteri: CriteriProcedurali, link: LinkElenco, valori: ValoriFiltri | undefined): ColonnaTabella<RigaAmmesse>[] {
   return [
     { chiave: 'intervento', titolo: 'Intervento', valore: (r) => r.codiceIntervento, resa: (r) => testoIntervento(r, valori), fissa: true },
-    { chiave: 'perimetro', titolo: 'Perimetro', valore: (r) => r.perimetroIntervento, resa: (r) => r.perimetroIntervento ?? <AssenzaMotivata dato={{ motivo: 'NON_VALORIZZATO' }} /> },
+    // P6 del 22/12/2026: "NO SIGC", non il codice NO_SIGC del backend (anche per la ricerca e l'ordinamento)
+    { chiave: 'perimetro', titolo: 'Perimetro', valore: (r) => testoPerimetroIntervento(r.perimetroIntervento), resa: (r) => testoPerimetroIntervento(r.perimetroIntervento) ?? <AssenzaMotivata dato={{ motivo: 'NON_VALORIZZATO' }} /> },
     { chiave: 'attivato', titolo: 'Attivato', valore: (r) => siNo(r.attivato) },
     { chiave: 'ammesse', titolo: 'Domande ammesse', valore: (r) => r.domandeAmmesse, resa: (r) => <CellaAmmesse r={r} criteri={criteri} link={link} />, numerica: true },
     { chiave: 'atto', titolo: 'Con atto di concessione', valore: (r) => r.conAttoConcessione.valore ?? null, resa: (r) => <CellaConAtto r={r} link={link} />, numerica: true },
@@ -35,7 +36,7 @@ function colonne(criteri: CriteriProcedurali, link: LinkElenco, valori: ValoriFi
   ];
 }
 
-/** Il piede: il totale del backend, con gli interventi del perimetro ufficiale e quelli attivati. */
+/** Il piede: il totale del backend, con gli interventi del perimetro ufficiale e quelli attivati (solo con almeno due interventi, P4). */
 function piede(t: TotaleAmmesse | undefined): RigaPiede[] {
   if (!t) return [];
   return [
@@ -63,6 +64,7 @@ const TITOLO = 'Domande ammesse per intervento';
 
 export function TabellaAmmesse({ righe, totale, criteri, valori, scaricamenti, onRiga }: PropsTabella) {
   const link = useLinkElenco(criteri);
+  const conTotale = conRigaDelTotale(righe.length);
   return (
     <Sezione titolo={TITOLO}>
       <TabellaInterattiva
@@ -72,10 +74,10 @@ export function TabellaAmmesse({ righe, totale, criteri, valori, scaricamenti, o
         chiaveRiga={(r) => r.codiceIntervento}
         testoRicerca={(r) => testoIntervento(r, valori)}
         segnapostoRicerca="Cerca per codice o descrizione dell'intervento"
-        notaRicerca={NOTA_FILE}
+        notaRicerca={notaRicercaInterventi(conTotale)}
         etichettaRiga={(r) => `Apri l'anteprima dell'intervento ${r.codiceIntervento}`}
         onRiga={(r) => onRiga(r.codiceIntervento)}
-        righePiede={piede(totale)}
+        righePiede={conTotale ? piede(totale) : []}
         strumenti={<PulsantiScarica oggetto={`la tabella ${TITOLO}`} scaricamenti={scaricamenti} />}
       />
     </Sezione>

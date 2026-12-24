@@ -19,7 +19,7 @@ import { clicSulCodice } from '../src/shared/testing/grafico-finto';
 import { problema } from '../src/shared/testing/msw';
 import { renderPagina } from '../src/shared/testing/render-pagina';
 import { DettaglioIntervento, DetermineDellaDomanda, DomandeAmmesse, Panoramica, Riepilogo, StatiPagamento, StatiSostegno } from '../src/features/procedurale';
-import { DETERMINE, STATI_AREA, ammessePer, statiPer } from '../src/features/procedurale/testing/fixture';
+import { DETERMINE, DETERMINE_SCHEDE, STATI_AREA, ammessePer, statiPer } from '../src/features/procedurale/testing/fixture';
 import { lettureProcedurale } from '../src/features/procedurale/testing/letture';
 import type { Basi } from '../src/features/procedurale/testing/letture';
 import { apreLaVoce, indirizzoElenco, puntoDelloStato, testiLinkStato } from '../src/features/procedurale/lib/collegamenti';
@@ -67,7 +67,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
   it('barra coi chip dell indirizzo, pill del perimetro e Dati al, percorso, un solo h1 col focus; nessuna violazione axe', async () => {
     servi();
     const { container } = renderPagina(Panoramica, '/procedurale', '/procedurale?intervento=SRD01&stato=AMMESSA');
-    await trovaCard('Domande di sostegno per stato');
+    await trovaCard('Domande per stato area programmazione');
     const barra = screen.getByRole('region', { name: 'Filtri attivi' });
     expect(within(barra).getByRole('button', { name: 'Togli il filtro Intervento SRD01' })).toBeTruthy();
     expect(await within(barra).findByRole('button', { name: 'Togli il filtro Stato area programmazione Ammessa' })).toBeTruthy();
@@ -85,7 +85,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
   it('il pannello: voci di TX-0024 senza azione portante, il gruppo dello stato di TX-0025; Applica porta la scelta nell indirizzo', async () => {
     servi();
     const { router } = renderPagina(Panoramica, '/procedurale');
-    await trovaCard('Domande di sostegno per stato');
+    await trovaCard('Domande per stato area programmazione');
     await apriFiltri();
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     expect(within(pannello).queryByText(/azione portante/i)).toBeNull();
@@ -109,7 +109,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
     servi({ statiArea: { ...STATI_AREA, valori: [...valori.slice(0, 11), { chiave: 'REVOCATÀ', descrizione: 'revocatà', origine: 'OSSERVATO' }, ...valori.slice(11)] } });
     const nota = "Stati osservati con un codice che l'indirizzo non esprime, non selezionabili come filtro: 1.";
     const { unmount } = renderPagina(Panoramica, '/procedurale');
-    await trovaCard('Domande di sostegno per stato');
+    await trovaCard('Domande per stato area programmazione');
     await apriFiltri();
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     expect(within(pannello).queryByRole('checkbox', { name: /^Revocatà/ })).toBeNull();
@@ -134,7 +134,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
     const barra = screen.getByRole('region', { name: 'Filtri attivi' });
     expect(within(barra).getByText('Ultimo dato sincronizzato: non disponibile')).toBeTruthy();
     expect(within(barra).getByRole('button', { name: 'Togli il filtro Stato area programmazione AMMESSA' })).toBeTruthy();
-    await trovaCard('Domande di sostegno per stato');
+    await trovaCard('Domande per stato area programmazione');
     await apriFiltri();
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     expect(within(pannello).getByRole('checkbox', { name: 'SRD01' })).toBeTruthy();
@@ -153,7 +153,7 @@ describe('TessereKpi, TabellaVoci e le card delle distribuzioni (CardStati, Card
     expect(card).toContain('nelle pagine degli stati, anche senza quel grant, "Filtra la tabella", il percorso da tastiera del clic.');
   });
 
-  it('quattro KPI dal totale di TX-0026 col link delle ammesse; nessun link con la fonte dell atto non attiva', async () => {
+  it('cinque KPI dal totale di TX-0026 col link delle ammesse; nessun link con la fonte dell atto non attiva', async () => {
     servi();
     renderPagina(Panoramica, '/procedurale', '/procedurale?intervento=SRD01');
     const ammesse = await screen.findByRole('region', { name: 'Domande ammesse' });
@@ -162,8 +162,13 @@ describe('TessereKpi, TabellaVoci e le card delle distribuzioni (CardStati, Card
     const atto = screen.getByRole('region', { name: 'Domande con atto di concessione' });
     expect(testo(atto.textContent)).toContain('Non disponibile: fonte atto di concessione non attiva');
     expect(within(atto).queryByRole('link')).toBeNull();
-    expect(testo(screen.getByRole('region', { name: 'Contributo ammesso' }).textContent)).toContain('su importo richiesto 1.500,00 €: 53,3 %');
+    // revisione del procedurale del 22/12/2026 (P1): l'importo richiesto ha il suo riquadro, il contributo ne dice la quota
+    expect(testo(screen.getByRole('region', { name: 'Importo richiesto' }).textContent)).toContain('1.500,00 €');
+    const contributo = testo(screen.getByRole('region', { name: 'Contributo ammesso' }).textContent);
+    expect(contributo).toContain('53,3 % del richiesto');
+    expect(contributo).not.toContain('su importo richiesto');
     expect(testo(screen.getByRole('region', { name: 'Interventi attivati' }).textContent)).toContain('1 su 1');
+    expect(screen.getAllByRole('region').filter((r) => r.classList.contains('ui-kpi')).map((r) => r.getAttribute('aria-label'))).toEqual(['Domande ammesse', 'Domande con atto di concessione', 'Importo richiesto', 'Contributo ammesso', 'Interventi attivati']);
   });
 
   it('senza il grant dell elenco: nessun link nei KPI e la tabella equivalente generata (senza la colonna Elenco operativo)', async () => {
@@ -177,18 +182,21 @@ describe('TessereKpi, TabellaVoci e le card delle distribuzioni (CardStati, Card
     expect(within(tabella).queryByRole('link')).toBeNull();
   });
 
-  it('stati: il clic su una barra e il link della card aprono la pagina degli stati coi filtri; nessuna violazione axe', async () => {
+  it('stati (scelta D5 del 24/12/2026): due card di sintesi con la frase e il pulsante verso la pagina degli stati coi filtri, senza grafico ne file; nessuna violazione axe', async () => {
     servi();
     const { router, container } = renderPagina(Panoramica, '/procedurale', '/procedurale?intervento=SRD01');
-    const card = await trovaCard('Domande di sostegno per stato');
-    expect(within(card).getByRole('link', { name: 'Apri gli stati delle domande di sostegno' }).getAttribute('href')).toBe('/procedurale/stati-sostegno?intervento=SRD01');
-    expect(within(card).getAllByRole('button', { name: /^Scarica / }).map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Scarica il grafico Domande di sostegno per stato in PNG',
-      'Scarica i dati degli stati delle domande di sostegno in CSV',
-      'Scarica i dati degli stati delle domande di sostegno in XLSX',
-    ]);
+    const sostegno = await screen.findByRole('region', { name: 'Stati delle domande di sostegno' });
+    // la fonte In compilazione non e' attiva nelle risposte di prova: il di cui non e' uno 0
+    expect(testo(sostegno.textContent)).toContain('3 domande di sostegno, di cui non rilasciate: non disponibile (fonte non attiva).');
+    expect(sostegno.hasAttribute('data-card-grafico')).toBe(false);
+    expect(within(sostegno).queryByRole('button', { name: /^Scarica / })).toBeNull();
+    const pagamento = await screen.findByRole('region', { name: 'Stati delle domande di pagamento' });
+    expect(testo(pagamento.textContent)).toContain('(CSR-DP)');
+    expect(testo(pagamento.textContent)).toContain('le domande SIGC non hanno questi stati');
+    expect(within(pagamento).getByRole('link', { name: 'Apri gli stati delle domande di pagamento' }).getAttribute('href')).toBe('/procedurale/stati-pagamento?intervento=SRD01');
+    expect(screen.queryByRole('region', { name: 'Domande di sostegno per stato' })).toBeNull();
     await expectNoA11yViolations(container);
-    clicSulCodice(graficoDi(card), 'RILASCIATO');
+    await userEvent.click(within(sostegno).getByRole('link', { name: 'Apri gli stati delle domande di sostegno' }));
     await waitFor(() => expect(dove(router)).toBe('/procedurale/stati-sostegno?intervento=SRD01'));
   });
 
@@ -229,6 +237,22 @@ describe('TessereKpi, TabellaVoci e le card delle distribuzioni (CardStati, Card
 });
 
 describe('StatiSostegno, StatiPagamento, TabellaStatiInterventi e AnteprimaStati (pagine degli stati)', () => {
+  it('TabellaStatiInterventi (P4 e P5 del 22/12/2026): la riga Totale solo con almeno due interventi; cercando resta Totale e la nota lo dice', async () => {
+    const totale = statiPer('SOSTEGNO', new URLSearchParams()).totale;
+    const righe = statiPer('SOSTEGNO', new URLSearchParams()).righe ?? [];
+    const uno = render(<TabellaStatiInterventi titolo="Prova" righe={righe.slice(0, 1) as never} totale={totale} valori={undefined} scaricamenti={[]} onRiga={() => undefined} />);
+    expect(screen.queryByRole('row', { name: /^Totale/ })).toBeNull();
+    uno.unmount();
+    // filtrata sulla voce del grafico a un solo intervento la riga resta: conta la risposta
+    const filtrata = render(<TabellaStatiInterventi titolo="Prova" righe={righe.slice(0, 1) as never} interventi={righe.length} totale={totale} valori={undefined} scaricamenti={[]} onRiga={() => undefined} />);
+    expect(screen.getByRole('row', { name: /^Totale/ })).toBeTruthy();
+    filtrata.unmount();
+    render(<TabellaStatiInterventi titolo="Prova" righe={righe as never} totale={totale} valori={undefined} scaricamenti={[]} onRiga={() => undefined} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'SRD01');
+    expect(screen.getByRole('row', { name: /^Totale/ }).firstElementChild?.textContent).toBe('Totale');
+    expect(screen.getByText(/^Il totale resta quello di tutti gli interventi dei filtri, non solo di quelli cercati\./)).toBeTruthy();
+  });
+
   it('TabellaStatiInterventi: una riga senza la distribuzione dice "non disponibile", mai "-" (una sola cella numerica)', () => {
     render(<TabellaStatiInterventi titolo="Prova" righe={[{ codiceIntervento: 'SRD01' }]} totale={statiPer('SOSTEGNO', new URLSearchParams()).totale} valori={undefined} scaricamenti={[]} onRiga={() => undefined} />);
     const celle = Array.from(screen.getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" }).children).map((c) => c.textContent);
@@ -265,7 +289,8 @@ describe('StatiSostegno, StatiPagamento, TabellaStatiInterventi e AnteprimaStati
     const srd01 = within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" });
     // note del 09/12/2026 (P2): niente colonna Altri stati; gli stati fuori catalogo del totale in una riga sotto la tabella
     expect(testo(srd01.textContent)).toBe('SRD01 - Investimenti produttivi agricoli per la competitività30non disponibile0020000001');
-    expect(testo(within(tabella).getByRole('row', { name: /^Totale \(dal backend/ }).textContent)).toBe('Totale (dal backend, tutti gli interventi dei filtri)990non disponibile0020000001');
+    // revisione del procedurale del 22/12/2026 (P4): la riga si chiama Totale
+    expect(testo(within(tabella).getByRole('row', { name: /^Totale/ }).textContent)).toBe('Totale990non disponibile0020000001');
     expect(screen.getByText('1 domanda in uno stato SIAN fuori dal catalogo di SR-01 (SOSPESA 1): è compresa nel totale e nel grafico, non ha una colonna: il numero per intervento è nell\'anteprima della riga e nei file.')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Domande di sostegno per intervento e stato' })).getAllByRole('button', { name: /^Scarica / }).map((b) => b.textContent)).toEqual(['CSV', 'XLSX']);
     await expectNoA11yViolations(container);
@@ -388,24 +413,19 @@ describe('DomandeAmmesse, CardAmmesse, TabellaAmmesse e AnteprimaAmmesse (domand
 
 
 describe('Riepilogo, TabellaRiepilogo e AnteprimaRiepilogo (riepilogo per intervento)', () => {
-  it('vista Grafico di partenza: il clic su una barra apre il dettaglio; vista Tabella a sezioni col totale del backend', async () => {
+  it('il grafico e sotto, sempre, la tabella a sezioni col totale del backend (scelta D6 del 24/12/2026: niente interruttore di pagina)', async () => {
     servi();
     const { router, container } = renderPagina(Riepilogo, '/procedurale/riepilogo');
-    const vista = await screen.findByRole('group', { name: 'Vista del riepilogo' });
-    expect(within(vista).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-      ['Grafico', 'true'],
-      ['Tabella', 'false'],
-    ]);
     await trovaCard('Domande per intervento');
-    await expectNoA11yViolations(container);
-    await userEvent.click(within(vista).getByRole('button', { name: 'Tabella' }));
+    expect(screen.queryByRole('group', { name: 'Vista del riepilogo' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Riepilogo per intervento: tutte le misure' })).toBeTruthy();
     const tabella = screen.getByRole('table', { name: /^Riepilogo per intervento: tutte le misure procedurali/ });
-    expect(document.activeElement).toBe(within(vista).getByRole('button', { name: 'Tabella' }));
-    expect(within(tabella).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['SRA01', 'SRD01', 'SRD02', 'Totale (dal backend)']);
+    await expectNoA11yViolations(container);
+    expect(within(tabella).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['SRA01', 'SRD01', 'SRD02', 'Totale']);
     expect(within(tabella).getAllByRole('columnheader', { name: /^(Domande ammesse|Area programmazione|Sostegno|Pagamento)$/ })).toHaveLength(4);
     const srd01 = within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRD01" });
     expect(within(srd01).getByRole('link', { name: "Apri nell'elenco operativo le 2 domande ammesse di SRD01" }).getAttribute('href')).toBe('/elenco-operativo/domande?voceProgrammazione=AMMESSA&intervento=SRD01');
-    expect(testo(within(tabella).getByRole('row', { name: /^Totale \(dal backend\)/ }).textContent)).toContain('Totale (dal backend)3');
+    expect(testo(within(tabella).getByRole('row', { name: /^Totale/ }).textContent)).toContain('Totale3');
     await expectNoA11yViolations(container);
     await userEvent.click(srd01);
     const drawer = await screen.findByRole('dialog', { name: 'Anteprima: SRD01' });
@@ -549,11 +569,39 @@ describe('CercaDomanda e DetermineDellaDomanda (componenti)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/procedurale/determine/54810769585'));
   });
 
-  it('con un codice: testata, KPI e tabella delle determine; nessuna violazione axe', async () => {
+  it('con un codice: testata, due KPI e una card per determina valida (P8 del 22/12/2026); nessuna violazione axe', async () => {
     server.use(http.get('*/api/procedurale/domande/:codice/determina', () => HttpResponse.json(DETERMINE)));
     const { container } = apriDetermine('/procedurale/determine/54810769585');
-    expect(await screen.findByRole('table', { name: /^Determine da cui la domanda 54810769585 prende le informazioni/ })).toBeTruthy();
+    const prima = await screen.findByRole('region', { name: 'G00003 del 30/06/2025' });
+    expect(screen.getAllByRole('heading', { level: 2, name: / del \d{2}\/\d{2}\/\d{4}$/ }).map((h) => h.textContent)).toEqual(['G00003 del 30/06/2025', 'G00002 del 30/06/2025', 'G00001 del 10/01/2025']);
+    expect(within(prima).getByRole('list', { name: 'Tipologia della determina' }).textContent).toBe('Determina attualeAltro atto');
+    expect(testo(screen.getByRole('region', { name: 'Determina attuale' }).textContent)).toContain('del 30/06/2025, altro atto: la più recente (data, poi codice)');
+    expect(testo(screen.getByRole('region', { name: 'Numero di determine' }).textContent)).toContain('3');
+    const g1 = screen.getByRole('region', { name: 'G00001 del 10/01/2025' });
+    expect(testo(g1.textContent)).toContain("Determina di ammissibilitàEsito istruttorioAmmessaImporto richiestonon indicato nella determina");
+    expect(testo(g1.textContent)).toContain('Da questa determina la domanda prendelo stato area programmazione');
+    expect(testo(screen.getByRole('region', { name: 'G00002 del 30/06/2025' }).textContent)).toContain('Da questa determina la domanda prendeil comparto');
+    expect(testo(prima.textContent)).not.toContain('Da questa determina');
+    expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByRole('link', { name: 'Apri la scheda della domanda' }).getAttribute('href')).toBe('/elenco-operativo/domande/PAGAMENTO/54810769585');
+    await expectNoA11yViolations(container);
+  });
+
+  it('campi delle card secondo la tipologia, protocollo e data della domanda (SC-PC_DETERMINA_SCHEDE); nessuna violazione axe', async () => {
+    server.use(http.get('*/api/procedurale/domande/:codice/determina', () => HttpResponse.json(DETERMINE_SCHEDE)));
+    const { container } = apriDetermine('/procedurale/determine/54810769590');
+    const campi = async (titolo: string) => {
+      const card = await screen.findByRole('region', { name: titolo });
+      return within(card).getAllByRole('term').map((dt) => testo(`${dt.textContent}: ${dt.nextElementSibling?.textContent ?? ''}`));
+    };
+    expect(await campi('G01005 del 01/10/2025')).toEqual(['Stato assegnato alla domanda: Decadenza parziale', 'Importo richiesto: 30.000,00 €', 'Importo ammesso: 20.000,00 €', 'Da questa determina la domanda prende: lo stato area programmazione']);
+    expect(await campi('G01004 del 14/07/2025')).toEqual(['Esito istruttorio: Ammessa', 'Importo richiesto: 30.000,00 €', 'Importo ammesso: 28.500,00 €', 'Da questa determina la domanda prende: il comparto']);
+    expect(await campi('G01003 del 11/03/2025')).toEqual(['Importo richiesto: 30.000,00 €', 'Responsabile del procedimento: ROSSI MARIO', 'ADA di riferimento: ADA01']);
+    expect(await campi('G01002 del 04/02/2025')).toEqual(['Data di presentazione: 25/10/2024', 'Protocollo AGEA: AGEA.ASR.2024.1500770', 'Importo richiesto: 30.000,00 €', "Responsabile del procedimento (incaricato dell'istruttoria): ROSSI MARIO"]);
+    expect(await campi('G01001 del 10/11/2024')).toEqual(['Data di presentazione: 25/10/2024', 'Protocollo AGEA: AGEA.ASR.2024.1500770', 'Importo richiesto: 30.000,00 €']);
+    const badge = within(screen.getByRole('list', { name: 'Dati principali' })).getAllByRole('listitem').map((l) => l.textContent);
+    expect(badge).toEqual(['Domanda di sostegno', '5 determine valide', 'Perimetro: regionale']);
+    expect(testo(screen.getByRole('region', { name: 'Determina attuale' }).textContent)).toContain('del 01/10/2025, altro atto (decadenza parziale): la più recente (data, poi codice)');
     await expectNoA11yViolations(container);
   });
 

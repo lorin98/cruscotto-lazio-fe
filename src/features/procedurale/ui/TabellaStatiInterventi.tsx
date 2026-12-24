@@ -12,7 +12,7 @@ import { maiuscolaIniziale } from '../../../shared/lib';
 import { PulsantiScarica, Sezione, TabellaInterattiva } from '../../../shared/ui';
 import type { ColonnaTabella, RigaPiede, Scaricamento } from '../../../shared/ui';
 import type { Distribuzione, RigaStati, ValoriFiltri, VoceStato } from '../lib/dto';
-import { NOTA_FILE } from '../lib/formato';
+import { conRigaDelTotale, notaRicercaInterventi } from '../lib/formato';
 import { notaAltriStati, titoloBreve, voceDi } from '../lib/stati';
 import { NumeroONonDisponibile } from './comuni';
 
@@ -42,11 +42,11 @@ function colonne(totale: Distribuzione | undefined, valori: ValoriFiltri | undef
   ];
 }
 
-/** Il piede: il totale del backend, con la voce senza fonte "non disponibile". */
+/** Il piede: il totale del backend, "Totale" (P4 del 22/12/2026), con la voce senza fonte "non disponibile". */
 function piede(totale: Distribuzione | undefined): RigaPiede[] {
   if (!totale) return [];
   const voci = Object.fromEntries(totale.voci.map((v) => [`voce:${v.stato}`, numero(v.domande)]));
-  return [{ intervento: 'Totale (dal backend, tutti gli interventi dei filtri)', totale: numero(totale.totale), nonRilasciate: numero(totale.domandeNonRilasciate), ...voci }];
+  return [{ intervento: 'Totale', totale: numero(totale.totale), nonRilasciate: numero(totale.domandeNonRilasciate), ...voci }];
 }
 
 interface PropsTabella {
@@ -58,10 +58,13 @@ interface PropsTabella {
   onRiga: (codice: string) => void;
   /** Sopra la tabella: il filtro della voce scelta dal grafico. */
   sopra?: ReactNode;
+  /** Gli interventi della risposta, per la riga del totale (le righe possono essere filtrate sulla voce); di default le righe. */
+  interventi?: number;
 }
 
-export function TabellaStatiInterventi({ titolo, righe, totale, valori, scaricamenti, onRiga, sopra }: PropsTabella) {
+export function TabellaStatiInterventi({ titolo, righe, totale, valori, scaricamenti, onRiga, sopra, interventi = righe.length }: PropsTabella) {
   const nota = notaAltriStati(totale);
+  const conTotale = conRigaDelTotale(interventi);
   return (
     <Sezione titolo={titolo}>
       {sopra}
@@ -72,10 +75,10 @@ export function TabellaStatiInterventi({ titolo, righe, totale, valori, scaricam
         chiaveRiga={(r) => r.codiceIntervento}
         testoRicerca={(r) => `${r.codiceIntervento} ${descrizioneIntervento(valori?.interventi, r.codiceIntervento) ?? ''}`}
         segnapostoRicerca="Cerca per codice o descrizione dell'intervento"
-        notaRicerca={NOTA_FILE}
+        notaRicerca={notaRicercaInterventi(conTotale)}
         etichettaRiga={(r) => `Apri l'anteprima dell'intervento ${r.codiceIntervento}`}
         onRiga={(r) => onRiga(r.codiceIntervento)}
-        righePiede={piede(totale)}
+        righePiede={conTotale ? piede(totale) : []}
         strumenti={<PulsantiScarica oggetto={`la tabella ${titolo}`} scaricamenti={scaricamenti} />}
       />
       {nota && <p className="small mt-2 mb-0">{nota}</p>}

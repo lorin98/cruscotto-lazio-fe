@@ -50,6 +50,7 @@ import {
   SENZA_STATO,
   VOCE_TOLTA,
   diTipo,
+  fraseSintesiStati,
   righeConLaVoce,
   righeStati,
   rilasciate,
@@ -62,7 +63,7 @@ import {
   vociDellArea,
 } from '../src/features/procedurale/lib/stati';
 import type { VoceDistribuzione } from '../src/features/procedurale/lib/stati';
-import { interventiSenzaContributo, kpiDegliStati, kpiDelleAmmesse, kpiDomandeDellIntervento, kpiInterventi, notaContributo, testoSenzaContributo } from '../src/features/procedurale/lib/kpi';
+import { interventiSenzaContributo, kpiDegliStati, kpiDelleAmmesse, kpiDomandeDellIntervento, kpiInterventi, notaContributoKpi, testoSenzaContributo } from '../src/features/procedurale/lib/kpi';
 import {
   ARRIVO_SU_DETERMINE,
   MAX_CIFRE,
@@ -83,6 +84,13 @@ import {
   testoTipoDomanda,
   tipoDiPartenzaDiverso,
   titoloDetermine,
+  badgeTipologia,
+  campiDellaCard,
+  notaDeterminaAttuale,
+  statoInParole,
+  testoDaQuestaDetermina,
+  testoNessunaDeterminaValida,
+  titoloCardDetermina,
 } from '../src/features/procedurale/lib/determine';
 import { TITOLI_SEZIONI, codiceDellaRiga, colonneVoci, distribuzioneDi, domandeDellaVoce, righeRiepilogo, senzaStatoDi, testoConNonRilasciate, voceDellaColonna } from '../src/features/procedurale/lib/riepilogo';
 import {
@@ -111,8 +119,8 @@ import {
   testoImporto,
   testoNonRilasciate,
 } from '../src/features/procedurale/lib/grafici';
-import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, DETERMINE_TIPO, STATI_AREA, ammessePer, riepilogoPer, statiPer } from '../src/features/procedurale/testing/fixture';
-import type { Ammesse, RigaAmmesse } from '../src/features/procedurale/lib/dto';
+import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, DETERMINE_SCHEDE, DETERMINE_TIPO, STATI_AREA, ammessePer, riepilogoPer, statiPer } from '../src/features/procedurale/testing/fixture';
+import type { Ammesse, Determina, Determine, RigaAmmesse } from '../src/features/procedurale/lib/dto';
 import { anteprimaAmmesse, domandeDiSostegno, etichetteAnteprima, testoInterventi } from '../src/features/procedurale/lib/anteprima';
 import { GRIGLIA_CON_ETICHETTE, asseCategorieOrizzontale } from '../src/shared/lib';
 
@@ -437,19 +445,34 @@ describe('procedurale: testi, KPI e assenze', () => {
     expect(kpi.map((k) => [k.etichetta, n(k.valore ?? k.assente ?? '')])).toEqual([
       ['Domande ammesse', '3'],
       ['Domande con atto di concessione', 'Non disponibile: fonte atto di concessione non attiva'],
+      // revisione del procedurale del 22/12/2026 (P1): l'importo richiesto ha il suo riquadro, prima del contributo
+      ['Importo richiesto', '1.500,00 €'],
       ['Contributo ammesso', '800,00 €'],
     ]);
+    expect(kpi[2].nota).toBe('delle domande ammesse: contributo richiesto nelle determine, altrimenti importo richiesto SIAN');
     expect(kpi[0].elenco).toEqual({ id: 'elenco-ammesse-panoramica', punto: { voceProgrammazione: 'AMMESSA', intervento: undefined }, descrizione: 'le domande ammesse' });
     expect(kpi[1].elenco).toBeUndefined();
-    // note del 09/12/2026 (P3): la differenza del backend (RF019) dopo la quota
-    expect(n(kpi[2].nota ?? '')).toBe('su importo richiesto 1.500,00 €: 53,3 %; differenza tra richiesto e ammesso 200,00 €');
+    // note del 09/12/2026 (P3): la differenza del backend (RF019) dopo la quota; P1 del 22/12/2026: il richiesto non si ripete
+    expect(n(kpi[3].nota ?? '')).toBe('53,3 % del richiesto; differenza tra richiesto e ammesso 200,00 €');
     const conAtto = kpiDelleAmmesse(RIGA('SRD01'), { criteri: { stato: ['REVOCATA'] }, link: { ammesse: 'elenco-ammesse-intervento', conAtto: 'elenco-con-atto-intervento' }, intervento: 'SRD01' });
     expect(conAtto[0].elenco).toBeUndefined();
     const atto = kpiDelleAmmesse(ammessePer(q('intervento=SRD01'), { atto: true }).righe?.[0] as RigaAmmesse, { criteri: {}, link: { ammesse: 'elenco-ammesse-intervento', conAtto: 'elenco-con-atto-intervento' }, intervento: 'SRD01' });
     expect(atto[1]).toMatchObject({ valore: '1', elenco: { id: 'elenco-con-atto-intervento', punto: { concessione: true, intervento: 'SRD01' }, descrizione: 'le domande di sostegno con atto di concessione di SRD01' } });
-    expect(n(notaContributo({ valore: null, motivo: 'NON_VALORIZZATO' }, { valore: 3 }))).toBe('importo richiesto: non valorizzato (il dato non è presente nella fonte)');
-    expect(n(notaContributo({ valore: 0 }, { valore: 0 }))).toBe('importo richiesto: 0,00 €');
+    // la quota solo con entrambi gli importi e il richiesto maggiore di zero; senza niente da dire, nessuna nota
+    expect(notaContributoKpi({ valore: null, motivo: 'NON_VALORIZZATO' }, { valore: 3 })).toBe('');
+    expect(notaContributoKpi({ valore: 0 }, { valore: 0 })).toBe('');
+    expect(kpiDelleAmmesse({ ...t, deltaRichiestoAmmesso: undefined, importoRichiesto: { valore: null, motivo: 'NON_VALORIZZATO' } }, { criteri: {}, link: { ammesse: 'elenco-ammesse-panoramica', conAtto: 'elenco-con-atto-panoramica' } })[3].nota).toBeUndefined();
     expect(kpiInterventi(t)).toMatchObject({ etichetta: 'Interventi attivati', valore: '2 su 3' });
+  });
+
+  it('frase della card di sintesi degli stati nella panoramica (scelta D5 del 24/12/2026): con la fonte il numero, senza il motivo (mai 0)', () => {
+    const conFonte = SOSTEGNO_NR.totale;
+    expect(fraseSintesiStati('SOSTEGNO', conFonte)).toBe(`${conFonte?.totale ?? 0} domande di sostegno, di cui ${conFonte?.domandeNonRilasciate ?? 0} non ancora rilasciate (in compilazione o stampate).`);
+    const senza = statiPer('SOSTEGNO', q()).totale;
+    expect(fraseSintesiStati('SOSTEGNO', senza)).toMatch(/, di cui non rilasciate: non disponibile \(fonte non attiva\)\.$/);
+    const pagamento = statiPer('PAGAMENTO', q()).totale;
+    expect(fraseSintesiStati('PAGAMENTO', pagamento)).toBe(`${pagamento?.totale ?? 0} domande di pagamento (CSR-DP), di cui non rilasciate: non disponibile (fonte non attiva); le domande SIGC non hanno questi stati.`);
+    expect(fraseSintesiStati('PAGAMENTO', { voci: [], altriStati: [], totale: 1, domandeNonRilasciate: 0, senzaStato: 0 })).toBe('1 domanda di pagamento (CSR-DP), di cui 0 non ancora rilasciate; le domande SIGC non hanno questi stati.');
   });
 
   it('KPI degli stati e del dettaglio: domande e di cui non rilasciate, la regola del filtro per stato', () => {
@@ -654,7 +677,7 @@ describe('RF026: contributo ammesso con interventi senza contributo (decisione D
     const d = ammessePer(senzaFiltri);
     const totale = d.totale ?? {};
     const contributo = (senzaContributo?: readonly string[]) => kpiDelleAmmesse(totale, { criteri: {}, link, senzaContributo }).find((k) => k.chiave === 'contributo');
-    const prima = notaContributo(totale.importoRichiesto, totale.contributoAmmesso, totale.deltaRichiestoAmmesso);
+    const prima = notaContributoKpi(totale.importoRichiesto, totale.contributoAmmesso, totale.deltaRichiestoAmmesso);
     expect(contributo()?.nota).toBe(prima);
     expect(contributo([])?.nota).toBe(prima);
     expect(contributo(interventiSenzaContributo(d.righe ?? []))?.nota).toBe(`${prima}; manca il contributo di 1 intervento (SRA01)`);
@@ -691,13 +714,48 @@ describe('RF020: determine di una domanda (codice, link e testi)', () => {
     expect(percorsoSchedaDellaDomanda(DETERMINE_CHIUSA, true)).toBeNull();
   });
 
-  it('testata: tipo, corrente o chiusa, numero di determine, perimetro della risposta in testo', () => {
+  it('testata (P8 del 22/12/2026): tipo, "non più negli scarichi" solo se serve, determine valide, perimetro in testo', () => {
     expect(testoTipoDomanda('SOSTEGNO')).toBe('Domanda di sostegno');
-    expect(badgeDetermine(DETERMINE)).toEqual(['Domanda di pagamento', 'Domanda corrente', '3 determine con riga aperta', 'Perimetro: regionale']);
-    expect(badgeDetermine(DETERMINE_CHIUSA)).toEqual(['Domanda di pagamento', 'Domanda chiusa: non è più nelle fonti SIAN', '1 determina con riga aperta', 'Perimetro: regionale']);
-    expect(badgeDetermine({ ...DETERMINE_NESSUNA, perimetro: 'ADA' })).toEqual(['Domanda di pagamento', 'Domanda corrente', '0 determine con riga aperta', 'Perimetro: ADA, domande della tua area']);
+    expect(badgeDetermine(DETERMINE)).toEqual(['Domanda di pagamento', '3 determine valide', 'Perimetro: regionale']);
+    expect(badgeDetermine(DETERMINE_CHIUSA)).toEqual(['Domanda di pagamento', 'Domanda non più negli scarichi SIAN', '1 determina valida', 'Perimetro: regionale']);
+    expect(badgeDetermine({ ...DETERMINE_NESSUNA, perimetro: 'ADA' })).toEqual(['Domanda di pagamento', '0 determine valide', 'Perimetro: ADA, domande della tua area']);
+    // nessun termine tecnico nei testi (P8): niente "riga aperta", "corrente", "domanda corrente"
+    expect([DETERMINE, DETERMINE_CHIUSA, DETERMINE_SCHEDE].flatMap(badgeDetermine).join(' ')).not.toMatch(/riga aperta|corrente/i);
     expect(sopratitoloDetermine(DETERMINE)).toBe('Domanda di pagamento 54810769585 - fonte delle informazioni');
     expect(titoloDetermine('54810769585')).toBe('Determine della domanda 54810769585');
+  });
+
+  it('card (P8, D-13): badge della tipologia in testo, stato in parole, sottotitolo della determina attuale', () => {
+    const det = (tipologia: Determina['tipologia'], statoAssegnato: string | null = null) => ({ tipologia, statoAssegnato });
+    expect(
+      (['PRESENTAZIONE', 'ISTRUTTORIA', 'PRESENTAZIONE_E_ISTRUTTORIA', 'AMMISSIBILITA', 'ALTRO_ATTO'] as const).map((t) => badgeTipologia(det(t, 'AMMESSA'))),
+    ).toEqual(['Determina di presentazione', 'Determina di istruttoria', 'Determina di presentazione e istruttoria', 'Determina di ammissibilità', 'Altro atto: ammessa']);
+    expect(badgeTipologia(det('ALTRO_ATTO'))).toBe('Altro atto');
+    expect(badgeTipologia(det('ALTRO_ATTO', 'ANNULLATA SU SIAN'))).toBe('Altro atto: annullata su SIAN');
+    expect([statoInParole('DECADENZA PARZIALE'), statoInParole('RETTIFICATA/SOSTITUITA'), statoInParole('NON_AMMISSIBILE')]).toEqual(['decadenza parziale', 'rettificata/sostituita', 'non ammissibile']);
+    const [g5, g4] = DETERMINE_SCHEDE.elenco;
+    expect(notaDeterminaAttuale(g5)).toBe('del 01/10/2025, altro atto (decadenza parziale): la più recente (data, poi codice)');
+    expect(notaDeterminaAttuale(g4)).toBe('del 14/07/2025, determina di ammissibilità: la più recente (data, poi codice)');
+    expect(titoloCardDetermina(g5)).toBe('G01005 del 01/10/2025');
+    expect(testoNessunaDeterminaValida('54810769585')).toBe('Nessuna determina valida per la domanda 54810769585: la domanda non è in nessuna determina caricata, o le sue righe sono state ritirate.');
+  });
+
+  it('campi della card secondo la tipologia; le assenze in testo, diverse per la determina e per la domanda', () => {
+    const n = (s: string) => s.replace(/\u00a0/g, ' ');
+    const campi = (i: number, d: Pick<Determine, 'protocolloAgea' | 'dataPresentazione'> = DETERMINE_SCHEDE) => campiDellaCard(DETERMINE_SCHEDE.elenco[i], d).map((c) => `${c.termine}: ${n(c.valore)}`);
+    expect(campi(4)).toEqual(['Data di presentazione: 25/10/2024', 'Protocollo AGEA: AGEA.ASR.2024.1500770', 'Importo richiesto: 30.000,00 €']);
+    expect(campi(2)).toEqual(['Importo richiesto: 30.000,00 €', 'Responsabile del procedimento: ROSSI MARIO', 'ADA di riferimento: ADA01']);
+    expect(campi(3)).toEqual(['Data di presentazione: 25/10/2024', 'Protocollo AGEA: AGEA.ASR.2024.1500770', 'Importo richiesto: 30.000,00 €', "Responsabile del procedimento (incaricato dell'istruttoria): ROSSI MARIO"]);
+    expect(campi(1)).toEqual(['Esito istruttorio: Ammessa', 'Importo richiesto: 30.000,00 €', 'Importo ammesso: 28.500,00 €']);
+    expect(campi(0)).toEqual(['Stato assegnato alla domanda: Decadenza parziale', 'Importo richiesto: 30.000,00 €', 'Importo ammesso: 20.000,00 €']);
+    // senza protocollo e data (domanda di pagamento): "non disponibile"; senza importi, responsabile, ADA o stato: "non indicato nella determina"
+    const senza = { protocolloAgea: { valore: null, motivo: 'NON_VALORIZZATO' }, dataPresentazione: { valore: null, motivo: 'NON_VALORIZZATO' } };
+    expect(campi(4, senza).slice(0, 2)).toEqual(['Data di presentazione: non disponibile', 'Protocollo AGEA: non disponibile']);
+    const vuota = { ...DETERMINE_SCHEDE.elenco[2], contributoRichiesto: { valore: null, motivo: 'NON_VALORIZZATO' }, responsabileProcedimento: null, adaRiferimento: ' ', statoAssegnato: null };
+    expect(campiDellaCard(vuota, senza).map((c) => c.valore)).toEqual(['non indicato nella determina', 'non indicato nella determina', 'non indicato nella determina']);
+    expect(campiDellaCard({ ...vuota, tipologia: 'ALTRO_ATTO' }, senza)[0].valore).toBe('non indicato nella determina');
+    // "Da questa determina la domanda prende": solo se ne prende qualcosa
+    expect([testoDaQuestaDetermina({ fonteStatoAreaProgrammazione: true, fonteComparto: true }), testoDaQuestaDetermina({ fonteStatoAreaProgrammazione: false, fonteComparto: true }), testoDaQuestaDetermina({ fonteStatoAreaProgrammazione: false, fonteComparto: false })]).toEqual(['lo stato area programmazione e il comparto', 'il comparto', null]);
   });
 
   it('perimetro (scelta 2 del dossier): regionale, oppure ADA con le sole domande della propria area', () => {

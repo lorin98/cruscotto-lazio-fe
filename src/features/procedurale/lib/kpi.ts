@@ -1,10 +1,10 @@
-// kpi.ts — i KPI del procedurale come DATI (PURO, zero React; al piu' quattro per pagina, solo totali dei DTO):
-// domande ammesse, con atto di concessione, contributo ammesso col richiesto e interventi attivati (TX-0026: panoramica,
+// kpi.ts — i KPI del procedurale come DATI (PURO, zero React; al piu' cinque per pagina, solo totali dei DTO):
+// domande ammesse, con atto di concessione, importo richiesto, contributo ammesso e interventi attivati (TX-0026: panoramica,
 // pagina delle ammesse, dettaglio dell'intervento con la sua riga), domande e di cui non rilasciate (TX-0027, TX-0028:
 // pagine degli stati, dettaglio). Un dato senza fonte e' l'assenza in una frase (mai uno 0); la quota del contributo
 // sul richiesto c'e' solo se entrambi sono valorizzati. Ogni KPI che apre l'elenco porta il link dello uiplan: chi lo
 // rende ne controlla il grant di arrivo.
-import { assenzaInFrase, testoMotivato } from '../../../entities/importo';
+import { assenzaInFrase } from '../../../entities/importo';
 import { formatNumber, formatPercentuale, importoBreve, importoKpi, percentuale, plurale } from '../../../shared/lib';
 import { apreConAtto, apreLeAmmesse, VOCE_AMMESSA } from './collegamenti';
 import type { IdLinkElenco, PuntoElenco } from './collegamenti';
@@ -13,10 +13,10 @@ import type { Dato, Distribuzione, RigaAmmesse, TipoDomanda, TotaleAmmesse } fro
 import { NOTA_NON_RILASCIATE } from './formato';
 import { diTipo } from './stati';
 
-export type ChiaveKpi = 'ammesse' | 'conAtto' | 'contributo' | 'interventi' | 'domande' | 'nonRilasciate';
+export type ChiaveKpi = 'ammesse' | 'conAtto' | 'richiesto' | 'contributo' | 'interventi' | 'domande' | 'nonRilasciate';
 
 /** Etichette dei KPI di TX-0026: le stesse nella panoramica, nelle ammesse, nel dettaglio e nella card della Home. */
-export const ETICHETTE_KPI = { ammesse: 'Domande ammesse', contributo: 'Contributo ammesso', interventi: 'Interventi attivati' } as const;
+export const ETICHETTE_KPI = { ammesse: 'Domande ammesse', richiesto: 'Importo richiesto', contributo: 'Contributo ammesso', interventi: 'Interventi attivati' } as const;
 
 /** Il link verso l'elenco di un KPI: il link dello uiplan, il punto e la descrizione del nome accessibile. */
 interface LinkKpi {
@@ -47,15 +47,16 @@ function valoreOAssenza(d: Dato | undefined, resa: (v: number) => string): Pick<
 }
 
 /**
- * "su importo richiesto 1,5 M€: 53,3 %" con entrambi valorizzati, altrimenti il richiesto (o la sua assenza); poi, se il
- * backend la porta valorizzata, "differenza tra richiesto e ammesso 0,2 M€" (RF019, note del 09/12/2026 P3: la somma per
- * domanda del backend, non richiesto meno contributo del totale, che comprende domande con un solo importo).
+ * La nota del KPI Contributo ammesso accanto al KPI Importo richiesto (revisione del procedurale del 22/12/2026, P1): "53,3 %
+ * del richiesto" solo con entrambi valorizzati (il richiesto non si ripete), poi la differenza del backend se valorizzata
+ * (RF019) e gli interventi senza contributo (D1); vuota se non c'e' niente da dire.
  */
-export function notaContributo(richiesto: Dato | undefined, contributo: Dato | undefined, delta?: Dato): string {
+export function notaContributoKpi(richiesto: Dato | undefined, contributo: Dato | undefined, delta?: Dato, senzaContributo: readonly string[] = []): string {
   const r = richiesto?.valore;
   const c = contributo?.valore;
-  const quota = r != null && c != null && r > 0 ? `su importo richiesto ${importoBreve(r)}: ${formatPercentuale(percentuale(c, r))}` : `importo richiesto: ${testoMotivato(richiesto, importoBreve)}`;
-  return delta?.valore != null ? `${quota}; differenza tra richiesto e ammesso ${importoBreve(delta.valore)}` : quota;
+  const quota = r != null && c != null && r > 0 ? `${formatPercentuale(percentuale(c, r))} del richiesto` : '';
+  const differenza = delta?.valore != null ? `differenza tra richiesto e ammesso ${importoBreve(delta.valore)}` : '';
+  return [quota, differenza, testoSenzaContributo(senzaContributo)].filter(Boolean).join('; ');
 }
 
 /**
@@ -109,13 +110,18 @@ function kpiConAtto(t: TotaleAmmesse, x: Contesto): KpiProcedurale {
   };
 }
 
-/** I tre KPI delle domande ammesse (dal totale della pagina o dalla riga dell'intervento del dettaglio). */
+/**
+ * I quattro KPI delle domande ammesse (dal totale della pagina o dalla riga dell'intervento del dettaglio): ammesse, con atto,
+ * importo richiesto e contributo ammesso (P1 del 22/12/2026: il richiesto ha il suo riquadro, il contributo ne dice la quota).
+ */
 export function kpiDelleAmmesse(t: TotaleAmmesse, x: Contesto): KpiProcedurale[] {
+  const nota = notaContributoKpi(t.importoRichiesto, t.contributoAmmesso, x.senzaDifferenza ? undefined : t.deltaRichiestoAmmesso, x.senzaContributo ?? []);
   return [
     kpiAmmesse(t, x),
     kpiConAtto(t, x),
     // R09: il compatto col valore pieno accessibile
-    { chiave: 'contributo', etichetta: ETICHETTE_KPI.contributo, ...valoreOAssenza(t.contributoAmmesso, importoBreve), ...pienoDi(t.contributoAmmesso), nota: [notaContributo(t.importoRichiesto, t.contributoAmmesso, x.senzaDifferenza ? undefined : t.deltaRichiestoAmmesso), testoSenzaContributo(x.senzaContributo ?? [])].filter(Boolean).join('; ') },
+    { chiave: 'richiesto', etichetta: ETICHETTE_KPI.richiesto, ...valoreOAssenza(t.importoRichiesto, importoBreve), ...pienoDi(t.importoRichiesto), nota: 'delle domande ammesse: contributo richiesto nelle determine, altrimenti importo richiesto SIAN' },
+    { chiave: 'contributo', etichetta: ETICHETTE_KPI.contributo, ...valoreOAssenza(t.contributoAmmesso, importoBreve), ...pienoDi(t.contributoAmmesso), ...(nota ? { nota } : {}) },
   ];
 }
 

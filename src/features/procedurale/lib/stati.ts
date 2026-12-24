@@ -146,3 +146,21 @@ export function notaAltriStati(totale: Distribuzione | undefined): string | unde
   return `${plurale(n, 'domanda', 'domande')} ${altri.length === 1 ? 'in uno stato SIAN' : 'in stati SIAN'} fuori dal catalogo di SR-01 (${testoAltriStati(totale)}): ${resto}.`;
 }
 
+
+/**
+ * La frase della card di sintesi degli stati nella panoramica (revisione del procedurale del 22/12/2026, P2, scelta D5): il
+ * totale e il di cui non rilasciate del tipo. Con una voce senza fonte (In compilazione con FONTE_NON_ATTIVA) il di cui non
+ * ha significato e la frase lo dice, mai uno 0.
+ */
+export function fraseSintesiStati(tipo: TipoDomanda, totale: Distribuzione | undefined): string {
+  const t = FRASI_SINTESI[tipo];
+  const senzaFonte = (totale?.voci ?? []).some((v) => v.domande === null);
+  const diCui = senzaFonte ? 'di cui non rilasciate: non disponibile (fonte non attiva)' : `di cui ${formatNumber(totale?.domandeNonRilasciate ?? 0)} non ancora rilasciate${t.nonRilasciate}`;
+  return `${plurale(totale?.totale ?? 0, 'domanda', 'domande')} ${diTipo(tipo)}${t.fonte}, ${diCui}${t.coda}.`;
+}
+
+/** Le parti della frase di sintesi che dipendono dal tipo. */
+const FRASI_SINTESI: Readonly<Record<TipoDomanda, { fonte: string; nonRilasciate: string; coda: string }>> = {
+  SOSTEGNO: { fonte: '', nonRilasciate: ' (in compilazione o stampate)', coda: '' },
+  PAGAMENTO: { fonte: ' (CSR-DP)', nonRilasciate: '', coda: '; le domande SIGC non hanno questi stati' },
+};

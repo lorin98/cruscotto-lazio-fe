@@ -107,6 +107,7 @@ function ReportStati({ tipo, d, pagina, voce, onVoce, aperto, onApri }: PropsRep
       <TabellaStatiInterventi
         titolo={testi.tabella}
         righe={scelta ? righeConLaVoce(righe, scelta.chiave) : righe}
+        interventi={righe.length}
         totale={d.totale}
         valori={pagina.valori?.data}
         scaricamenti={file}

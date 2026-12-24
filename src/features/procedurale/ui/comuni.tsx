@@ -29,6 +29,7 @@ export function PillPerimetro({ perimetro }: { perimetro: Perimetro | undefined 
 const ASPETTO: Readonly<Record<ChiaveKpi, { icona: NomeIcona; tono: TonoKpi }>> = {
   ammesse: { icona: 'it-check-circle', tono: 'verde' },
   conAtto: { icona: 'it-file-signed', tono: 'blu' },
+  richiesto: { icona: 'it-files', tono: 'scuro' },
   contributo: { icona: 'it-card', tono: 'scuro' },
   interventi: { icona: 'it-chart-line', tono: 'ambra' },
   domande: { icona: 'it-files', tono: 'blu' },

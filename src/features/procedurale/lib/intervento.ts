@@ -5,7 +5,7 @@
 // 29/10/2026, TX-0030 al fisico) e gli esiti "senza dati" e "nessuna domanda" (per lo stato scelto, nella propria ADA).
 // Nessuna transazione nuova: gli stessi report filtrati sull'intervento e sullo stato.
 import type { Distribuzione, Perimetro, RigaAmmesse } from './dto';
-import { nellaTuaArea, siNo } from './formato';
+import { nellaTuaArea, siNo, testoPerimetroIntervento } from './formato';
 import type { Lettura } from './grant';
 
 /** Il titolo della testata (h1): "SRD01 - descrizione" da TX-0024, altrimenti "Intervento SRD01". */
@@ -25,7 +25,7 @@ export function titoloDocumentoIntervento(codice: string): string {
 
 /** I badge della testata: il perimetro dell'intervento (INTERVENTO.PERIMETRO) e se e' attivato, con la riga di TX-0026. */
 export function badgeIntervento(riga: RigaAmmesse | undefined): string[] {
-  return riga ? [`Perimetro: ${riga.perimetroIntervento ?? 'non valorizzato'}`, `Attivato: ${siNo(riga.attivato)}`] : [];
+  return riga ? [`Perimetro: ${testoPerimetroIntervento(riga.perimetroIntervento) ?? 'non valorizzato'}`, `Attivato: ${siNo(riga.attivato)}`] : [];
 }
 
 // note del 09/12/2026 (P6): niente scheda Sottofasi

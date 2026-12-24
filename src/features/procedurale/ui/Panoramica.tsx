@@ -1,15 +1,16 @@
 // Panoramica — pagina /procedurale (flusso panoramica approvato, pattern cruscotto v2, RF024..RF029): barra dei filtri a
-// chip col pannello (TX-0024, TX-0025), le pill del perimetro e "Dati al"; quattro KPI delle domande ammesse (TX-0026,
-// coi link verso l'elenco delle ammesse e, con la fonte attiva, di quelle con atto), le card degli stati delle domande di
-// sostegno e di pagamento (TX-0027, TX-0028: clic su una barra o sul link della card, la pagina degli stati coi filtri),
-// dello stato area programmazione (TX-0029, scelta 3 approvata: clic su una barra, il filtro della pagina per quello
+// chip col pannello (TX-0024, TX-0025), le pill del perimetro e "Dati al"; cinque KPI delle domande ammesse (TX-0026,
+// coi link verso l'elenco delle ammesse e, con la fonte attiva, di quelle con atto; l'importo richiesto ha il suo riquadro
+// dalla revisione del 22/12/2026, P1), le card di sintesi degli stati delle domande di sostegno e di pagamento (TX-0027,
+// TX-0028: totale e di cui non rilasciate in una frase e il pulsante verso la pagina degli stati coi filtri; i grafici per
+// stato sono solo nelle pagine degli stati e nel dettaglio, scelta D5 del 24/12/2026), le card dello stato area programmazione (TX-0029, scelta 3 approvata: clic su una barra, il filtro della pagina per quello
 // stato; nella tabella equivalente "Apri nell'elenco") e degli importi per intervento (TX-0026: clic, il dettaglio). Ogni
 // sezione legge solo col grant della sua transazione; le letture le fa la pagina (il perimetro della barra viene da
 // loro) e il mutator ne tiene al piu' due in corso. Stati: caricamento (scheletro della sezione), errore (un solo avviso
 // della pagina per lettura: TX-0026 lo registra la card degli importi, i KPI mostrano il testo statico), vuoto con
 // "Modifica i filtri". Classi bootstrap-italia e del kit v2; react-aria solo nel pannello e nella pill.
-import { Link, useNavigate } from 'react-router';
-import { ErroreNellaPagina, Griglia, NonPertinente, VistaQuery, VuotoConFiltri } from '../../../shared/ui';
+import { Link } from 'react-router';
+import { ErroreNellaPagina, Griglia, NonPertinente, Sezione, VistaQuery, VuotoConFiltri } from '../../../shared/ui';
 import type { StatoQuery } from '../../../shared/ui';
 import { useDomandeAmmesse, useRiepilogo, useStatiPagamento, useStatiSostegno } from '../api';
 import { apreLaVoceDellArea, indirizzoElenco, paginaDegliStati, testiLinkArea } from '../lib/collegamenti';
@@ -20,10 +21,10 @@ import type { CriteriProcedurali } from '../lib/criteri';
 import type { Ammesse, Riepilogo, Stati, TipoDomanda } from '../lib/dto';
 import { perimetroDelle, testoNessunIntervento, testoVuoto } from '../lib/formato';
 import { interventiSenzaContributo, kpiDelleAmmesse, kpiInterventi } from '../lib/kpi';
-import { diTipo, senzaDomande } from '../lib/stati';
+import { diTipo, fraseSintesiStati, senzaDomande } from '../lib/stati';
 import type { VoceDistribuzione } from '../lib/stati';
 import { CardImporti } from './CardAmmesse';
-import { CardArea, CardStati } from './CardDistribuzioni';
+import { CardArea } from './CardDistribuzioni';
 import { TessereKpi } from './comuni';
 import { OGGETTO_FILE, fileReport } from './esportazioni';
 import { useLettureColGrant, usePuoAprireElenco } from './navigazione';
@@ -31,7 +32,7 @@ import { PaginaProcedurale } from './PaginaProcedurale';
 import { useCriteriDellaPagina } from './useCriteriNellIndirizzo';
 import type { PaginaDeiCriteri } from './useCriteriNellIndirizzo';
 
-const SOTTOTITOLO = 'Domande ammesse, stati delle domande di sostegno e di pagamento e stato area programmazione degli interventi selezionati.';
+const SOTTOTITOLO = 'Domande ammesse e importi, sintesi degli stati delle domande di sostegno e di pagamento e stato area programmazione degli interventi selezionati.';
 
 /** Le letture della pagina, ognuna solo col grant della sua transazione (null senza: la sezione non c'e'). */
 function useLetture(c: CriteriProcedurali) {
@@ -60,7 +61,7 @@ function vuotoInterventi(pagina: PaginaDeiCriteri) {
   return <VuotoConFiltri onModifica={() => pagina.apri('vuoto')}>{testoNessunIntervento(conFiltri(pagina.filtri))}</VuotoConFiltri>;
 }
 
-/** I quattro KPI delle ammesse; l'errore lo dice l'avviso della pagina (lo registra la card degli importi). */
+/** I cinque KPI delle ammesse; l'errore lo dice l'avviso della pagina (lo registra la card degli importi). */
 function KpiPanoramica({ stato, criteri }: { stato: StatoQuery<Ammesse>; criteri: CriteriProcedurali }) {
   const link = { ammesse: 'elenco-ammesse-panoramica', conAtto: 'elenco-con-atto-panoramica' } as const;
   return (
@@ -70,26 +71,22 @@ function KpiPanoramica({ stato, criteri }: { stato: StatoQuery<Ammesse>; criteri
   );
 }
 
-/** Gli stati delle domande di un tipo nel loro totale: il clic, o il link della card, apre la pagina degli stati. */
+/**
+ * La sintesi degli stati delle domande di un tipo (scelta D5 del 24/12/2026): totale e di cui non rilasciate in una frase e il
+ * pulsante verso la pagina degli stati coi filtri della pagina; niente grafico ne' file (sono nella pagina degli stati).
+ */
 function StatiPanoramica({ tipo, stato, pagina }: { tipo: TipoDomanda; stato: StatoQuery<Stati>; pagina: PaginaDeiCriteri }) {
-  const naviga = useNavigate();
   const report = tipo === 'SOSTEGNO' ? 'statiSostegno' : 'statiPagamento';
-  const titolo = `Domande ${diTipo(tipo)} per stato`;
-  const pagine = paginaDegliStati(report, pagina.filtri);
   return (
     <VistaQuery stato={stato} eVuoto={senzaDomande} vuoto={vuoto(pagina, `Nessuna domanda ${diTipo(tipo)}${tipo === 'PAGAMENTO' ? ' CSR-DP' : ''}`)}>
       {(d) => (
-        <CardStati
-          tipo={tipo}
-          d={d.totale}
-          titolo={titolo}
-          sottotitolo={tipo === 'SOSTEGNO' ? 'Le undici voci di SR-01, poi gli altri stati; ogni barra divide le domande rilasciate da quelle non ancora rilasciate. Clic su una barra: la pagina degli stati.' : 'I cinque stati CSR-DP, poi gli altri stati, col di cui non rilasciate; le domande SIGC non hanno questi stati. Clic su una barra: la pagina degli stati.'}
-          fonte={`Fonte: ${tipo === 'SOSTEGNO' ? 'TX-0027' : 'TX-0028'} (totale). PNG: l'immagine del grafico con l'intestazione, non registrata in audit; CSV e XLSX: l'export del report coi filtri della pagina, una riga per intervento e stato, poi il totale.`}
-          onVoce={() => void naviga(pagine)}
-          scaricamenti={fileReport(report, titolo, pagina.filtri)}
-          oggettoDati={OGGETTO_FILE[report]}
-          strumenti={<Link className="btn btn-outline-primary btn-sm" to={pagine}>{`Apri gli stati delle domande ${diTipo(tipo)}`}</Link>}
-        />
+        <Sezione titolo={`Stati delle domande ${diTipo(tipo)}`}>
+          <p>{fraseSintesiStati(tipo, d.totale)}</p>
+          <p>
+            <Link className="btn btn-primary" to={paginaDegliStati(report, pagina.filtri)}>{`Apri gli stati delle domande ${diTipo(tipo)}`}</Link>
+          </p>
+          <p className="ui-fonte">{`Fonte: ${tipo === 'SOSTEGNO' ? 'TX-0027' : 'TX-0028'} (totale). Il grafico per stato e la tabella per intervento sono nella pagina degli stati.`}</p>
+        </Sezione>
       )}
     </VistaQuery>
   );

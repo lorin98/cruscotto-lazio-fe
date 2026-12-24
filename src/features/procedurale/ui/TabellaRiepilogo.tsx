@@ -13,7 +13,7 @@ import type { ColonnaTabella, RigaPiede, Scaricamento } from '../../../shared/ui
 import { percorsoIntervento } from '../lib/collegamenti';
 import type { CriteriProcedurali } from '../lib/criteri';
 import type { RigaAmmesse, RigaRiepilogo, TotaleRiepilogo, VoceStato } from '../lib/dto';
-import { NOTA_DIFFERENZA, NOTA_FILE, siNo } from '../lib/formato';
+import { NOTA_DIFFERENZA, conRigaDelTotale, notaRicercaInterventi, siNo, testoPerimetroIntervento } from '../lib/formato';
 import { TITOLI_SEZIONI, codiceDellaRiga, colonneVoci, distribuzioneDi, domandeDellaVoce, senzaStatoDi, testoConNonRilasciate, voceDellaColonna } from '../lib/riepilogo';
 import type { SezioneRiepilogo } from '../lib/riepilogo';
 import { testoAltriStati } from '../lib/stati';
@@ -42,7 +42,7 @@ function colonneAmmesse(criteri: CriteriProcedurali, link: LinkElenco): ColonnaT
     { chiave: 'ammesso', titolo: 'Ammesso', gruppo, nomeEsteso: 'Contributo ammesso', valore: (r) => r.ammesse?.contributoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.contributoAmmesso} />), numerica: true },
     // note del 09/12/2026 (P3): la differenza tra richiesto e ammesso del backend (RF019)
     { chiave: 'delta', titolo: 'Differenza', gruppo, nomeEsteso: 'Differenza tra richiesto e ammesso (somma per domanda delle sole ammesse con i due importi)', valore: (r) => r.ammesse?.deltaRichiestoAmmesso.valore ?? null, resa: conA((a) => <ValoreImporto importo={a.deltaRichiestoAmmesso} />), numerica: true },
-    { chiave: 'perimetro', titolo: 'Perimetro', gruppo, valore: (r) => r.ammesse?.perimetroIntervento ?? null, nascosta: true },
+    { chiave: 'perimetro', titolo: 'Perimetro', gruppo, valore: (r) => testoPerimetroIntervento(r.ammesse?.perimetroIntervento), nascosta: true },
     { chiave: 'attivato', titolo: 'Attivato', gruppo, valore: (r) => (r.ammesse ? siNo(r.ammesse.attivato) : null), nascosta: true },
   ];
 }
@@ -66,14 +66,14 @@ function colonneStati(sezione: Stati, totale: TotaleRiepilogo | undefined): Colo
   ];
 }
 
-/** Il piede: le colonne dei totali del backend (le voci a scelta col loro totale). */
+/** Il piede: le colonne dei totali del backend (le voci a scelta col loro totale), "Totale" (P4 del 22/12/2026). */
 function piede(t: TotaleRiepilogo | undefined, colonne: readonly ColonnaTabella<RigaRiepilogo>[]): RigaPiede[] {
   if (!t) return [];
   // le colonne delle sezioni per stato leggono le distribuzioni: quelle del totale hanno la stessa forma di una riga
   const riga: RigaRiepilogo = { statiAreaProgrammazione: t.statiAreaProgrammazione, statiSostegno: t.statiSostegno, statiPagamento: t.statiPagamento };
   const celle = Object.fromEntries(colonne.filter((c) => c.chiave.includes(':')).map((c) => [c.chiave, c.resa?.(riga) ?? String(c.valore(riga) ?? '')]));
   const a = t.ammesse;
-  return [{ codice: 'Totale (dal backend)', ...celle, ammesse: numero(a?.domandeAmmesse), atto: a?.conAttoConcessione?.valore == null ? <AssenzaMotivata dato={a?.conAttoConcessione} /> : numero(a.conAttoConcessione.valore), richiesto: <ValoreImporto importo={a?.importoRichiesto} />, ammesso: <ValoreImporto importo={a?.contributoAmmesso} />, delta: <ValoreImporto importo={a?.deltaRichiestoAmmesso} /> }];
+  return [{ codice: 'Totale', ...celle, ammesse: numero(a?.domandeAmmesse), atto: a?.conAttoConcessione?.valore == null ? <AssenzaMotivata dato={a?.conAttoConcessione} /> : numero(a.conAttoConcessione.valore), richiesto: <ValoreImporto importo={a?.importoRichiesto} />, ammesso: <ValoreImporto importo={a?.contributoAmmesso} />, delta: <ValoreImporto importo={a?.deltaRichiestoAmmesso} /> }];
 }
 
 interface PropsTabella {
@@ -91,6 +91,7 @@ export function TabellaRiepilogo({ righe, totale, criteri, scaricamenti, onRiga 
     ...colonneAmmesse(criteri, link),
     ...(['area', 'sostegno', 'pagamento'] as const).flatMap((s) => colonneStati(s, totale)),
   ];
+  const conTotale = conRigaDelTotale(righe.length);
   return (
     <>
     <TabellaInterattiva
@@ -100,10 +101,10 @@ export function TabellaRiepilogo({ righe, totale, criteri, scaricamenti, onRiga 
       chiaveRiga={codiceDellaRiga}
       testoRicerca={codiceDellaRiga}
       segnapostoRicerca="Cerca per codice dell'intervento"
-      notaRicerca={NOTA_FILE}
+      notaRicerca={notaRicercaInterventi(conTotale)}
       etichettaRiga={(r) => `Apri l'anteprima dell'intervento ${codiceDellaRiga(r)}`}
       onRiga={(r) => onRiga(codiceDellaRiga(r))}
-      righePiede={piede(totale, colonne)}
+      righePiede={conTotale ? piede(totale, colonne) : []}
       strumenti={<PulsantiScarica oggetto="la tabella Riepilogo per intervento" scaricamenti={scaricamenti} />}
     />
     {/* la regola della colonna Differenza, visibile (review step9 del 10/12/2026, J16) */}

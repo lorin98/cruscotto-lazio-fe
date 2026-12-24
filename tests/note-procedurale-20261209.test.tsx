@@ -18,7 +18,7 @@ import * as F from '../src/features/finanziario/testing/fixture';
 import { tabellaDelRiepilogo } from '../src/features/finanziario/testing/riepilogo';
 import { aDueRighe, graficoArea, graficoImporti } from '../src/features/procedurale/lib/grafici';
 import { schedeVisibili } from '../src/features/procedurale/lib/intervento';
-import { kpiDelleAmmesse, notaContributo } from '../src/features/procedurale/lib/kpi';
+import { kpiDelleAmmesse, notaContributoKpi } from '../src/features/procedurale/lib/kpi';
 import { PAGINE_PROCEDURALE } from '../src/features/procedurale/lib/pagine';
 import { SENZA_STATO, notaAltriStati, notaSenzaStato, righeStati, vociDellArea } from '../src/features/procedurale/lib/stati';
 import { NOTA_AMMESSE, NOTA_DIFFERENZA } from '../src/features/procedurale/lib/formato';
@@ -115,9 +115,9 @@ describe('P3: differenza tra richiesto e ammesso (RF019, dal backend)', () => {
   it('la nota del contributo la aggiunge solo valorizzata', () => {
     const r = { valore: 1000 };
     const c = { valore: 800 };
-    expect(notaContributo(r, c, { valore: 150 })).toMatch(/; differenza tra richiesto e ammesso 150,00/);
-    expect(notaContributo(r, c, { valore: null, motivo: 'NON_VALORIZZATO' })).not.toMatch(/differenza/);
-    expect(notaContributo(r, c)).not.toMatch(/differenza/);
+    expect(notaContributoKpi(r, c, { valore: 150 })).toMatch(/; differenza tra richiesto e ammesso 150,00/);
+    expect(notaContributoKpi(r, c, { valore: null, motivo: 'NON_VALORIZZATO' })).not.toMatch(/differenza/);
+    expect(notaContributoKpi(r, c)).not.toMatch(/differenza/);
   });
 
   it('terza serie del grafico degli importi, dal valore del backend (non ricalcolata)', () => {
@@ -132,7 +132,7 @@ describe('P3: differenza tra richiesto e ammesso (RF019, dal backend)', () => {
     server.use(...lettureProcedurale().handlers);
     renderPagina(PaginaRiepilogoProcedurale, '/procedurale/riepilogo');
     await trovaCard('Domande per intervento');
-    await userEvent.click(within(screen.getByRole('group', { name: 'Vista del riepilogo' })).getByRole('button', { name: 'Tabella' }));
+    // dal 24/12/2026 (scelta D6) la tabella e' sempre sotto il grafico
     const t = await screen.findByRole('table', { name: /^Riepilogo per intervento: tutte le misure procedurali/ });
     expect(within(t).getByRole('columnheader', { name: /^Differenza/ })).toBeTruthy();
   });
@@ -317,7 +317,7 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
     server.use(...lettureProcedurale().handlers);
     renderPagina(PaginaInterventoProcedurale, '/procedurale/interventi/:codice', '/procedurale/interventi/SRD01');
     const dettaglio = await screen.findByRole('region', { name: 'Contributo ammesso' });
-    await waitFor(() => expect(testo(dettaglio.textContent)).toContain('su importo richiesto'));
+    await waitFor(() => expect(testo(dettaglio.textContent)).toContain('del richiesto'));
     expect(testo(dettaglio.textContent)).not.toContain('differenza');
   });
 
