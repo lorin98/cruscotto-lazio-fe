@@ -21,7 +21,7 @@ import type { DomandePerAnno as DomandePerAnnoDto, RiepilogoFinanziarioRiga } fr
 import { datiDelReport } from './esportazioni';
 import { conParametroDiPagina } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
-import { VOCI_DOMANDE_SIGC, SOTTOTITOLO_GAUGE_PAGAMENTI, TITOLO_GAUGE_PAGAMENTI, graficoBarreIntervento, graficoDomandePerAnno, graficoDomandeSigc, graficoImportiPerAnno, graficoImportiSigc, graficoPagatoNetto, sottotitoloBarreIntervento, vociIntervento } from '../lib/grafici';
+import { VOCI_DOMANDE_SIGC, SOTTOTITOLO_GAUGE_PAGAMENTI, TITOLO_GAUGE_PAGAMENTI, graficoBarreIntervento, graficoDomandePerAnno, graficoDomandeSigc, graficoImportiPerAnno, graficoImportiSigc, graficoPagatoNetto, sottotitoloBarreIntervento, tabellaImportiPerClasse, vociIntervento } from '../lib/grafici';
 import { perAnno } from '../lib/importi';
 import { annoDiRaccolta } from '../lib/formato';
 import { classeApribileNelDettaglio, criteriCellaAnno, criteriDomandePerAnno, criteriVoceSigc } from '../lib/link-elenco';
@@ -206,6 +206,8 @@ function CardDomandePerAnno({ d, filtri, da, vista, onVista }: { d: DomandePerAn
   const dati = graficoDomandePerAnno(righe, misura);
   // dal 24/12/2026 (D-16): barre per classe di annualita' e interruttore "Presentate | Con pagamento"
   const perClasse = conClassi(righe);
+  // J16: nella vista Tabella, sotto la tabella per anno e classe, gli importi di ogni voce (richiesto, ammesso, pagato)
+  const importi = tabellaImportiPerClasse(righe);
   return (
     <CardGrafico
       titolo="Domande per anno di raccolta"
@@ -231,14 +233,21 @@ function CardDomandePerAnno({ d, filtri, da, vista, onVista }: { d: DomandePerAn
       onClic={(p) => apri('elenco-anno-intervento', classeApribileNelDettaglio(classeDelClic(p), da.tipo) ? conIntervento(criteriDomandePerAnno(p), da.codice) : null)}
       scaricamenti={datiDelReport('Domande per anno di raccolta', 'domandePerAnno', filtri)}
       tabella={
-        conLink ? (
-          <TabellaRighe
-            caption={dati.tabella.caption}
-            intestazione={dati.tabella.colonne[0]}
-            chiave={(r) => annoDiRaccolta(r.annoRaccolta)}
-            colonne={colonneDomandePerAnno((r, cella) => link('elenco-anno-intervento', classeApribileNelDettaglio(cella.classe, da.tipo) ? conIntervento(criteriCellaAnno(r.annoRaccolta, cella), da.codice) : null), ` dell'intervento ${da.codice}`, classiPresenti(righe))}
-            righe={perAnno(righe)}
-          />
+        conLink || importi ? (
+          <>
+            {conLink ? (
+              <TabellaRighe
+                caption={dati.tabella.caption}
+                intestazione={dati.tabella.colonne[0]}
+                chiave={(r) => annoDiRaccolta(r.annoRaccolta)}
+                colonne={colonneDomandePerAnno((r, cella) => link('elenco-anno-intervento', classeApribileNelDettaglio(cella.classe, da.tipo) ? conIntervento(criteriCellaAnno(r.annoRaccolta, cella), da.codice) : null), ` dell'intervento ${da.codice}`, classiPresenti(righe))}
+                righe={perAnno(righe)}
+              />
+            ) : (
+              <TabellaDati tabella={dati.tabella} />
+            )}
+            {importi && <TabellaDati tabella={importi} />}
+          </>
         ) : undefined
       }
     />

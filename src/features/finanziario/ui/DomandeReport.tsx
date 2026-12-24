@@ -22,7 +22,7 @@ import { ricercaDaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import { annoDiRaccolta } from '../lib/formato';
 import { perAnno } from '../lib/importi';
-import { CAPTION_CLASSI, COLONNE_IMPORTI_PER_ANNO, IMPORTI_PER_ANNO, TITOLO_ANNO_DI_RACCOLTA, TITOLO_SENZA_AMMESSO, graficoDomandePerAnno, graficoImportiPerAnno } from '../lib/grafici';
+import { CAPTION_CLASSI, COLONNE_IMPORTI_PER_ANNO, IMPORTI_PER_ANNO, IMPORTI_VOCE, TITOLO_ANNO_DI_RACCOLTA, TITOLO_SENZA_AMMESSO, graficoDomandePerAnno, graficoImportiPerAnno } from '../lib/grafici';
 import { GRANT } from '../lib/report';
 import { ConGrant, KpiImporto, Numero, PerimetroSezione, ScaricaKpi, colonnaImporto, erroreGiaMostrato, vuotoConPerimetro } from './comuni';
 import { useLinkElenco } from './LinkElenco';
@@ -239,7 +239,7 @@ const TITOLO_PER_INTERVENTO = "Domande per intervento, anno e annualità";
 function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaInterventoAnno>[] {
   // col grant dell'elenco (la nota delle non classificate si mostra solo a chi vedrebbe i link)
   const conLink = link('elenco-anno-annualita', { presentata: true }) !== null;
-  const importo = (chiave: string, titolo: string, campo: 'importoRichiesto' | 'importoAmmesso' | 'importoPagato'): ColonnaTabella<RigaInterventoAnno> => ({
+  const importo = ({ campo, titolo }: (typeof IMPORTI_VOCE)[number], chiave: string): ColonnaTabella<RigaInterventoAnno> => ({
     chiave,
     titolo,
     numerica: true,
@@ -252,9 +252,7 @@ function colonnePerIntervento(link: LinkDelReport): ColonnaTabella<RigaIntervent
     { chiave: 'annualita', titolo: 'Annualità', valore: (r) => ordineVoce(r.voce), resa: (r) => etichettaVoce(r.voce) },
     { chiave: 'presentate', titolo: 'Presentate', numerica: true, valore: (r) => r.voce.presentate ?? null, resa: (r) => formatNumber(r.voce.presentate ?? 0) },
     { chiave: 'conPagamento', titolo: 'Con pagamento', numerica: true, valore: (r) => r.voce.conPagamento ?? null, resa: (r) => formatNumber(r.voce.conPagamento ?? 0) },
-    importo('richiesto', 'Importo richiesto', 'importoRichiesto'),
-    importo('ammesso', 'Importo ammesso', 'importoAmmesso'),
-    importo('pagato', 'Importo pagato', 'importoPagato'),
+    ...IMPORTI_VOCE.map((i, k) => importo(i, ['richiesto', 'ammesso', 'pagato'][k])),
     {
       chiave: 'elenco',
       titolo: 'Elenco operativo',

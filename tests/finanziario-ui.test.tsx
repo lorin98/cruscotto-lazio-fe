@@ -681,6 +681,23 @@ describe('DettaglioIntervento (route /finanziario/interventi/:codice)', () => {
     expect(valoreDi(voci, 'Pagamenti al netto delle rettifiche')).toBe('200.000,00 €');
   });
 
+  // review step9 del 24/12/2026, J16: la vista Tabella delle domande per anno dice anche gli importi di ogni voce
+  it('Domande per anno di raccolta: nella vista Tabella anche richiesto, ammesso e pagato per anno e annualità (J16)', async () => {
+    servi();
+    const voce = { classe: 'ANNUALITA', numero: 1, presentate: 4, conPagamento: 2, importoRichiesto: euro(200), importoAmmesso: euro(100), importoPagato: euro(50) };
+    server.use(rispondi('/api/finanziario/domande-per-anno', { perimetro: 'REGIONALE', righe: [{ annoRaccolta: 2024, totali: 4, primaAnnualita: 4, altreAnnualita: 0, nonClassificate: 0, annualita: [voce] }] }));
+    conRouter(<DettaglioIntervento codice="SRA01" />);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Domande' }));
+    await screen.findByRole('group', { name: 'Vista di Domande per anno di raccolta' });
+    await vediTabella('Domande per anno di raccolta');
+    const t = await screen.findByRole('table', { name: 'Domande e importi per anno di raccolta e annualità: presentate, con pagamento, richiesto, ammesso e pagato' });
+    expect(intestazioni(t)).toEqual(['Anno di raccolta', 'Annualità', 'Presentate', 'Con pagamento', 'Importo richiesto', 'Importo ammesso', 'Importo pagato']);
+    const celle = within(within(t).getByRole('row', { name: /^2024/ })).getAllByRole('cell').map((c) => testo(c.textContent));
+    expect(celle).toEqual(['1a annualità', '4', '2', '200,00 €', '100,00 €', '50,00 €']);
+    // la tabella per anno e classe resta, sopra
+    expect(screen.getByRole('table', { name: 'Domande per anno di raccolta e annualità: presentate e, fra parentesi, con pagamento' })).toBeTruthy();
+  });
+
   it('le schede si scorrono con le frecce (react-aria Tabs)', async () => {
     servi();
     conRouter(<DettaglioIntervento codice="SRA01" />);

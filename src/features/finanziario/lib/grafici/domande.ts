@@ -18,14 +18,14 @@ import {
   valoreBreve,
   valoreInNumero,
 } from '../../../../shared/lib';
-import type { DatiGrafico } from '../../../../shared/lib';
+import type { DatiGrafico, TabellaEquivalente } from '../../../../shared/lib';
 import { sommaSeCompleta, testoSenzaAmmesso } from '../aggregati';
 import type { RigaDomandeAnno, RigaImportiAnno } from '../dto';
 import { annoDiRaccolta } from '../formato';
 import { assenzaImporto, cellaImporto, perAnno, valoreDi } from '../importi';
 import { ETICHETTE_ANNUALITA } from '../../../../entities/domanda';
 import type { Annualita } from '../../../../entities/domanda';
-import { ETICHETTE_MISURA, classiPresenti, conClassi, domandeDellaClasse } from '../annualita';
+import { ETICHETTE_MISURA, classiPresenti, conClassi, domandeDellaClasse, etichettaVoce, ordineVoce } from '../annualita';
 import type { AnnualitaLike, ClasseDomande, MisuraDomande } from '../annualita';
 
 // ---------------------------------------------------------------- 1. domande per anno di raccolta
@@ -102,6 +102,33 @@ function graficoPerClasse(ordinate: RigaConClassi[], categorie: string[], misura
     series: serie,
   };
   return { opzioni, tabella, omessi: [] };
+}
+
+/** Gli importi di una voce di TX-0008 (anno e annualita'): una sola definizione per la pagina Domande e il dettaglio (J16). */
+export const IMPORTI_VOCE = [
+  { campo: 'importoRichiesto', titolo: 'Importo richiesto' },
+  { campo: 'importoAmmesso', titolo: 'Importo ammesso' },
+  { campo: 'importoPagato', titolo: 'Importo pagato' },
+] as const satisfies readonly { campo: keyof AnnualitaLike; titolo: string }[];
+
+/** Titolo della tabella degli importi per anno e annualita' del dettaglio dell'intervento (J16). */
+export const CAPTION_IMPORTI_CLASSI = 'Domande e importi per anno di raccolta e annualità: presentate, con pagamento, richiesto, ammesso e pagato';
+
+/**
+ * La tabella per anno e annualita' con presentate, con pagamento, richiesto, ammesso e pagato (wireframe panoramica/intervento:
+ * "La tabella equivalente ha anno per classe con presentate, con pagamento, richiesto, ammesso e pagato"; review step9 del
+ * 24/12/2026, J16): una riga per voce, anni in ordine (senza anno in coda), annualita' per numero; null senza voci.
+ */
+export function tabellaImportiPerClasse(righe: readonly RigaConClassi[]): TabellaEquivalente | null {
+  const voci = perAnno(righe).flatMap((r) => [...(r.annualita ?? [])].sort((a, b) => ordineVoce(a) - ordineVoce(b)).map((v) => ({ anno: r.annoRaccolta ?? null, v })));
+  if (voci.length === 0) return null;
+  return {
+    caption: CAPTION_IMPORTI_CLASSI,
+    colonne: ['Anno di raccolta', 'Annualità', 'Presentate', 'Con pagamento', ...IMPORTI_VOCE.map((i) => i.titolo)],
+    // l'annualita' e' un testo, allineato a sinistra
+    colonneTesto: [1],
+    righe: voci.map(({ anno, v }) => [annoDiRaccolta(anno), etichettaVoce(v), numeroOpzionale(v.presentate), numeroOpzionale(v.conPagamento), ...IMPORTI_VOCE.map((i) => cellaImporto(v[i.campo]))]),
+  };
 }
 
 /**
