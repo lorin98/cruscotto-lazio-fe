@@ -119,7 +119,7 @@ export const PAGINA_DOMANDE: PaginaDomande = {
       numeroAnnualita: null,
       punteggioAutovalutazione: { valore: 75, motivo: null },
       punteggioIstruttoria: { valore: 78.5, motivo: null },
-      tipologiaFinanziamento: 'COFINANZIATO',
+      tipologiaFinanziamento: 'Co-Finanziato',
     },
     {
       codiceABarre: '54230000001',
@@ -149,7 +149,7 @@ export const PAGINA_DOMANDE: PaginaDomande = {
       numeroAnnualita: 1,
       punteggioAutovalutazione: { valore: null, motivo: 'NON_VALORIZZATO' },
       punteggioIstruttoria: { valore: null, motivo: 'NON_VALORIZZATO' },
-      tipologiaFinanziamento: 'TOP_UP',
+      tipologiaFinanziamento: 'Top-up',
     },
   ],
 };
@@ -189,9 +189,9 @@ export const PAGINA_PAGAMENTI: PaginaPagamenti = {
       quotaRegionale: euro(450),
       motiviEsclusione: [],
       domandaCorrente: true,
-      // D-07 Rev. 3: codici della V30
-      tipologiaFinanziamento: 'COFINANZIATO',
-      programmazione: 'CSR_2023_2027',
+      // D-07 Rev. 3 (review step11 J23): il testo della fonte
+      tipologiaFinanziamento: 'Co-Finanziato',
+      programmazione: 'PSP Programmazione 2023/2027',
     },
     {
       decreto: 'D84-2',

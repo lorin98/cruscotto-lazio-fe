@@ -147,30 +147,17 @@ export function testoSigc(sigc: boolean | null | undefined): string {
   return sigc ? 'SIGC' : 'NO SIGC';
 }
 
-/** I codici della tipologia di finanziamento della V30 col testo del decreto (D-03 Rev. 7, D-07 Rev. 3 del backend). */
-export const ETICHETTE_TIPOLOGIA_FINANZIAMENTO: Readonly<Record<string, string>> = {
-  COFINANZIATO: 'Co-Finanziato',
-  TOP_UP: 'Top-up',
-  AIUTI_REGIONALI: 'Aiuti regionali aggiuntivi',
-  ALTRO: 'Altro',
-};
-
-/** I codici della programmazione della riga di elenco col testo del decreto (D-07 Rev. 3 del backend). */
-export const ETICHETTE_PROGRAMMAZIONE: Readonly<Record<string, string>> = {
-  CSR_2023_2027: 'PSP Programmazione 2023/2027',
-  TRASCINAMENTI_PSR: 'PSP - Trascinamenti PSR 2014/2020',
-};
-
-/** La tipologia di finanziamento in parole, "non indicata" senza; un codice nuovo resta il codice. */
-export function testoTipologiaFinanziamento(codice: string | null | undefined): string {
-  if (!codice) return 'non indicata';
-  return ETICHETTE_TIPOLOGIA_FINANZIAMENTO[codice] ?? codice;
+/**
+ * La tipologia di finanziamento col testo della fonte che manda il backend ("Co-Finanziato", "Top-up", "Aiuti regionali
+ * aggiuntivi", oppure "Altro (testo della fonte non conservato)": D-03 Rev. 7, D-07 Rev. 3, review step11 J23), "non indicata" senza.
+ */
+export function testoTipologiaFinanziamento(testo: string | null | undefined): string {
+  return testo || 'non indicata';
 }
 
-/** La programmazione della riga di elenco in parole, "non indicata" senza; un codice nuovo resta il codice. */
-export function testoProgrammazione(codice: string | null | undefined): string {
-  if (!codice) return 'non indicata';
-  return ETICHETTE_PROGRAMMAZIONE[codice] ?? codice;
+/** La programmazione della riga di elenco col testo della fonte ("PSP Programmazione 2023/2027", ...), "non indicata" senza. */
+export function testoProgrammazione(testo: string | null | undefined): string {
+  return testo || 'non indicata';
 }
 
 /**

@@ -253,13 +253,12 @@ describe('elenco operativo, formati (mai uno zero per un dato assente)', () => {
   });
 
   it('tipologia di finanziamento, programmazione e punteggi (F4, F8; D-03 Rev. 7, D-07 Rev. 3 del backend)', () => {
-    expect(testoTipologiaFinanziamento('COFINANZIATO')).toBe('Co-Finanziato');
-    expect(testoTipologiaFinanziamento('TOP_UP')).toBe('Top-up');
-    expect(testoTipologiaFinanziamento('AIUTI_REGIONALI')).toBe('Aiuti regionali aggiuntivi');
-    expect(testoTipologiaFinanziamento('NUOVO')).toBe('NUOVO');
+    // review step11 J23: il backend manda il testo della fonte, il frontend lo mostra com'e'
+    expect(testoTipologiaFinanziamento('Co-Finanziato')).toBe('Co-Finanziato');
+    expect(testoTipologiaFinanziamento('Altro (testo della fonte non conservato)')).toBe('Altro (testo della fonte non conservato)');
     expect(testoTipologiaFinanziamento(null)).toBe('non indicata');
-    expect(testoProgrammazione('CSR_2023_2027')).toBe('PSP Programmazione 2023/2027');
-    expect(testoProgrammazione('TRASCINAMENTI_PSR')).toBe('PSP - Trascinamenti PSR 2014/2020');
+    expect(testoTipologiaFinanziamento('')).toBe('non indicata');
+    expect(testoProgrammazione('PSP - Trascinamenti PSR 2014/2020')).toBe('PSP - Trascinamenti PSR 2014/2020');
     expect(testoProgrammazione(undefined)).toBe('non indicata');
     expect(testoPunteggio({ valore: 78.5, motivo: null })).toBe('78,50');
     expect(testoPunteggio({ valore: 1234, motivo: null })).toBe('1.234,00');

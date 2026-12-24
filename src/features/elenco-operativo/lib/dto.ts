@@ -80,7 +80,7 @@ export interface Pagamento {
   quotaRegionale?: Importo;
   motiviEsclusione?: string[];
   domandaCorrente?: boolean;
-  // D-07 Rev. 3 del backend: i codici della V30 (COFINANZIATO, TOP_UP...; CSR_2023_2027, TRASCINAMENTI_PSR), null senza
+  // D-07 Rev. 3 del backend (review step11 J23): il testo della fonte ("Co-Finanziato", "PSP Programmazione 2023/2027"...), null senza
   tipologiaFinanziamento?: string | null;
   programmazione?: string | null;
 }

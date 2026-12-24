@@ -435,7 +435,7 @@
             "type": "string"
           },
           "tipologiaFinanziamento": {
-            "description": "Codice della tipologia di finanziamento: COFINANZIATO (Co-Finanziato), TOP_UP (Top-up), AIUTI_REGIONALI (Aiuti regionali aggiuntivi) o ALTRO; null se la fonte non la porta (D-03 Rev. 7)",
+            "description": "Tipologia di finanziamento, testo della fonte nella forma del decreto: 'Co-Finanziato', 'Top-up', 'Aiuti regionali aggiuntivi', oppure 'Altro (testo della fonte non conservato)' per un altro valore (il caricamento conserva solo la tipologia normalizzata); null se la fonte non la porta (D-03 Rev. 7)",
             "type": [
               "string",
               "null"
@@ -566,7 +566,7 @@
             "type": "array"
           },
           "programmazione": {
-            "description": "Programmazione della riga di elenco: CSR_2023_2027 (PSP Programmazione 2023/2027) o TRASCINAMENTI_PSR (PSP - Trascinamenti PSR 2014/2020); null se la riga non la porta (D-07 Rev. 3)",
+            "description": "Programmazione della riga di elenco, testo della fonte nella forma del decreto: 'PSP Programmazione 2023/2027' o 'PSP - Trascinamenti PSR 2014/2020'; null se la riga non la porta o ne porta una non riconosciuta, che il caricamento non conserva (D-07 Rev. 3)",
             "type": [
               "string",
               "null"
@@ -597,7 +597,7 @@
             ]
           },
           "tipologiaFinanziamento": {
-            "description": "Codice della tipologia di finanziamento: COFINANZIATO (Co-Finanziato), TOP_UP (Top-up), AIUTI_REGIONALI (Aiuti regionali aggiuntivi) o ALTRO della riga di elenco; null se la riga non la porta (D-07 Rev. 3)",
+            "description": "Tipologia di finanziamento, testo della fonte nella forma del decreto: 'Co-Finanziato', 'Top-up', 'Aiuti regionali aggiuntivi', oppure 'Altro (testo della fonte non conservato)' per un altro valore (il caricamento conserva solo la tipologia normalizzata) della riga di elenco; null se la riga non la porta (D-07 Rev. 3)",
             "type": [
               "string",
               "null"
