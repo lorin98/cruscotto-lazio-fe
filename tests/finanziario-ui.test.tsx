@@ -2252,6 +2252,26 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
 });
 
 // revisioni del 24/12/2026 (D-17 e D-15 del backend, wireframe riepilogo): righe d'azione e filtro anno
+// review step9 del 24/12/2026, J7: uno stato della tabella salvato prima del rilascio non rende visibili le colonne nuove nascoste
+describe('RiepilogoReport: colonne salvate prima delle colonne D-18 (J7)', () => {
+  it("con le nascoste salvate senza la firma delle colonne le nove colonne D-18 restano nascoste; con la firma la scelta resta", async () => {
+    server.use(rispondi('/api/finanziario/riepilogo', F.RIEPILOGO));
+    const conStato = (valore: unknown) => {
+      const router = createMemoryRouter([{ path: '*', element: <RiepilogoReport filtri={{}} /> }], {
+        initialEntries: [{ pathname: '/prova', state: { riepilogo: { firma: '', valore } } }],
+      });
+      return renderConQuery(<RouterProvider router={router} />);
+    };
+    const prima = conStato({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, nascoste: [] });
+    const t = await tabellaDelRiepilogo(/^Tabella di riepilogo per intervento \(RF011\)/);
+    expect(intestazioni(t)).not.toContain('Top-up della dotazione');
+    prima.unmount();
+    conStato({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, nascoste: [], colonne: ['codice', 'dotazioneTopUp'] });
+    const dopo = await tabellaDelRiepilogo(/^Tabella di riepilogo per intervento \(RF011\)/);
+    expect(intestazioni(dopo)).toContain('Top-up della dotazione');
+  });
+});
+
 describe("RiepilogoReport: righe d'azione e filtro anno", () => {
   const NOME_TABELLA = /^Tabella di riepilogo per intervento \(RF011\)/;
   const azione = (codiceAzione: string | null, domande: number) => ({

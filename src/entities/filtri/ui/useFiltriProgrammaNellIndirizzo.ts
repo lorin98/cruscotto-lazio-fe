@@ -32,6 +32,11 @@ interface ParametriComuni<C extends Filtri> {
   attivi: (criteri: C) => FiltroNellaBarra<C>[];
   /** I criteri senza alcun filtro ("Togli tutti"). */
   nessuno: C;
+  /**
+   * Le voci degli interventi per il chip della famiglia intera (F1), anche senza l'azione portante (il procedurale le passa
+   * dalla sua lettura dei valori: review step9 del 24/12/2026, J6). Con l'azione, se assenti, quelle di `valori`.
+   */
+  interventi?: VoceLike[];
 }
 
 /** Con l'azione portante: il grant e la lettura dei valori dei filtri della feature, che dicono il legame. */
@@ -73,8 +78,9 @@ export function useFiltriProgrammaNellIndirizzo<C extends Filtri>(p: ParametriFi
     const query = scrivi({ ...c, sigc: richiesti.sigc }, search);
     void naviga(query ? `${pathname}?${query}` : pathname);
   };
-  // una famiglia scelta per intero e' un solo chip (24/12/2026, F1); senza le voci degli interventi i chip restano singoli
-  const interventi = p.senzaAzione ? undefined : p.valori.data?.interventi;
+  // una famiglia scelta per intero e' un solo chip (24/12/2026, F1); senza le voci degli interventi i chip restano singoli.
+  // Le voci non dipendono dall'azione portante: chi non la ha (il procedurale) le passa in `interventi` (J6)
+  const interventi = p.interventi ?? (p.senzaAzione ? undefined : p.valori.data?.interventi);
   const chip: ChipFiltro[] = conFamiglieNellaBarra(attivi(richiesti), richiesti, interventi).map((a) => ({
     chiave: a.chiave,
     etichetta: a.etichetta,

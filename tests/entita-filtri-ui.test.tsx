@@ -103,6 +103,19 @@ describe('entities/filtri: la regola senza l azione portante (senzaAzione, il pr
     await waitFor(() => expect(posizione.attuale).toBe('/report'));
   });
 
+  // review step9 del 24/12/2026, J6: le voci degli interventi non dipendono dall'azione portante (chip della famiglia, F1)
+  it('senza l azione portante le voci degli interventi passate al hook fanno il chip unico della famiglia intera', () => {
+    const interventi = [{ chiave: 'SRA01' }, { chiave: 'SRA02' }, { chiave: 'SRB01' }];
+    const { result } = renderHook(
+      () => useFiltriProgrammaNellIndirizzo<Filtri>({ leggi: filtriDaRicerca, scrivi: (f) => ricercaDaFiltri(f), attivi: filtriNellaBarra, senzaAzione: true, nessuno: {}, interventi }),
+      { wrapper: inIndirizzo('/report?intervento=SRA01&intervento=SRA02&intervento=SRB01') },
+    );
+    expect(result.current.chip.map((c) => [c.chiave, c.valore])).toEqual([
+      ['famiglia:SRA', 'tutti gli interventi (2)'],
+      ['intervento:SRB01', 'SRB01'],
+    ]);
+  });
+
   it('la regola "senza l azione non si aspetta" e scritta una volta: il legame si chiede solo coi parametri con l azione (H3 iter2)', () => {
     const sorgente = readFileSync(resolve(process.cwd(), 'src/entities/filtri/ui/useFiltriProgrammaNellIndirizzo.ts'), 'utf8');
     expect(sorgente).toContain('function legameIgnoto(profiloIgnoto: boolean, p: ConAzione): boolean');

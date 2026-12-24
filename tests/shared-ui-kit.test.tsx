@@ -2,14 +2,14 @@
 // Il grafico e' quello finto di src/shared/test/setup.ts (jsdom non disegna).
 import { act, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BarraFiltri, CardGrafico, ContestoIntestazione, Grafico, Kpi, NumeroAnimato, PannelloLaterale, PulsantiScarica, Sezione, TabellaDati, TabellaInterattiva, TabellaRighe, TabellaServer, TabellaStatica, TabellaVoci, VistaQuery, blobDaDataUrl, statoTabellaValido, useStatoNellaHistory } from '../src/shared/ui';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { pngDelGrafico } from '../src/shared/ui/grafici/echarts';
 import type { StatoQuery } from '../src/shared/ui';
 import type { ColonnaTabella, DatiGrafico } from '../src/shared/ui';
-import { filtraRighe, numeroPagine, ordinaRighe, paginaDi } from '../src/shared/lib';
+import { filtraRighe, firmaColonne, nascosteConColonneNuove, numeroPagine, ordinaRighe, paginaDi } from '../src/shared/lib';
 import { expectNoA11yViolations } from '../src/shared/testing/axe';
 import { clicSu, graficiVivi } from '../src/shared/testing/grafico-finto';
 
@@ -193,11 +193,29 @@ describe('TabellaInterattiva', () => {
     const notifiche: unknown[] = [];
     tabella({ onStato: (s) => notifiche.push(s) });
     await userEvent.click(screen.getByRole('button', { name: 'Pagina 2' }));
-    expect(notifiche.at(-1)).toEqual({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 1, cercato: '', nascoste: ['nota'] });
+    expect(notifiche.at(-1)).toEqual({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 1, cercato: '', nascoste: ['nota'], colonne: ['codice', 'importo', 'nota'] });
     await userEvent.click(within(screen.getAllByRole('columnheader')[1]).getByRole('button'));
-    expect(notifiche.at(-1)).toEqual({ ordine: { chiave: 'importo', verso: 'decrescente' }, pagina: 0, cercato: '', nascoste: ['nota'] });
+    expect(notifiche.at(-1)).toEqual({ ordine: { chiave: 'importo', verso: 'decrescente' }, pagina: 0, cercato: '', nascoste: ['nota'], colonne: ['codice', 'importo', 'nota'] });
     await userEvent.type(screen.getByRole('searchbox', { name: 'Cerca nella tabella' }), 'x1');
-    expect(notifiche.at(-1)).toEqual({ ordine: { chiave: 'importo', verso: 'decrescente' }, pagina: 0, cercato: 'x1', nascoste: ['nota'] });
+    expect(notifiche.at(-1)).toEqual({ ordine: { chiave: 'importo', verso: 'decrescente' }, pagina: 0, cercato: 'x1', nascoste: ['nota'], colonne: ['codice', 'importo', 'nota'] });
+  });
+  // review step9 del 24/12/2026, J7: una colonna nata nascosta dopo il salvataggio dello stato resta nascosta
+  it('colonne salvate prima di una colonna nuova nascosta: la nuova resta nascosta, le scelte salvate restano', () => {
+    // stato di prima del rilascio: nessuna firma, nessuna colonna nascosta (l'utente aveva mostrato tutto)
+    tabella({ statoIniziale: { ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, nascoste: [] } });
+    expect(screen.getAllByRole('columnheader').map((c) => c.textContent?.replace(/[▲▼↕]/g, ''))).toEqual(['Codice', 'Importo']);
+    cleanup();
+    // stato con la firma che conosce gia' la colonna Nota mostrata dall'utente: resta mostrata
+    tabella({ statoIniziale: { ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, nascoste: [], colonne: ['codice', 'importo', 'nota'] } });
+    expect(screen.getAllByRole('columnheader').map((c) => c.textContent?.replace(/[▲▼↕]/g, ''))).toEqual(['Codice', 'Importo', 'Nota']);
+  });
+  it('nascosteConColonneNuove: senza stato le iniziali; con lo stato le salvate piu le nate nascoste non note alla firma', () => {
+    const colonne = [{ chiave: 'a' }, { chiave: 'b', nascosta: true }, { chiave: 'c', nascosta: true }];
+    expect(nascosteConColonneNuove(undefined, undefined, colonne)).toEqual(['b', 'c']);
+    expect(nascosteConColonneNuove([], undefined, colonne)).toEqual(['b', 'c']);
+    expect(nascosteConColonneNuove(['a'], ['a', 'b'], colonne)).toEqual(['a', 'c']);
+    expect(nascosteConColonneNuove([], ['a', 'b', 'c'], colonne)).toEqual([]);
+    expect(firmaColonne(colonne)).toEqual(['a', 'b', 'c']);
   });
   it('statoTabellaValido: uno stato salvato fuori forma vale come assente', () => {
     const valido = statoTabellaValido(['codice', 'importo']);
@@ -210,6 +228,9 @@ describe('TabellaInterattiva', () => {
     expect(valido({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, cercato: 3 })).toBe(false);
     expect(valido('x')).toBe(false);
     expect(valido(null)).toBe(false);
+    // la firma delle colonne: un elenco di chiavi, anche di colonne che oggi non ci sono piu' (J7)
+    expect(valido({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, colonne: ['codice', 'vecchia'] })).toBe(true);
+    expect(valido({ ordine: { chiave: 'codice', verso: 'crescente' }, pagina: 0, colonne: 'codice' })).toBe(false);
   });
 });
 

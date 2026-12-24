@@ -83,3 +83,29 @@ export function finestraPagine(corrente: number, pagine: number): Array<number |
   });
   return out;
 }
+
+// ---------------------------------------------------------------- colonne salvate e colonne nuove
+
+/** Una colonna quanto basta alla regola delle colonne salvate: la chiave e se nasce nascosta. */
+export interface ColonnaNota {
+  chiave: string;
+  nascosta?: boolean;
+}
+
+/** La firma delle colonne da salvare con le nascoste: le chiavi di tutte le colonne che la tabella conosceva. */
+export function firmaColonne(colonne: readonly ColonnaNota[]): string[] {
+  return colonne.map((c) => c.chiave);
+}
+
+/**
+ * Le colonne nascoste da cui ripartire (review step9 del 24/12/2026, J7): senza uno stato salvato quelle che nascono nascoste;
+ * con uno stato salvato le sue nascoste piu' le colonne nate nascoste che la firma salvata non conosceva (aggiunte dopo, o
+ * tutte se lo stato e' di prima della firma). Cosi' una colonna nuova "nascosta all'apertura" non diventa visibile per uno
+ * stato salvato prima del rilascio, dopo un ritorno indietro o una ricarica. La usano la tabella interattiva e l'elenco.
+ */
+export function nascosteConColonneNuove(nascosteSalvate: readonly string[] | undefined, firmaSalvata: readonly string[] | undefined, colonne: readonly ColonnaNota[]): string[] {
+  const iniziali = colonne.filter((c) => c.nascosta).map((c) => c.chiave);
+  if (nascosteSalvate === undefined) return iniziali;
+  const note = new Set(firmaSalvata ?? []);
+  return [...new Set([...nascosteSalvate, ...iniziali.filter((k) => !note.has(k))])];
+}

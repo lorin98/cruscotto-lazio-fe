@@ -7,7 +7,7 @@
 // dalla prima.
 import { useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ariaSort, conColonna, didascalia, filtraRighe, ordinaRighe, paginaDi, versoSuccessivo } from '../../lib/tabella';
+import { ariaSort, conColonna, didascalia, filtraRighe, firmaColonne, nascosteConColonneNuove, ordinaRighe, paginaDi, versoSuccessivo } from '../../lib/tabella';
 import type { Ordine, ValoreOrdinabile } from '../../lib/tabella';
 import { useNonPertinenza } from '../card/NonPertinente';
 import { gestoriRigaApribile } from './rigaApribile';
@@ -226,6 +226,8 @@ export interface StatoTabella {
   cercato?: string;
   /** Chiavi delle colonne nascoste dal selettore Colonne (assente: quelle nascoste all'apertura). */
   nascoste?: string[];
+  /** Firma delle colonne note al salvataggio (J7): le colonne nate nascoste dopo restano nascoste (nascosteConColonneNuove). */
+  colonne?: string[];
 }
 
 /**
@@ -236,14 +238,17 @@ export interface StatoTabella {
 export function statoTabellaValido(chiavi: readonly string[]): (v: unknown) => v is StatoTabella {
   return (v: unknown): v is StatoTabella => {
     if (typeof v !== 'object' || v === null) return false;
-    const { ordine, pagina, cercato, nascoste } = v as Record<string, unknown>;
-    return paginaValida(pagina) && (cercato === undefined || typeof cercato === 'string') && ordineValido(ordine, chiavi) && nascosteValide(nascoste, chiavi);
+    const { ordine, pagina, cercato, nascoste, colonne } = v as Record<string, unknown>;
+    return paginaValida(pagina) && (cercato === undefined || typeof cercato === 'string') && ordineValido(ordine, chiavi) && nascosteValide(nascoste, chiavi) && firmaValida(colonne);
   };
 }
 
 const paginaValida = (p: unknown) => typeof p === 'number' && Number.isInteger(p) && p >= 0;
 
 const nascosteValide = (n: unknown, chiavi: readonly string[]) => n === undefined || (Array.isArray(n) && n.every((c) => typeof c === 'string' && chiavi.includes(c)));
+
+// la firma puo' nominare colonne che oggi non ci sono piu': basta che sia un elenco breve di chiavi
+const firmaValida = (f: unknown) => f === undefined || (Array.isArray(f) && f.length <= 100 && f.every((c) => typeof c === 'string' && c.length <= 60));
 
 function ordineValido(o: unknown, chiavi: readonly string[]): boolean {
   if (typeof o !== 'object' || o === null) return false;
@@ -252,7 +257,7 @@ function ordineValido(o: unknown, chiavi: readonly string[]): boolean {
 }
 
 /** Ricerca, ordine e pagina di partenza: lo stato ricevuto, altrimenti l'ordine iniziale sulla prima colonna. */
-function partenza<T>(props: PropsTabellaInterattiva<T>): Required<Omit<StatoTabella, 'nascoste'>> {
+function partenza<T>(props: PropsTabellaInterattiva<T>): Required<Omit<StatoTabella, 'nascoste' | 'colonne'>> {
   const s = props.statoIniziale;
   return { cercato: s?.cercato ?? '', ordine: s?.ordine ?? props.ordineIniziale ?? { chiave: props.colonne[0].chiave, verso: 'crescente' }, pagina: s?.pagina ?? 0 };
 }
@@ -278,7 +283,8 @@ export function TabellaInterattiva<T>(props: PropsTabellaInterattiva<T>) {
   const [cercato, setCercato] = useState(iniziale.cercato);
   const [ordine, setOrdine] = useState<Ordine>(iniziale.ordine);
   const [pagina, setPagina] = useState(iniziale.pagina);
-  const [nascoste, setNascoste] = useState<Set<string>>(() => new Set(props.statoIniziale?.nascoste ?? colonne.filter((c) => c.nascosta).map((c) => c.chiave)));
+  // le nascoste salvate e le colonne nate nascoste che lo stato salvato non conosceva (regola del kit, J7)
+  const [nascoste, setNascoste] = useState<Set<string>>(() => new Set(nascosteConColonneNuove(props.statoIniziale?.nascoste, props.statoIniziale?.colonne, colonne)));
 
   const visibili = colonne.filter((c) => c.fissa || !nascoste.has(c.chiave));
   // l'intestazione di riga: la colonna data se e' visibile, altrimenti la prima visibile (nascosta da "Colonne", le righe
@@ -294,7 +300,7 @@ export function TabellaInterattiva<T>(props: PropsTabellaInterattiva<T>) {
     setOrdine(prossimo.ordine);
     setPagina(prossimo.pagina);
     if (prossimo.nascoste) setNascoste(new Set(prossimo.nascoste));
-    onStato?.({ ...prossimo, nascoste: prossimo.nascoste ?? [...nascoste] });
+    onStato?.({ ...prossimo, nascoste: prossimo.nascoste ?? [...nascoste], colonne: firmaColonne(colonne) });
   };
   const cerca = (testo: string) => cambia({ ordine, pagina: 0, cercato: testo });
   const ordina = (chiave: string) => cambia({ ordine: versoSuccessivo(ordine, chiave), pagina: 0, cercato });
