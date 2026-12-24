@@ -7,6 +7,7 @@ import { ANNO_ASSENTE, ANNO_SENZA } from '../../../entities/domanda';
 import type { BarSeriesOption, EChartsOption } from 'echarts';
 import {
   COLORI,
+  PALETTE,
   asseCategorieOrizzontale,
   aria,
   centesimi,
@@ -181,6 +182,22 @@ export function filtriDellaVoceAnnualita(v: VoceAnnoAnnualita): Array<{ nome: No
   return [anno, { nome: 'annualita', valore: a === ANNUALITA_ALTRE ? 'ALTRE' : 'NON_CLASSIFICATE' }];
 }
 
+/**
+ * L'ordine canonico delle annualita' (wireframe domande; review step9 J14): i numeri crescenti, poi le altre annualita', poi
+ * le domande senza annualita'; non l'ordine di prima apparizione nei dati.
+ */
+export function confrontaAnnualita(a: string, b: string): number {
+  const posto = (x: string) => (/^\d+$/.test(x) ? Number(x) : x === ANNUALITA_ALTRE ? 1000 : 1001);
+  return posto(a) - posto(b);
+}
+
+/** Il colore fisso di un'annualita' (non cambia coi dati): un colore per numero, il blu scuro per le altre, il grigio per le senza. */
+export function coloreAnnualita(a: string): string {
+  if (a === ANNUALITA_ALTRE) return COLORI.scuro;
+  if (!/^\d+$/.test(a)) return PALETTE[PALETTE.length - 1];
+  return PALETTE[(Number(a) - 1) % 6];
+}
+
 /** Il codice di un segmento (anno e annualita'), letto dal clic: le chiavi della voce, separate da una barra verticale. */
 export const codiceVoceAnnualita = (v: VoceAnnoAnnualita) => `${v.anno ?? ANNO_SENZA}|${v.annualita ?? ANNUALITA_SENZA}`;
 
@@ -215,12 +232,13 @@ export function graficoAnnoAnnualita(voci: readonly VoceAnnoAnnualita[] | undefi
   };
   if (elenco.length === 0) return nonDisegnabile('nessuna domanda con questi filtri', tabella, []);
   const anni = [...new Set(elenco.map((v) => v.anno ?? ANNO_SENZA))];
-  const annualita = [...new Set(elenco.map((v) => v.annualita ?? ANNUALITA_SENZA))];
+  const annualita = [...new Set(elenco.map((v) => v.annualita ?? ANNUALITA_SENZA))].sort(confrontaAnnualita);
   const categorie = anni.map(nomeAnno);
   const serie: BarSeriesOption[] = annualita.map((a) => ({
     type: 'bar',
     name: nomeAnnualita(a, true),
     stack: 'annualita',
+    itemStyle: { color: coloreAnnualita(a) },
     data: anni.map((anno, k): DatoSerie | null => {
       const v = elenco.find((x) => (x.anno ?? ANNO_SENZA) === anno && (x.annualita ?? ANNUALITA_SENZA) === a);
       if (!v) return null;

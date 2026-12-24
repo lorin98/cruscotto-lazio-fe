@@ -56,6 +56,8 @@ import { chipDeiCriteri, valoreLeggibile } from '../src/features/elenco-operativ
 import { ORDINAMENTO_COLONNA, ORDINAMENTO_COLONNA_PAGAMENTI, VISTE, vistaDi } from '../src/features/elenco-operativo/lib/viste';
 import {
   codiceVoceAnnualita,
+  coloreAnnualita,
+  confrontaAnnualita,
   filtriDellaVoceAnnualita,
   filtroDalClic,
   filtroDellaVoce,
@@ -93,7 +95,7 @@ import {
   tipoDomandaValido,
 } from '../src/entities/domanda';
 import { menoRecente, testoUltimiDati } from '../src/shared/lib/aggiornamento';
-import { righeContesto } from '../src/shared/lib';
+import { COLORI, PALETTE, righeContesto } from '../src/shared/lib';
 import uiplanElenco from '../plan/elenco-operativo/uiplan.json';
 import uiplanProcedurale from '../plan/procedurale/uiplan.json';
 import routeTable from '../src/app/route-table.json';
@@ -664,6 +666,18 @@ describe('revisioni della riunione del 18/12/2026: annualità, tranche (funzioni
     expect(voceDelCodice(voci, codiceVoceAnnualita(voci[3]))).toBe(voci[3]);
     expect(nomeAnnualita('SENZA')).toBe("senza annualità (NO SIGC: solo l'anno)");
     expect(graficoAnnoAnnualita([]).opzioni).toBeNull();
+  });
+
+  it("le annualità del grafico nell'ordine canonico e con un colore fisso, anche se il primo anno ha solo 1 e senza (review step9 J14)", () => {
+    const voce = (anno: string, annualita: string) => ({ anno, annualita, domande: 1, presentate: 1, pagate: 0 });
+    const g = graficoAnnoAnnualita([voce('2024', 'SENZA'), voce('2024', '1'), voce('2025', 'ALTRE'), voce('2025', '2')]);
+    const serie = (g.opzioni?.series ?? []) as Array<{ name: string; itemStyle: { color: string } }>;
+    expect(serie.map((s) => s.name)).toEqual(['1a annualità', '2a annualità', 'altre annualità', 'senza annualità']);
+    expect(serie.map((s) => s.itemStyle.color)).toEqual([PALETTE[0], PALETTE[1], COLORI.scuro, PALETTE[PALETTE.length - 1]]);
+    // il colore segue la voce, non la posizione: la 2a annualità da sola ha sempre lo stesso colore
+    const sola = (graficoAnnoAnnualita([voce('2025', '2')]).opzioni?.series ?? []) as Array<{ itemStyle: { color: string } }>;
+    expect(sola[0].itemStyle.color).toBe(coloreAnnualita('2'));
+    expect(['SENZA', '10', 'ALTRE', '2', '1'].sort(confrontaAnnualita)).toEqual(['1', '2', '10', 'ALTRE', 'SENZA']);
   });
 
   it('pagato per tranche: le tre fisse anche a zero (maiuscole o minuscole), poi le altre e la non indicata; nulla senza pagamenti', () => {
