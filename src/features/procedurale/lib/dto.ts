@@ -132,23 +132,45 @@ export interface ValoriFiltri {
   ultimiDatiSincronizzati?: UltimoDato[];
 }
 
-/** DeterminaDellaDomanda di TX-0020 (determine di una domanda, dal fisico col riallineamento degli ambiti del 29/10/2026). */
+/** Tipologia di una determina (D-13 del backend): dagli stati area programmazione di tutte le sue righe aperte. */
+export type TipologiaDetermina = 'PRESENTAZIONE' | 'ISTRUTTORIA' | 'PRESENTAZIONE_E_ISTRUTTORIA' | 'AMMISSIBILITA' | 'ALTRO_ATTO';
+
+/**
+ * DeterminaDellaDomanda di TX-0020 (determine di una domanda, dal fisico col riallineamento degli ambiti del 29/10/2026;
+ * a schede dal 24/12/2026, D-13): la tipologia dell'atto e, dalla riga della domanda, stato assegnato (codice), contributi,
+ * responsabile del procedimento e ADA.
+ */
 export interface Determina {
   codice: string;
   data: string;
   fonteStatoAreaProgrammazione: boolean;
   fonteComparto: boolean;
+  tipologia: TipologiaDetermina;
+  statoAssegnato: string | null;
+  contributoRichiesto: Dato;
+  contributoAmmesso: Dato;
+  responsabileProcedimento: string | null;
+  adaRiferimento: string | null;
+}
+
+/** Un campo della domanda col motivo dell'assenza (protocollo AGEA, data di presentazione). */
+export interface TestoMotivato {
+  valore: string | null;
+  motivo: string | null;
 }
 
 /**
- * DetermineDomanda di TX-0020: la determina corrente (oppure null con NON_VALORIZZATO), quelle con riga aperta e il
- * perimetro della risposta (REGIONALE, oppure ADA per il P4: le sole domande della sua area).
+ * DetermineDomanda di TX-0020: la determina corrente (oppure null con NON_VALORIZZATO), le determine valide (riga aperta),
+ * il perimetro della risposta (REGIONALE, oppure ADA per il P4: le sole domande della sua area) e, dal 24/12/2026 (D-13),
+ * protocollo AGEA e data di presentazione della domanda (CSR-DS; NON_VALORIZZATO se non li ha).
  */
 export interface Determine {
   codiceABarre: string;
   tipoDomanda: string;
   domandaChiusa: boolean;
   perimetro: Perimetro;
+  protocolloAgea: TestoMotivato;
+  dataPresentazione: TestoMotivato;
   corrente: { valore: Determina | null; motivo: string | null };
   elenco: Determina[];
 }

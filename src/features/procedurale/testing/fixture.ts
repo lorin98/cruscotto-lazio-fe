@@ -9,6 +9,7 @@
 // non ricevono lo stesso corpo per ogni query (lezione della review del fisico). Le varianti (non rilasciate, atto di
 // concessione) sono opzioni dei calcoli.
 import type {
+  DeterminaDellaDomanda,
   DetermineDomanda,
   DistribuzioneStati,
   DomandeAmmesse,
@@ -280,17 +281,42 @@ export function riepilogoPer(p: URLSearchParams, x: Varianti = {}): RiepilogoPro
 
 // ---------------------------------------------------------------- determine di una domanda (TX-0020, dal fisico il 29/10/2026)
 
+/** Una determina della domanda (D-13): tipologia e campi della riga, di default un altro atto senza importi ne' persone. */
+function det(codice: string, data: string, fonteStatoAreaProgrammazione: boolean, fonteComparto: boolean, altro: Partial<DeterminaDellaDomanda> = {}): DeterminaDellaDomanda {
+  return {
+    codice,
+    data,
+    fonteStatoAreaProgrammazione,
+    fonteComparto,
+    tipologia: 'ALTRO_ATTO',
+    statoAssegnato: null,
+    contributoRichiesto: NV,
+    contributoAmmesso: NV,
+    responsabileProcedimento: null,
+    adaRiferimento: null,
+    ...altro,
+  };
+}
+
+/** Protocollo AGEA e data di presentazione assenti (domande di pagamento, D-13 (c)). */
+const SENZA_PROTOCOLLO = {
+  protocolloAgea: { valore: null, motivo: 'NON_VALORIZZATO' },
+  dataPresentazione: { valore: null, motivo: 'NON_VALORIZZATO' },
+};
+
+
 /** SC-PC_DETERMINA: G00003 corrente, G00002 fonte del comparto, G00001 fonte dello stato area programmazione. */
 export const DETERMINE: DetermineDomanda = {
   codiceABarre: '54810769585',
   tipoDomanda: 'PAGAMENTO',
   domandaChiusa: false,
   perimetro: 'REGIONALE',
-  corrente: { valore: { codice: 'G00003', data: '2025-06-30', fonteStatoAreaProgrammazione: false, fonteComparto: false }, motivo: null },
+  ...SENZA_PROTOCOLLO,
+  corrente: { valore: det('G00003', '2025-06-30', false, false), motivo: null },
   elenco: [
-    { codice: 'G00003', data: '2025-06-30', fonteStatoAreaProgrammazione: false, fonteComparto: false },
-    { codice: 'G00002', data: '2025-06-30', fonteStatoAreaProgrammazione: false, fonteComparto: true },
-    { codice: 'G00001', data: '2025-01-10', fonteStatoAreaProgrammazione: true, fonteComparto: false },
+    det('G00003', '2025-06-30', false, false),
+    det('G00002', '2025-06-30', false, true),
+    det('G00001', '2025-01-10', true, false, { tipologia: 'AMMISSIBILITA', statoAssegnato: 'AMMESSA' }),
   ],
 };
 
@@ -300,6 +326,7 @@ export const DETERMINE_NESSUNA: DetermineDomanda = {
   tipoDomanda: 'PAGAMENTO',
   domandaChiusa: false,
   perimetro: 'REGIONALE',
+  ...SENZA_PROTOCOLLO,
   corrente: { valore: null, motivo: 'NON_VALORIZZATO' },
   elenco: [],
 };
@@ -310,8 +337,9 @@ export const DETERMINE_CHIUSA: DetermineDomanda = {
   tipoDomanda: 'PAGAMENTO',
   domandaChiusa: true,
   perimetro: 'REGIONALE',
-  corrente: { valore: { codice: 'G00016', data: '2025-03-01', fonteStatoAreaProgrammazione: true, fonteComparto: true }, motivo: null },
-  elenco: [{ codice: 'G00016', data: '2025-03-01', fonteStatoAreaProgrammazione: true, fonteComparto: true }],
+  ...SENZA_PROTOCOLLO,
+  corrente: { valore: det('G00016', '2025-03-01', true, true), motivo: null },
+  elenco: [det('G00016', '2025-03-01', true, true)],
 };
 
 /**
@@ -323,8 +351,9 @@ export const DETERMINE_TIPO: DetermineDomanda = {
   tipoDomanda: 'PAGAMENTO',
   domandaChiusa: false,
   perimetro: 'REGIONALE',
-  corrente: { valore: { codice: 'G00011', data: '2025-05-20', fonteStatoAreaProgrammazione: true, fonteComparto: true }, motivo: null },
-  elenco: [{ codice: 'G00011', data: '2025-05-20', fonteStatoAreaProgrammazione: true, fonteComparto: true }],
+  ...SENZA_PROTOCOLLO,
+  corrente: { valore: det('G00011', '2025-05-20', true, true), motivo: null },
+  elenco: [det('G00011', '2025-05-20', true, true)],
 };
 
 /**
@@ -336,8 +365,9 @@ export const DETERMINE_TIPO_SOSTEGNO: DetermineDomanda = {
   tipoDomanda: 'SOSTEGNO',
   domandaChiusa: false,
   perimetro: 'REGIONALE',
-  corrente: { valore: { codice: 'G00017', data: '2025-04-15', fonteStatoAreaProgrammazione: true, fonteComparto: true }, motivo: null },
-  elenco: [{ codice: 'G00017', data: '2025-04-15', fonteStatoAreaProgrammazione: true, fonteComparto: true }],
+  ...SENZA_PROTOCOLLO,
+  corrente: { valore: det('G00017', '2025-04-15', true, true), motivo: null },
+  elenco: [det('G00017', '2025-04-15', true, true)],
 };
 
 /**
@@ -350,6 +380,39 @@ export const DETERMINE_P4_SOSTEGNO: DetermineDomanda = {
   tipoDomanda: 'SOSTEGNO',
   domandaChiusa: false,
   perimetro: 'ADA',
-  corrente: { valore: { codice: 'G00005', data: '2025-02-10', fonteStatoAreaProgrammazione: true, fonteComparto: true }, motivo: null },
-  elenco: [{ codice: 'G00005', data: '2025-02-10', fonteStatoAreaProgrammazione: true, fonteComparto: true }],
+  ...SENZA_PROTOCOLLO,
+  corrente: { valore: det('G00005', '2025-02-10', true, true), motivo: null },
+  elenco: [det('G00005', '2025-02-10', true, true)],
+};
+
+/**
+ * SC-PC_DETERMINA_SCHEDE (D-13): cinque determine di una domanda di sostegno con protocollo AGEA e data di presentazione;
+ * la tipologia viene dalle righe di tutte le domande di ogni determina.
+ */
+const G01005 = det('G01005', '2025-10-01', true, false, {
+  tipologia: 'ALTRO_ATTO', statoAssegnato: 'DECADENZA PARZIALE', contributoRichiesto: v(30000), contributoAmmesso: v(20000),
+});
+export const DETERMINE_SCHEDE: DetermineDomanda = {
+  codiceABarre: '54810769590',
+  tipoDomanda: 'SOSTEGNO',
+  domandaChiusa: false,
+  perimetro: 'REGIONALE',
+  protocolloAgea: { valore: 'AGEA.ASR.2024.1500770', motivo: null },
+  dataPresentazione: { valore: '2024-10-25', motivo: null },
+  corrente: { valore: G01005, motivo: null },
+  elenco: [
+    G01005,
+    det('G01004', '2025-07-14', false, true, {
+      tipologia: 'AMMISSIBILITA', statoAssegnato: 'AMMESSA', contributoRichiesto: v(30000), contributoAmmesso: v(28500),
+    }),
+    det('G01003', '2025-03-11', false, false, {
+      tipologia: 'ISTRUTTORIA', statoAssegnato: 'ISTRUTTORIA', contributoRichiesto: v(30000), responsabileProcedimento: 'ROSSI MARIO',
+      adaRiferimento: 'ADA01',
+    }),
+    det('G01002', '2025-02-04', false, false, {
+      tipologia: 'PRESENTAZIONE_E_ISTRUTTORIA', statoAssegnato: 'ISTRUTTORIA', contributoRichiesto: v(30000),
+      responsabileProcedimento: 'ROSSI MARIO', adaRiferimento: 'ADA01',
+    }),
+    det('G01001', '2024-11-10', false, false, { tipologia: 'PRESENTAZIONE', statoAssegnato: 'PRESENTATA', contributoRichiesto: v(30000) }),
+  ],
 };

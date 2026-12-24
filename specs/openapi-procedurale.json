@@ -63,6 +63,36 @@
         ],
         "type": "object"
       },
+      "DataPresentazione": {
+        "description": "Data di presentazione della domanda (report CSR-DS, 'Data Protocollo Sian Ds'), oppure null con il motivo NON_VALORIZZATO",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valore": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalDate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "valore",
+          "motivo"
+        ],
+        "type": "object"
+      },
       "DeterminaCorrente": {
         "description": "La determina piu' recente, oppure null con il motivo NON_VALORIZZATO se la domanda non ne ha",
         "properties": {
@@ -92,9 +122,26 @@
       },
       "DeterminaDellaDomanda": {
         "properties": {
+          "adaRiferimento": {
+            "description": "ADA di riferimento della riga, altrimenti della testata della determina; null se assente",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "codice": {
             "description": "Codice della determina",
             "type": "string"
+          },
+          "contributoAmmesso": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Contributo ammesso della riga della domanda nella determina (NON_VALORIZZATO se la riga non lo porta)",
+            "type": "object"
+          },
+          "contributoRichiesto": {
+            "$ref": "#/components/schemas/Importo",
+            "description": "Contributo richiesto della riga della domanda nella determina (NON_VALORIZZATO se la riga non lo porta, senza ripiego sugli importi SIAN)",
+            "type": "object"
           },
           "data": {
             "$ref": "#/components/schemas/LocalDate",
@@ -108,18 +155,49 @@
           "fonteStatoAreaProgrammazione": {
             "description": "Lo stato della domanda nell'area programmazione viene da questa determina",
             "type": "boolean"
+          },
+          "responsabileProcedimento": {
+            "description": "Responsabile del procedimento della riga, altrimenti della testata della determina; null se assente",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statoAssegnato": {
+            "description": "Codice dello stato area programmazione che la determina assegna alla domanda, null se la riga non lo valorizza",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tipologia": {
+            "description": "Tipologia della determina dagli stati area programmazione delle sue righe aperte, di tutte le domande: con un esito istruttorio AMMISSIBILITA; con presentate e in istruttoria PRESENTAZIONE_E_ISTRUTTORIA; solo presentate PRESENTAZIONE; solo in istruttoria ISTRUTTORIA; altrimenti ALTRO_ATTO (D-13)",
+            "enum": [
+              "PRESENTAZIONE",
+              "ISTRUTTORIA",
+              "PRESENTAZIONE_E_ISTRUTTORIA",
+              "AMMISSIBILITA",
+              "ALTRO_ATTO"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "codice",
           "data",
           "fonteStatoAreaProgrammazione",
-          "fonteComparto"
+          "fonteComparto",
+          "tipologia",
+          "statoAssegnato",
+          "contributoRichiesto",
+          "contributoAmmesso",
+          "responsabileProcedimento",
+          "adaRiferimento"
         ],
         "type": "object"
       },
       "DetermineDomanda": {
-        "description": "TX-0020: codice e data delle determine da cui la domanda prende le informazioni",
+        "description": "TX-0020: le determine da cui la domanda prende le informazioni",
         "properties": {
           "codiceABarre": {
             "description": "Codice a barre della domanda, sole cifre",
@@ -128,12 +206,15 @@
           "corrente": {
             "$ref": "#/components/schemas/DeterminaCorrente"
           },
+          "dataPresentazione": {
+            "$ref": "#/components/schemas/DataPresentazione"
+          },
           "domandaChiusa": {
             "description": "La domanda non e' piu' nelle fonti SIAN (chiusa)",
             "type": "boolean"
           },
           "elenco": {
-            "description": "Determine con riga aperta per la domanda, dalla piu' recente (data, poi codice)",
+            "description": "Determine valide per la domanda (riga aperta), dalla piu' recente (data, poi codice)",
             "items": {
               "$ref": "#/components/schemas/DeterminaDellaDomanda"
             },
@@ -146,6 +227,9 @@
               "ADA"
             ],
             "type": "string"
+          },
+          "protocolloAgea": {
+            "$ref": "#/components/schemas/ProtocolloAgea"
           },
           "tipoDomanda": {
             "description": "Tipo della domanda scelta: prima quella con determine agganciate (righe aperte), a parita' prima l'aperta e fra le aperte la PAGAMENTO",
@@ -161,6 +245,8 @@
           "tipoDomanda",
           "domandaChiusa",
           "perimetro",
+          "protocolloAgea",
+          "dataPresentazione",
           "corrente",
           "elenco"
         ],
@@ -448,6 +534,28 @@
           "title",
           "status",
           "errorCode"
+        ],
+        "type": "object"
+      },
+      "ProtocolloAgea": {
+        "description": "Protocollo AGEA della domanda (report CSR-DS, 'Num Protocollo Sian Ds', es. AGEA.ASR.2024.1500770), oppure null con il motivo NON_VALORIZZATO (domande di pagamento, domande non rilasciate o assenti dal CSR-DS)",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valore": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "valore",
+          "motivo"
         ],
         "type": "object"
       },
