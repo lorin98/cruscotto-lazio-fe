@@ -16,6 +16,7 @@ import type { Filtri } from '../lib/filtri';
 import { PAGAMENTI_LORDI, conTopUp, graficoDotazionePagamenti, graficoQuotaFeasr } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
 import { GRANT } from '../lib/report';
+import { vociD18 } from '../lib/voci-d18';
 import { ConGrant, NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, vuotoConPerimetro } from './comuni';
 import type { CampoImporto } from './comuni';
 import { useSelezioneSenzaInterventi } from './selezione';
@@ -29,12 +30,8 @@ const CAMPI: CampoImporto<Riga>[] = [
   { chiave: 'impegnatoSpesaPubblica', titolo: 'Impegnato spesa pubblica' },
   { chiave: 'impegnatoStimato', titolo: 'di cui stimato' },
   { chiave: 'pagamentiTotali', titolo: PAGAMENTI_LORDI },
-  // D-18 (revisioni del 24/12/2026): top-up (Allegato V del PSP) e trascinamenti PSR 2014-2020
-  { chiave: 'dotazioneTopUp', titolo: 'Top-up della dotazione', programma: true },
-  { chiave: 'impegnatoTopUp', titolo: 'Impegnato di cui top-up' },
-  { chiave: 'impegnatoTrascinamenti', titolo: 'Impegnato di cui trascinamenti PSR 2014-2020' },
-  { chiave: 'pagatoTopUp', titolo: 'Pagamenti di cui top-up' },
-  { chiave: 'pagatoTrascinamenti', titolo: 'Pagamenti di cui trascinamenti' },
+  // D-18 (revisioni del 24/12/2026): top-up (Allegato V del PSP) e trascinamenti PSR 2014-2020, dal dizionario unico (J24)
+  ...vociD18(['dotazioneTopUp', 'impegnatoTopUp', 'impegnatoTrascinamenti', 'pagatoTopUp', 'pagatoTrascinamenti']).map((v) => ({ chiave: v.campo as keyof Riga & string, titolo: v.titolo, ...(v.programma ? { programma: true as const } : {}) })),
 ];
 
 const TITOLO_SPESA = 'Spesa pubblica per intervento (RF002)';
@@ -71,6 +68,7 @@ function CardDotazione({ filtri }: { filtri: Filtri }) {
               dotazioneTopUp: r.dotazioneTopUp ?? null,
               impegnatoTopUp: r.impegnatoTopUp ?? null,
               impegnatoTrascinamenti: r.impegnatoTrascinamenti ?? null,
+              impegnatoStimato: r.impegnatoStimato ?? null,
               pagatoTopUp: r.pagatoTopUp ?? null,
             })),
             d.perimetro,

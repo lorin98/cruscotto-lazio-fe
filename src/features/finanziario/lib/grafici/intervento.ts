@@ -14,6 +14,8 @@ import { PERIMETRO_ADA, etichettaDiProgramma } from '../perimetro';
 import { testoRettificato } from '../rettifiche';
 import { opzioniBarreImpilate } from './barre-impilate';
 import type { Segmento } from './barre-impilate';
+import { vociD18 as vociDelDizionario } from '../voci-d18';
+import type { CampoD18 } from '../voci-d18';
 
 const MOTIVO_ADA_BARRE = "perimetro ADA: la dotazione è regionale, i pagamenti sono dell'area e il residuo è fuori perimetro";
 
@@ -36,17 +38,9 @@ const LORDI_INTERA = COLORI.attenuato;
  */
 function vociD18(riga: RigaRiepilogo, programma: (nome: string) => string): string[][] {
   if (riga.dotazioneTopUp === undefined && riga.pagatoQuotaFeasr === undefined) return [];
-  const voci: Array<[string, ImportoLike | null | undefined]> = [
-    [programma('Top-up della dotazione (Allegato V del PSP)'), riga.dotazioneTopUp],
-    ['Impegnato di cui top-up', riga.impegnatoTopUp],
-    ['Impegnato di cui trascinamenti PSR 2014-2020', riga.impegnatoTrascinamenti],
-    ['Pagamenti lordi: quota FEASR', riga.pagatoQuotaFeasr],
-    ['Pagamenti lordi: quota nazionale', riga.pagatoQuotaNazionale],
-    ['Pagamenti lordi: quota regionale', riga.pagatoQuotaRegionale],
-    ['Pagamenti lordi di cui top-up', riga.pagatoTopUp],
-    ['Pagamenti lordi di cui aiuti regionali aggiuntivi', riga.pagatoAiutiRegionali],
-    ['Pagamenti lordi di cui trascinamenti', riga.pagatoTrascinamenti],
-  ];
+  // le voci dal dizionario unico (J24), nell'ordine del wireframe del dettaglio
+  const campi: CampoD18[] = ['dotazioneTopUp', 'impegnatoTopUp', 'impegnatoTrascinamenti', 'pagatoQuotaFeasr', 'pagatoQuotaNazionale', 'pagatoQuotaRegionale', 'pagatoTopUp', 'pagatoAiutiRegionali', 'pagatoTrascinamenti'];
+  const voci: Array<[string, ImportoLike | null | undefined]> = vociDelDizionario(campi).map((v) => [v.programma ? programma(v.titolo) : v.titolo, riga[v.campo]]);
   const azioni = (riga.azioni ?? []).map((a) => [
     `Azione ${a.codiceAzione ?? 'senza azione o non attribuibile'}`,
     `${a.domandePresentate ?? 0} domande presentate; impegnato ${cellaImporto(a.impegnatoCofinanziatoFeasrENon)}; pagamenti lordi ${cellaImporto(a.pagamentiLordi)}`,

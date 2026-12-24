@@ -25,6 +25,7 @@ import type { Filtri } from '../lib/filtri';
 import { graficoDotazionePagamenti } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
 import { conFiltri, percorsoIntervento } from '../lib/report';
+import { VOCI_D18 } from '../lib/voci-d18';
 import { NotaPerimetroMisto, NotaStima, PerimetroSezione, colonneImporti, diProgramma, vuotoConPerimetro } from './comuni';
 import { TabellaRettifiche } from './rettifiche';
 import { testoRettificato } from '../lib/rettifiche';
@@ -67,17 +68,7 @@ const CAMPI_DOPO_LE_DOMANDE = CAMPI.filter((c) => !c.programma);
  * Le nove colonne nuove (D-18, revisioni del 24/12/2026), dopo quelle di RF011 e nascoste all'apertura: top-up, trascinamenti,
  * pagato per quota e tipologia di finanziamento.
  */
-const CAMPI_D18: CampoImporto<Riga>[] = [
-  { chiave: 'dotazioneTopUp', titolo: 'Top-up della dotazione', programma: true },
-  { chiave: 'impegnatoTopUp', titolo: 'Impegnato di cui top-up' },
-  { chiave: 'impegnatoTrascinamenti', titolo: 'Impegnato di cui trascinamenti' },
-  { chiave: 'pagatoTrascinamenti', titolo: 'Pagamenti lordi di cui trascinamenti' },
-  { chiave: 'pagatoQuotaFeasr', titolo: 'Pagato quota FEASR' },
-  { chiave: 'pagatoQuotaNazionale', titolo: 'Pagato quota nazionale' },
-  { chiave: 'pagatoQuotaRegionale', titolo: 'Pagato quota regionale' },
-  { chiave: 'pagatoTopUp', titolo: 'Di cui top-up' },
-  { chiave: 'pagatoAiutiRegionali', titolo: 'Di cui aiuti regionali aggiuntivi' },
-];
+const CAMPI_D18: CampoImporto<Riga>[] = VOCI_D18.map((v) => ({ chiave: v.campo, titolo: v.breve ?? v.titolo, ...(v.programma ? { programma: true } : {}) }));
 
 /** Le voci in piu' di RF011 (stima e R08): nascoste all'apertura (selettore Colonne), sempre nell'anteprima e nei file. */
 const IN_PIU: ReadonlySet<string> = new Set(['impegnatoStimato', 'pagamentiLordi', 'importoRettifiche', ...CAMPI_D18.map((c) => c.chiave)]);

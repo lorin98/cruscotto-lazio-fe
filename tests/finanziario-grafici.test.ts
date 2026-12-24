@@ -31,6 +31,7 @@ import { formatEuro } from '../src/shared/lib';
 import { VERDE_PAGATO } from '../src/features/finanziario/lib/grafici/sigc';
 import { larghezzaEtichetta, posizioneEtichettaSegmento } from '../src/features/finanziario/lib/grafici/barre-impilate';
 import { importoEtichettaGauge, puntoFineArco } from '../src/features/finanziario/lib/grafici/avanzamento';
+import { tooltipDellIntervento } from '../src/features/finanziario/lib/grafici/spesa';
 import { notaImpegnatoSullaDotazione, notaTopUpNellImpegnato, rapportoImpegnato, ripartizioneImpegnato } from '../src/features/finanziario/lib/rapporti';
 import { sottotitoloBarreIntervento } from '../src/features/finanziario/lib/grafici/intervento';
 import { assenzaImporto, cellaImporto } from '../src/features/finanziario/lib/importi';
@@ -1721,17 +1722,18 @@ describe('revisioni del 04/11/2026', () => {
 
 // revisioni del 24/12/2026 (D-18 del backend, wireframe dotazione): top-up nella ciambella e nelle barre per intervento
 describe('top-up della dotazione (D-18)', () => {
-  it("tooltip ad asse col di cui trascinamenti PSR 2014-2020 dell'intervento sotto le barre", () => {
+  // review step9 del 24/12/2026, J17: a capo con \n (richText), nessun tag; tutti gli importi dell'intervento
+  it("tooltip ad asse con tutti gli importi dell'intervento e i di cui, una riga per voce, senza tag HTML", () => {
     const righe = [{ codiceIntervento: 'SRA01', dotazione: imp(100), impegnato: imp(80), pagato: imp(50), dotazioneTopUp: imp(0), impegnatoTopUp: imp(0), impegnatoTrascinamenti: imp(7_000_000), pagatoTopUp: imp(0) }];
     const tooltip = graficoDotazionePagamenti(righe).opzioni?.tooltip as { trigger: string; formatter: (p: unknown) => string };
     expect(tooltip.trigger).toBe('axis');
     const testo = tooltip.formatter([{ seriesName: 'Impegnato spesa pubblica', name: 'SRA01', value: 80, data: { value: 80, codice: 'SRA01' } }]);
-    expect(testo).toContain('SRA01');
-    expect(testo).toContain('Impegnato spesa pubblica');
-    expect(testo).toMatch(/di cui trascinamenti PSR 2014-2020 \(nell'impegnato\): 7/);
-    // senza trascinamenti il tooltip resta quello comune
-    const senza = graficoDotazionePagamenti([{ ...righe[0], impegnatoTrascinamenti: imp(0) }]).opzioni?.tooltip as { formatter?: unknown };
-    expect(senza.formatter).toBeUndefined();
+    expect(testo).not.toContain('<');
+    const righeTesto = testo.split('\n');
+    expect(righeTesto[0]).toBe('SRA01');
+    expect(righeTesto.some((r) => r.startsWith('Impegnato spesa pubblica: '))).toBe(true);
+    expect(righeTesto.some((r) => /^ {2}di cui trascinamenti PSR 2014-2020: 7/.test(r))).toBe(true);
+    expect(tooltipDellIntervento(new Map(), 'Pagamenti')([{ name: 'SRX' }])).toBe('SRX');
   });
 
   const nonAttiva: ImportoLike = { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'TOP_UP' };
@@ -1755,20 +1757,37 @@ describe('top-up della dotazione (D-18)', () => {
     const righe = [{ codiceIntervento: 'SRA01', dotazione: imp(100), impegnato: imp(80), pagato: imp(50), dotazioneTopUp: imp(20), impegnatoTopUp: imp(10), impegnatoTrascinamenti: imp(5), pagatoTopUp: imp(4) }];
     const dati = graficoDotazionePagamenti(righe);
     const serie = dati.opzioni?.series as { name: string; stack: string; data: ({ value: number } | null)[]; itemStyle?: { decal?: unknown } }[];
+    // J10: anche il segmento dei trascinamenti nell'impegnato, con un motivo diverso da quello del top-up
     expect(serie.map((s) => [s.name, s.stack, s.data[0]?.value ?? null])).toEqual([
       ['Dotazione', 'dotazione', 100],
       ['Top-up della dotazione', 'dotazione', 20],
-      ['Impegnato spesa pubblica', 'impegnato', 70],
+      ['Impegnato spesa pubblica', 'impegnato', 65],
       ['di cui top-up (impegnato)', 'impegnato', 10],
+      ['di cui trascinamenti PSR 2014-2020', 'impegnato', 5],
       ['Pagamenti totali (lordi, elenchi di liquidazione)', 'pagato', 46],
       ['di cui top-up (pagamenti)', 'pagato', 4],
     ]);
     expect(serie[1].itemStyle?.decal).toBeTruthy();
-    expect(dati.tabella.colonne.slice(-4)).toEqual(['Top-up della dotazione', 'Impegnato di cui top-up', 'Impegnato di cui trascinamenti PSR 2014-2020', 'Pagamenti di cui top-up']);
-    // senza top-up maggiore di zero le barre restano tre, le colonne nuove ci sono
-    const senza = graficoDotazionePagamenti([{ ...righe[0], dotazioneTopUp: nonAttiva, impegnatoTopUp: nonAttiva, pagatoTopUp: imp(0) }]);
+    expect(serie[4].itemStyle?.decal).not.toEqual(serie[3].itemStyle?.decal);
+    // J10: le colonne della tabella equivalente nell'ordine del wireframe dotazione
+    expect(dati.tabella.colonne).toEqual([
+      'Intervento',
+      'Dotazione',
+      'Top-up della dotazione',
+      'Impegnato spesa pubblica',
+      'Impegnato di cui top-up',
+      'Impegnato di cui trascinamenti PSR 2014-2020',
+      'di cui stimato',
+      'Pagamenti totali (lordi, elenchi di liquidazione)',
+      'Pagamenti lordi di cui top-up',
+    ]);
+    // senza top-up e trascinamenti maggiori di zero le barre restano tre, le colonne nuove ci sono
+    const senza = graficoDotazionePagamenti([{ ...righe[0], dotazioneTopUp: nonAttiva, impegnatoTopUp: nonAttiva, impegnatoTrascinamenti: imp(0), pagatoTopUp: imp(0) }]);
     expect((senza.opzioni?.series as unknown[]).length).toBe(3);
-    expect(senza.tabella.colonne).toHaveLength(8);
+    expect(senza.tabella.colonne).toHaveLength(9);
+    // solo i trascinamenti: il loro segmento, niente top-up
+    const soloTrascinamenti = graficoDotazionePagamenti([{ ...righe[0], dotazioneTopUp: imp(0), impegnatoTopUp: imp(0), pagatoTopUp: imp(0) }]);
+    expect((soloTrascinamenti.opzioni?.series as { name: string }[]).map((s) => s.name)).toEqual(['Dotazione', 'Impegnato spesa pubblica', 'di cui trascinamenti PSR 2014-2020', 'Pagamenti totali (lordi, elenchi di liquidazione)']);
   });
 });
 

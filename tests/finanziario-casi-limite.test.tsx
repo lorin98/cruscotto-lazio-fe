@@ -378,8 +378,8 @@ describe('DotazioneReport: casi limite', () => {
       'Top-up della dotazione (regionale)',
       'Impegnato di cui top-up',
       'Impegnato di cui trascinamenti PSR 2014-2020',
-      'Pagamenti di cui top-up',
-      'Pagamenti di cui trascinamenti',
+      'Pagamenti lordi di cui top-up',
+      'Pagamenti lordi di cui trascinamenti',
     ]);
     const celle = Array.from((within(t).getByRole('row', { name: /SRA01/ }) as HTMLTableRowElement).cells, (c) => testo(c.textContent)).slice(1);
     expect(celle.every((c) => c === 'non disponibile')).toBe(true);
