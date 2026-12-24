@@ -2303,6 +2303,10 @@ describe("RiepilogoReport: righe d'azione e filtro anno", () => {
     // il totale conta solo gli interventi
     expect(testo((t as HTMLTableElement).tFoot?.rows[0].cells[0].textContent)).toMatch(/^Totale \(2 interventi\)/);
     expect(within(t).getByRole('button', { name: 'Nascondi le azioni (2)' }).getAttribute('aria-expanded')).toBe('true');
+    // J5: le righe d'azione non hanno i link dell'intervento intero e il loro nome accessibile dice l'azione
+    const rigaAzione = within(t).getByRole('row', { name: `Apri l'anteprima dell'intervento ${codice}, dalla riga dell'azione SRA01.1` });
+    expect(within(rigaAzione).queryAllByRole('link')).toHaveLength(0);
+    expect(within(t).getByRole('row', { name: `Apri l'anteprima dell'intervento ${codice}, dalla riga dell'azione Senza azione o non attribuibile` })).toBeTruthy();
     await userEvent.type(screen.getByRole('searchbox', { name: /Cerca/ }), 'SRA01.1');
     await waitFor(() => expect(righeCorpo(t).length).toBeGreaterThanOrEqual(1));
     expect(righeCorpo(t)[0]).toContain(codice ?? '');

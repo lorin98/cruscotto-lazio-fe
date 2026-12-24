@@ -100,6 +100,12 @@ function conAzioniAperte(righe: readonly RiepilogoFinanziarioRiga[], aperte: Rea
   return righe.flatMap((r): Riga[] => (r.codiceIntervento && aperte.has(r.codiceIntervento) ? [r, ...(r.azioni ?? []).map((a) => rigaAzione(r, a))] : [r]));
 }
 
+/** Il nome accessibile della riga: la riga d'azione dice la sua azione, non solo l'intervento che apre (J5). */
+function etichettaRiga(r: Riga): string {
+  const base = `Apri l'anteprima dell'intervento ${r.codiceIntervento ?? ''}`;
+  return r.azioneDi ? `${base}, dalla riga dell'azione ${nomeAzione(r.azioneDi.azione)}` : base;
+}
+
 /** Il testo della ricerca: il codice dell'intervento e quelli delle sue azioni (anche per le righe d'azione, che lo seguono). */
 function testoRicerca(r: Riga): string {
   const padre = r.azioneDi?.padre ?? r;
@@ -137,10 +143,13 @@ function testoConRettifiche(r: Riga): string {
   return testoRettificato(r.conRettifiche, (r.rettifiche ?? []).length);
 }
 
-/** Link della riga verso l'elenco: nessuno senza il codice dell'intervento (la dotazione AT001 sta nel piede, senza link). */
+/**
+ * Link della riga verso l'elenco: nessuno senza il codice dell'intervento (la dotazione AT001 sta nel piede, senza link) ne'
+ * sulle righe d'azione, che aprirebbero tutto l'intervento accanto al numero dell'azione (review step9 del 24/12/2026, J5).
+ */
 function linkDellaRiga(link: LinkDelReport, r: Riga) {
   const codice = r.codiceIntervento;
-  if (!codice) return { domande: null, pagamenti: null };
+  if (!codice || r.azioneDi) return { domande: null, pagamenti: null };
   return {
     domande: link('elenco-presentate-riga', { presentata: true, intervento: codice }),
     pagamenti: link('elenco-pagamenti-riga', { esito: ['PAGATA'], intervento: codice }),
@@ -373,7 +382,7 @@ function Contenuto({ d, filtri }: { d: RiepilogoFinanziario; filtri: Filtri }) {
           testoRicerca={testoRicerca}
           segnapostoRicerca="Cerca per codice dell'intervento o dell'azione"
           notaRicerca={NOTA_RICERCA_FILE}
-          etichettaRiga={(r) => `Apri l'anteprima dell'intervento ${r.codiceIntervento ?? ''}`}
+          etichettaRiga={etichettaRiga}
           onRiga={(r) => setAperta(r.azioneDi ? r.azioneDi.padre : r)}
           ordineIniziale={{ chiave: 'dotazioneSpesaPubblica', verso: 'decrescente' }}
           statoIniziale={statoTabella}
