@@ -127,6 +127,7 @@ function sinottico(righe: DomandaEsempio[]) {
     pagamento: righe.filter((d) => d.tipo === 'PAGAMENTO').length,
     presentate: presentate.length,
     sigc: righe.filter((d) => d.sigc).length,
+    presentateNoSigc: presentate.filter((d) => !d.sigc).length,
     beneficiari: new Set(righe.map((d) => d.cuaa)).size,
     richiesto: somma(righe, 'richiesto'),
     ammesso: somma(righe, 'ammesso'),

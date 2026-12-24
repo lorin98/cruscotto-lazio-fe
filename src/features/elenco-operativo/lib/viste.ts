@@ -34,7 +34,11 @@ export type ColonnaDomanda =
   | 'comparto'
   | 'responsabile'
   | 'provinciaDetermina'
-  | 'adaDetermina';
+  | 'adaDetermina'
+  // revisioni della riunione del 18/12/2026 (F4, F8; D-03 Rev. 7 del backend): a scelta, nascoste di partenza in ogni vista
+  | 'tipologiaFinanziamento'
+  | 'punteggioAutovalutazione'
+  | 'punteggioIstruttoria';
 
 /** Indicatori del sinottico (campi di SinotticoElenco). */
 export type Indicatore =
@@ -55,12 +59,20 @@ export type Indicatore =
 /** Grafici del sinottico (ripartizioni di SinotticoElenco). */
 export type GraficoSinottico = 'perStato' | 'perIntervento' | 'perAnno';
 
+/**
+ * Card del sinottico a tutta larghezza sotto i grafici (revisioni della riunione del 18/12/2026, F3): domande per anno di
+ * raccolta e annualita' (perAnnoAnnualita di TX-0057, D-05 Rev. 4 del backend).
+ */
+export type CardSinottico = 'perAnnoAnnualita';
+
 export interface Vista {
   id: IdVista;
   etichetta: string;
   colonne: readonly ColonnaDomanda[];
   indicatori: readonly Indicatore[];
   grafici: readonly GraficoSinottico[];
+  /** Card a tutta larghezza sotto i grafici (assente = nessuna). */
+  card?: readonly CardSinottico[];
 }
 
 /** Le cinque viste del wireframe approvato (flusso domande), nell'ordine delle schede. */
@@ -73,13 +85,16 @@ export const VISTE: readonly Vista[] = [
     // note di revisione del 17/11/2026 (punto 6): quattro card a punti elenco
     indicatori: ['domande', 'beneficiari', 'esitiPagamento', 'riepilogoImporti'],
     grafici: ['perStato', 'perIntervento'],
+    card: ['perAnnoAnnualita'],
   },
   {
     id: 'finanziario',
     etichetta: 'Finanziario',
     colonne: ['codiceABarre', 'denominazione', 'codiceIntervento', 'annoRaccolta', 'primaAnnualita', 'sigc', 'richiesto', 'ammesso', 'pagato', 'ancoraDaPagare', 'liquidato', 'recuperato'],
     indicatori: ['richiesto', 'ammesso', 'pagato', 'ancoraDaPagare', 'liquidato', 'recuperato', 'quotaPagata'],
-    grafici: ['perAnno'],
+    // F3: la card per anno e annualita' prende il posto di "Domande per anno di raccolta"
+    grafici: [],
+    card: ['perAnnoAnnualita'],
   },
   {
     id: 'procedurale',
@@ -142,6 +157,9 @@ export type ColonnaPagamento =
   | 'protocollo'
   | 'tipologiaElenco'
   | 'tipologiaPagamento'
+  // D-07 Rev. 3 del backend (F4): la tipologia di finanziamento visibile dopo l'Esito, la programmazione a scelta
+  | 'tipologiaFinanziamento'
+  | 'programmazione'
   | 'tipoDomanda'
   | 'quotaFeasr'
   | 'quotaNazionale'
@@ -156,6 +174,7 @@ export const COLONNE_PAGAMENTI_VISIBILI: readonly ColonnaPagamento[] = [
   'denominazione',
   'codiceIntervento',
   'esito',
+  'tipologiaFinanziamento',
   'importoDecretato',
   'importoPagato',
 ];
@@ -163,6 +182,7 @@ export const COLONNE_PAGAMENTI_A_SCELTA: readonly ColonnaPagamento[] = [
   'protocollo',
   'tipologiaElenco',
   'tipologiaPagamento',
+  'programmazione',
   'tipoDomanda',
   'quotaFeasr',
   'quotaNazionale',

@@ -33,13 +33,17 @@ export type {
   AnomaliaDellaDomanda,
   DeterminaDellaDomandaElenco,
   DettaglioDomanda,
+  DomandaCheRettifica,
   DomandaCollegata,
   DomandaElenco,
+  DomandaRettificata,
   Importo,
   PagamentoElenco,
+  PagatoPerTranche,
   PaginaDomande,
   PaginaPagamenti,
   Problema,
+  PunteggioElenco,
   RecuperoDellaDomanda,
   ResponsabileProcedimento,
   SinotticoElenco,
@@ -47,8 +51,10 @@ export type {
   StatoSianElenco,
   SuperficieElenco,
   TotaliPagamenti,
+  TrancheDiPagamento,
   UltimoDatoSincronizzato,
   ValoriFiltriElenco,
+  VoceAnnoAnnualita,
   VoceFiltro,
   VoceRipartizione,
 } from '../../../shared/api/generated/elenco-operativo/aRSCSRBootstrapPostgresAPI.schemas';
@@ -104,13 +110,13 @@ export function rispostaRiferimentoNonValido(errore: unknown): boolean {
 
 // Esportazioni (D-09): il file CSV o XLSX lo scrive il backend, con gli stessi criteri e lo stesso ordinamento della
 // consultazione (senza pagina e dimensione), l'intestazione e la registrazione in AUDIT_ESPORTAZIONE; oltre il limite di
-// NFR-06 risponde 400 (1.666 righe di domande, 2.777 di pagamenti). Funzioni e non mutation, come nel finanziario.
+// NFR-06 risponde 400 (1.515 righe di domande, 2.500 di pagamenti). Funzioni e non mutation, come nel finanziario.
 export type FormatoEsportazione = 'csv' | 'xlsx';
 /**
- * Righe al piu' di un file (NFR-06, 50.000 celle sulle colonne del file, dichiarato nel contratto): 30 colonne delle domande
- * dalle note del 09/12/2026 (D-09 Rev. 3 del backend), 18 dei pagamenti.
+ * Righe al piu' di un file (NFR-06, 50.000 celle sulle colonne del file, dichiarato nel contratto): 33 colonne delle domande
+ * e 20 dei pagamenti dalle revisioni della riunione del 18/12/2026 (D-09 Rev. 5 del backend).
  */
-export const LIMITE_ESPORTAZIONE = { domande: 1666, pagamenti: 2777 } as const;
+export const LIMITE_ESPORTAZIONE = { domande: 1515, pagamenti: 2500 } as const;
 type SenzaPagina<T> = Omit<T, 'pagina' | 'dimensione'>;
 export const esportaDomande = (formato: FormatoEsportazione, criteri: SenzaPagina<CriteriDomande>): Promise<Blob> =>
   getApiElencoOperativoDomandeFormato(formato, criteri);

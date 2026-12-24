@@ -10,6 +10,7 @@ import {
   asseCategorieOrizzontale,
   aria,
   centesimi,
+  formatEuro,
   descrizioneCascata,
   nonDisegnabile,
   opzioniCascata,
@@ -19,7 +20,7 @@ import {
 } from '../../../shared/lib';
 import type { DatiGrafico, DatoSerie, PassoCascata, TabellaEquivalente } from '../../../shared/lib';
 import type { NomeFiltro } from './criteri';
-import type { Domanda, Voce } from './dto';
+import type { Domanda, Somma, Voce, VoceAnnoAnnualita } from './dto';
 import { cellaImporto } from './formato';
 
 export type Ripartizione = 'perStato' | 'perIntervento' | 'perAnno';
@@ -152,4 +153,89 @@ export function graficoAmmessoPagato(d: Domanda): DatiGrafico {
   if (motivo !== null || ammesso == null || pagato == null) return nonDisegnabile(motivo ?? 'la cascata non si può disegnare', tabella, []);
   const passi = passiCascata(ammesso, pagato, valoreDi(d.ancoraDaPagare));
   return { opzioni: opzioniCascata(passi, descrizioneCascata("Dall'ammesso al pagato", passi, [])), tabella, omessi: [] };
+}
+
+// ---------------------------------------------------------------- domande per anno di raccolta e annualita' (F3)
+
+/** Annualita' senza numero della ripartizione perAnnoAnnualita (D-05 Rev. 4 del backend). */
+export const ANNUALITA_ALTRE = 'ALTRE';
+export const ANNUALITA_SENZA = 'SENZA';
+
+/** "1a annualità", "altre annualità", "senza annualità (NO SIGC: solo l'anno)"; `breve` senza la spiegazione. */
+export function nomeAnnualita(chiave: string | undefined, breve = false): string {
+  if (chiave === ANNUALITA_ALTRE) return 'altre annualità';
+  if (chiave === ANNUALITA_SENZA || !chiave) return breve ? 'senza annualità' : "senza annualità (NO SIGC: solo l'anno)";
+  return /^\d+$/.test(chiave) ? `${chiave}a annualità` : chiave;
+}
+
+/** L'anno di raccolta della voce: "2025", oppure "senza anno". */
+export function nomeAnno(anno: string | undefined): string {
+  return !anno || anno === ANNO_SENZA ? ANNO_ASSENTE.breve.toLowerCase() : anno;
+}
+
+/** I filtri che il clic su una voce aggiunge: l'anno, e il numero di annualita' oppure annualita=ALTRE o NON_CLASSIFICATE. */
+export function filtriDellaVoceAnnualita(v: VoceAnnoAnnualita): Array<{ nome: NomeFiltro; valore: string }> {
+  const anno = { nome: 'anno' as const, valore: v.anno || ANNO_SENZA };
+  const a = v.annualita ?? ANNUALITA_SENZA;
+  if (/^\d+$/.test(a)) return [anno, { nome: 'numeroAnnualita', valore: a }];
+  return [anno, { nome: 'annualita', valore: a === ANNUALITA_ALTRE ? 'ALTRE' : 'NON_CLASSIFICATE' }];
+}
+
+/** Il codice di un segmento (anno e annualita'), letto dal clic: le chiavi della voce, separate da una barra verticale. */
+export const codiceVoceAnnualita = (v: VoceAnnoAnnualita) => `${v.anno ?? ANNO_SENZA}|${v.annualita ?? ANNUALITA_SENZA}`;
+
+/** La voce di un codice di segmento (vedi codiceVoceAnnualita), se c'e'. */
+export function voceDelCodice(voci: readonly VoceAnnoAnnualita[], codice: string): VoceAnnoAnnualita | undefined {
+  return voci.find((v) => codiceVoceAnnualita(v) === codice);
+}
+
+/** La somma di una voce in tabella: euro, oppure l'assenza col motivo (la nota dice quante domande non l'hanno). */
+const sommaInTabella = (s: Somma | undefined) => (s?.totale?.valore != null ? formatEuro(s.totale.valore) : cellaImporto(s?.totale));
+
+/**
+ * Barre impilate delle domande per anno di raccolta (una barra per anno, nell'ordine del server) e annualita' (un segmento
+ * per annualita': numeri crescenti, poi altre, poi senza annualita'); la tabella equivalente ha una riga per voce con
+ * presentate, pagate e importi (wireframe domande, revisioni del 24/12/2026).
+ */
+export function graficoAnnoAnnualita(voci: readonly VoceAnnoAnnualita[] | undefined): DatiGrafico {
+  const elenco = voci ?? [];
+  const tabella: TabellaEquivalente = {
+    caption: "Domande per anno di raccolta e annualità: una riga per anno e annualità dell'insieme filtrato",
+    colonne: ['Anno di raccolta', 'Annualità', 'Domande', 'Presentate', 'Pagate', 'Richiesto', 'Ammesso', 'Pagato'],
+    righe: elenco.map((v) => [
+      nomeAnno(v.anno),
+      nomeAnnualita(v.annualita),
+      valoreInNumero(v.domande ?? 0),
+      valoreInNumero(v.presentate ?? 0),
+      valoreInNumero(v.pagate ?? 0),
+      sommaInTabella(v.richiesto),
+      sommaInTabella(v.ammesso),
+      sommaInTabella(v.pagato),
+    ]),
+  };
+  if (elenco.length === 0) return nonDisegnabile('nessuna domanda con questi filtri', tabella, []);
+  const anni = [...new Set(elenco.map((v) => v.anno ?? ANNO_SENZA))];
+  const annualita = [...new Set(elenco.map((v) => v.annualita ?? ANNUALITA_SENZA))];
+  const categorie = anni.map(nomeAnno);
+  const serie: BarSeriesOption[] = annualita.map((a) => ({
+    type: 'bar',
+    name: nomeAnnualita(a, true),
+    stack: 'annualita',
+    data: anni.map((anno, k): DatoSerie | null => {
+      const v = elenco.find((x) => (x.anno ?? ANNO_SENZA) === anno && (x.annualita ?? ANNUALITA_SENZA) === a);
+      if (!v) return null;
+      return { value: v.domande ?? 0, name: categorie[k], codice: codiceVoceAnnualita(v), dettaglio: `${categorie[k]}, ${nomeAnnualita(a, true)}: ${plurale(v.domande ?? 0, 'domanda', 'domande')}` };
+    }) as BarSeriesOption['data'],
+  }));
+  const totale = elenco.reduce((s, v) => s + (v.domande ?? 0), 0);
+  const descrizione = `Barre impilate delle domande per anno di raccolta (${categorie.join(', ')}) e annualità: ${plurale(totale, 'domanda', 'domande')} in tutto.`;
+  const opzioni: EChartsOption = {
+    aria: aria(descrizione),
+    legend: {},
+    tooltip: { trigger: 'item', valueFormatter: valoreInNumero },
+    xAxis: { type: 'category', data: categorie, axisLabel: { interval: 0 } },
+    yAxis: { type: 'value' },
+    series: serie,
+  };
+  return { opzioni, tabella, omessi: [] };
 }

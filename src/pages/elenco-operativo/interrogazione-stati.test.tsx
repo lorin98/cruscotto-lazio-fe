@@ -442,9 +442,9 @@ describe("RA005: esportazione dell'elenco filtrato, limite delle righe e pagamen
     const clic = salvataggio();
     renderPagina(ElencoDomande, '/elenco-operativo/domande');
     // formato italiano: le migliaia si separano sempre (dal 04/11/2026 anche sotto 10.000)
-    expect(await screen.findByText('I file contengono al più 1.666 domande: restringi i filtri per scaricarli (ora 3.000).')).toBeTruthy();
+    expect(await screen.findByText('I file contengono al più 1.515 domande: restringi i filtri per scaricarli (ora 3.000).')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: "Scarica l'elenco delle domande in CSV" }));
-    expect((await screen.findByRole('alert')).textContent).toBe('File CSV non scaricato. Troppi dati per un file: al più 1.666 domande. Restringi i filtri e riprova.');
+    expect((await screen.findByRole('alert')).textContent).toBe('File CSV non scaricato. Troppi dati per un file: al più 1.515 domande. Restringi i filtri e riprova.');
     expect(clic).not.toHaveBeenCalled();
     clic.mockRestore();
   });

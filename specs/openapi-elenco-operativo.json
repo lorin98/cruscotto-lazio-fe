@@ -136,11 +136,31 @@
           "domanda": {
             "$ref": "#/components/schemas/DomandaElenco"
           },
+          "domandaRettificata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DomandaRettificata"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "La domanda che questa rettifica (D-06 Rev. 3); null se non ne rettifica nessuna",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "pagamenti": {
             "items": {
               "$ref": "#/components/schemas/PagamentoElenco"
             },
             "type": "array"
+          },
+          "pagatoPerTranche": {
+            "$ref": "#/components/schemas/PagatoPerTranche",
+            "description": "Pagato per tranche delle righe PAGATA correnti (D-06 Rev. 3)",
+            "type": "object"
           },
           "perimetro": {
             "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
@@ -155,6 +175,28 @@
               "$ref": "#/components/schemas/RecuperoDellaDomanda"
             },
             "type": "array"
+          },
+          "rettificataDa": {
+            "description": "Le domande correnti del perimetro che indicano questa come rettificata, in ordine di codice (D-06 Rev. 3)",
+            "items": {
+              "$ref": "#/components/schemas/DomandaCheRettifica"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "DomandaCheRettifica": {
+        "properties": {
+          "codiceABarre": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "SOSTEGNO",
+              "PAGAMENTO"
+            ],
+            "type": "string"
           }
         },
         "type": "object"
@@ -296,6 +338,14 @@
             "description": "Liquidato negli elenchi di liquidazione (righe PAGATA correnti)",
             "type": "object"
           },
+          "numeroAnnualita": {
+            "description": "Numero di annualita' (1-10, D-02 Rev. 8 e D-03 Rev. 7); null se non valorizzato (le domande NO SIGC non hanno annualita': conta solo l'anno)",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "pagato": {
             "$ref": "#/components/schemas/Importo",
             "description": "Importo pagato della domanda (per le SIGC il flusso ASR2-20)",
@@ -320,6 +370,16 @@
               "string",
               "null"
             ]
+          },
+          "punteggioAutovalutazione": {
+            "$ref": "#/components/schemas/PunteggioElenco",
+            "description": "Punteggio dichiarato in autovalutazione (report CSR-DS, D-03 Rev. 7)",
+            "type": "object"
+          },
+          "punteggioIstruttoria": {
+            "$ref": "#/components/schemas/PunteggioElenco",
+            "description": "Punteggio dell'istruttoria di ammissibilita' (report CSR-DS, D-03 Rev. 7)",
+            "type": "object"
           },
           "recuperato": {
             "$ref": "#/components/schemas/Importo",
@@ -373,6 +433,32 @@
               "PAGAMENTO"
             ],
             "type": "string"
+          },
+          "tipologiaFinanziamento": {
+            "description": "Codice della tipologia di finanziamento: COFINANZIATO (Co-Finanziato), TOP_UP (Top-up), AIUTI_REGIONALI (Aiuti regionali aggiuntivi) o ALTRO; null se la fonte non la porta (D-03 Rev. 7)",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DomandaRettificata": {
+        "description": "La domanda che la scheda rettifica: consultabile se e' corrente e nel perimetro del chiamante; altrimenti il solo codice, senza dire se non esiste, e' chiusa o e' fuori perimetro (D-06 Rev. 3)",
+        "properties": {
+          "codiceABarre": {
+            "type": "string"
+          },
+          "consultabile": {
+            "type": "boolean"
+          },
+          "tipo": {
+            "description": "SOSTEGNO o PAGAMENTO; null se non consultabile",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "type": "object"
@@ -479,6 +565,13 @@
             },
             "type": "array"
           },
+          "programmazione": {
+            "description": "Programmazione della riga di elenco: CSR_2023_2027 (PSP Programmazione 2023/2027) o TRASCINAMENTI_PSR (PSP - Trascinamenti PSR 2014/2020); null se la riga non la porta (D-07 Rev. 3)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "protocollo": {
             "type": [
               "string",
@@ -503,11 +596,37 @@
               "null"
             ]
           },
+          "tipologiaFinanziamento": {
+            "description": "Codice della tipologia di finanziamento: COFINANZIATO (Co-Finanziato), TOP_UP (Top-up), AIUTI_REGIONALI (Aiuti regionali aggiuntivi) o ALTRO della riga di elenco; null se la riga non la porta (D-07 Rev. 3)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "tipologiaPagamento": {
             "type": [
               "string",
               "null"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "PagatoPerTranche": {
+        "description": "Le tranche nell'ordine Anticipo, SAL, Saldo, poi le altre in ordine alfabetico, poi la voce senza tipologia; solo le tipologie presenti (D-06 Rev. 3)",
+        "properties": {
+          "pagamenti": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totale": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "voci": {
+            "items": {
+              "$ref": "#/components/schemas/TrancheDiPagamento"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -644,6 +763,28 @@
         ],
         "type": "object"
       },
+      "PunteggioElenco": {
+        "description": "Punteggio del report CSR-DS, oppure null con il motivo dell'assenza (NON_VALORIZZATO: le domande SIGC e quelle di pagamento non lo hanno)",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valore": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "valore",
+          "motivo"
+        ],
+        "type": "object"
+      },
       "RecuperoDellaDomanda": {
         "properties": {
           "decreto": {
@@ -736,6 +877,13 @@
             },
             "type": "array"
           },
+          "perAnnoAnnualita": {
+            "description": "Ripartizione per anno di raccolta e annualita', tutte le voci (D-05 Rev. 4)",
+            "items": {
+              "$ref": "#/components/schemas/VoceAnnoAnnualita"
+            },
+            "type": "array"
+          },
           "perIntervento": {
             "items": {
               "$ref": "#/components/schemas/VoceRipartizione"
@@ -757,6 +905,11 @@
             "type": "string"
           },
           "presentate": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "presentateNoSigc": {
+            "description": "Presentate senza presenza SIGC: presentate = sigc + presentateNoSigc (D-05 Rev. 4)",
             "format": "int64",
             "type": "integer"
           },
@@ -883,6 +1036,27 @@
         },
         "type": "object"
       },
+      "TrancheDiPagamento": {
+        "description": "Pagato di una tipologia di pagamento (D-06 Rev. 3)",
+        "properties": {
+          "pagamenti": {
+            "description": "Numero delle righe PAGATA",
+            "format": "int64",
+            "type": "integer"
+          },
+          "pagato": {
+            "$ref": "#/components/schemas/Importo"
+          },
+          "tipologiaPagamento": {
+            "description": "Tipologia di pagamento come la scrive l'elenco (Anticipo, SAL, Saldo...); null se la riga non la porta",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "UltimoDatoSincronizzato": {
         "description": "NFR-25 (b): ultimo dato sincronizzato di un flusso d'import",
         "properties": {
@@ -941,6 +1115,14 @@
           "legameAzioniDisponibile": {
             "type": "boolean"
           },
+          "numeriAnnualita": {
+            "description": "Numeri di annualita' presenti, in ordine (D-08 Rev. 4); per le domande senza numero c'e' annualita=NON_CLASSIFICATE",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "obiettiviGenerali": {
             "items": {
               "type": "string"
@@ -992,6 +1174,42 @@
               "type": "string"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "VoceAnnoAnnualita": {
+        "description": "Voce della ripartizione per anno di raccolta e annualita' (D-05 Rev. 4)",
+        "properties": {
+          "ammesso": {
+            "$ref": "#/components/schemas/SommaElenco"
+          },
+          "anno": {
+            "description": "Anno di raccolta (aaaa) o SENZA",
+            "type": "string"
+          },
+          "annualita": {
+            "description": "Numero di annualita' (1-10), ALTRE (prima annualita' falsa senza numero) o SENZA (le domande NO SIGC, che non hanno annualita', e le SIGC senza il dato)",
+            "type": "string"
+          },
+          "domande": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pagate": {
+            "description": "Domande con un importo pagato maggiore di zero (pagate per intero o in parte)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "pagato": {
+            "$ref": "#/components/schemas/SommaElenco"
+          },
+          "presentate": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "richiesto": {
+            "$ref": "#/components/schemas/SommaElenco"
           }
         },
         "type": "object"
@@ -1161,6 +1379,17 @@
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Numero di annualita' della domanda (ripetibile): intero da 1 a 10 (D-02 Rev. 8); le domande senza numero (NO SIGC: solo l'anno) restano con annualita=NON_CLASSIFICATE. In AND con annualita",
+            "in": "query",
+            "name": "numeroAnnualita",
             "schema": {
               "items": {
                 "type": "string"
@@ -1584,6 +1813,17 @@
             }
           },
           {
+            "description": "Numero di annualita' della domanda (ripetibile): intero da 1 a 10 (D-02 Rev. 8); le domande senza numero (NO SIGC: solo l'anno) restano con annualita=NON_CLASSIFICATE. In AND con annualita",
+            "in": "query",
+            "name": "numeroAnnualita",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Obiettivo generale, testo della gerarchia (ripetibile)",
             "in": "query",
             "name": "og",
@@ -1988,6 +2228,17 @@
             }
           },
           {
+            "description": "Numero di annualita' della domanda (ripetibile): intero da 1 a 10 (D-02 Rev. 8); le domande senza numero (NO SIGC: solo l'anno) restano con annualita=NON_CLASSIFICATE. In AND con annualita",
+            "in": "query",
+            "name": "numeroAnnualita",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Obiettivo generale, testo della gerarchia (ripetibile)",
             "in": "query",
             "name": "og",
@@ -2297,7 +2548,7 @@
             ]
           }
         ],
-        "summary": "TX-0056 in CSV o XLSX (esportazione, D-09): al piu' 1.666 righe (50.000 celle su 30 colonne, NFR-06), oltre 400 DATO_NON_VALIDO",
+        "summary": "TX-0056 in CSV o XLSX (esportazione, D-09): al piu' 1.515 righe (50.000 celle su 33 colonne, NFR-06), oltre 400 DATO_NON_VALIDO",
         "tags": [
           "ElencoOperativo"
         ]
@@ -2650,6 +2901,17 @@
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Numero di annualita' della domanda (ripetibile): intero da 1 a 10 (D-02 Rev. 8); le domande senza numero (NO SIGC: solo l'anno) restano con annualita=NON_CLASSIFICATE. In AND con annualita",
+            "in": "query",
+            "name": "numeroAnnualita",
             "schema": {
               "items": {
                 "type": "string"
@@ -3106,6 +3368,17 @@
             }
           },
           {
+            "description": "Numero di annualita' della domanda (ripetibile): intero da 1 a 10 (D-02 Rev. 8); le domande senza numero (NO SIGC: solo l'anno) restano con annualita=NON_CLASSIFICATE. In AND con annualita",
+            "in": "query",
+            "name": "numeroAnnualita",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Obiettivo generale, testo della gerarchia (ripetibile)",
             "in": "query",
             "name": "og",
@@ -3415,7 +3688,7 @@
             ]
           }
         ],
-        "summary": "TX-0059 in CSV o XLSX (esportazione, D-09): al piu' 2.777 righe (50.000 celle su 18 colonne, NFR-06), oltre 400 DATO_NON_VALIDO",
+        "summary": "TX-0059 in CSV o XLSX (esportazione, D-09): al piu' 2.500 righe (50.000 celle su 20 colonne, NFR-06), oltre 400 DATO_NON_VALIDO",
         "tags": [
           "ElencoOperativo"
         ]

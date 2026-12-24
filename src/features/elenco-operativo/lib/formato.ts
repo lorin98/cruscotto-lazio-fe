@@ -102,10 +102,17 @@ export function etichettaEsito(esito: string | null | undefined, domandaCorrente
   return domandaCorrente ? e : `${e} (domanda chiusa)`;
 }
 
+/**
+ * Le annualita' del filtro dell'elenco: quelle del vocabolario della domanda, con "Senza annualità" al posto di "Non
+ * classificate" (revisioni della riunione del 18/12/2026, wireframe domande: le NO SIGC non hanno annualita'; stesso valore
+ * NON_CLASSIFICATE). Il vocabolario condiviso col finanziario non cambia.
+ */
+const ANNUALITA_DELL_ELENCO: Readonly<Record<string, string>> = { ...ETICHETTE_ANNUALITA, NON_CLASSIFICATE: 'Senza annualità' };
+
 /** Valori dei filtri codificati del contratto, con l'etichetta da mostrare. */
 export const ETICHETTE_VALORI: Partial<Record<string, Record<string, string>>> = {
   tipo: ETICHETTE_TIPO_DOMANDA,
-  annualita: ETICHETTE_ANNUALITA,
+  annualita: ANNUALITA_DELL_ELENCO,
   pagamento: ETICHETTE_ESITO_PAGAMENTO,
   esito: ETICHETTE_ESITO_RIGA,
   anno: { [ANNO_SENZA]: ANNO_ASSENTE.breve },
@@ -118,15 +125,60 @@ export function testoAnno(anno: number | null | undefined): string {
   return anno == null ? ANNO_ASSENTE.breve.toLowerCase() : String(anno);
 }
 
-/** Prima annualita': si', no (altre annualita'), oppure non classificata. */
-export function testoAnnualita(prima: boolean | null | undefined): string {
-  if (prima == null) return 'non classificata';
-  return prima ? 'prima annualità' : 'altre annualità';
+/** "1a annualità", "2a annualità"...: il numero di annualita' della domanda (D-02 Rev. 8 del backend). */
+export function testoNumeroAnnualita(numero: number): string {
+  return `${numero}a annualità`;
 }
 
-export function siNo(v: boolean | null | undefined): string {
-  if (v == null) return '';
-  return v ? 'sì' : 'no';
+/**
+ * L'annualita' della domanda (revisioni della riunione del 18/12/2026, D-03 Rev. 7): il numero ("1a annualità"), "altre
+ * annualità" per una SIGC che non e' la prima ma senza il numero, "senza annualità" altrimenti (le NO SIGC non hanno
+ * annualita': conta solo l'anno). Una prima annualita' senza numero e' la 1a, come per il backend.
+ */
+export function testoAnnualita(d: { numeroAnnualita?: number | null; primaAnnualita?: boolean | null }): string {
+  if (d.numeroAnnualita != null) return testoNumeroAnnualita(d.numeroAnnualita);
+  if (d.primaAnnualita === true) return testoNumeroAnnualita(1);
+  return d.primaAnnualita === false ? 'altre annualità' : 'senza annualità';
+}
+
+/** SIGC o NO SIGC della domanda (presenza negli scarichi SIGC, D-12; revisione del procedurale del 22/12/2026, P11). */
+export function testoSigc(sigc: boolean | null | undefined): string {
+  if (sigc == null) return '';
+  return sigc ? 'SIGC' : 'NO SIGC';
+}
+
+/** I codici della tipologia di finanziamento della V30 col testo del decreto (D-03 Rev. 7, D-07 Rev. 3 del backend). */
+export const ETICHETTE_TIPOLOGIA_FINANZIAMENTO: Readonly<Record<string, string>> = {
+  COFINANZIATO: 'Co-Finanziato',
+  TOP_UP: 'Top-up',
+  AIUTI_REGIONALI: 'Aiuti regionali aggiuntivi',
+  ALTRO: 'Altro',
+};
+
+/** I codici della programmazione della riga di elenco col testo del decreto (D-07 Rev. 3 del backend). */
+export const ETICHETTE_PROGRAMMAZIONE: Readonly<Record<string, string>> = {
+  CSR_2023_2027: 'PSP Programmazione 2023/2027',
+  TRASCINAMENTI_PSR: 'PSP - Trascinamenti PSR 2014/2020',
+};
+
+/** La tipologia di finanziamento in parole, "non indicata" senza; un codice nuovo resta il codice. */
+export function testoTipologiaFinanziamento(codice: string | null | undefined): string {
+  if (!codice) return 'non indicata';
+  return ETICHETTE_TIPOLOGIA_FINANZIAMENTO[codice] ?? codice;
+}
+
+/** La programmazione della riga di elenco in parole, "non indicata" senza; un codice nuovo resta il codice. */
+export function testoProgrammazione(codice: string | null | undefined): string {
+  if (!codice) return 'non indicata';
+  return ETICHETTE_PROGRAMMAZIONE[codice] ?? codice;
+}
+
+/**
+ * Un punteggio del report CSR-DS con due decimali ("78,50"), oppure "non valorizzato": le domande SIGC e quelle di
+ * pagamento non lo hanno, e non e' mai zero (D-03 Rev. 7 del backend).
+ */
+export function testoPunteggio(p: DatoSenzaFonte<number> | null | undefined): string {
+  return p?.valore == null ? 'non valorizzato' : p.valore.toLocaleString('it-IT', { useGrouping: true, minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /**

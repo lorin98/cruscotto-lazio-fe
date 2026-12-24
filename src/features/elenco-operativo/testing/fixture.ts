@@ -32,6 +32,7 @@ export const VALORI: ValoriFiltriElenco = {
   province: ['FROSINONE', 'LATINA'],
   enti: ['AREA DECENTRATA AGRICOLTURA DI LATINA'],
   anni: [2024, 2025],
+  numeriAnnualita: [1, 2],
   decreti: ['D84-1', 'D84-2'],
   tipi: ['PAGAMENTO', 'SOSTEGNO'],
 };
@@ -43,6 +44,8 @@ export const SINOTTICO: SinotticoElenco = {
   pagamento: 872,
   presentate: 1010,
   sigc: 645,
+  // presentate = sigc + presentateNoSigc (D-05 Rev. 4 del backend)
+  presentateNoSigc: 365,
   beneficiari: 903,
   richiesto: { totale: euro(12345678.9), senzaValore: 12 },
   ammesso: { totale: euro(9876543.21), senzaValore: 40 },
@@ -68,6 +71,14 @@ export const SINOTTICO: SinotticoElenco = {
   perAnno: [
     { chiave: '2025', descrizione: null, domande: 1200 },
     { chiave: 'SENZA', descrizione: null, domande: 84 },
+  ],
+  // per anno e annualita' (D-05 Rev. 4): sommano alle 1.284 domande, nell'ordine del server
+  perAnnoAnnualita: [
+    { anno: '2024', annualita: '1', domande: 310, presentate: 310, pagate: 288, richiesto: { totale: euro(3100000), senzaValore: 0 }, ammesso: { totale: euro(2900000), senzaValore: 0 }, pagato: { totale: euro(2500000), senzaValore: 0 } },
+    { anno: '2025', annualita: '2', domande: 281, presentate: 281, pagate: 97, richiesto: { totale: euro(2810000), senzaValore: 0 }, ammesso: { totale: euro(2700000), senzaValore: 0 }, pagato: { totale: euro(900000), senzaValore: 3 } },
+    { anno: '2025', annualita: 'ALTRE', domande: 12, presentate: 12, pagate: 0, richiesto: { totale: euro(12000), senzaValore: 0 }, ammesso: { totale: nv(), senzaValore: 12 }, pagato: { totale: nv(), senzaValore: 12 } },
+    { anno: '2025', annualita: 'SENZA', domande: 597, presentate: 323, pagate: 16, richiesto: { totale: euro(6000000), senzaValore: 12 }, ammesso: { totale: euro(4000000), senzaValore: 28 }, pagato: { totale: euro(2032100), senzaValore: 0 } },
+    { anno: 'SENZA', annualita: 'SENZA', domande: 84, presentate: 84, pagate: 0, richiesto: { totale: euro(423678.9), senzaValore: 0 }, ammesso: { totale: euro(276543.21), senzaValore: 0 }, pagato: { totale: nv(), senzaValore: 84 } },
   ],
   ultimiDatiSincronizzati: ULTIMI,
 };
@@ -104,6 +115,11 @@ export const PAGINA_DOMANDE: PaginaDomande = {
       anomalie: 1,
       superficieSostegno: { valore: 12.4, motivo: null },
       superficiePagamento: { valore: null, motivo: 'NON_VALORIZZATO' },
+      // revisioni della riunione del 18/12/2026 (D-03 Rev. 7): NO SIGC senza annualita', punteggi del CSR-DS
+      numeroAnnualita: null,
+      punteggioAutovalutazione: { valore: 75, motivo: null },
+      punteggioIstruttoria: { valore: 78.5, motivo: null },
+      tipologiaFinanziamento: 'COFINANZIATO',
     },
     {
       codiceABarre: '54230000001',
@@ -130,6 +146,10 @@ export const PAGINA_DOMANDE: PaginaDomande = {
       anomalie: 0,
       superficieSostegno: { valore: null, motivo: 'NON_VALORIZZATO' },
       superficiePagamento: { valore: 10.1, motivo: null },
+      numeroAnnualita: 1,
+      punteggioAutovalutazione: { valore: null, motivo: 'NON_VALORIZZATO' },
+      punteggioIstruttoria: { valore: null, motivo: 'NON_VALORIZZATO' },
+      tipologiaFinanziamento: 'TOP_UP',
     },
   ],
 };
@@ -169,6 +189,9 @@ export const PAGINA_PAGAMENTI: PaginaPagamenti = {
       quotaRegionale: euro(450),
       motiviEsclusione: [],
       domandaCorrente: true,
+      // D-07 Rev. 3: codici della V30
+      tipologiaFinanziamento: 'COFINANZIATO',
+      programmazione: 'CSR_2023_2027',
     },
     {
       decreto: 'D84-2',
@@ -189,6 +212,8 @@ export const PAGINA_PAGAMENTI: PaginaPagamenti = {
       quotaRegionale: nv(),
       motiviEsclusione: [],
       domandaCorrente: false,
+      tipologiaFinanziamento: null,
+      programmazione: null,
     },
   ],
   ultimiDatiSincronizzati: ULTIMI,
@@ -222,4 +247,16 @@ export const DETTAGLIO: DettaglioDomanda = {
   pagamenti: PAGINA_PAGAMENTI.righe?.slice(0, 1),
   recuperi: [{ decreto: 'R1', importoLordo: euro(200), importoLiquidato: euro(100), importoRecuperato: euro(100) }],
   anomalie: [],
+  // D-06 Rev. 3: rettifica (non consultabile: fuori perimetro o chiusa), rettificata da, tranche (solo il saldo e una senza
+  // tipologia: anticipo e acconti li completa il frontend a zero)
+  domandaRettificata: { codiceABarre: '54230000000', tipo: null, consultabile: false },
+  rettificataDa: [{ codiceABarre: '54230000002', tipo: 'PAGAMENTO' }],
+  pagatoPerTranche: {
+    voci: [
+      { tipologiaPagamento: 'Saldo', pagamenti: 1, pagato: euro(2500) },
+      { tipologiaPagamento: null, pagamenti: 1, pagato: euro(300) },
+    ],
+    pagamenti: 2,
+    totale: euro(2800),
+  },
 };

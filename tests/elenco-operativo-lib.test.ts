@@ -35,8 +35,12 @@ import {
   etichettaTipo,
   importoConNota,
   perimetroDellaRisposta,
-  siNo,
   testoAnnualita,
+  testoNumeroAnnualita,
+  testoProgrammazione,
+  testoPunteggio,
+  testoSigc,
+  testoTipologiaFinanziamento,
   testoAnno,
   testoAggregato,
   testoAtto,
@@ -50,7 +54,20 @@ import {
 import * as formatoElenco from '../src/features/elenco-operativo/lib/formato';
 import { chipDeiCriteri, valoreLeggibile } from '../src/features/elenco-operativo/lib/chip';
 import { ORDINAMENTO_COLONNA, ORDINAMENTO_COLONNA_PAGAMENTI, VISTE, vistaDi } from '../src/features/elenco-operativo/lib/viste';
-import { filtroDalClic, filtroDellaVoce, graficoAmmessoPagato, graficoRipartizione, nomeVoce } from '../src/features/elenco-operativo/lib/grafici';
+import {
+  codiceVoceAnnualita,
+  filtriDellaVoceAnnualita,
+  filtroDalClic,
+  filtroDellaVoce,
+  graficoAmmessoPagato,
+  graficoAnnoAnnualita,
+  graficoRipartizione,
+  nomeAnnualita,
+  nomeVoce,
+  voceDelCodice,
+} from '../src/features/elenco-operativo/lib/grafici';
+import { righeTranche } from '../src/features/elenco-operativo/lib/voci';
+import { SINOTTICO } from '../src/features/elenco-operativo/testing/fixture';
 import {
   percorsoDetermine,
   percorsoDettaglio,
@@ -224,12 +241,30 @@ describe('elenco operativo, formati (mai uno zero per un dato assente)', () => {
     expect(etichettaEsito('PAGATA', false)).toBe('Pagata (domanda chiusa)');
     expect(testoAnno(null)).toBe('senza anno');
     expect(testoAnno(2025)).toBe('2025');
-    expect(testoAnnualita(true)).toBe('prima annualità');
-    expect(testoAnnualita(false)).toBe('altre annualità');
-    expect(testoAnnualita(null)).toBe('non classificata');
-    expect(siNo(true)).toBe('sì');
-    expect(siNo(false)).toBe('no');
-    expect(siNo(undefined)).toBe('');
+    // revisioni della riunione del 18/12/2026 (F3, P11): il numero di annualita', SIGC o NO SIGC
+    expect(testoAnnualita({ numeroAnnualita: 2, primaAnnualita: false })).toBe('2a annualità');
+    expect(testoAnnualita({ numeroAnnualita: null, primaAnnualita: true })).toBe('1a annualità');
+    expect(testoAnnualita({ numeroAnnualita: null, primaAnnualita: false })).toBe('altre annualità');
+    expect(testoAnnualita({ numeroAnnualita: null, primaAnnualita: null })).toBe('senza annualità');
+    expect(testoNumeroAnnualita(10)).toBe('10a annualità');
+    expect(testoSigc(true)).toBe('SIGC');
+    expect(testoSigc(false)).toBe('NO SIGC');
+    expect(testoSigc(undefined)).toBe('');
+  });
+
+  it('tipologia di finanziamento, programmazione e punteggi (F4, F8; D-03 Rev. 7, D-07 Rev. 3 del backend)', () => {
+    expect(testoTipologiaFinanziamento('COFINANZIATO')).toBe('Co-Finanziato');
+    expect(testoTipologiaFinanziamento('TOP_UP')).toBe('Top-up');
+    expect(testoTipologiaFinanziamento('AIUTI_REGIONALI')).toBe('Aiuti regionali aggiuntivi');
+    expect(testoTipologiaFinanziamento('NUOVO')).toBe('NUOVO');
+    expect(testoTipologiaFinanziamento(null)).toBe('non indicata');
+    expect(testoProgrammazione('CSR_2023_2027')).toBe('PSP Programmazione 2023/2027');
+    expect(testoProgrammazione('TRASCINAMENTI_PSR')).toBe('PSP - Trascinamenti PSR 2014/2020');
+    expect(testoProgrammazione(undefined)).toBe('non indicata');
+    expect(testoPunteggio({ valore: 78.5, motivo: null })).toBe('78,50');
+    expect(testoPunteggio({ valore: 1234, motivo: null })).toBe('1.234,00');
+    expect(testoPunteggio({ valore: null, motivo: 'NON_VALORIZZATO' })).toBe('non valorizzato');
+    expect(testoPunteggio({ valore: 0, motivo: null })).toBe('0,00');
   });
 
   it('superficie, responsabile (OP-008), atto, conteggi', () => {
@@ -515,9 +550,12 @@ describe('elenco operativo, link della scheda e fra elenchi (review v1 A-01, V-0
     const link = uiplanElenco.routes.flatMap((r) => r.links ?? []);
     const query = (id: string) => [...(link.find((l) => l.id === id)?.query ?? [])].sort();
     const parametri = (percorso: string) => [...new Set(new URLSearchParams(percorso.split('?')[1] ?? '').keys())].sort();
-    expect(query('pagamenti-delle-domande')).toHaveLength(27);
-    expect(parametri(percorsoPagamentiDelleDomande(tutti))).toEqual(query('pagamenti-delle-domande'));
-    expect(parametri(percorsoDomandeDeiPagamenti(tutti))).toEqual(query('domande-dei-pagamenti'));
+    // revisioni della riunione del 18/12/2026 (F3): i filtri della domanda passano da 27 a 28 con numeroAnnualita, come dice il
+    // wireframe approvato; lo uiplan registrato allo step1 non lo ha ancora (si aggiunge al suo aggiornamento)
+    const conNumero = (q: string[]) => [...new Set([...q, 'numeroAnnualita'])].sort();
+    expect(conNumero(query('pagamenti-delle-domande'))).toHaveLength(28);
+    expect(parametri(percorsoPagamentiDelleDomande(tutti))).toEqual(conNumero(query('pagamenti-delle-domande')));
+    expect(parametri(percorsoDomandeDeiPagamenti(tutti))).toEqual(conNumero(query('domande-dei-pagamenti')));
   });
 
   it("i ritorni all'elenco dalla scheda: verso domande e pagamenti, con tutta la query di partenza (review v2 V-01)", () => {
@@ -593,5 +631,61 @@ describe('elenco operativo, link della scheda verso le determine del procedurale
     for (const stato of [null, undefined, 'determine', ['determine'], {}, { scheda: 'determine' }, { schedaIniziale: 'Determine' }, { schedaIniziale: 'altro' }, { schedaIniziale: ['determine'] }, { ricerca: '/elenco-operativo/domande' }]) {
       expect(schedaInizialeDalloState(stato), JSON.stringify(stato)).toBeNull();
     }
+  });
+});
+
+describe('revisioni della riunione del 18/12/2026: annualità, tranche (funzioni pure)', () => {
+  it('numeroAnnualita: da 1 a 10, nei criteri dell indirizzo e nella chip col testo "Na annualità"', () => {
+    expect(criteriDaRicerca('?numeroAnnualita=1&numeroAnnualita=10&numeroAnnualita=0&numeroAnnualita=11&numeroAnnualita=a', 'domande')).toEqual({ numeroAnnualita: ['1', '10'] });
+    expect(FILTRI_DOMANDA).toContain('numeroAnnualita');
+    expect(chipDeiCriteri({ numeroAnnualita: ['2'] }).map((c) => `${c.etichetta}: ${c.testo}`)).toEqual(['Numero di annualità: 2a annualità']);
+  });
+
+  it('anno e annualità: barre impilate per anno, un segmento per annualità, tabella e filtri della voce', () => {
+    const voci = SINOTTICO.perAnnoAnnualita ?? [];
+    const g = graficoAnnoAnnualita(voci);
+    expect((g.opzioni?.xAxis as { data: string[] }).data).toEqual(['2024', '2025', 'senza anno']);
+    expect((g.opzioni?.series as Array<{ name: string; stack: string }>).map((s) => [s.name, s.stack])).toEqual([
+      ['1a annualità', 'annualita'],
+      ['2a annualità', 'annualita'],
+      ['altre annualità', 'annualita'],
+      ['senza annualità', 'annualita'],
+    ]);
+    expect(g.tabella.righe).toHaveLength(5);
+    expect(g.tabella.righe.reduce((s, r) => s + Number(String(r[2]).replace(/\./g, '')), 0)).toBe(SINOTTICO.domande);
+    expect(filtriDellaVoceAnnualita(voci[1])).toEqual([
+      { nome: 'anno', valore: '2025' },
+      { nome: 'numeroAnnualita', valore: '2' },
+    ]);
+    expect(filtriDellaVoceAnnualita(voci[2])[1]).toEqual({ nome: 'annualita', valore: 'ALTRE' });
+    expect(filtriDellaVoceAnnualita(voci[4])).toEqual([
+      { nome: 'anno', valore: 'SENZA' },
+      { nome: 'annualita', valore: 'NON_CLASSIFICATE' },
+    ]);
+    expect(voceDelCodice(voci, codiceVoceAnnualita(voci[3]))).toBe(voci[3]);
+    expect(nomeAnnualita('SENZA')).toBe("senza annualità (NO SIGC: solo l'anno)");
+    expect(graficoAnnoAnnualita([]).opzioni).toBeNull();
+  });
+
+  it('pagato per tranche: le tre fisse anche a zero (maiuscole o minuscole), poi le altre e la non indicata; nulla senza pagamenti', () => {
+    const t = righeTranche({
+      voci: [
+        { tipologiaPagamento: 'Altro', pagamenti: 1, pagato: { valore: 5, motivo: null } },
+        { tipologiaPagamento: 'sal', pagamenti: 2, pagato: { valore: 20, motivo: null } },
+        { tipologiaPagamento: null, pagamenti: 1, pagato: { valore: 1, motivo: null } },
+      ],
+      pagamenti: 4,
+      totale: { valore: 26, motivo: null },
+    });
+    expect(t?.righe.map((r) => [r.voce, r.pagamenti, r.pagato])).toEqual([
+      ['Anticipo', 0, 0],
+      ['Acconti (SAL)', 2, 20],
+      ['Saldo', 0, 0],
+      ['Altro', 1, 5],
+      ['tipologia non indicata', 1, 1],
+    ]);
+    expect([t?.pagamenti, t?.totale]).toEqual([4, 26]);
+    expect(righeTranche({ voci: [], pagamenti: 0, totale: { valore: 0, motivo: null } })).toBeNull();
+    expect(righeTranche(undefined)).toBeNull();
   });
 });

@@ -52,6 +52,12 @@ export interface Domanda {
   adaDetermina?: string | null;
   compartoCodice?: string | null;
   compartoDescrizione?: string | null;
+  // revisioni della riunione del 18/12/2026 (D-03 Rev. 7 del backend): numero di annualita' (null per le NO SIGC), punteggi
+  // del report CSR-DS col motivo dell'assenza, codice della tipologia di finanziamento della V30
+  numeroAnnualita?: number | null;
+  punteggioAutovalutazione?: DatoSenzaFonte<number>;
+  punteggioIstruttoria?: DatoSenzaFonte<number>;
+  tipologiaFinanziamento?: string | null;
 }
 
 /** PagamentoElenco (D-07): una riga corrente degli elenchi di liquidazione. */
@@ -74,6 +80,9 @@ export interface Pagamento {
   quotaRegionale?: Importo;
   motiviEsclusione?: string[];
   domandaCorrente?: boolean;
+  // D-07 Rev. 3 del backend: i codici della V30 (COFINANZIATO, TOP_UP...; CSR_2023_2027, TRASCINAMENTI_PSR), null senza
+  tipologiaFinanziamento?: string | null;
+  programmazione?: string | null;
 }
 
 /** VoceRipartizione: una voce delle ripartizioni del sinottico. */
@@ -83,6 +92,21 @@ export interface Voce {
   domande?: number;
 }
 
+/**
+ * VoceAnnoAnnualita (D-05 Rev. 4 del backend): una voce della ripartizione per anno di raccolta (aaaa o SENZA) e annualita'
+ * (il numero, ALTRE o SENZA), con presentate, pagate e somme degli importi.
+ */
+export interface VoceAnnoAnnualita {
+  anno?: string;
+  annualita?: string;
+  domande?: number;
+  presentate?: number;
+  pagate?: number;
+  richiesto?: Somma;
+  ammesso?: Somma;
+  pagato?: Somma;
+}
+
 /** SinotticoElenco (D-05): aggregati dell'intero insieme filtrato. */
 export interface Sinottico {
   domande?: number;
@@ -90,6 +114,8 @@ export interface Sinottico {
   pagamento?: number;
   presentate?: number;
   sigc?: number;
+  /** Presentate senza presenza SIGC: presentate = sigc + presentateNoSigc (D-05 Rev. 4). */
+  presentateNoSigc?: number;
   beneficiari?: number;
   richiesto?: Somma;
   ammesso?: Somma;
@@ -107,6 +133,7 @@ export interface Sinottico {
   perStato?: Voce[];
   perIntervento?: Voce[];
   perAnno?: Voce[];
+  perAnnoAnnualita?: VoceAnnoAnnualita[];
 }
 
 /** TotaliPagamenti (D-07): totali dell'insieme filtrato dei pagamenti, importi delle righe PAGATA. */
@@ -141,6 +168,35 @@ export interface Valori {
   province?: string[];
   enti?: string[];
   anni?: number[];
+  /** Numeri di annualita' presenti nel perimetro (D-08 Rev. 4). */
+  numeriAnnualita?: number[];
   decreti?: string[];
   tipi?: string[];
+}
+
+/** TrancheDiPagamento (D-06 Rev. 3): il pagato di una tipologia di pagamento; null = tipologia non indicata. */
+export interface Tranche {
+  tipologiaPagamento?: string | null;
+  pagamenti?: number;
+  pagato?: Importo;
+}
+
+/** PagatoPerTranche (D-06 Rev. 3): le sole tipologie presenti, col numero dei pagamenti e il totale. */
+export interface PagatoPerTranche {
+  voci?: Tranche[];
+  pagamenti?: number;
+  totale?: Importo;
+}
+
+/** DomandaRettificata (D-06 Rev. 3): consultabile solo se corrente e nel perimetro; altrimenti il solo codice. */
+export interface Rettifica {
+  codiceABarre?: string;
+  tipo?: string | null;
+  consultabile?: boolean;
+}
+
+/** DomandaCheRettifica (D-06 Rev. 3): una domanda del perimetro che indica questa come rettificata. */
+export interface Riferimento {
+  codiceABarre?: string;
+  tipo?: string;
 }

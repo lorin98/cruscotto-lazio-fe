@@ -47,7 +47,11 @@ describe('elenco operativo, testi delle schede di sola lettura', () => {
   it('anteprima della domanda: importi assenti col motivo, mai zero', () => {
     const voci = Object.fromEntries(vociAnteprimaDomanda(domanda));
     expect(voci['Tipo']).toBe('Pagamento');
-    expect(voci['Intervento e anno']).toBe('SRA01 - 2025, prima annualità');
+    // revisioni della riunione del 18/12/2026: il numero di annualita' e SIGC o NO SIGC (wireframe domande)
+    expect(voci['Intervento e anno']).toBe('SRA01 - 2025, 1a annualità (SIGC)');
+    expect(Object.fromEntries(vociAnteprimaDomanda({ ...domanda, sigc: false, primaAnnualita: null, numeroAnnualita: null }))['Intervento e anno']).toBe(
+      'SRA01 - 2025, senza annualità (NO SIGC)',
+    );
     expect(voci['Ammesso']).toBe(formatEuro(4000));
     expect(voci['Pagato']).toBe('non valorizzato');
     expect(voci['Anomalie']).toBe('nessuna');
@@ -94,9 +98,10 @@ describe('elenco operativo, testi delle schede di sola lettura', () => {
       'Stato SIAN: VALIDO',
       'Area programmazione: senza stato',
       'SIGC',
-      'Anno 2025, prima annualità',
+      'Campagna 2025, 1a annualità',
       'Perimetro: ADA del tuo profilo',
     ]);
+    expect(badgeDellaDomanda({ ...domanda, sigc: false, primaAnnualita: null }, 'ADA')).toEqual(expect.arrayContaining(['NO SIGC', 'Anno 2025, senza annualità']));
     expect(badgeDellaDomanda({ ...domanda, cuaa: null, sigc: false }, 'REGIONALE')).toContain('CUAA non valorizzato');
     expect(sopratitoloDomanda(domanda, 'Produzione integrata')).toBe('Domanda di pagamento 54230000001 - SRA01 Produzione integrata');
     expect(sopratitoloDomanda(domanda, null)).toBe('Domanda di pagamento 54230000001 - SRA01');

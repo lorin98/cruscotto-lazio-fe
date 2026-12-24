@@ -10,6 +10,8 @@ export const FILTRI_DOMANDA = [
   'tipo',
   'anno',
   'annualita',
+  // numero di annualita' (1-10, D-02 Rev. 8 del backend): i filtri della domanda passano da 27 a 28
+  'numeroAnnualita',
   'intervento',
   'os',
   'og',
@@ -139,6 +141,7 @@ const VALIDI: Partial<Record<NomeParametro, (valore: string, elenco: Elenco) => 
   // solo le dimensioni che la paginazione offre (review v2 H-07): un indirizzo ritoccato non mostra una select diversa
   dimensione: (v) => (DIMENSIONI_PAGINA as readonly number[]).includes(Number(v)) && /^\d{2,3}$/.test(v) && Number(v) !== DIMENSIONE_PREDEFINITA,
   ordina: ordinaAccettato,
+  numeroAnnualita: (v) => tra(v, /^\d{1,2}$/, 1, 10),
 };
 
 /**

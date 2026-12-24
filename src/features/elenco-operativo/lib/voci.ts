@@ -1,7 +1,7 @@
 // voci.ts — testi PURI delle schede di sola lettura (zero React): voci delle anteprime di una riga, badge e sopratitolo
 // della testata della scheda, dati della sintesi. I componenti li rendono come liste di definizioni senza logica.
 import { formatDate } from '../../../shared/lib';
-import type { Domanda, Pagamento } from './dto';
+import type { Domanda, PagatoPerTranche, Pagamento } from './dto';
 import {
   NESSUNA_DETERMINA,
   cellaImporto,
@@ -11,6 +11,10 @@ import {
   perimetroDellaRisposta,
   testoAnnualita,
   testoAnno,
+  testoProgrammazione,
+  testoPunteggio,
+  testoSigc,
+  testoTipologiaFinanziamento,
   testoAtto,
   testoComparto,
   testoResponsabile,
@@ -39,7 +43,8 @@ export function vociAnteprimaDomanda(d: Domanda): VoceTesto[] {
   return [
     ['Tipo', etichettaTipo(d.tipo)],
     ['Beneficiario', testoBeneficiario(d)],
-    ['Intervento e anno', `${d.codiceIntervento ?? ''} - ${testoAnno(d.annoRaccolta)}, ${testoAnnualita(d.primaAnnualita)}`],
+    // revisioni della riunione del 18/12/2026: "SRA01 - 2025, 1a annualità (SIGC)"
+    ['Intervento e anno', `${d.codiceIntervento ?? ''} - ${testoAnno(d.annoRaccolta)}, ${testoAnnualita(d)}${d.sigc == null ? '' : ` (${testoSigc(d.sigc)})`}`],
     ['Stato SIAN e area programmazione', `${testoStatoSian(d)} - ${testoStatoProgrammazione(d)}`],
     ['Ammesso', cellaImporto(d.ammesso)],
     ['Pagato', cellaImporto(d.pagato)],
@@ -74,6 +79,8 @@ export function vociAnteprimaPagamento(p: Pagamento): VoceTesto[] {
     ['Esito', etichettaEsito(p.esito, p.domandaCorrente !== false)],
     ['Data di autorizzazione', formatDate(p.dataAutorizzazione) || 'non indicata'],
     ['Elenco di liquidazione', `${p.decreto ?? ''}, protocollo elenco ${p.protocollo ?? 'non indicato'}, tipologia ${testoTipologia(p)}`],
+    // D-07 Rev. 3 (F4 e trascinamenti): "Co-Finanziato - PSP Programmazione 2023/2027"
+    ['Finanziamento e programmazione', `${testoTipologiaFinanziamento(p.tipologiaFinanziamento)} - ${testoProgrammazione(p.programmazione)}`],
     ['Decretato', cellaImporto(p.importoDecretato)],
     ['Pagato', cellaImporto(p.importoPagato)],
     ['Quote FEASR, nazionale, regionale', `${cellaImporto(p.quotaFeasr)} - ${cellaImporto(p.quotaNazionale)} - ${cellaImporto(p.quotaRegionale)}`],
@@ -96,8 +103,9 @@ export function badgeDellaDomanda(d: Domanda, perimetro: string | null | undefin
     d.cuaa ? `CUAA ${d.cuaa}` : 'CUAA non valorizzato',
     `Stato SIAN: ${testoStatoSian(d)}`,
     `Area programmazione: ${testoStatoProgrammazione(d)}`,
-    d.sigc ? 'SIGC' : 'non SIGC',
-    `Anno ${testoAnno(d.annoRaccolta)}, ${testoAnnualita(d.primaAnnualita)}`,
+    testoSigc(d.sigc ?? false),
+    // revisioni della riunione del 18/12/2026: "Campagna 2025, 1a annualità" (le NO SIGC hanno l'anno di raccolta)
+    `${d.sigc ? 'Campagna' : 'Anno'} ${testoAnno(d.annoRaccolta)}, ${testoAnnualita(d)}`,
     ...(p ? [`Perimetro: ${p}`] : []),
   ];
 }
@@ -125,5 +133,43 @@ export function vociSintesi(
     ['Atto di concessione', testoAtto(d.attoConcessioneNumero, d.attoConcessioneData, attoConcessioneDisponibile)],
     ['Superficie (sostegno / pagamento)', `${testoSuperficie(d.superficieSostegno)} / ${testoSuperficie(d.superficiePagamento)}`],
     ['Importi della domanda', `richiesto ${importoConNota(d.richiesto)}; ammesso ${importoConNota(d.ammesso)}`],
+    // revisioni della riunione del 18/12/2026 (F4, F8; D-06 Rev. 3 del backend)
+    ['Tipologia di finanziamento', testoTipologiaFinanziamento(d.tipologiaFinanziamento)],
+    ["Punteggio dichiarato in autovalutazione / istruttoria di ammissibilità", `${testoPunteggio(d.punteggioAutovalutazione)} / ${testoPunteggio(d.punteggioIstruttoria)}`],
   ];
+}
+
+/** Una riga della tabella del pagato per tranche: la voce, i pagamenti e il pagato (zero per una tranche fissa assente). */
+export interface RigaTranche {
+  voce: string;
+  pagamenti: number;
+  pagato: number;
+}
+
+/** Le tre tranche che ci sono sempre, anche a zero (wireframe dettaglio-domanda, M1): il codice in maiuscolo e la voce. */
+const TRANCHE_FISSE: ReadonlyArray<readonly [string, string]> = [
+  ['ANTICIPO', 'Anticipo'],
+  ['SAL', 'Acconti (SAL)'],
+  ['SALDO', 'Saldo'],
+];
+
+/**
+ * Le righe del pagato per tranche (D-06 Rev. 3 del backend): Anticipo, Acconti (SAL) e Saldo sempre, completati con gli zeri
+ * (il backend manda solo le tipologie presenti), poi le altre tipologie nell'ordine del backend, poi "tipologia non
+ * indicata"; vuoto se la domanda non ha pagamenti (la card lo dice).
+ */
+export function righeTranche(p: PagatoPerTranche | null | undefined): { righe: RigaTranche[]; pagamenti: number; totale: number } | null {
+  const voci = p?.voci ?? [];
+  if (voci.length === 0) return null;
+  const chiave = (t: string | null | undefined) => (t ?? '').trim().toUpperCase();
+  const fisse = TRANCHE_FISSE.map(([codice, voce]) => {
+    const v = voci.find((x) => chiave(x.tipologiaPagamento) === codice);
+    return { voce, pagamenti: v?.pagamenti ?? 0, pagato: v?.pagato?.valore ?? 0 };
+  });
+  const codiciFissi = new Set(TRANCHE_FISSE.map(([c]) => c));
+  const altre = voci
+    .filter((x) => x.tipologiaPagamento != null && !codiciFissi.has(chiave(x.tipologiaPagamento)))
+    .map((x) => ({ voce: x.tipologiaPagamento ?? '', pagamenti: x.pagamenti ?? 0, pagato: x.pagato?.valore ?? 0 }));
+  const senza = voci.filter((x) => x.tipologiaPagamento == null).map((x) => ({ voce: 'tipologia non indicata', pagamenti: x.pagamenti ?? 0, pagato: x.pagato?.valore ?? 0 }));
+  return { righe: [...fisse, ...altre, ...senza], pagamenti: p?.pagamenti ?? 0, totale: p?.totale?.valore ?? 0 };
 }

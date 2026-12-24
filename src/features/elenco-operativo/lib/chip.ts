@@ -4,13 +4,14 @@ import { formatEuro } from '../../../shared/lib';
 import type { Criteri, NomeFiltro } from './criteri';
 import { FILTRI_DOMANDA, FILTRI_PAGAMENTO } from './criteri';
 import type { Valori } from './dto';
-import { ETICHETTE_VALORI } from './formato';
+import { ETICHETTE_VALORI, testoNumeroAnnualita } from './formato';
 
 /** Etichetta di ogni filtro nel pannello e nei chip. */
 export const ETICHETTE_FILTRI: Record<NomeFiltro, string> = {
   tipo: 'Tipo di domanda',
   anno: 'Anno di raccolta',
   annualita: 'Annualità',
+  numeroAnnualita: 'Numero di annualità',
   intervento: 'Intervento',
   os: 'Obiettivo specifico',
   og: 'Obiettivo generale',
@@ -63,6 +64,7 @@ function testoImporto(valore: string): string {
 // Valori resi con le descrizioni di TX-0060 (o in forma propria): gli altri restano come sono.
 const DESCRITTI: Partial<Record<NomeFiltro, (valore: string, valori?: Valori) => string>> = {
   testo: (valore) => `“${valore}”`,
+  numeroAnnualita: (valore) => (/^\d+$/.test(valore) ? testoNumeroAnnualita(Number(valore)) : valore),
   intervento: (valore, valori) => {
     const d = descrizioneDa(valori?.interventi, valore);
     return d ? `${valore} ${d}` : valore;

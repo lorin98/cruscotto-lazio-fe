@@ -5,7 +5,22 @@
 import { formatDate, formatNumber } from '../../../shared/lib';
 import type { ColonnaServer } from '../../../shared/ui';
 import type { DomandaElenco, PagamentoElenco } from '../api';
-import { cellaDetermina, cellaImporto, cellaResponsabile, etichettaEsito, etichettaTipo, siNo, testoAnno, testoAnnualita, testoAtto, testoComparto, testoSuperficie } from '../lib/formato';
+import {
+  cellaDetermina,
+  cellaImporto,
+  cellaResponsabile,
+  etichettaEsito,
+  etichettaTipo,
+  testoAnno,
+  testoAnnualita,
+  testoAtto,
+  testoComparto,
+  testoProgrammazione,
+  testoPunteggio,
+  testoSigc,
+  testoSuperficie,
+  testoTipologiaFinanziamento,
+} from '../lib/formato';
 import { COLONNE_PAGAMENTI_A_SCELTA, COLONNE_PAGAMENTI_VISIBILI, ORDINAMENTO_COLONNA, ORDINAMENTO_COLONNA_PAGAMENTI } from '../lib/viste';
 import type { ColonnaDomanda, ColonnaPagamento } from '../lib/viste';
 
@@ -18,8 +33,9 @@ const DOMANDE: Record<ColonnaDomanda, Def<DomandaElenco>> = {
   denominazione: { titolo: 'Denominazione', resa: (d) => d.denominazione ?? 'non valorizzata' },
   codiceIntervento: { titolo: 'Intervento', resa: (d) => d.codiceIntervento ?? '' },
   annoRaccolta: { titolo: 'Anno', resa: (d) => testoAnno(d.annoRaccolta) },
-  primaAnnualita: { titolo: 'Annualità', resa: (d) => testoAnnualita(d.primaAnnualita) },
-  sigc: { titolo: 'SIGC', resa: (d) => siNo(d.sigc) },
+  // revisioni della riunione del 18/12/2026: il numero di annualita' (F3) e SIGC o NO SIGC per domanda (P11)
+  primaAnnualita: { titolo: 'Annualità', resa: (d) => testoAnnualita(d) },
+  sigc: { titolo: 'SIGC/NO SIGC', resa: (d) => testoSigc(d.sigc) },
   statoDescrizione: { titolo: 'Stato SIAN', resa: (d) => d.statoDescrizione ?? d.statoCodice ?? 'senza stato' },
   statoProgrammazione: { titolo: 'Stato area programmazione', resa: (d) => d.statoProgrammazione ?? 'senza stato' },
   attoConcessione: { titolo: 'Atto di concessione', resa: (d) => testoAtto(d.attoConcessioneNumero, d.attoConcessioneData) },
@@ -41,6 +57,10 @@ const DOMANDE: Record<ColonnaDomanda, Def<DomandaElenco>> = {
   responsabile: { titolo: 'Responsabile del procedimento', resa: (d) => cellaResponsabile(d) },
   provinciaDetermina: { titolo: 'Provincia della determina', resa: (d) => cellaDetermina(d, d.provinciaDetermina) },
   adaDetermina: { titolo: 'ADA della determina', resa: (d) => cellaDetermina(d, d.adaDetermina) },
+  // F4, F8 (D-03 Rev. 7): non ordinabili; il punteggio assente dice "non valorizzato", mai zero
+  tipologiaFinanziamento: { titolo: 'Tipologia di finanziamento', resa: (d) => testoTipologiaFinanziamento(d.tipologiaFinanziamento) },
+  punteggioAutovalutazione: { titolo: 'Punteggio dichiarato in autovalutazione', numerica: true, resa: (d) => testoPunteggio(d.punteggioAutovalutazione) },
+  punteggioIstruttoria: { titolo: "Punteggio istruttoria di ammissibilità", numerica: true, resa: (d) => testoPunteggio(d.punteggioIstruttoria) },
 };
 
 /**
@@ -88,6 +108,8 @@ const PAGAMENTI: Record<ColonnaPagamento, Def<PagamentoElenco>> = {
   protocollo: { titolo: 'Protocollo elenco', resa: (p) => p.protocollo ?? '' },
   tipologiaElenco: { titolo: 'Tipologia di elenco', resa: (p) => p.tipologiaElenco ?? '' },
   tipologiaPagamento: { titolo: 'Tipologia di pagamento', resa: (p) => p.tipologiaPagamento ?? '' },
+  tipologiaFinanziamento: { titolo: 'Tipologia di finanziamento', resa: (p) => testoTipologiaFinanziamento(p.tipologiaFinanziamento) },
+  programmazione: { titolo: 'Programmazione', resa: (p) => testoProgrammazione(p.programmazione) },
   tipoDomanda: { titolo: 'Tipo di domanda', resa: (p) => etichettaTipo(p.tipoDomanda) },
   quotaFeasr: { titolo: 'Quota FEASR', numerica: true, resa: (p) => cellaImporto(p.quotaFeasr) },
   quotaNazionale: { titolo: 'Quota nazionale', numerica: true, resa: (p) => cellaImporto(p.quotaNazionale) },

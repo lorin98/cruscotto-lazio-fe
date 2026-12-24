@@ -161,12 +161,13 @@ describe('P4, P5, P7: determina, comparto e responsabile nell elenco delle doman
     expect([testoComparto(CON), testoComparto({ compartoCodice: 'C02' }), testoComparto(SENZA)]).toEqual(['C01 - Cereali', 'C02', 'non valorizzato']);
   });
 
-  it('le viste: generale con quattro colonne dopo lo Stato SIAN, procedurale con tutte e sei; export a 1.666 domande', () => {
+  it('le viste: generale con quattro colonne dopo lo Stato SIAN, procedurale con tutte e sei; export a 1.515 domande (D-09 Rev. 5)', () => {
     const generale = vistaDi('generale').colonne;
     expect(generale.slice(generale.indexOf('statoDescrizione') + 1, generale.indexOf('statoDescrizione') + 5)).toEqual(['determina', 'dataDetermina', 'comparto', 'responsabile']);
     expect(vistaDi('procedurale').colonne).toEqual(expect.arrayContaining(['determina', 'dataDetermina', 'comparto', 'responsabile', 'provinciaDetermina', 'adaDetermina']));
     expect(vistaDi('finanziario').colonne).not.toContain('determina');
-    expect(LIMITE_ESPORTAZIONE.domande).toBe(1666);
+    expect(LIMITE_ESPORTAZIONE.domande).toBe(1515);
+    expect(LIMITE_ESPORTAZIONE.pagamenti).toBe(2500);
   });
 
   it('la riga Determina dell anteprima; senza determina "nessuna determina aperta"; il responsabile non esposto non compare', () => {
