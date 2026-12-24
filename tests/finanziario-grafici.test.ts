@@ -31,7 +31,7 @@ import { formatEuro } from '../src/shared/lib';
 import { VERDE_PAGATO } from '../src/features/finanziario/lib/grafici/sigc';
 import { larghezzaEtichetta, posizioneEtichettaSegmento } from '../src/features/finanziario/lib/grafici/barre-impilate';
 import { importoEtichettaGauge, puntoFineArco } from '../src/features/finanziario/lib/grafici/avanzamento';
-import { impegnatoSullaDotazione, notaTopUpNellImpegnato } from '../src/features/finanziario/lib/rapporti';
+import { notaImpegnatoSullaDotazione, notaTopUpNellImpegnato, rapportoImpegnato, ripartizioneImpegnato } from '../src/features/finanziario/lib/rapporti';
 import { sottotitoloBarreIntervento } from '../src/features/finanziario/lib/grafici/intervento';
 import { assenzaImporto, cellaImporto } from '../src/features/finanziario/lib/importi';
 import { COLORI, milioni, opzioniSicure } from '../src/shared/lib';
@@ -850,7 +850,7 @@ describe('graficoSankey', () => {
       ['Oltre la dotazione', 'Impegnato', 10_000_000],
       ['Dotazione', 'Da impegnare', 50_000_000],
     ]);
-    // dotazione 100, impegnato 115 di cui top-up 15: residuo 0, la dotazione tutta impegnata e il nodo resta (punto 15)
+    // dotazione 100, impegnato 115 di cui top-up 15: residuo 0, la dotazione tutta impegnata e il nodo resta (punto 15, J1)
     const pari = graficoSankey({ ...impegni, importoImpegnato: imp(115_000_000), dotazioneResidua: imp(0) }, pagamenti);
     expect(collegamentiDi(opzioniDi(pari).series[0]).slice(0, 2)).toEqual([
       ['Dotazione', 'Impegnato', 100_000_000],
@@ -872,17 +872,43 @@ describe('graficoSankey', () => {
   });
 });
 
-describe('impegnatoSullaDotazione (review step11 del 24/12/2026, J18)', () => {
-  it("il residuo di TX-0006 senza la parte top-up: l'impegnato sulla dotazione, l'oltre e il top-up", () => {
-    // senza top-up e sotto la dotazione: niente oltre la dotazione
-    expect(impegnatoSullaDotazione(impegni)).toBeNull();
-    // top-up 10 nell'impegnato 60: residuo 50, impegnato sulla dotazione 50
-    expect(impegnatoSullaDotazione({ ...impegni, dotazioneResidua: imp(50_000_000) })).toEqual({ sullaDotazione: 50_000_000, oltre: 10_000_000, topUp: 10_000_000 });
-    // eccedenza senza top-up (residuo negativo): la dotazione tutta, il resto oltre; il top-up non si ricava
-    expect(impegnatoSullaDotazione({ ...impegni, importoImpegnato: imp(120_000_000), dotazioneResidua: imp(-20_000_000) })).toEqual({ sullaDotazione: 100_000_000, oltre: 20_000_000, topUp: null });
-    // residuo assente (filtro anno, fonte non attiva) o dotazione nulla: null
-    expect(impegnatoSullaDotazione({ ...impegni, dotazioneResidua: { valore: null, motivo: 'NON_CALCOLABILE_CON_FILTRO_ANNO', fonte: null } })).toBeNull();
-    expect(impegnatoSullaDotazione({ ...impegni, dotazioneSpesaPubblica: imp(0) })).toBeNull();
+describe('ripartizioneImpegnato: una sola regola per box, RF006, nota e flusso (review step9 del 24/12/2026, J1)', () => {
+  const r = (impegnato: number, residuo: number) => ripartizioneImpegnato({ dotazioneSpesaPubblica: imp(100), importoImpegnato: imp(impegnato), dotazioneResidua: imp(residuo) });
+
+  it("dal residuo del BE (senza top-up, J18): impegnato senza top-up, sulla dotazione, eccedenza, top-up e quota", () => {
+    // senza top-up: l'impegnato com'e'
+    expect(r(60, 40)).toEqual({ senzaTopUp: 60, sullaDotazione: 60, eccedenza: 0, topUp: 0, oltre: 0, percentuale: 60 });
+    // dotazione 100, impegnato 105 di cui top-up 10, residuo +5: niente eccedenza, la ciambella al 95 %
+    expect(r(105, 5)).toEqual({ senzaTopUp: 95, sullaDotazione: 95, eccedenza: 0, topUp: 10, oltre: 10, percentuale: 95 });
+    // residuo 0 con tutto l'oltre in top-up
+    expect(r(110, 0)).toEqual({ senzaTopUp: 100, sullaDotazione: 100, eccedenza: 0, topUp: 10, oltre: 10, percentuale: 100 });
+    // eccedenza senza top-up e con top-up
+    expect(r(120, -20)).toEqual({ senzaTopUp: 120, sullaDotazione: 100, eccedenza: 20, topUp: 0, oltre: 20, percentuale: 120 });
+    expect(r(130, -20)).toEqual({ senzaTopUp: 120, sullaDotazione: 100, eccedenza: 20, topUp: 10, oltre: 30, percentuale: 120 });
+  });
+
+  it('null con un valore assente, la dotazione non positiva o i dati che non tornano (top-up negativo)', () => {
+    expect(ripartizioneImpegnato({ ...impegni, dotazioneResidua: { valore: null, motivo: 'NON_CALCOLABILE_CON_FILTRO_ANNO', fonte: null } })).toBeNull();
+    expect(ripartizioneImpegnato({ ...impegni, dotazioneSpesaPubblica: imp(0) })).toBeNull();
+    expect(r(60, 35)).toBeNull();
+    expect(r(60, -20)).toBeNull();
+  });
+
+  it('il box è la quota della ciambella; col filtro anno non calcolabile; senza ripartizione il rapporto del contratto', () => {
+    const i = { dotazioneSpesaPubblica: imp(100), importoImpegnato: imp(105), dotazioneResidua: imp(5) };
+    expect(rapportoImpegnato(i)).toEqual({ valore: 95 });
+    expect(rapportoImpegnato(i, true)).toEqual({ valore: null, motivo: 'Non calcolabile con il filtro anno' });
+    expect(rapportoImpegnato({ ...i, dotazioneResidua: imp(35), importoImpegnato: imp(60) })).toEqual({ valore: 60 });
+    expect(rapportoImpegnato({ ...i, importoImpegnato: assente('FONTE_NON_ATTIVA', 'IMPEGNI') }).valore).toBeNull();
+  });
+
+  it("la nota: l'eccedenza dell'impegnato senza top-up e il top-up compreso; niente senza l'una e l'altro", () => {
+    const nota = (impegnato: number, residuo: number) => notaImpegnatoSullaDotazione({ dotazioneSpesaPubblica: imp(100_000_000), importoImpegnato: imp(impegnato), dotazioneResidua: imp(residuo) });
+    expect(nota(60_000_000, 40_000_000)).toBeUndefined();
+    expect(n(nota(105_000_000, 5_000_000) ?? '')).toBe(n(notaTopUpNellImpegnato(10_000_000)));
+    expect(n(nota(110_000_000, 0) ?? '')).toBe(n(notaTopUpNellImpegnato(10_000_000)));
+    expect(n(nota(120_000_000, -20_000_000) ?? '')).toMatch(/^L'impegnato supera la dotazione di 20,0 M€ \(\+20,0 %\)/);
+    expect(n(nota(130_000_000, -20_000_000) ?? '')).toMatch(/^L'impegnato senza top-up supera la dotazione di 20,0 M€ \(\+20,0 %\).*\. L'impegnato comprende 10,0 M€ di top-up/);
     expect(n(notaTopUpNellImpegnato(10_000_000))).toBe("L'impegnato comprende 10,0 M€ di top-up (Allegato V del PSP), fuori dalla dotazione: la dotazione residua si calcola senza");
   });
 });

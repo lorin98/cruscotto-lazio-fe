@@ -28,7 +28,7 @@ import type { DatiGrafico, MotiviNegativi, TabellaEquivalente } from '../../../.
 import type { AvanzamentoPagamentiLike, DistribuzioneDotazioneLike, ResiduoSuImpegniLike, ResiduoSuPagamentiLike } from '../dto';
 import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 import { PERIMETRO_ADA } from '../perimetro';
-import { impegnatoSullaDotazione } from '../rapporti';
+import { ripartizioneImpegnato } from '../rapporti';
 import { MOTIVO_ADA_RAPPORTO } from './spesa';
 
 type Voce = [string, ImportoLike | null | undefined];
@@ -84,8 +84,9 @@ function conOltreLaDotazione(rami: readonly Ramo[], impegni: ResiduoSuImpegniLik
   const daImpegnare = rami.find(([s, t]) => s === 'Dotazione' && t === DA_IMPEGNARE);
   const impegnato = rami.find(([s, t]) => s === 'Dotazione' && t === IMPEGNATO);
   const altriNegativi = rami.some(([, t, x]) => t !== DA_IMPEGNARE && (valoreDi(x) ?? 0) < 0);
-  const parti = daImpegnare && impegnato && !altriNegativi ? impegnatoSullaDotazione({ ...impegni, dotazioneSpesaPubblica: { valore: dotazione, motivo: null, fonte: null } }) : null;
-  if (parti === null || daImpegnare === undefined) return [...rami];
+  // la ripartizione di lib/rapporti (J1): la stessa regola del box, della ciambella RF006 e della nota
+  const parti = daImpegnare && impegnato && !altriNegativi ? ripartizioneImpegnato({ ...impegni, dotazioneSpesaPubblica: { valore: dotazione, motivo: null, fonte: null } }) : null;
+  if (parti === null || parti.oltre <= 0 || daImpegnare === undefined) return [...rami];
   const importo = (valore: number): ImportoLike => ({ valore: centesimi(valore), motivo: null, fonte: null });
   const resto = rami.filter((r) => r !== daImpegnare && r !== impegnato);
   const conResiduo: Ramo[] = (valoreDi(daImpegnare[2]) ?? 0) > 0 ? [daImpegnare] : [];

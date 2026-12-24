@@ -2170,6 +2170,51 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
     expect(testo(card(RF006).textContent)).toMatch(nota);
     expect(testo(card(RF006).textContent)).not.toMatch(/supera la dotazione/);
     await waitFor(() => expect(testo(card('Distribuzione dotazione spesa pubblica').textContent)).toMatch(nota));
+    // il box e' la quota della ciambella (J1)
+    expect(valore('Impegnato sulla dotazione')).toContain('50,0 %');
+  });
+
+  // review step9 del 24/12/2026, J1: una sola regola (lib/rapporti) per box, ciambella o barra, nota e flusso
+  const partiDi = (nome: string) => ((ultimeOpzioni(graficoDi(nome)).series as { data?: { name: string; value: number }[] }[])[0].data ?? []).map((d) => [d.name, d.value]);
+
+  it('dotazione 100, impegnato 105 di cui top-up 10, residuo +5: ciambella (non la barra) e box uguale alla ciambella', async () => {
+    servi({ ...IMPEGNI, dotazioneSpesaPubblica: euro(100_000), importoImpegnato: euro(105_000), dotazioneResidua: euro(5_000) });
+    renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(graficoDi(RF006).opzioni.length).toBeGreaterThan(0));
+    expect(partiDi(RF006)).toEqual([
+      ['Importo impegnato senza top-up', 95_000],
+      ['Dotazione residua', 5_000],
+    ]);
+    await waitFor(() => expect(valore('Impegnato sulla dotazione')).toContain('95,0 %'));
+    expect(testo(card(RF006).textContent)).not.toMatch(/supera la dotazione/);
+    expect(testo(card(RF006).textContent)).toMatch(/L'impegnato comprende .* di top-up/);
+  });
+
+  it("residuo 0 con tutto l'oltre in top-up: ciambella piena, nota del top-up; eccedenza col top-up: barra dell'impegnato senza top-up", async () => {
+    servi({ ...IMPEGNI, dotazioneSpesaPubblica: euro(100_000), importoImpegnato: euro(110_000), dotazioneResidua: euro(0) });
+    const { unmount } = renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(graficoDi(RF006).opzioni.length).toBeGreaterThan(0));
+    expect(partiDi(RF006)).toEqual([
+      ['Importo impegnato senza top-up', 100_000],
+      ['Dotazione residua', 0],
+    ]);
+    expect(testo(card(RF006).textContent)).toMatch(/L'impegnato comprende .* di top-up/);
+    await waitFor(() => expect(valore('Impegnato sulla dotazione')).toContain('100,0 %'));
+    unmount();
+    servi({ ...IMPEGNI, dotazioneSpesaPubblica: euro(100_000), importoImpegnato: euro(130_000), dotazioneResidua: euro(-20_000) });
+    renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(graficoDi(RF006).opzioni.length).toBeGreaterThan(0));
+    const serie = (ultimeOpzioni(graficoDi(RF006)).series ?? []) as { name?: string; data?: number[] }[];
+    expect(serie.map((s) => [s.name, s.data?.[0]])).toEqual([
+      ['Dotazione (100%)', 100_000],
+      ['Oltre la dotazione', 20_000],
+    ]);
+    const nota = testo(card(RF006).textContent);
+    expect(nota).toMatch(/L'impegnato senza top-up supera la dotazione di .* \(\+20,0 ?%\)/);
+    expect(nota).toMatch(/L'impegnato comprende .* di top-up/);
+    await waitFor(() => expect(valore('Impegnato sulla dotazione')).toContain('120,0 %'));
+    // la nota del flusso e' la stessa di RF006
+    await waitFor(() => expect(testo(card('Distribuzione dotazione spesa pubblica').textContent)).toMatch(/L'impegnato senza top-up supera la dotazione/));
   });
 });
 

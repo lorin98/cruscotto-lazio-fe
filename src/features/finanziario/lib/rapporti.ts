@@ -44,7 +44,7 @@ export function oltreLaDotazione(valore: ImportoLike | null | undefined, dotazio
   const v = valoreDi(valore);
   const d = valoreDi(dotazione);
   if (v == null || d == null || d <= 0 || v <= d) return null;
-  return { importo: v - d, percentuale: Math.round(((v - d) / d) * 1000) / 10 };
+  return eccedenzaSu(v - d, d);
 }
 
 /**
@@ -57,29 +57,74 @@ export function notaOltreLaDotazione(soggetto: string, oltre: { importo: number;
   return t == null ? base : `${base}; top-up degli interventi selezionati ${importoBreve(t)}`;
 }
 
-/** L'impegnato ripartito fra la dotazione e quello che sta oltre (top-up ed eccedenza), da TX-0006. */
-export interface ImpegnatoSullaDotazione {
-  /** La parte dell'impegnato sulla dotazione: la dotazione meno il residuo (tutta la dotazione col residuo negativo). */
-  sullaDotazione: number;
-  /** Il resto dell'impegnato, oltre la dotazione: il top-up e l'eventuale eccedenza. */
-  oltre: number;
-  /** Il top-up dell'impegnato, quando il residuo e' positivo (allora e' tutto l'oltre); null altrimenti. */
-  topUp: number | null;
+/** L'eccedenza sulla dotazione positiva: importo e percentuale con una cifra decimale. */
+function eccedenzaSu(importo: number, dotazione: number): { importo: number; percentuale: number } {
+  return { importo, percentuale: Math.round((importo / dotazione) * 1000) / 10 };
 }
 
 /**
- * Dal 24/12/2026 il residuo sugli impegni di TX-0006 e' la dotazione meno l'impegnato senza la parte top-up, come nel riepilogo
- * (review step11, J18): l'impegnato sulla dotazione e' quindi la dotazione meno il residuo e il resto dell'impegnato sta oltre
- * la dotazione. Senza top-up il resto e' l'eccedenza dell'impegnato sulla dotazione, come prima. Null se non c'e' niente
- * oltre la dotazione o manca un valore (col filtro anno il residuo non si calcola).
+ * L'impegnato di TX-0006 ripartito rispetto alla dotazione (review step9 del 24/12/2026, J1). Il residuo del BE e' la dotazione
+ * meno l'impegnato senza la parte top-up (J18, come il riepilogo): da qui, e solo da qui, vengono il box "Impegnato sulla
+ * dotazione", la ciambella o la barra RF006, la nota dell'eccedenza e i rami del flusso.
  */
-export function impegnatoSullaDotazione(i: ResiduoSuImpegniLike): ImpegnatoSullaDotazione | null {
+export interface RipartizioneImpegnato {
+  /** L'impegnato senza top-up: la dotazione meno il residuo (oltre la dotazione col residuo negativo). */
+  senzaTopUp: number;
+  /** La parte dell'impegnato sulla dotazione: la dotazione meno il residuo positivo (tutta la dotazione con residuo <= 0). */
+  sullaDotazione: number;
+  /** L'eccedenza dell'impegnato senza top-up sulla dotazione: meno il residuo negativo, altrimenti 0. Solo allora la barra. */
+  eccedenza: number;
+  /** Il top-up compreso nell'impegnato: l'impegnato meno quello senza top-up (0 senza top-up, anche con residuo 0). */
+  topUp: number;
+  /** Quello che entra nell'impegnato da oltre la dotazione: eccedenza e top-up (il nodo "Oltre la dotazione" del flusso). */
+  oltre: number;
+  /** L'impegnato senza top-up sulla dotazione, una cifra decimale: il box e la quota della ciambella (oltre 100 con l'eccedenza). */
+  percentuale: number;
+}
+
+/**
+ * La ripartizione dell'impegnato (J1). Null se manca un valore (col filtro anno il residuo non si calcola), se la dotazione non
+ * e' positiva o se i dati non tornano (residuo che vorrebbe piu' impegnato di quello letto, cioe' un top-up negativo): allora
+ * restano i valori del contratto, l'impegnato com'e'.
+ */
+export function ripartizioneImpegnato(i: ResiduoSuImpegniLike): RipartizioneImpegnato | null {
   const [impegnato, dotazione, residuo] = [valoreDi(i.importoImpegnato), valoreDi(i.dotazioneSpesaPubblica), valoreDi(i.dotazioneResidua)];
   if (impegnato == null || dotazione == null || residuo == null || dotazione <= 0) return null;
-  const sullaDotazione = centesimi(dotazione - Math.max(residuo, 0));
-  const oltre = centesimi(impegnato - sullaDotazione);
-  if (sullaDotazione < 0 || oltre <= 0) return null;
-  return { sullaDotazione, oltre, topUp: residuo > 0 ? oltre : null };
+  const senzaTopUp = centesimi(dotazione - residuo);
+  const topUp = centesimi(impegnato - senzaTopUp);
+  if (topUp < 0) return null;
+  const eccedenza = centesimi(Math.max(0, -residuo));
+  return { senzaTopUp, sullaDotazione: centesimi(senzaTopUp - eccedenza), eccedenza, topUp, oltre: centesimi(eccedenza + topUp), percentuale: eccedenzaSu(senzaTopUp, dotazione).percentuale };
+}
+
+/** Il box "Impegnato sulla dotazione": la quota della ciambella RF006 (senza top-up, J1); senza ripartizione l'impegnato com'e'. */
+export function rapportoImpegnato(i: ResiduoSuImpegniLike, filtroAnno = false): Rapporto {
+  if (filtroAnno) return { valore: null, motivo: MOTIVO_RAPPORTO_CON_ANNO };
+  const r = ripartizioneImpegnato(i);
+  return r ? { valore: r.percentuale } : rapporto(i.importoImpegnato, i.dotazioneSpesaPubblica);
+}
+
+/** L'eccedenza dell'impegnato senza top-up (la barra RF006 e la nota), se c'e'. */
+export function eccedenzaImpegnato(r: RipartizioneImpegnato | null, dotazione: ImportoLike | null | undefined): { importo: number; percentuale: number } | null {
+  const d = valoreDi(dotazione);
+  return r && d != null && r.eccedenza > 0 ? eccedenzaSu(r.eccedenza, d) : null;
+}
+
+/** Chi supera la dotazione nella nota: l'impegnato senza top-up, se ne comprende uno (J1). */
+export function soggettoImpegnato(r: RipartizioneImpegnato | null): string {
+  return r && r.topUp > 0 ? "L'impegnato senza top-up" : "L'impegnato";
+}
+
+/**
+ * La nota dell'impegnato rispetto alla dotazione, la stessa per il flusso e per RF006 (J1): l'eccedenza dell'impegnato senza
+ * top-up (col top-up degli interventi selezionati) e il top-up compreso nell'impegnato; niente se non c'e' ne' l'una ne' l'altro.
+ */
+export function notaImpegnatoSullaDotazione(i: ResiduoSuImpegniLike, topUpSelezione?: ImportoLike | null): string | undefined {
+  const r = ripartizioneImpegnato(i);
+  const eccedenza = eccedenzaImpegnato(r, i.dotazioneSpesaPubblica);
+  const note = [eccedenza ? notaOltreLaDotazione(soggettoImpegnato(r), eccedenza, topUpSelezione) : null, r && r.topUp > 0 ? notaTopUpNellImpegnato(r.topUp) : null];
+  const testo = note.filter(Boolean).join('. ');
+  return testo === '' ? undefined : testo;
 }
 
 /** La nota del top-up compreso nell'impegnato: non consuma la dotazione, il residuo si calcola senza (J18). */
