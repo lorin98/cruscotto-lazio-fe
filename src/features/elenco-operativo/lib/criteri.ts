@@ -4,6 +4,7 @@
 // Nel contratto ogni parametro e' testuale e ripetibile: i criteri hanno la stessa forma (Record<nome, string[]>).
 import { DIMENSIONI_PAGINA, MAX_VALORI_PARAMETRO, leggiRipetuti, scriviRipetuti } from '../../../shared/lib';
 import type { ValoreSigc } from '../../../shared/lib';
+import { MAX_NUMERO_ANNUALITA } from '../../../entities/domanda';
 
 /** Filtri della domanda comuni ai due elenchi (i link "pagamenti di queste domande" e ritorno li portano tutti). */
 export const FILTRI_DOMANDA = [
@@ -141,7 +142,7 @@ const VALIDI: Partial<Record<NomeParametro, (valore: string, elenco: Elenco) => 
   // solo le dimensioni che la paginazione offre (review v2 H-07): un indirizzo ritoccato non mostra una select diversa
   dimensione: (v) => (DIMENSIONI_PAGINA as readonly number[]).includes(Number(v)) && /^\d{2,3}$/.test(v) && Number(v) !== DIMENSIONE_PREDEFINITA,
   ordina: ordinaAccettato,
-  numeroAnnualita: (v) => tra(v, /^\d{1,2}$/, 1, 10),
+  numeroAnnualita: (v) => tra(v, /^\d{1,2}$/, 1, MAX_NUMERO_ANNUALITA),
 };
 
 /**

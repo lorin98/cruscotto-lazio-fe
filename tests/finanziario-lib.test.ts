@@ -19,6 +19,7 @@ import {
   senzaAzioneSeNonDisponibile,
   senzaFiltri,
   valoreFiltroValido,
+  annoRaccoltaValido,
 } from '../src/features/finanziario/lib/filtri';
 import { PERIMETRO_ADA, etichettaDellArea, etichettaDiProgramma, etichettaPerimetro, perimetroBreve, perimetroCombinato } from '../src/features/finanziario/lib/perimetro';
 import { annoDiRaccolta, euroOpzionale, percentualeOpzionale } from '../src/features/finanziario/lib/formato';
@@ -244,14 +245,15 @@ describe('chip dei filtri e parametri di pagina', () => {
     expect(conFiltroAnno({ anno: ['2024'] })).toBe(true);
     expect(senzaFiltri({ anno: ['2024'] })).toBe(false);
     const chip = filtriNellaBarra({ intervento: ['SRA01'], anno: ['2024', '2025'] });
+    // J13: un solo chip per tutti gli anni scelti, la x li toglie tutti
     expect(chip.map((c) => [c.etichetta, c.valore])).toEqual([
       ['Intervento', 'SRA01'],
-      ['Anno di raccolta', '2024'],
-      ['Anno di raccolta', '2025'],
+      ['Anno di raccolta', '2024, 2025'],
     ]);
-    expect(chip[1]?.senza).toEqual({ intervento: ['SRA01'], anno: ['2025'] });
-    expect(chip[2]?.senza).toEqual({ intervento: ['SRA01'], anno: ['2024'] });
+    expect(chip[1]?.senza).toEqual({ intervento: ['SRA01'] });
     expect(filtriNellaBarra({ anno: ['2024'] })[0]?.senza).toEqual({});
+    expect(annoRaccoltaValido('2024')).toBe(true);
+    expect(['1999', '2101', '24', '20x4'].some(annoRaccoltaValido)).toBe(false);
   });
 });
 

@@ -55,6 +55,12 @@ export const VOCI_STATO_PAGAMENTO: readonly { esito: EsitoPagamentoDomanda; camp
 export const ANNO_SENZA = 'SENZA';
 
 /**
+ * Il numero d'annualita' piu' alto del contratto dell'elenco (numeroAnnualita, D-02 Rev. 8: intero da 1 a 10): lo usano la
+ * convalida dell'indirizzo dell'elenco e i link del finanziario (review step9 del 24/12/2026, J21).
+ */
+export const MAX_NUMERO_ANNUALITA = 10;
+
+/**
  * Le domande senza anno di raccolta (D-09 del backend: ne' campagna ne' anno di rilascio). Un solo concetto, due forme
  * dichiarate: `breve` per i chip e le opzioni dei filtri, `esteso` nelle descrizioni e nelle tabelle dei report.
  */

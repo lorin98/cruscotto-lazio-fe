@@ -10,7 +10,7 @@ import {
   ricercaDaFiltri as ricercaDaFiltriProgramma,
 } from '../../../entities/filtri';
 import type { Filtri as FiltriProgramma, FiltroNellaBarra } from '../../../entities/filtri';
-import { anniProposti, leggiRipetuti, scriviRipetuti } from '../../../shared/lib';
+import { anniProposti, isAnnoValido, leggiRipetuti, scriviRipetuti } from '../../../shared/lib';
 
 export { CHIAVI_FILTRO, ETICHETTE_FILTRO, MAX_VALORI_FILTRO, senzaAzioneSeNonDisponibile, valoreFiltroValido } from '../../../entities/filtri';
 export type { ChiaveFiltro } from '../../../entities/filtri';
@@ -27,11 +27,9 @@ export const ETICHETTA_ANNO = 'Anno di raccolta';
 /** Testo dei dati di programma col filtro anno. */
 export const NON_DIPENDE_DALL_ANNO = "non dipende dall'anno";
 
-/** Un anno di raccolta ammesso dal backend: quattro cifre fra 2000 e 2100. */
+/** Un anno di raccolta ammesso dal backend: quattro cifre, con la regola dell'anno del kit (2000-2100; review step9, J21). */
 export function annoRaccoltaValido(v: string): boolean {
-  if (!/^[0-9]{4}$/.test(v)) return false;
-  const n = Number(v);
-  return n >= 2000 && n <= 2100;
+  return /^[0-9]{4}$/.test(v) && isAnnoValido(Number(v));
 }
 
 /** I filtri del finanziario: quelli del programma (con SIGC) e gli anni di raccolta. */
@@ -67,16 +65,16 @@ export function conFiltroAnno(filtri: Filtri): boolean {
   return anniScelti(filtri).length > 0;
 }
 
-/** Le voci della barra: quelle del programma e un chip per anno di raccolta ("Anno di raccolta 2024"). */
+/**
+ * Le voci della barra: quelle del programma e un solo chip per gli anni di raccolta scelti ("Anno di raccolta 2024, 2025"),
+ * la cui x li toglie tutti (wireframe panoramica; review step9 del 24/12/2026, J13).
+ */
 export function filtriNellaBarra(filtri: Filtri): FiltroNellaBarra<Filtri>[] {
-  const anni = anniScelti(filtri).map((anno) => {
-    const resto = anniScelti(filtri).filter((a) => a !== anno);
-    const senza: Filtri = { ...filtri };
-    if (resto.length > 0) senza.anno = resto;
-    else delete senza.anno;
-    return { chiave: `anno:${anno}`, etichetta: ETICHETTA_ANNO, valore: anno, dimensione: null, senza };
-  });
-  return [...filtriProgrammaNellaBarra(filtri), ...anni];
+  const anni = anniScelti(filtri);
+  if (anni.length === 0) return filtriProgrammaNellaBarra(filtri);
+  const senza: Filtri = { ...filtri };
+  delete senza.anno;
+  return [...filtriProgrammaNellaBarra(filtri), { chiave: PARAMETRO_ANNO, etichetta: ETICHETTA_ANNO, valore: anni.join(', '), dimensione: null, senza }];
 }
 
 // anno della riserva: la regola dell'anno dei parametri del contratto (shared/lib/anni), la stessa della campagna del

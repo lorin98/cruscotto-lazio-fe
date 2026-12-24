@@ -7,6 +7,7 @@
 // oltre"); la tabella per intervento mostra il numero com'e'.
 import type { ImportoLike } from '../../../entities/importo';
 import { COLORI } from '../../../shared/lib';
+import { MAX_NUMERO_ANNUALITA } from '../../../entities/domanda';
 import { valoreDi } from './importi';
 
 /** Una voce di classe di TX-0008 (DomandePerAnnualita), quanto basta qui. */
@@ -22,8 +23,8 @@ export interface AnnualitaLike {
 
 /** Da quale numero le annualita' sono raggruppate ("5ª annualità e oltre"). */
 export const ULTIMA_CLASSE_NUMERATA = 5;
-/** Il numero d'annualita' piu' alto ammesso dal filtro dell'elenco operativo (D-02 Rev. 8: 1-10). */
-export const MAX_NUMERO_ANNUALITA = 10;
+/** Il numero d'annualita' piu' alto ammesso dal filtro dell'elenco operativo: la costante del contratto (J21). */
+export { MAX_NUMERO_ANNUALITA } from '../../../entities/domanda';
 
 /** Le domande mostrate: tutte le presentate o quelle con almeno un pagamento, anche in parte (interruttore del grafico). */
 export type MisuraDomande = 'presentate' | 'conPagamento';
