@@ -3,7 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../shared/api/mock/server';
 import { expectNoA11yViolations } from '../../../shared/testing/axe';
-import { SIGC_DOMANDE, SIGC_IMPORTI } from '../../../features/finanziario/testing/fixture';
+import { FILTRI, SIGC_DOMANDE, SIGC_IMPORTI } from '../../../features/finanziario/testing/fixture';
 import { renderPagina } from '../../../shared/testing/render-pagina';
 import { graficoDi, trovaCard } from '../../../shared/testing/card-grafico';
 import { clicSu, clicSulDato } from '../../../shared/testing/grafico-finto';
@@ -56,6 +56,10 @@ describe('RF013: importi SIGC richiesto, ammesso, pagato, pagato oltre l ammesso
 describe("RA003: drill-down dalla pagina SIGC all'elenco operativo", () => {
   it('voci della tabella delle domande SIGC con i filtri correnti', async () => {
     servi();
+    // TX-0001 dichiarato col legame interventi - azioni: prima veniva dal mock generato (faker con seme fisso), e con un
+    // campo nuovo nel contratto (anniRaccolta, D-15) la sequenza casuale dava legameAzioniDisponibile falso, che toglie
+    // l'azione dai filtri applicati (SC-FI_FILTRO_AZIONI_SENZA_LEGAME)
+    server.use(http.get('*/api/finanziario/filtri', () => HttpResponse.json({ ...FILTRI, legameAzioniDisponibile: true })));
     renderPagina(Pagina, '/finanziario/sigc', '/finanziario/sigc?azione=1');
     const t = await screen.findByRole('table', { name: 'Domande SIGC' });
     expect(within(t).getByRole('link', { name: "Apri nell'elenco operativo le domande SIGC da pagare" }).getAttribute('href')).toBe(
@@ -161,5 +165,31 @@ describe('Revisioni del 31/10/2026: il vuoto delle card non pertinenti (review V
     const corpi = Array.from(document.querySelectorAll('.ui-non-pertinente__corpo'));
     expect(corpi.length).toBeGreaterThan(0);
     await waitFor(() => expect(corpi.flatMap((c) => Array.from(c.querySelectorAll('button'))).every((b) => (b as HTMLButtonElement).disabled)).toBe(true));
+  });
+});
+
+// revisioni del 24/12/2026 (R5, D-15 del backend; wireframe sigc): il filtro per anno di raccolta va a TX-0012 e TX-0013 e
+// il suo chip sta nella barra dei filtri
+describe('Revisioni del 24/12/2026: filtro per anno di raccolta sulla pagina SIGC', () => {
+  it("il chip dell'anno nella barra; le due letture e i link verso l'elenco portano l'anno", async () => {
+    const letture: string[] = [];
+    server.use(
+      http.get('*/api/finanziario/filtri', () => HttpResponse.json({ ...FILTRI, anniRaccolta: [2023, 2024] })),
+      http.get('*/api/finanziario/sigc/domande', ({ request }) => {
+        letture.push(new URL(request.url).search);
+        return HttpResponse.json(SIGC_DOMANDE);
+      }),
+      http.get('*/api/finanziario/sigc/importi', ({ request }) => {
+        letture.push(new URL(request.url).search);
+        return HttpResponse.json(SIGC_IMPORTI);
+      }),
+    );
+    renderPagina(Pagina, '/finanziario/sigc', '/finanziario/sigc?anno=2024');
+    const barra = screen.getByRole('region', { name: 'Filtri attivi' });
+    expect(await within(barra).findByRole('button', { name: 'Togli il filtro Anno di raccolta 2024' })).toBeTruthy();
+    const t = await screen.findByRole('table', { name: 'Domande SIGC' });
+    expect(letture.length).toBeGreaterThanOrEqual(2);
+    expect(letture.every((q) => new URLSearchParams(q).getAll('anno').join() === '2024')).toBe(true);
+    expect(within(t).getByRole('link', { name: "Apri nell'elenco operativo le domande SIGC da pagare" }).getAttribute('href')).toBe('/elenco-operativo/domande?sigc=true&pagamento=DA_PAGARE&anno=2024');
   });
 });

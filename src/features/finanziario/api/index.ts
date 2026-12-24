@@ -116,7 +116,7 @@ export const useRiepilogo = (filtri: FiltriReport) => useTx0011(filtri);
 /** `abilitato` falso: nessuna lettura (es. profilo senza il grant di TX-0002 quando serve solo come segnale). */
 export const useSpesaPerIntervento = (filtri: FiltriReport, abilitato = true) =>
   useTx0002(filtri, { query: { enabled: abilitato } });
-export const useDistribuzioneDotazione = (filtri: FiltriReport) => useTx0003(filtri);
+export const useDistribuzioneDotazione = (filtri: FiltriReport, abilitato = true) => useTx0003(filtri, { query: { enabled: abilitato } });
 
 // TX-0004..TX-0007 (RF004-RF007)
 export const useStanziato = (filtri: FiltriReport) => useTx0004(filtri);

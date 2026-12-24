@@ -42,10 +42,12 @@ const TITOLO_GRAFICO = 'Dotazione, impegnato e pagamenti per intervento';
 const TITOLO_QUOTE = 'Quota FEASR e non FEASR della dotazione';
 const VUOTO = vuotoConPerimetro('Nessun intervento per i filtri scelti.', { programma: true });
 
-function colonne(p: Perimetro | undefined): ColonnaTabella<Riga>[] {
+/** Le colonne di RF002; col filtro anno i dati di programma lo dicono nell'intestazione (D-15). */
+function colonne(p: Perimetro | undefined, filtroAnno = false): ColonnaTabella<Riga>[] {
+  const programma = new Set(CAMPI.filter((c) => c.programma).map((c) => c.chiave));
   return [
     { chiave: 'codice', titolo: 'Intervento', valore: (r) => r.codiceIntervento ?? null, fissa: true },
-    ...colonneImporti(CAMPI, p),
+    ...colonneImporti(CAMPI, p).map((c) => (filtroAnno && programma.has(c.chiave as keyof Riga & string) ? { ...c, titolo: `${c.titolo} (${NON_DIPENDE_DALL_ANNO})` } : c)),
   ];
 }
 
@@ -100,7 +102,7 @@ function TabellaSpesa({ d, filtri }: { d: SpesaPerIntervento; filtri: Filtri }) 
           key={ricercaDaFiltri(filtri)}
           caption="Dotazione, impegni e pagamenti per intervento"
           righe={righe}
-          colonne={colonne(d.perimetro)}
+          colonne={colonne(d.perimetro, conFiltroAnno(filtri))}
           chiaveRiga={(r) => r.codiceIntervento ?? ''}
           testoRicerca={(r) => r.codiceIntervento ?? ''}
           segnapostoRicerca="Cerca per codice dell'intervento"

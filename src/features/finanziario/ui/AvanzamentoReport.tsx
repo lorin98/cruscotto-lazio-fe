@@ -22,7 +22,7 @@ import type { DatiGrafico, MotiviNegativi } from '../../../shared/lib';
 import { Caricamento, CardGrafico, Griglia, Kpi, VistaQuery } from '../../../shared/ui';
 import type { Scaricamento, StatoQuery } from '../../../shared/ui';
 import { hasGrant, useAuthStatus } from '../../../shared/api/auth/use-auth-status';
-import { usePagamentiSuImpegnato, useResiduoImpegni, useResiduoPagamenti, useStanziato } from '../api';
+import { useDistribuzioneDotazione, usePagamentiSuImpegnato, useResiduoImpegni, useResiduoPagamenti, useStanziato } from '../api';
 import { datiDelReport } from './esportazioni';
 import { conFiltroAnno } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
@@ -149,13 +149,31 @@ function Rapporti({ filtri }: { filtri: Filtri }) {
   );
 }
 
+/**
+ * Il top-up degli interventi selezionati (TX-0003, D-18) per la nota dell'eccedenza: si legge solo quando serve (`oltre`: il
+ * valore supera la dotazione) e col grant di TX-0003 (senza, la nota non nomina il top-up: wireframe avanzamento); in
+ * caricamento o in errore nessun valore.
+ */
+function useTopUpSelezione(filtri: Filtri, oltre: boolean): ImportoLike | undefined {
+  const conGrant = hasGrant(useAuthStatus().data, GRANT.distribuzioneDotazione);
+  const d = useDistribuzioneDotazione(filtri, conGrant && oltre).data;
+  return conGrant && oltre ? d?.importoTopUp : undefined;
+}
+
+/** Vero se l'impegnato della lettura in cache di TX-0006 supera la dotazione (flusso e RF006). */
+function useImpegnatoOltre(filtri: Filtri): boolean {
+  const d = useResiduoImpegni(filtri).data;
+  return oltreLaDotazione(d?.importoImpegnato, d?.dotazioneSpesaPubblica) !== null;
+}
+
 /** La nota del flusso con l'impegnato oltre la dotazione (il nodo "Oltre la dotazione", punto 15); niente col filtro anno. */
-function notaDelFlusso(i: { importoImpegnato?: ImportoLike; dotazioneSpesaPubblica?: ImportoLike }, filtroAnno: boolean): string | undefined {
+function notaDelFlusso(i: { importoImpegnato?: ImportoLike; dotazioneSpesaPubblica?: ImportoLike }, filtroAnno: boolean, topUp?: ImportoLike): string | undefined {
   const eccedenza = filtroAnno ? null : oltreLaDotazione(i.importoImpegnato, i.dotazioneSpesaPubblica);
-  return eccedenza ? notaOltreLaDotazione("L'impegnato", eccedenza) : undefined;
+  return eccedenza ? notaOltreLaDotazione("L'impegnato", eccedenza, topUp) : undefined;
 }
 
 function FlussoDotazione({ filtri }: { filtri: Filtri }) {
+  const topUp = useTopUpSelezione(filtri, useImpegnatoOltre(filtri));
   const impegni = useResiduoImpegni(filtri);
   const pagamenti = usePagamentiSuImpegnato(filtri);
   const residuo = useResiduoPagamenti(filtri);
@@ -170,7 +188,7 @@ function FlussoDotazione({ filtri }: { filtri: Filtri }) {
                   titolo={FLUSSO}
                   sottotitolo={sottotitoloFlusso(i)}
                   dati={conMotivoAnno(graficoSankey(i, p, r, perimetroCombinato([i.perimetro, p.perimetro, r.perimetro])), conFiltroAnno(filtri))}
-                  nota={notaDelFlusso(i, conFiltroAnno(filtri))}
+                  nota={notaDelFlusso(i, conFiltroAnno(filtri), topUp)}
                   fonte="Fonte: TX-0006 (impegni), TX-0005 (pagamenti sull'impegnato), TX-0007 (residuo sui pagamenti)"
                   altezza="alto"
                 />
@@ -244,13 +262,13 @@ interface OltreDotazione {
 }
 
 /** Il grafico della sezione: la ciambella, oppure la barra oltre la dotazione (punto 15), oppure il motivo del filtro anno. */
-function datiDellaSezione(titoloGrafico: string, base: DatiGrafico, oltre: OltreDotazione | null, filtroAnno: boolean): { dati: DatiGrafico; nota?: string } {
+function datiDellaSezione(titoloGrafico: string, base: DatiGrafico, oltre: OltreDotazione | null, filtroAnno: boolean, topUp?: ImportoLike): { dati: DatiGrafico; nota?: string } {
   if (filtroAnno) return { dati: conMotivoAnno(base, true) };
   const eccedenza = oltre ? oltreLaDotazione(oltre.valore, oltre.dotazione) : null;
   if (!oltre || !eccedenza) return { dati: base };
   return {
     dati: graficoOltreLaDotazione(titoloGrafico, oltre.nome, valoreDi(oltre.valore) as number, valoreDi(oltre.dotazione) as number),
-    nota: notaOltreLaDotazione(oltre.soggetto, eccedenza),
+    nota: notaOltreLaDotazione(oltre.soggetto, eccedenza, topUp),
   };
 }
 
@@ -271,13 +289,15 @@ function Parti<T extends { perimetro?: Perimetro }>(props: {
   oltre?: (d: T) => OltreDotazione;
   /** Col filtro anno la sezione non si disegna (RF004, RF006, RF007; D-15). */
   filtroAnno?: boolean;
+  /** Il top-up degli interventi selezionati (TX-0003) per la nota dell'eccedenza; assente senza il grant. */
+  topUp?: ImportoLike;
 }) {
-  const { titolo, grafico, stato, segnale, parti, voci, fonte, scaricamenti, misto = false, negativi, oltre, filtroAnno = false } = props;
+  const { titolo, grafico, stato, segnale, parti, voci, fonte, scaricamenti, misto = false, negativi, oltre, filtroAnno = false, topUp } = props;
   return (
     <VistaQuery stato={stato} inAttesa={segnale === 'in-attesa'} eVuoto={() => segnale === 'vuota'} vuoto={VUOTO}>
       {(d) => {
         const titoloGrafico = `${titolo}, ${grafico.charAt(0).toLowerCase()}${grafico.slice(1)}`;
-        const { dati, nota } = datiDellaSezione(titoloGrafico, graficoPartiImporto(titoloGrafico, parti(d), voci(d), true, negativi), oltre ? oltre(d) : null, filtroAnno);
+        const { dati, nota } = datiDellaSezione(titoloGrafico, graficoPartiImporto(titoloGrafico, parti(d), voci(d), true, negativi), oltre ? oltre(d) : null, filtroAnno, topUp);
         return (
           <CardGrafico
             titolo={titolo}
@@ -297,9 +317,11 @@ type PropsSezione = { filtri: Filtri; titolo: string };
 
 function Stanziato({ filtri, titolo }: PropsSezione) {
   const parti = (d: { importoStanziato?: ImportoLike; importoDaStanziare?: ImportoLike }): [Voce, Voce] => [['Importo stanziato', d.importoStanziato], [DA_STANZIARE, d.importoDaStanziare]];
+  const stanziato = useStanziato(filtri);
+  const topUp = useTopUpSelezione(filtri, stanziato.data !== undefined && oltreLaDotazione(stanziato.data.importoStanziato, dotazioneDelloStanziato(stanziato.data)) !== null);
   return (
-    <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo stanziato e da stanziare" stato={useStanziato(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} parti={parti} voci={parti} fonte="Fonte: TX-0004"
-      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ [DA_STANZIARE]: MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} filtroAnno={conFiltroAnno(filtri)}
+    <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo stanziato e da stanziare" stato={stanziato} segnale={useSelezioneSenzaInterventi(filtri)} parti={parti} voci={parti} fonte="Fonte: TX-0004"
+      scaricamenti={datiDelReport(titolo, 'stanziato', filtri)} negativi={{ [DA_STANZIARE]: MOTIVO_STANZIATO_OLTRE_DOTAZIONE }} filtroAnno={conFiltroAnno(filtri)} topUp={topUp}
       oltre={(d) => ({ nome: 'Importo stanziato', soggetto: 'Lo stanziato', valore: d.importoStanziato, dotazione: dotazioneDelloStanziato(d) })} />
   );
 }
@@ -314,9 +336,10 @@ function PagamentiSuImpegnato({ filtri, titolo }: PropsSezione) {
 }
 
 function ResiduoImpegni({ filtri, titolo }: PropsSezione) {
+  const topUp = useTopUpSelezione(filtri, useImpegnatoOltre(filtri));
   return (
     <Parti titolo={titolo} grafico="Suddivisione della dotazione fra importo impegnato e dotazione residua" stato={useResiduoImpegni(filtri)} segnale={useSelezioneSenzaInterventi(filtri)} fonte="Fonte: TX-0006"
-      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ [DOTAZIONE_RESIDUA]: MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }} filtroAnno={conFiltroAnno(filtri)}
+      scaricamenti={datiDelReport(titolo, 'residuoImpegni', filtri)} negativi={{ [DOTAZIONE_RESIDUA]: MOTIVO_IMPEGNATO_OLTRE_DOTAZIONE }} filtroAnno={conFiltroAnno(filtri)} topUp={topUp}
       oltre={(d) => ({ nome: 'Importo impegnato', soggetto: "L'impegnato", valore: d.importoImpegnato, dotazione: d.dotazioneSpesaPubblica })}
       parti={(d) => [['Importo impegnato', d.importoImpegnato], [DOTAZIONE_RESIDUA, d.dotazioneResidua]]}
       voci={(d) => [['Dotazione spesa pubblica', d.dotazioneSpesaPubblica], ['Importo impegnato', d.importoImpegnato], ['Dotazione residua', d.dotazioneResidua]]} />

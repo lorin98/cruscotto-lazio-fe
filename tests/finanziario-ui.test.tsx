@@ -1081,6 +1081,17 @@ describe('DotazioneReport (TX-0002, TX-0003)', () => {
   const servi = () => server.use(rispondi('/api/finanziario/spesa-per-intervento', F.SPESA), rispondi('/api/finanziario/distribuzione-dotazione', F.DISTRIBUZIONE));
   const QUOTE = 'Quota FEASR e non FEASR della dotazione';
 
+  // revisioni del 24/12/2026 (D-15): col filtro anno i dati di programma lo dicono nelle intestazioni e nel sottotitolo
+  it("col filtro anno dotazione e top-up non dipendono dall'anno, nelle intestazioni di RF002 e nelle quote", async () => {
+    servi();
+    conRouter(<DotazioneReport filtri={{ anno: ['2024'] }} />);
+    const t = await screen.findByRole('table', { name: /^Dotazione, impegni e pagamenti per intervento/ });
+    expect(intestazioni(t)).toContain("Dotazione spesa pubblica (non dipende dall'anno)");
+    expect(intestazioni(t)).toContain("Top-up della dotazione (non dipende dall'anno)");
+    expect(intestazioni(t)).toContain('Impegnato spesa pubblica');
+    expect(await screen.findByText(/Ripartizione della dotazione di spesa pubblica.*\(non dipende dall'anno\)/)).toBeTruthy();
+  });
+
   // V-06: tutte le colonne si vedono, con il motivo di ogni assenza; V-04: la ciambella porta la dotazione del contratto
   it('tre card con il grafico montato, opzioni dai builder, tabella interattiva per intervento con tutte le colonne', async () => {
     servi();
@@ -2090,6 +2101,19 @@ describe("DomandeReport: classi di annualita' e domande per intervento (D-16)", 
 
 // revisioni del 24/12/2026 (punti 14 e 15 della riunione del 18/12/2026, D-15): rapporti, oltre la dotazione, filtro anno
 describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => {
+  it("con il grant di TX-0003 la nota dell'eccedenza dice il top-up degli interventi selezionati", async () => {
+    server.use(
+      rispondi('/api/finanziario/spesa-per-intervento', F.SPESA),
+      rispondi('/api/finanziario/stanziato', F.STANZIATO),
+      rispondi('/api/finanziario/pagamenti-su-impegnato', F.PAGAMENTI),
+      rispondi('/api/finanziario/residuo-impegni', { perimetro: 'REGIONALE', dotazioneSpesaPubblica: euro(100_000), importoImpegnato: euro(125_000), dotazioneResidua: euro(-25_000) }),
+      rispondi('/api/finanziario/residuo-pagamenti', F.RESIDUO_PAGAMENTI),
+      rispondi('/api/finanziario/distribuzione-dotazione', { ...F.DISTRIBUZIONE, importoTopUp: euro(30_000), totaleRisorse: euro(130_000) }),
+    );
+    renderConQuery(<AvanzamentoReport filtri={{}} />);
+    await waitFor(() => expect(testo(card('Importo impegnato rispetto alla dotazione (RF006)').textContent)).toMatch(/l'eccedenza è coperta da top-up e risorse regionali; top-up degli interventi selezionati/));
+  });
+
   const RF006 = 'Importo impegnato rispetto alla dotazione (RF006)';
   const RF005 = "Pagamenti rispetto all'importo impegnato (RF005)";
   const IMPEGNI = { perimetro: 'REGIONALE', dotazioneSpesaPubblica: euro(200_000), importoImpegnato: euro(125_000), dotazioneResidua: euro(75_000) };

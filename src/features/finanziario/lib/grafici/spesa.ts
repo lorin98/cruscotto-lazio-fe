@@ -269,8 +269,39 @@ export function conTopUp(righe: readonly RigaDotazionePagato[]): boolean {
  * dotazione): la dotazione impilata col suo top-up, impegnato e pagamenti col "di cui top-up" in coda alla barra. Le barre
  * restano affiancate per intervento (uno stack per misura).
  */
+/** Un punto del tooltip ad asse: quanto basta per riscriverlo. */
+interface PuntoTooltip {
+  marker?: unknown;
+  seriesName?: string;
+  value?: unknown;
+  name?: string;
+  data?: unknown;
+}
+
+/**
+ * Il tooltip ad asse con, sotto l'impegnato, il "di cui trascinamenti PSR 2014-2020" dell'intervento (revisioni del
+ * 24/12/2026, wireframe dotazione): il trascinamento e' gia' nell'impegnato, non e' una barra.
+ */
+export function tooltipConTrascinamenti(perCodice: ReadonlyMap<string, RigaDotazionePagato>): (p: unknown) => string {
+  return (p) => {
+    const punti = (Array.isArray(p) ? p : [p]) as PuntoTooltip[];
+    const valore = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'object' && v !== null ? Number((v as { value?: unknown }).value) : NaN);
+    const codice = punti.map((x) => (x.data as { codice?: string } | null)?.codice).find((c) => c !== undefined) ?? punti[0]?.name ?? '';
+    const trascinamenti = valoreDi(perCodice.get(codice)?.impegnatoTrascinamenti);
+    const righe = punti
+      .filter((x) => Number.isFinite(valore(x.value ?? x.data)))
+      .map((x) => `${typeof x.marker === 'string' ? x.marker : ''}${x.seriesName ?? ''}: ${importoBreve(valore(x.value ?? x.data))}`);
+    const extra = trascinamenti != null && trascinamenti > 0 ? [`di cui trascinamenti PSR 2014-2020 (nell'impegnato): ${importoBreve(trascinamenti)}`] : [];
+    return [codice, ...righe, ...extra].join('<br/>');
+  };
+}
+
 function conSegmentiTopUp(dati: DatiGrafico, righe: readonly RigaDotazionePagato[]): DatiGrafico {
   const perCodice = new Map(righe.map((r) => [codiceDi(r), r]));
+  const conTrascinamenti = righe.some((r) => (valoreDi(r.impegnatoTrascinamenti) ?? 0) > 0);
+  if (dati.opzioni !== null && conTrascinamenti) {
+    dati = { ...dati, opzioni: { ...dati.opzioni, tooltip: { trigger: 'axis', formatter: tooltipConTrascinamenti(perCodice) } } };
+  }
   const tabella: TabellaEquivalente = {
     ...dati.tabella,
     colonne: [...dati.tabella.colonne, ...TITOLI_TOP_UP],

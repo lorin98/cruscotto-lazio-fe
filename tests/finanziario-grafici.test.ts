@@ -1648,6 +1648,19 @@ describe('revisioni del 04/11/2026', () => {
 
 // revisioni del 24/12/2026 (D-18 del backend, wireframe dotazione): top-up nella ciambella e nelle barre per intervento
 describe('top-up della dotazione (D-18)', () => {
+  it("tooltip ad asse col di cui trascinamenti PSR 2014-2020 dell'intervento sotto le barre", () => {
+    const righe = [{ codiceIntervento: 'SRA01', dotazione: imp(100), impegnato: imp(80), pagato: imp(50), dotazioneTopUp: imp(0), impegnatoTopUp: imp(0), impegnatoTrascinamenti: imp(7_000_000), pagatoTopUp: imp(0) }];
+    const tooltip = graficoDotazionePagamenti(righe).opzioni?.tooltip as { trigger: string; formatter: (p: unknown) => string };
+    expect(tooltip.trigger).toBe('axis');
+    const testo = tooltip.formatter([{ seriesName: 'Impegnato spesa pubblica', name: 'SRA01', value: 80, data: { value: 80, codice: 'SRA01' } }]);
+    expect(testo).toContain('SRA01');
+    expect(testo).toContain('Impegnato spesa pubblica');
+    expect(testo).toMatch(/di cui trascinamenti PSR 2014-2020 \(nell'impegnato\): 7/);
+    // senza trascinamenti il tooltip resta quello comune
+    const senza = graficoDotazionePagamenti([{ ...righe[0], impegnatoTrascinamenti: imp(0) }]).opzioni?.tooltip as { formatter?: unknown };
+    expect(senza.formatter).toBeUndefined();
+  });
+
   const nonAttiva: ImportoLike = { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'TOP_UP' };
   it('ciambella a tre parti col totale delle risorse al centro; senza top-up due parti e la riga col motivo', () => {
     const tre = graficoQuotaFeasr({ dotazioneSpesaPubblica: imp(100), quotaFeasr: imp(40), quotaNonFeasr: imp(60), importoTopUp: imp(25), totaleRisorse: imp(125) });
