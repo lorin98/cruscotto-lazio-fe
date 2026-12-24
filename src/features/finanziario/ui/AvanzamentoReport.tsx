@@ -118,28 +118,38 @@ function Indicatori({ filtri }: { filtri: Filtri }) {
 
 // ---------------------------------------------------------------- i quattro rapporti (punto 14)
 
-function KpiRapporto({ etichetta, r }: { etichetta: string; r: Rapporto }) {
-  return <Kpi etichetta={etichetta} icona="it-presentation" tono="blu" valore={r.valore === null ? undefined : percentualeUnDecimale(r.valore)} assente={r.valore === null ? r.motivo : undefined} quota={r.valore === null ? null : r.valore / 100} />;
+/** Le fonti dei quattro rapporti, sotto il valore (wireframe avanzamento; review step9 del 24/12/2026, J26). */
+const FONTI_RAPPORTI = {
+  stanziato: 'TX-0004 su TX-0007 (come la ciambella RF004)',
+  impegnato: "TX-0006 (come la ciambella RF006); oltre il 100% se l'impegnato supera la dotazione",
+  pagatoImpegnato: 'TX-0005: pagamenti totali (lordi) sul totale impegnato (come la ciambella RF005)',
+  pagatoDotazione: 'TX-0007: pagamenti al netto delle rettifiche sulla dotazione (come la ciambella RF007)',
+} as const;
+/** L'etichetta del quarto rapporto, come nel wireframe. */
+const PAGATO_SULLA_DOTAZIONE = 'Pagato sulla dotazione';
+
+function KpiRapporto({ etichetta, r, fonte }: { etichetta: string; r: Rapporto; fonte: string }) {
+  return <Kpi etichetta={etichetta} icona="it-presentation" tono="blu" valore={r.valore === null ? undefined : percentualeUnDecimale(r.valore)} assente={r.valore === null ? r.motivo : undefined} quota={r.valore === null ? null : r.valore / 100} nota={fonte} />;
 }
 
 
 function RapportoStanziato({ filtri }: { filtri: Filtri }) {
-  return <VistaQuery stato={useStanziato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Stanziato sulla dotazione" r={rapporto(d.importoStanziato, dotazioneDelloStanziato(d), conFiltroAnno(filtri))} />}</VistaQuery>;
+  return <VistaQuery stato={useStanziato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Stanziato sulla dotazione" r={rapporto(d.importoStanziato, dotazioneDelloStanziato(d), conFiltroAnno(filtri))} fonte={FONTI_RAPPORTI.stanziato} />}</VistaQuery>;
 }
 
 function RapportoImpegnato({ filtri }: { filtri: Filtri }) {
-  return <VistaQuery stato={useResiduoImpegni(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Impegnato sulla dotazione" r={rapportoImpegnato(d, conFiltroAnno(filtri))} />}</VistaQuery>;
+  return <VistaQuery stato={useResiduoImpegni(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Impegnato sulla dotazione" r={rapportoImpegnato(d, conFiltroAnno(filtri))} fonte={FONTI_RAPPORTI.impegnato} />}</VistaQuery>;
 }
 
 function RapportoPagatoImpegnato({ filtri }: { filtri: Filtri }) {
   // l'unico rapporto che resta col filtro anno: pagato e impegnato sono entrambi degli anni scelti
-  return <VistaQuery stato={usePagamentiSuImpegnato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Pagato sull'impegnato" r={rapporto(d.pagamentiTotali, d.totaleImpegnato)} />}</VistaQuery>;
+  return <VistaQuery stato={usePagamentiSuImpegnato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiRapporto etichetta="Pagato sull'impegnato" r={rapporto(d.pagamentiTotali, d.totaleImpegnato)} fonte={FONTI_RAPPORTI.pagatoImpegnato} />}</VistaQuery>;
 }
 
 function RapportoNetto({ filtri }: { filtri: Filtri }) {
   return (
     <VistaQuery stato={useResiduoPagamenti(filtri)} errorePersonalizzato={silenzioso}>
-      {(d) => <KpiRapporto etichetta="Pagato (netto delle rettifiche) sulla dotazione" r={rapporto(d.pagamentiNettoRettifiche, d.dotazioneSpesaPubblica, conFiltroAnno(filtri))} />}
+      {(d) => <KpiRapporto etichetta={PAGATO_SULLA_DOTAZIONE} r={rapporto(d.pagamentiNettoRettifiche, d.dotazioneSpesaPubblica, conFiltroAnno(filtri))} fonte={FONTI_RAPPORTI.pagatoDotazione} />}
     </VistaQuery>
   );
 }
@@ -156,7 +166,7 @@ function Rapporti({ filtri }: { filtri: Filtri }) {
       <ConGrant grant={GRANT.pagamentiSuImpegnato} titolo="Pagato sull'impegnato">
         <RapportoPagatoImpegnato filtri={filtri} />
       </ConGrant>
-      <ConGrant grant={GRANT.residuoPagamenti} titolo="Pagato (netto delle rettifiche) sulla dotazione">
+      <ConGrant grant={GRANT.residuoPagamenti} titolo={PAGATO_SULLA_DOTAZIONE}>
         <RapportoNetto filtri={filtri} />
       </ConGrant>
     </Griglia>

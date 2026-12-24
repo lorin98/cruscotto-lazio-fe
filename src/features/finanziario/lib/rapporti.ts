@@ -17,7 +17,8 @@ export interface Rapporto {
   motivo?: string;
 }
 
-export const MOTIVO_RAPPORTO_CON_ANNO = 'Non calcolabile con il filtro anno';
+// il testo completo del wireframe avanzamento (review step9 del 24/12/2026, J26)
+export const MOTIVO_RAPPORTO_CON_ANNO = 'Non calcolabile con il filtro anno: la dotazione e lo stanziato sono del periodo, impegnato e pagamenti degli anni scelti';
 
 /** Una percentuale con una cifra decimale sempre (wireframe: "una cifra decimale"): "25,0 %", "62,5 %". */
 export function percentualeUnDecimale(v: number): string {
@@ -163,7 +164,16 @@ export function graficoOltreLaDotazione(titolo: string, nomeValore: string, valo
     xAxis: { type: 'value', axisLabel: { formatter: (v: number) => importoBreve(v) } },
     yAxis: { type: 'category', data: [nomeValore] },
     series: [
-      { type: 'bar', name: 'Dotazione (100%)', stack: 'v', data: [dotazione], itemStyle: { color: COLORI.primario }, label: { show: true, formatter: () => `${importoBreve(dotazione)} (100%)` } },
+      {
+        type: 'bar',
+        name: 'Dotazione (100%)',
+        stack: 'v',
+        data: [dotazione],
+        itemStyle: { color: COLORI.primario },
+        label: { show: true, formatter: () => `${importoBreve(dotazione)} (100%)` },
+        // la linea della dotazione segnata (wireframe avanzamento, J26)
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: COLORI.testo, type: 'solid', width: 2 }, label: { formatter: 'dotazione' }, data: [{ xAxis: dotazione }] },
+      },
       { type: 'bar', name: 'Oltre la dotazione', stack: 'v', data: [oltre], itemStyle: { color: COLORI.attenzione }, label: { show: true, formatter: () => `${importoBreve(oltre)} (+${percentualeUnDecimale(percentuale)})` } },
     ],
   };

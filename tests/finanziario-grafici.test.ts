@@ -32,7 +32,7 @@ import { VERDE_PAGATO } from '../src/features/finanziario/lib/grafici/sigc';
 import { larghezzaEtichetta, posizioneEtichettaSegmento } from '../src/features/finanziario/lib/grafici/barre-impilate';
 import { importoEtichettaGauge, puntoFineArco } from '../src/features/finanziario/lib/grafici/avanzamento';
 import { TOP_UP_FONTE_NON_ATTIVA, notaTopUpBarre, tooltipDellIntervento } from '../src/features/finanziario/lib/grafici/spesa';
-import { notaImpegnatoSullaDotazione, notaOltreLaDotazione, notaTopUpNellImpegnato, rapportoImpegnato, ripartizioneImpegnato } from '../src/features/finanziario/lib/rapporti';
+import { MOTIVO_RAPPORTO_CON_ANNO, notaImpegnatoSullaDotazione, notaOltreLaDotazione, notaTopUpNellImpegnato, rapportoImpegnato, ripartizioneImpegnato } from '../src/features/finanziario/lib/rapporti';
 import { sottotitoloBarreIntervento } from '../src/features/finanziario/lib/grafici/intervento';
 import { assenzaImporto, cellaImporto } from '../src/features/finanziario/lib/importi';
 import { COLORI, milioni, opzioniSicure } from '../src/shared/lib';
@@ -907,7 +907,7 @@ describe('ripartizioneImpegnato: una sola regola per box, RF006, nota e flusso (
   it('il box è la quota della ciambella; col filtro anno non calcolabile; senza ripartizione il rapporto del contratto', () => {
     const i = { dotazioneSpesaPubblica: imp(100), importoImpegnato: imp(105), dotazioneResidua: imp(5) };
     expect(rapportoImpegnato(i)).toEqual({ valore: 95 });
-    expect(rapportoImpegnato(i, true)).toEqual({ valore: null, motivo: 'Non calcolabile con il filtro anno' });
+    expect(rapportoImpegnato(i, true)).toEqual({ valore: null, motivo: MOTIVO_RAPPORTO_CON_ANNO });
     expect(rapportoImpegnato({ ...i, dotazioneResidua: imp(35), importoImpegnato: imp(60) })).toEqual({ valore: 60 });
     expect(rapportoImpegnato({ ...i, importoImpegnato: assente('FONTE_NON_ATTIVA', 'IMPEGNI') }).valore).toBeNull();
   });

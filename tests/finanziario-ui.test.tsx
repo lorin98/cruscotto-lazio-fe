@@ -2166,6 +2166,9 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
     const { unmount } = renderConQuery(<AvanzamentoReport filtri={{}} />);
     await waitFor(() => expect(valore('Impegnato sulla dotazione')).toContain('62,5 %'));
     expect(valore("Pagato sull'impegnato")).toContain('40,0 %');
+    // J26: la fonte sotto ogni rapporto e l'etichetta del wireframe
+    expect(valore('Impegnato sulla dotazione')).toContain('TX-0006 (come la ciambella RF006)');
+    expect(valore('Pagato sulla dotazione')).toContain('TX-0007: pagamenti al netto delle rettifiche sulla dotazione');
     unmount();
     servi();
     renderConQuery(<AvanzamentoReport filtri={{ anno: ['2024'] }} />);
@@ -2186,6 +2189,8 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
       ['Oltre la dotazione', 25_000],
     ]);
     expect(testo(card(RF006).textContent)).toMatch(/L'impegnato supera la dotazione di .* \(\+25,0 ?%\): l'eccedenza è coperta da top-up e risorse regionali/);
+    // J26: la linea della dotazione segnata
+    expect(JSON.stringify((ultimeOpzioni(graficoDi(RF006)).series as { markLine?: unknown }[])[0].markLine)).toContain('100000');
   });
 
   // review step11 del 24/12/2026, J18: il residuo di TX-0006 senza la parte top-up dell'impegnato, come il riepilogo
