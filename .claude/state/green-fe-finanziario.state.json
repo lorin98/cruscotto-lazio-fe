@@ -58,10 +58,10 @@
           ]
         },
         "wireframe_dotazione-avanzamento": {
-          "approved_hash": "sha256:c718a3e1340f6e406a2a96d8fde57f2c1df33ea52a20cb15b8ba24418245685d",
+          "approved_hash": "sha256:d1eb365f2636861b9b4fb16415576b998a7be7d412c9bce62461873bd0df2ae2",
           "baseline_ref": "./wireframes/dotazione-avanzamento",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-24T13:22:03Z",
+          "time_to_approve_s": 869,
           "deviations_reviewed": [
             "V-07 (review step9 v3, download per formato chiesto dall utente il 09/10/2026, deviazione confermata il 12/10/2026): al posto del solo Scarica per card e di Esporta CSV per le tabelle, un pulsante per formato con la sigla visibile; PNG del grafico come si vede con l intestazione di NFR-50 (V-01), CSV e XLSX scritti dal backend (D-08). Il PNG non e registrato in AUDIT_ESPORTAZIONE: punto aperto OP-FE-08, scelta dell utente del 12/10/2026",
             "Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte), approvate dall'utente sulle bozze di analisi-2026-11-04/wireframe-bozze (LEGGIMI.md); stessa resa del tema dei wireframe precedenti",
@@ -70,7 +70,8 @@
             "Note di revisione del 17/11/2026 (Azzera che applica subito, gauge tolto da Avanzamento e Sankey a tutta larghezza, titoli RF004-RF007, grafici non disponibili con la causa, niente avviso sull impegnato e niente (alla dotazione), pagate parzialmente e ammesso e pagato a zero nelle voci SIGC e nel filtro, Panoramica domande a punti elenco), approvate dall utente il 18/11/2026 sulle bozze di analisi-2026-11-18/wireframe-bozze",
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
             "Voce di menu SIGC: riserva di efficacia con l iniziale minuscola (titolo della pagina invariato), richiesta e approvata dall utente il 15/12/2026",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Seconda approvazione del 24/12/2026 13:22:03Z (tta 869, APPROVAZIONE-2412-B.md): variante con top-up della ciambella RF006 e del Sankey (correzione J18 della review step11 BE, precisazione P-8); bozza in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-2"
           ]
         },
         "wireframe_domande": {
@@ -102,7 +103,7 @@
           ]
         }
       },
-      "completed_at": "2026-12-24T09:44:29Z",
+      "completed_at": "2026-12-24T13:25:43Z",
       "artifacts": [
         "./uiplan.json"
       ]

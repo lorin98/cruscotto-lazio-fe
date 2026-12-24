@@ -168,3 +168,13 @@ TOP-UP"; "Trascinamenti ... devono andare ad aggiungersi come importi all'impegn
 - **Filtro anno**: "Pagato sull'impegnato" e la ciambella RF005 restano; Sankey, RF004, RF006, RF007 e gli altri tre rapporti
   "non calcolabile con il filtro anno" con la tabella equivalente dei valori disponibili; nella tabella RF007 per intervento
   rettifiche, netto e residuo col motivo del backend (D-15 (d)).
+
+### Correzione della review step11 del 24/12/2026 (J18)
+
+- Residuo sugli impegni senza la parte top-up, che ha una dotazione sua: in TX-0006 e nel riepilogo il residuo e' la
+  dotazione meno l'impegnato senza top-up (con la fonte della tipologia di finanziamento attiva).
+- Ciambella RF006 con un top-up nell'impegnato: le due parti sono "Importo impegnato senza top-up" e "Dotazione residua";
+  nota "L'impegnato comprende nn,n M€ di top-up, fuori dalla dotazione: la dotazione residua si calcola senza". La tabella
+  equivalente aggiunge "di cui top-up (fuori dalla dotazione)" e "Importo impegnato senza top-up".
+- Sankey: il top-up entra nell'impegnato dal nodo "Oltre la dotazione".
+- Senza top-up la pagina non cambia.
