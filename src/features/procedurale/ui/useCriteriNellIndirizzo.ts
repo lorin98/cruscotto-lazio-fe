@@ -33,7 +33,10 @@ export function useCriteriNellIndirizzo(forma: FormaCriteri) {
   const statiArea = useStatiAreaProgrammazione(conStatiArea);
   const leggi = forma === 'soloStato' ? soloLoStato : criteriDaRicerca;
   const attivi = (c: CriteriProcedurali) => criteriNellaBarra(c, statiArea.data?.valori);
-  const regola = useFiltriProgrammaNellIndirizzo<CriteriProcedurali>({ leggi, scrivi, attivi, senzaAzione: true, nessuno: {} });
+  // le voci degli interventi di TX-0024 per il chip unico della famiglia scelta per intero (F1; review step9 del 24/12/2026, J6):
+  // senza il grant dei valori i chip restano singoli
+  const interventi = conValori ? valori.data?.interventi : undefined;
+  const regola = useFiltriProgrammaNellIndirizzo<CriteriProcedurali>({ leggi, scrivi, attivi, senzaAzione: true, nessuno: {}, interventi });
   return { ...regola, forma, valori: conValori ? valori : null, statiArea: conStatiArea ? statiArea : null };
 }
 

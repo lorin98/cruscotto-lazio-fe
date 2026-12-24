@@ -85,6 +85,29 @@ describe('RF024: filtri dei report procedurali e ultimo dato sincronizzato (TX-0
     expect(screen.getByRole('button', { name: /^Ultimo dato sincronizzato: dati al 02\/03\/2026/ })).toBeTruthy();
   });
 
+  // review step9 del 24/12/2026, J6: la famiglia scelta per intero e' un solo chip anche nel procedurale (F1), con le voci di TX-0024
+  it('una famiglia scelta per intero (SRD01 e SRD02) e un solo chip "Famiglia SRD"; togliendolo si tolgono tutti i suoi interventi', async () => {
+    const lette = servi();
+    const { router } = apri(`${PERCORSO}?intervento=SRD01&intervento=SRD02&os=OS4`);
+    const barra = screen.getByRole('region', { name: 'Filtri attivi' });
+    const chip = await within(barra).findByRole('button', { name: 'Togli il filtro Famiglia SRD tutti gli interventi (2)' });
+    expect(within(barra).queryByRole('button', { name: /^Togli il filtro Intervento SRD0[12]$/ })).toBeNull();
+    expect(within(barra).getByRole('button', { name: 'Togli il filtro OS OS4' })).toBeTruthy();
+    await userEvent.click(chip);
+    await waitFor(() => expect(dove(router)).toBe(`${PERCORSO}?os=OS4`));
+    await waitFor(() => expect(lette.ammesse.at(-1)).toBe('?os=OS4'));
+  });
+
+  it('senza il grant di TX-0024 le voci degli interventi non ci sono: i chip della famiglia restano singoli', async () => {
+    profilo(['csr.tx-0025.read', 'csr.tx-0026.read', 'csr.tx-0027.read', 'csr.tx-0028.read', 'csr.tx-0029.read']);
+    servi();
+    apri(`${PERCORSO}?intervento=SRD01&intervento=SRD02`);
+    const barra = screen.getByRole('region', { name: 'Filtri attivi' });
+    expect(await within(barra).findByRole('button', { name: 'Togli il filtro Intervento SRD01' })).toBeTruthy();
+    expect(within(barra).getByRole('button', { name: 'Togli il filtro Intervento SRD02' })).toBeTruthy();
+    expect(within(barra).queryByRole('button', { name: /^Togli il filtro Famiglia/ })).toBeNull();
+  });
+
   it('senza il grant di TX-0024: nessuna lettura dei valori ne pill "Dati al"; il pannello propone i codici della risposta', async () => {
     profilo(['csr.tx-0025.read', 'csr.tx-0026.read', 'csr.tx-0027.read', 'csr.tx-0028.read', 'csr.tx-0029.read']);
     const lette = servi();
