@@ -89,7 +89,9 @@ describe('PannelloFiltri: casi limite', () => {
     server.use(rispondi('/api/finanziario/filtri', { interventi: [{ chiave: 'SRA01' }, { descrizione: 'senza chiave' }], obiettiviSpecifici: [{ chiave: 'SO4', descrizione: null }] }));
     renderConQuery(<Aperto valori={{}} onApplica={nessunaAzione} />);
     await screen.findByRole('checkbox', { name: 'SRA01' });
-    expect(within(screen.getByRole('group', { name: 'Intervento' })).getAllByRole('checkbox')).toHaveLength(1);
+    // la casella dell'intervento e quella della sua famiglia (revisioni del 24/12/2026, F1)
+    expect(within(screen.getByRole('group', { name: 'Intervento' })).getAllByRole('checkbox')).toHaveLength(2);
+    expect(screen.getByRole('checkbox', { name: 'Tutta la famiglia SRA (1 intervento)' })).toBeTruthy();
     expect(screen.queryByText('senza chiave')).toBeNull();
     expect(within(screen.getByRole('group', { name: 'Obiettivo specifico (OS)' })).getByRole('button').textContent).toBe('SO4');
     expect(within(screen.getByRole('group', { name: 'Obiettivo di policy (OP)' })).queryAllByRole('button')).toHaveLength(0);

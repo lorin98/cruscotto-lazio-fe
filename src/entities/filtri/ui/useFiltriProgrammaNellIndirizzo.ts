@@ -13,12 +13,13 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuthStatus } from '../../../shared/api/auth/use-auth-status';
 import type { ChipFiltro } from '../../../shared/ui';
-import { AZIONE_NON_APPLICATA, senzaAzioneSeNonDisponibile } from '../lib/programma';
-import type { ChiaveFiltro, Filtri, FiltroNellaBarra } from '../lib/programma';
+import { AZIONE_NON_APPLICATA, conFamiglieNellaBarra, senzaAzioneSeNonDisponibile } from '../lib/programma';
+import type { ChiaveFiltro, Filtri, FiltroNellaBarra, VoceLike } from '../lib/programma';
 
 /** La lettura dei valori dei filtri, quanto basta alla regola: il legame con le azioni portanti e l'errore. */
 export interface LetturaValoriFiltri {
-  data?: { legameAzioniDisponibile?: boolean } | undefined;
+  /** Il legame con le azioni portanti e, dal 24/12/2026, le voci degli interventi (chip della famiglia intera, F1). */
+  data?: { legameAzioniDisponibile?: boolean; interventi?: VoceLike[] } | undefined;
   isError: boolean;
 }
 
@@ -72,7 +73,9 @@ export function useFiltriProgrammaNellIndirizzo<C extends Filtri>(p: ParametriFi
     const query = scrivi({ ...c, sigc: richiesti.sigc }, search);
     void naviga(query ? `${pathname}?${query}` : pathname);
   };
-  const chip: ChipFiltro[] = attivi(richiesti).map((a) => ({
+  // una famiglia scelta per intero e' un solo chip (24/12/2026, F1); senza le voci degli interventi i chip restano singoli
+  const interventi = p.senzaAzione ? undefined : p.valori.data?.interventi;
+  const chip: ChipFiltro[] = conFamiglieNellaBarra(attivi(richiesti), richiesti, interventi).map((a) => ({
     chiave: a.chiave,
     etichetta: a.etichetta,
     valore: legameAssente && a.dimensione === 'azione' ? `${a.valore} (${AZIONE_NON_APPLICATA})` : a.valore,

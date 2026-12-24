@@ -152,6 +152,29 @@ describe('entities/filtri: pannello dei filtri del programma con le voci di TX-0
     return { onApplica, dialogo: screen.getByRole('dialog', { name: 'Filtri di prova' }) };
   }
 
+  // revisioni del 24/12/2026, F1: gli interventi per famiglia, con la casella della famiglia a tre stati
+  it('famiglia di intervento: la casella sceglie o toglie tutta la famiglia, misto con una parte; la ricerca filtra anche le famiglie', async () => {
+    const interventi = ['SRA01', 'SRA03', 'SRB01', 'SRD01', 'SRD02', 'SRD03', 'SRD04', 'SRD05', 'SRD06'].map((chiave) => ({ chiave, descrizione: `Intervento ${chiave}` }));
+    const { onApplica, dialogo } = apri(stato({ interventi }), { intervento: ['SRA01'] });
+    const famigliaSra = within(dialogo).getByRole('checkbox', { name: 'Tutta la famiglia SRA (2 interventi)' }) as HTMLInputElement;
+    expect(famigliaSra.indeterminate).toBe(true);
+    expect(famigliaSra.getAttribute('aria-checked')).toBe('mixed');
+    expect(within(dialogo).getByRole('checkbox', { name: 'Tutta la famiglia SRB (1 intervento)' })).toBeTruthy();
+    expect(within(dialogo).getByText('La famiglia raggruppa gli interventi per codice (SRA, SRB...): non coincide con SIGC / NO SIGC.')).toBeTruthy();
+    await userEvent.click(famigliaSra);
+    expect(famigliaSra.checked).toBe(true);
+    expect(famigliaSra.indeterminate).toBe(false);
+    const famigliaSrd = within(dialogo).getByRole('checkbox', { name: 'Tutta la famiglia SRD (6 interventi)' });
+    await userEvent.click(famigliaSrd);
+    await userEvent.click(famigliaSrd);
+    // con piu di 8 voci la ricerca; la casella della famiglia agisce anche sugli interventi nascosti dalla ricerca
+    await userEvent.type(within(dialogo).getByRole('searchbox', { name: 'Cerca in Intervento' }), 'srd03');
+    expect(within(dialogo).getAllByRole('checkbox').map((c) => c.closest('label')?.textContent).filter((t) => t?.includes('SRD'))).toEqual(['Tutta la famiglia SRD (6 interventi)', 'SRD03 Intervento SRD03']);
+    await userEvent.click(within(dialogo).getByRole('checkbox', { name: 'Tutta la famiglia SRD (6 interventi)' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Applica i filtri' }));
+    expect(onApplica).toHaveBeenCalledWith({ intervento: ['SRA01', 'SRA03', 'SRD01', 'SRD02', 'SRD03', 'SRD04', 'SRD05', 'SRD06'] });
+  });
+
   it('senza il grant (valori null): lo stato in testo, i codici della risposta, i gruppi della pagina sulla bozza e Azzera applica subito i criteri dati', async () => {
     const { onApplica, dialogo } = apri(null, { os: ['OS4'] });
     expect(within(dialogo).getByRole('status').textContent).toMatch(/^Valori dei filtri non disponibili/);

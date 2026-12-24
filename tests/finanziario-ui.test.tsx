@@ -176,6 +176,8 @@ describe('PannelloFiltri (pannello laterale dei filtri, TX-0001)', () => {
     return screen.findByRole('dialog', { name: 'Filtri' });
   };
   const gruppo = (nome: string) => screen.getByRole('group', { name: nome });
+  // le caselle degli interventi, senza quelle "Tutta la famiglia" (revisioni del 24/12/2026, F1)
+  const caselleInterventi = () => within(gruppo('Intervento')).getAllByRole('checkbox').filter((c) => !c.closest('.ui-opzione--famiglia'));
 
   it('chiuso non legge TX-0001; aperto mostra gli interventi del backend come caselle e applica la scelta', async () => {
     server.use(rispondi('/api/finanziario/filtri', F.FILTRI));
@@ -187,7 +189,7 @@ describe('PannelloFiltri (pannello laterale dei filtri, TX-0001)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     await apri();
     const sra01 = await screen.findByRole('checkbox', { name: 'SRA01 Intervento di prova A' });
-    expect(within(gruppo('Intervento')).getAllByRole('checkbox')).toHaveLength(2);
+    expect(caselleInterventi()).toHaveLength(2);
     // con poche voci niente ricerca
     expect(screen.queryByRole('searchbox', { name: 'Cerca in Intervento' })).toBeNull();
     await userEvent.click(sra01);
@@ -251,13 +253,13 @@ describe('PannelloFiltri (pannello laterale dei filtri, TX-0001)', () => {
     renderConQuery(<ConPulsante valori={{}} onApplica={nessunaAzione} />);
     await apri();
     const cerca = await screen.findByRole('searchbox', { name: 'Cerca in Intervento' });
-    expect(within(gruppo('Intervento')).getAllByRole('checkbox')).toHaveLength(10);
+    expect(caselleInterventi()).toHaveLength(10);
     await userEvent.type(cerca, 'srd07');
-    expect(within(gruppo('Intervento')).getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual(['SRD07 Intervento di prova 7']);
+    expect(caselleInterventi().map((c) => c.closest('label')?.textContent)).toEqual(['SRD07 Intervento di prova 7']);
     // la stessa ricerca della tabella interattiva: senza maiuscole e accenti
     await userEvent.clear(cerca);
     await userEvent.type(cerca, 'QUALITA');
-    expect(within(gruppo('Intervento')).getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual(['SRD01 Qualità di prova 1']);
+    expect(caselleInterventi().map((c) => c.closest('label')?.textContent)).toEqual(['SRD01 Qualità di prova 1']);
     await userEvent.clear(cerca);
     await userEvent.type(cerca, 'nessuno');
     expect(within(gruppo('Intervento')).queryAllByRole('checkbox')).toHaveLength(0);

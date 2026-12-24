@@ -88,11 +88,12 @@ describe('RF017: output programmato e realizzato della Regione Lazio per interve
 
   it('la misura scelta e stato della pagina: resta quando un chip tolto rilegge il report coi filtri nuovi', async () => {
     const lette = servi();
-    apri(`${PERCORSO}?intervento=SRA01&intervento=SRA16`);
+    // due famiglie diverse: SRA01 e SRA16 sono tutta la famiglia SRA dei valori di prova, quindi un solo chip (24/12/2026, F1)
+    apri(`${PERCORSO}?intervento=SRA01&intervento=SRD01`);
     await tabella();
     await userEvent.click(within(screen.getByRole('group', { name: 'Misura mostrata negli anni' })).getByRole('button', { name: 'Realizzato SIGC' }));
     await tabella('realizzato SIGC');
-    await userEvent.click(screen.getByRole('button', { name: 'Togli il filtro Intervento SRA16' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Togli il filtro Intervento SRD01' }));
     await waitFor(() => expect(lette.output.at(-1)).toBe('?intervento=SRA01'));
     await waitFor(async () => expect(within(await tabella('realizzato SIGC')).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['SRA01']));
     expect(within(screen.getByRole('group', { name: 'Misura mostrata negli anni' })).getByRole('button', { name: 'Realizzato SIGC' }).getAttribute('aria-pressed')).toBe('true');

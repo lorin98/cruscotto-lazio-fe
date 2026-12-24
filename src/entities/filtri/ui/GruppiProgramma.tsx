@@ -9,6 +9,7 @@ import { useId } from 'react';
 import { Caselle, Gruppo, Scelte } from '../../../shared/ui';
 import type { OpzioneFiltro } from '../../../shared/ui';
 import { ETICHETTE_FILTRO } from '../lib/programma';
+import { CaselleFamiglie } from './CaselleFamiglie';
 import type { ChiaveFiltro, Filtri, ValoriProgramma, VoceLike } from '../lib/programma';
 
 const daVoci = (voci: VoceLike[] | undefined): OpzioneFiltro[] =>
@@ -33,14 +34,20 @@ interface PropsGruppo {
 // le etichette estese della lib, le stesse dei chip della barra in forma breve (H-07)
 const nome = (k: ChiaveFiltro) => ETICHETTE_FILTRO[k].estesa;
 
-/** Intervento a caselle; il fisico senza TX-0060 e senza righe nella risposta non ha codici da proporre e lo dice (X4). */
+/**
+ * Intervento a caselle raggruppate per famiglia (revisioni del 24/12/2026, F1: "Tutta la famiglia SRA (n interventi)"); il
+ * fisico senza TX-0060 e senza righe nella risposta non ha codici da proporre e lo dice (X4).
+ */
 function GruppoIntervento({ id, scelti, onCambia, senzaVoci, opzioni }: PropsGruppo & { opzioni: OpzioneFiltro[] }) {
   return (
     <Gruppo titolo={nome('intervento')} scelti={scelti.length} aperto>
       {senzaVoci && opzioni.length === 0 ? (
         <SenzaVoci testo={senzaVoci} />
       ) : (
-        <Caselle id={`${id}-int`} etichetta={nome('intervento')} opzioni={opzioni} scelti={scelti} segnaposto={SEGNAPOSTO} onCambia={onCambia} />
+        <>
+          <CaselleFamiglie id={`${id}-int`} etichetta={nome('intervento')} opzioni={opzioni} scelti={scelti} segnaposto={SEGNAPOSTO} onCambia={onCambia} />
+          <p className="ui-nota mb-0">La famiglia raggruppa gli interventi per codice (SRA, SRB...): non coincide con SIGC / NO SIGC.</p>
+        </>
       )}
     </Gruppo>
   );

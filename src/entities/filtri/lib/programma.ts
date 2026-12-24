@@ -184,3 +184,66 @@ export function codiceDelPercorso(parametro: string | null | undefined): string 
 export function rigaDellIntervento<R extends { codiceIntervento?: string }>(righe: readonly R[] | undefined, codice: string): R | undefined {
   return righe?.find((r) => r.codiceIntervento === codice);
 }
+
+// --- famiglie di intervento (revisioni del 24/12/2026, F1 e scelta D3 dell'utente: mail di Deloitte del 18/12/2026, "Filtro
+// per famiglia di intervento"). La famiglia e' il prefisso del codice (SRA, SRB, SRC, SRD, SRE, SRG, SRH): nessun parametro
+// nuovo, la scelta resta intervento=..., quindi vale per pagine, file e drill-down senza toccare il backend. La famiglia non
+// coincide con SIGC / NO SIGC.
+
+/** La famiglia di un intervento: le lettere iniziali del codice (SRA01 -> SRA). */
+export function famigliaIntervento(codice: string): string {
+  return /^[A-Z]+/.exec(codice)?.[0] ?? codice;
+}
+
+/** Gli interventi delle voci per famiglia, nell'ordine delle voci (le famiglie in ordine alfabetico). */
+export function interventiPerFamiglia(voci: readonly VoceLike[] | undefined): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const v of voci ?? []) {
+    if (!v.chiave) continue;
+    const f = famigliaIntervento(v.chiave);
+    out.set(f, [...(out.get(f) ?? []), v.chiave]);
+  }
+  return new Map([...out.entries()].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/** Lo stato della casella di una famiglia: tutti, nessuno o una parte (stato misto) dei suoi interventi scelti. */
+export function sceltaFamiglia(codici: readonly string[], scelti: readonly string[]): 'tutti' | 'nessuno' | 'parte' {
+  const n = codici.filter((c) => scelti.includes(c)).length;
+  return n === 0 ? 'nessuno' : n === codici.length ? 'tutti' : 'parte';
+}
+
+/** I scelti con tutta la famiglia (`tutta` vero) o senza nessuno dei suoi interventi. */
+export function conFamiglia(scelti: readonly string[], codici: readonly string[], tutta: boolean): string[] {
+  const senza = scelti.filter((c) => !codici.includes(c));
+  return tutta ? [...senza, ...codici] : senza;
+}
+
+/**
+ * Le voci della barra con le famiglie intere in un solo chip (F1): "Famiglia SRA" "tutti gli interventi (n)", la cui x li toglie
+ * tutti; una famiglia scelta solo in parte resta coi chip dei singoli interventi. Senza le voci degli interventi (lettura dei
+ * valori assente o in errore) la barra resta com'e'. Una famiglia di un solo intervento resta il chip dell'intervento.
+ */
+export function conFamiglieNellaBarra<F extends Filtri>(voci: FiltroNellaBarra<F>[], filtri: F, interventi: readonly VoceLike[] | undefined): FiltroNellaBarra<F>[] {
+  const scelti = filtri.intervento ?? [];
+  if (!interventi || scelti.length < 2) return voci;
+  const intere = [...interventiPerFamiglia(interventi).entries()].filter(([, codici]) => codici.length > 1 && sceltaFamiglia(codici, scelti) === 'tutti');
+  if (intere.length === 0) return voci;
+  const out: FiltroNellaBarra<F>[] = [];
+  const fatte = new Set<string>();
+  for (const v of voci) {
+    const famiglia = v.dimensione === 'intervento' ? intere.find(([, codici]) => codici.includes(v.valore)) : undefined;
+    if (!famiglia) {
+      out.push(v);
+      continue;
+    }
+    const [nome, codici] = famiglia;
+    if (fatte.has(nome)) continue;
+    fatte.add(nome);
+    const resto = conFamiglia(scelti, codici, false);
+    const senza: F = { ...filtri };
+    if (resto.length > 0) senza.intervento = resto;
+    else delete senza.intervento;
+    out.push({ chiave: `famiglia:${nome}`, etichetta: `Famiglia ${nome}`, valore: `tutti gli interventi (${codici.length})`, dimensione: 'intervento', senza });
+  }
+  return out;
+}
