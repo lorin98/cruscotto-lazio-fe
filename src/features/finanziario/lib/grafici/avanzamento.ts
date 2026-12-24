@@ -312,8 +312,8 @@ function ciambellaConTopUp(feasr: number, nonFeasr: number, topUp: number, tabel
  * Dal 24/12/2026 (D-18) con un top-up maggiore di zero la ciambella ha tre parti e al centro il totale delle risorse; la
  * tabella porta sempre il top-up (col motivo se la fonte non e' attiva) e il totale delle risorse.
  */
-export function graficoQuotaFeasr(d: DistribuzioneDotazioneLike): DatiGrafico {
-  const [dotazione, feasr, nonFeasr] = [valoreDi(d.dotazioneSpesaPubblica), valoreDi(d.quotaFeasr), valoreDi(d.quotaNonFeasr)];
+/** Le righe della tabella delle quote: dotazione, quote, l'eventuale scarto e, col contratto D-18, top-up e totale risorse. */
+function righeQuote(d: DistribuzioneDotazioneLike, dotazione: number | null, feasr: number | null, nonFeasr: number | null): string[][] {
   const righe = [
     ['Dotazione spesa pubblica', cellaImporto(d.dotazioneSpesaPubblica, true), dotazione != null && dotazione > 0 ? formatPercentuale(100) : NON_CALCOLABILE],
     ['Quota FEASR', cellaImporto(d.quotaFeasr, true), quotaSullaDotazione(feasr, dotazione)],
@@ -325,15 +325,24 @@ export function graficoQuotaFeasr(d: DistribuzioneDotazioneLike): DatiGrafico {
     // con uno scarto le percentuali della ciambella (sulla somma delle quote) non coincidono con quelle della tabella
     righe.push(['Nota', 'il grafico ripartisce la somma delle due quote, la tabella le confronta con la dotazione']);
   }
-  const topUp = valoreDi(d.importoTopUp);
   if (d.importoTopUp !== undefined) {
     righe.push([TOP_UP, cellaImporto(d.importoTopUp, true), 'oltre la dotazione']);
     righe.push(['Totale risorse (dotazione + top-up)', cellaImporto(d.totaleRisorse, true), '']);
   }
-  const tabella = { caption: 'Dotazione: quota FEASR e quota non FEASR', colonne: ['Voce', 'Importo', 'Sulla dotazione'], righe };
-  if (topUp != null && topUp > 0 && feasr != null && nonFeasr != null && feasr >= 0 && nonFeasr >= 0) {
-    return ciambellaConTopUp(feasr, nonFeasr, topUp, { ...tabella, caption: 'Risorse: quota FEASR, quota non FEASR e top-up' });
-  }
+  return righe;
+}
+
+/** Le tre parti della ciambella col top-up, se tutte valorizzate e non negative e il top-up e' maggiore di zero. */
+function partiConTopUp(feasr: number | null, nonFeasr: number | null, topUp: number | null): [number, number, number] | null {
+  if (topUp == null || topUp <= 0 || feasr == null || nonFeasr == null) return null;
+  return feasr >= 0 && nonFeasr >= 0 ? [feasr, nonFeasr, topUp] : null;
+}
+
+export function graficoQuotaFeasr(d: DistribuzioneDotazioneLike): DatiGrafico {
+  const [dotazione, feasr, nonFeasr] = [valoreDi(d.dotazioneSpesaPubblica), valoreDi(d.quotaFeasr), valoreDi(d.quotaNonFeasr)];
+  const tabella = { caption: 'Dotazione: quota FEASR e quota non FEASR', colonne: ['Voce', 'Importo', 'Sulla dotazione'], righe: righeQuote(d, dotazione, feasr, nonFeasr) };
+  const tre = partiConTopUp(feasr, nonFeasr, valoreDi(d.importoTopUp));
+  if (tre) return ciambellaConTopUp(...tre, { ...tabella, caption: 'Risorse: quota FEASR, quota non FEASR e top-up' });
   const parti = [
     { nome: 'Quota FEASR', valore: feasr, assenza: assenzaImporto(d.quotaFeasr, true) },
     { nome: 'Quota non FEASR', valore: nonFeasr, assenza: assenzaImporto(d.quotaNonFeasr, true) },
