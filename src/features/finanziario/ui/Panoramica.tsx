@@ -20,7 +20,7 @@ import type { Aggregato } from '../lib/aggregati';
 import type { Filtri } from '../lib/filtri';
 import { PAGAMENTI_LORDI, PAGATO_LORDO_SULLA_DOTAZIONE, graficoAvanzamento, graficoDomandeSigc, graficoFamiglie, graficoImportiSigc } from '../lib/grafici';
 import { noteDellImpegnato } from '../lib/stima';
-import { conFiltroAnno } from '../lib/filtri';
+import { NON_DIPENDE_DALL_ANNO, conFiltroAnno } from '../lib/filtri';
 import { MOTIVO_SOLO_SIGC } from '../lib/natura';
 import { GRANT, PERCORSI, conFiltri } from '../lib/report';
 import { ConGrant, NotaPerimetroMisto, PerimetroSezione, ScaricaKpi, diProgramma, erroreGiaMostrato, vuotoConPerimetro } from './comuni';
@@ -37,10 +37,10 @@ const assente = (a: Aggregato) => (a.valore === null ? a.motivo : undefined);
 type TessereSpesa = 'dotazione' | 'impegnato-e-pagato';
 
 function KpiSpesa({ d, tessere, filtroAnno }: { d: SpesaPerIntervento; tessere: TessereSpesa; filtroAnno: boolean }) {
-  return tessere === 'dotazione' ? <KpiDotazione d={d} /> : <KpiImpegnatoEPagato d={d} filtroAnno={filtroAnno} />;
+  return tessere === 'dotazione' ? <KpiDotazione d={d} filtroAnno={filtroAnno} /> : <KpiImpegnatoEPagato d={d} filtroAnno={filtroAnno} />;
 }
 
-function KpiDotazione({ d }: { d: SpesaPerIntervento }) {
+function KpiDotazione({ d, filtroAnno }: { d: SpesaPerIntervento; filtroAnno: boolean }) {
   const k = kpiSpesa(d.righe ?? [], d.perimetro);
   const n = (d.righe ?? []).length;
   return (
@@ -50,7 +50,8 @@ function KpiDotazione({ d }: { d: SpesaPerIntervento }) {
       tono="scuro"
       {...importoKpi(k.dotazione.valore)}
       assente={assente(k.dotazione)}
-      nota={n === 1 ? '1 intervento nella selezione' : `${n} interventi nella selezione`}
+      // col filtro anno la dotazione e' dell'intero periodo (wireframe panoramica; review step9, J12)
+      nota={`${n === 1 ? '1 intervento nella selezione' : `${n} interventi nella selezione`}${filtroAnno ? `; ${NON_DIPENDE_DALL_ANNO}` : ''}`}
     />
   );
 }

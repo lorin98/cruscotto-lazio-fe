@@ -25,7 +25,7 @@ import { hasGrant, useAuthStatus } from '../../../shared/api/auth/use-auth-statu
 import { useDistribuzioneDotazione, usePagamentiSuImpegnato, useResiduoImpegni, useResiduoPagamenti, useStanziato } from '../api';
 import type { ResiduoSuImpegni } from '../api';
 import { datiDelReport } from './esportazioni';
-import { conFiltroAnno } from '../lib/filtri';
+import { NON_DIPENDE_DALL_ANNO, conFiltroAnno } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
 import {
   MOTIVO_RAPPORTO_CON_ANNO,
@@ -70,8 +70,11 @@ const IMPEGNATO_SENZA_TOP_UP = 'Importo impegnato senza top-up';
 // lo dice una volta la sezione della sua transazione (A-07: niente raffica di avvisi uguali)
 const silenzioso = erroreGiaMostrato;
 
+/** La nota di un dato di programma col filtro anno: "non dipende dall'anno" (wireframe avanzamento; review step9, J12). */
+const conAnno = (nota: string | undefined, filtri: Filtri) => (conFiltroAnno(filtri) ? [nota, NON_DIPENDE_DALL_ANNO].filter(Boolean).join('; ') : nota);
+
 function KpiStanziato({ filtri }: { filtri: Filtri }) {
-  return <VistaQuery stato={useStanziato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiImporto etichetta="Importo stanziato" importo={d.importoStanziato} icona="it-card" tono="scuro" nota="dai bandi del quadro sinottico (dato regionale)" />}</VistaQuery>;
+  return <VistaQuery stato={useStanziato(filtri)} errorePersonalizzato={silenzioso}>{(d) => <KpiImporto etichetta="Importo stanziato" importo={d.importoStanziato} icona="it-card" tono="scuro" nota={conAnno('dai bandi del quadro sinottico (dato regionale)', filtri)} />}</VistaQuery>;
 }
 
 function KpiImpegnato({ filtri }: { filtri: Filtri }) {
@@ -86,7 +89,7 @@ function KpiResiduo({ filtri, voce }: { filtri: Filtri; voce: 'pagato' | 'dotazi
         voce === 'pagato' ? (
           <KpiImporto etichetta={PAGATO_LORDO} importo={d.importoPagato} icona="it-chart-line" tono="verde" />
         ) : (
-          <KpiImporto etichetta={diProgramma('Dotazione spesa pubblica', d.perimetro)} importo={d.dotazioneSpesaPubblica} icona="it-presentation" tono="ambra" />
+          <KpiImporto etichetta={diProgramma('Dotazione spesa pubblica', d.perimetro)} importo={d.dotazioneSpesaPubblica} icona="it-presentation" tono="ambra" nota={conAnno(undefined, filtri)} />
         )
       }
     </VistaQuery>

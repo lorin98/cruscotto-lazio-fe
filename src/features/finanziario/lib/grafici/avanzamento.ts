@@ -29,7 +29,7 @@ import type { AvanzamentoPagamentiLike, DistribuzioneDotazioneLike, ResiduoSuImp
 import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 import { PERIMETRO_ADA } from '../perimetro';
 import { ripartizioneImpegnato } from '../rapporti';
-import { MOTIVO_ADA_RAPPORTO } from './spesa';
+import { MOTIVO_ADA_RAPPORTO, TRATTEGGIO } from './spesa';
 
 type Voce = [string, ImportoLike | null | undefined];
 
@@ -305,25 +305,29 @@ function quotaSullaDotazione(v: number | null, dotazione: number | null): string
 export const TOP_UP = 'Top-up (Allegato V del PSP)';
 
 /**
- * Ciambella a tre parti (quota FEASR, quota non FEASR, top-up) col totale delle risorse al centro (revisioni del 24/12/2026,
- * D-18, wireframe dotazione): solo con le tre parti valorizzate e non negative.
+ * Ciambella a tre parti (quota FEASR, quota non FEASR, top-up tratteggiato) col totale delle risorse al centro (revisioni del
+ * 24/12/2026, D-18, wireframe dotazione): solo con le tre parti valorizzate e non negative. Al centro il totale delle risorse
+ * del contratto (totaleRisorse; in sua assenza la somma delle parti) e sotto "dotazione X + top-up Y" (review step9, J9).
  */
-function ciambellaConTopUp(feasr: number, nonFeasr: number, topUp: number, tabella: TabellaEquivalente): DatiGrafico {
-  const totale = feasr + nonFeasr + topUp;
+function ciambellaConTopUp(parti: [number, number, number], tabella: TabellaEquivalente, d: DistribuzioneDotazioneLike): DatiGrafico {
+  const [feasr, nonFeasr, topUp] = parti;
+  const totale = valoreDi(d.totaleRisorse) ?? centesimi(feasr + nonFeasr + topUp);
+  const dotazione = valoreDi(d.dotazioneSpesaPubblica) ?? centesimi(feasr + nonFeasr);
   const quota = (v: number) => formatPercentuale(percentuale(v, totale));
   const dati = (
     [
-      ['Quota FEASR', feasr, COLORI.primario],
-      ['Quota non FEASR', nonFeasr, COLORI.positivo],
-      [TOP_UP, topUp, COLORI.attenzione],
+      ['Quota FEASR', feasr, COLORI.primario, undefined],
+      ['Quota non FEASR', nonFeasr, COLORI.positivo, undefined],
+      [TOP_UP, topUp, COLORI.attenzione, TRATTEGGIO],
     ] as const
-  ).map(([nome, v, colore]) => ({ value: v, name: nome, itemStyle: { color: colore }, etichetta: `${importoBreve(v)} (${quota(v)})`, dettaglio: `${nome}: ${importoBreve(v)} (${quota(v)})` }));
+  ).map(([nome, v, colore, decal]) => ({ value: v, name: nome, itemStyle: { color: colore, ...(decal ? { decal } : {}) }, etichetta: `${importoBreve(v)} (${quota(v)})`, dettaglio: `${nome}: ${importoBreve(v)} (${quota(v)})` }));
+  const centro = `Totale risorse\n${importoBreve(totale)}\ndotazione ${importoBreve(dotazione)} + top-up ${importoBreve(topUp)}`;
   return {
     opzioni: {
-      aria: aria(`Risorse tra quota FEASR, quota non FEASR e top-up: totale ${importoBreve(totale)}; ${dati.map((x) => `${x.name} ${x.etichetta}`).join(', ')}.`),
+      aria: { ...aria(`Risorse tra quota FEASR, quota non FEASR e top-up: totale ${importoBreve(totale)} (dotazione ${importoBreve(dotazione)} e top-up ${importoBreve(topUp)}); ${dati.map((x) => `${x.name} ${x.etichetta}`).join(', ')}.`), decal: { show: true } },
       tooltip: { trigger: 'item', formatter: tooltipDettaglio },
       legend: { bottom: 0 },
-      graphic: { type: 'text', left: 'center', top: '39%', silent: true, style: { text: `Totale risorse\n${importoBreve(totale)}`, align: 'center', fill: COLORI.testo, fontSize: 14, fontWeight: 600, lineHeight: 19 } },
+      graphic: { type: 'text', left: 'center', top: '37%', silent: true, style: { text: centro, align: 'center', fill: COLORI.testo, fontSize: 13, fontWeight: 600, lineHeight: 18 } },
       series: [{ type: 'pie', name: 'Risorse', radius: ['52%', '78%'], center: ['50%', '45%'], itemStyle: { borderColor: COLORI.superficie, borderWidth: 3 }, label: { formatter: etichettaDato }, data: dati }],
     },
     tabella,
@@ -366,7 +370,7 @@ export function graficoQuotaFeasr(d: DistribuzioneDotazioneLike): DatiGrafico {
   const [dotazione, feasr, nonFeasr] = [valoreDi(d.dotazioneSpesaPubblica), valoreDi(d.quotaFeasr), valoreDi(d.quotaNonFeasr)];
   const tabella = { caption: 'Dotazione: quota FEASR e quota non FEASR', colonne: ['Voce', 'Importo', 'Sulla dotazione'], righe: righeQuote(d, dotazione, feasr, nonFeasr) };
   const tre = partiConTopUp(feasr, nonFeasr, valoreDi(d.importoTopUp));
-  if (tre) return ciambellaConTopUp(...tre, { ...tabella, caption: 'Risorse: quota FEASR, quota non FEASR e top-up' });
+  if (tre) return ciambellaConTopUp(tre, { ...tabella, caption: 'Risorse: quota FEASR, quota non FEASR e top-up' }, d);
   const parti = [
     { nome: 'Quota FEASR', valore: feasr, assenza: assenzaImporto(d.quotaFeasr, true) },
     { nome: 'Quota non FEASR', valore: nonFeasr, assenza: assenzaImporto(d.quotaNonFeasr, true) },

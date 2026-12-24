@@ -357,7 +357,7 @@ describe('DotazioneReport: casi limite', () => {
     expect(within(await trovaCard('Dotazione, impegnato e pagamenti per intervento')).getByText('Grafico non disponibile: nessun intervento con impegnato o pagamenti totali (lordi, elenchi di liquidazione) valorizzati.')).toBeTruthy();
     // R14: la card del contributo ambientale non c'e' piu'
     expect(screen.queryByRole('region', { name: 'Contributo ambientale per intervento' })).toBeNull();
-    const quote = await trovaCard('Quota FEASR e non FEASR della dotazione');
+    const quote = await trovaCard('Quota FEASR, non FEASR e top-up');
     expect(within(quote).getByText(NON_DISPONIBILE_GRAFICO).textContent).toBe(
       'Grafico non disponibile: manca una delle due parti (Quota FEASR: non disponibile; Quota non FEASR: non disponibile).',
     );
@@ -404,7 +404,7 @@ describe('DotazioneReport: casi limite', () => {
       rispondi('/api/finanziario/distribuzione-dotazione', { ...F.DISTRIBUZIONE, dotazioneSpesaPubblica: NON_VALORIZZATO }),
     );
     conRouter(<DotazioneReport filtri={{}} />);
-    const quote = await trovaCard('Quota FEASR e non FEASR della dotazione');
+    const quote = await trovaCard('Quota FEASR, non FEASR e top-up');
     await userEvent.click(within(quote).getByRole('button', { name: 'Tabella' }));
     const t = within(quote).getByRole('table', { name: 'Dotazione: quota FEASR e quota non FEASR' });
     const celle = (voce: string) => Array.from((within(t).getByRole('rowheader', { name: voce }).closest('tr') as HTMLTableRowElement).cells, (c) => testo(c.textContent)).slice(1);

@@ -69,7 +69,7 @@ describe('RF002: grafico e tabella per intervento con dotazione, impegnato e pag
   it('nessuna violazione axe', async () => {
     servi();
     const { container } = renderPagina(Pagina, '/finanziario/dotazione');
-    await trovaCard('Quota FEASR e non FEASR della dotazione');
+    await trovaCard('Quota FEASR, non FEASR e top-up');
     await screen.findByRole('table', { name: /^Dotazione, impegni e pagamenti per intervento/ });
     await expectNoA11yViolations(container);
   });
@@ -79,7 +79,7 @@ describe('RF003: dotazione ripartita tra quota FEASR e quota non FEASR', () => {
   it('ciambella e voci', async () => {
     servi();
     renderPagina(Pagina, '/finanziario/dotazione');
-    const card = await trovaCard('Quota FEASR e non FEASR della dotazione');
+    const card = await trovaCard('Quota FEASR, non FEASR e top-up');
     expect(descrizioneDi(card)).toMatch(/Quota FEASR [^(]+\(40\s?%\), Quota non FEASR [^(]+\(60\s?%\)/);
     const t = (await tabellaDi(card)).textContent ?? '';
     // la dotazione e' quella del contratto, non la somma delle quote (V-04)

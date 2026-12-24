@@ -54,7 +54,9 @@ export function oltreLaDotazione(valore: ImportoLike | null | undefined, dotazio
 export function notaOltreLaDotazione(soggetto: string, oltre: { importo: number; percentuale: number }, topUp?: ImportoLike | null): string {
   const t = valoreDi(topUp);
   const base = `${soggetto} supera la dotazione di ${importoBreve(oltre.importo)} (+${percentualeUnDecimale(oltre.percentuale)}): l'eccedenza è coperta da top-up e risorse regionali`;
-  return t == null ? base : `${base}; top-up degli interventi selezionati ${importoBreve(t)}`;
+  // senza la fonte del top-up lo dice (wireframe avanzamento; review step9, J11); tace solo senza il grant di TX-0003
+  if (t == null) return topUp?.motivo === 'FONTE_NON_ATTIVA' ? `${base}; top-up: fonte non attiva` : base;
+  return `${base}; top-up degli interventi selezionati ${importoBreve(t)}`;
 }
 
 /** L'eccedenza sulla dotazione positiva: importo e percentuale con una cifra decimale. */

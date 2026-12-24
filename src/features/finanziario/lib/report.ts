@@ -89,7 +89,7 @@ export const REPORT_FINANZIARIO: VoceReport[] = [
     percorso: PERCORSI.dotazione,
     titolo: 'Dotazione e spesa per intervento',
     voceMenu: 'Dotazione e spesa',
-    sottotitolo: 'Dotazione, impegnato, pagamenti e quota FEASR per intervento.',
+    sottotitolo: 'Dotazione, top-up, impegnato, pagamenti e quota FEASR per intervento.',
     grant: [G.spesaPerIntervento, G.distribuzioneDotazione],
   },
   {

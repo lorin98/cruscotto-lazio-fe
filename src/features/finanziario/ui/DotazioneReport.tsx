@@ -13,7 +13,7 @@ import type { SpesaPerIntervento, SpesaPerInterventoRiga } from '../api';
 import { NOTA_RICERCA_FILE, datiDelReport } from './esportazioni';
 import { NON_DIPENDE_DALL_ANNO, conFiltroAnno, ricercaDaFiltri } from '../lib/filtri';
 import type { Filtri } from '../lib/filtri';
-import { PAGAMENTI_LORDI, conTopUp, graficoDotazionePagamenti, graficoQuotaFeasr } from '../lib/grafici';
+import { PAGAMENTI_LORDI, graficoDotazionePagamenti, graficoQuotaFeasr, notaTopUpBarre } from '../lib/grafici';
 import type { Perimetro } from '../lib/perimetro';
 import { GRANT } from '../lib/report';
 import { vociD18 } from '../lib/voci-d18';
@@ -36,7 +36,8 @@ const CAMPI: CampoImporto<Riga>[] = [
 
 const TITOLO_SPESA = 'Spesa pubblica per intervento (RF002)';
 const TITOLO_GRAFICO = 'Dotazione, impegnato e pagamenti per intervento';
-const TITOLO_QUOTE = 'Quota FEASR e non FEASR della dotazione';
+// titolo del wireframe dotazione del 24/12/2026 (D-18; review step9, J9)
+const TITOLO_QUOTE = 'Quota FEASR, non FEASR e top-up';
 const VUOTO = vuotoConPerimetro('Nessun intervento per i filtri scelti.', { programma: true });
 
 /** Le colonne di RF002; col filtro anno i dati di programma lo dicono nell'intestazione (D-15). */
@@ -73,8 +74,9 @@ function CardDotazione({ filtri }: { filtri: Filtri }) {
             })),
             d.perimetro,
             PAGAMENTI_LORDI,
+            conFiltroAnno(filtri),
           )}
-          nota={conTopUp((d.righe ?? []).map((r) => ({ dotazioneTopUp: r.dotazioneTopUp, impegnatoTopUp: r.impegnatoTopUp, pagatoTopUp: r.pagatoTopUp }))) ? 'Tratteggio: il top-up (Allegato V del PSP), sopra la dotazione e dentro impegnato e pagamenti.' : undefined}
+          nota={notaTopUpBarre((d.righe ?? []).map((r) => ({ dotazioneTopUp: r.dotazioneTopUp, impegnatoTopUp: r.impegnatoTopUp, pagatoTopUp: r.pagatoTopUp })))}
           fonte={`Fonte: TX-0002 · Perimetro ${d.perimetro ?? 'non indicato'}`}
           altezza="alto"
           onClic={dalClic}

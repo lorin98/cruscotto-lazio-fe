@@ -204,7 +204,9 @@ function colonne(perimetro: Perimetro | undefined, link: LinkDelReport, opzioni:
   });
   // col filtro anno i dati di programma del periodo lo dicono nell'intestazione (D-15)
   const programma = colonneImporti(CAMPI_PROGRAMMA, perimetro).map((c) => (opzioni.filtroAnno ? { ...c, titolo: `${c.titolo} (${NON_DIPENDE_DALL_ANNO})` } : c));
-  const d18 = colonneImporti(CAMPI_D18, perimetro).map((c) => ({ ...c, nascosta: true }));
+  // anche il top-up della dotazione e' di programma: col filtro anno lo dice l'intestazione (J12)
+  const d18Programma = new Set(CAMPI_D18.filter((c) => c.programma).map((c) => c.chiave));
+  const d18 = colonneImporti(CAMPI_D18, perimetro).map((c) => ({ ...c, nascosta: true, ...(opzioni.filtroAnno && d18Programma.has(c.chiave as keyof Riga & string) ? { titolo: `${c.titolo} (${NON_DIPENDE_DALL_ANNO})` } : {}) }));
   return conRigheAzione([
     { chiave: 'codice', titolo: 'Intervento', valore: (r) => r.codiceIntervento ?? null, resa: (r) => <CellaIntervento r={r} aperte={opzioni.aperte} onAzioni={opzioni.onAzioni} />, fissa: true },
     ...programma,

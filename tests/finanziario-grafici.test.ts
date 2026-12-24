@@ -31,8 +31,8 @@ import { formatEuro } from '../src/shared/lib';
 import { VERDE_PAGATO } from '../src/features/finanziario/lib/grafici/sigc';
 import { larghezzaEtichetta, posizioneEtichettaSegmento } from '../src/features/finanziario/lib/grafici/barre-impilate';
 import { importoEtichettaGauge, puntoFineArco } from '../src/features/finanziario/lib/grafici/avanzamento';
-import { tooltipDellIntervento } from '../src/features/finanziario/lib/grafici/spesa';
-import { notaImpegnatoSullaDotazione, notaTopUpNellImpegnato, rapportoImpegnato, ripartizioneImpegnato } from '../src/features/finanziario/lib/rapporti';
+import { TOP_UP_FONTE_NON_ATTIVA, notaTopUpBarre, tooltipDellIntervento } from '../src/features/finanziario/lib/grafici/spesa';
+import { notaImpegnatoSullaDotazione, notaOltreLaDotazione, notaTopUpNellImpegnato, rapportoImpegnato, ripartizioneImpegnato } from '../src/features/finanziario/lib/rapporti';
 import { sottotitoloBarreIntervento } from '../src/features/finanziario/lib/grafici/intervento';
 import { assenzaImporto, cellaImporto } from '../src/features/finanziario/lib/importi';
 import { COLORI, milioni, opzioniSicure } from '../src/shared/lib';
@@ -1788,6 +1788,43 @@ describe('top-up della dotazione (D-18)', () => {
     // solo i trascinamenti: il loro segmento, niente top-up
     const soloTrascinamenti = graficoDotazionePagamenti([{ ...righe[0], dotazioneTopUp: imp(0), impegnatoTopUp: imp(0), pagatoTopUp: imp(0) }]);
     expect((soloTrascinamenti.opzioni?.series as { name: string }[]).map((s) => s.name)).toEqual(['Dotazione', 'Impegnato spesa pubblica', 'di cui trascinamenti PSR 2014-2020', 'Pagamenti totali (lordi, elenchi di liquidazione)']);
+  });
+});
+
+// review step9 del 24/12/2026: J9 (ciambella delle quote), J11 (fonte del top-up non attiva), J12 (filtro anno)
+describe('quote, top-up senza fonte e filtro anno nelle barre (J9, J11, J12)', () => {
+  const nonAttiva: ImportoLike = { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'TOP_UP' };
+  const riga = { codiceIntervento: 'SRA01', dotazione: imp(100), impegnato: imp(80), pagato: imp(50), dotazioneTopUp: imp(20), impegnatoTopUp: imp(0), impegnatoTrascinamenti: imp(0), pagatoTopUp: imp(0) };
+
+  it('J9: al centro il totale delle risorse del contratto e "dotazione + top-up"; il top-up tratteggiato', () => {
+    const g = graficoQuotaFeasr({ dotazioneSpesaPubblica: imp(100), quotaFeasr: imp(40), quotaNonFeasr: imp(60), importoTopUp: imp(25), totaleRisorse: imp(125) });
+    const centro = JSON.stringify(g.opzioni?.graphic);
+    expect(centro).toContain('Totale risorse');
+    expect(centro).toMatch(/dotazione .* \+ top-up /);
+    const dati = (g.opzioni?.series as { data: { name: string; itemStyle?: { decal?: unknown } }[] }[])[0].data;
+    expect(dati.find((d) => d.name === 'Top-up (Allegato V del PSP)')?.itemStyle?.decal).toBeTruthy();
+    expect(dati.find((d) => d.name === 'Quota FEASR')?.itemStyle?.decal).toBeUndefined();
+  });
+
+  it("J11: senza la fonte del top-up la voce fra gli omessi, nella descrizione e nella nota; la nota dell'eccedenza la dice", () => {
+    const g = graficoDotazionePagamenti([{ ...riga, dotazioneTopUp: nonAttiva, impegnatoTopUp: nonAttiva, pagatoTopUp: nonAttiva }]);
+    expect(g.omessi).toContain(TOP_UP_FONTE_NON_ATTIVA);
+    expect((g.opzioni?.aria as { label: { description: string } }).label.description).toContain(TOP_UP_FONTE_NON_ATTIVA);
+    expect(notaTopUpBarre([{ dotazioneTopUp: nonAttiva }])).toBe('Top-up: fonte non attiva (Allegato V del PSP).');
+    expect(notaTopUpBarre([{ dotazioneTopUp: imp(5) }])).toMatch(/^Tratteggio/);
+    expect(notaTopUpBarre([{ dotazioneTopUp: imp(0) }])).toBeUndefined();
+    const oltre = { importo: 10, percentuale: 10 };
+    expect(notaOltreLaDotazione("L'impegnato", oltre, nonAttiva)).toMatch(/; top-up: fonte non attiva$/);
+    expect(notaOltreLaDotazione("L'impegnato", oltre)).toMatch(/risorse regionali$/);
+  });
+
+  it("J12: col filtro anno dotazione e top-up della dotazione dicono \"non dipende dall'anno\" in legenda e intestazioni", () => {
+    const g = graficoDotazionePagamenti([riga], 'REGIONALE', 'Pagamenti totali (lordi, elenchi di liquidazione)', true);
+    const nomi = (g.opzioni?.series as { name: string }[]).map((s) => s.name);
+    expect(nomi[0]).toBe("Dotazione (non dipende dall'anno)");
+    expect(nomi[1]).toBe("Top-up della dotazione (non dipende dall'anno)");
+    expect(g.tabella.colonne.slice(1, 3)).toEqual(["Dotazione (non dipende dall'anno)", "Top-up della dotazione (non dipende dall'anno)"]);
+    expect((graficoDotazionePagamenti([riga]).opzioni?.series as { name: string }[])[0].name).toBe('Dotazione');
   });
 });
 

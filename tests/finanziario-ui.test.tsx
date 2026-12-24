@@ -1079,7 +1079,7 @@ describe('RiepilogoReport (TX-0011, tabella interattiva)', () => {
 
 describe('DotazioneReport (TX-0002, TX-0003)', () => {
   const servi = () => server.use(rispondi('/api/finanziario/spesa-per-intervento', F.SPESA), rispondi('/api/finanziario/distribuzione-dotazione', F.DISTRIBUZIONE));
-  const QUOTE = 'Quota FEASR e non FEASR della dotazione';
+  const QUOTE = 'Quota FEASR, non FEASR e top-up';
 
   // revisioni del 24/12/2026 (D-15): col filtro anno i dati di programma lo dicono nelle intestazioni e nel sottotitolo
   it("col filtro anno dotazione e top-up non dipendono dall'anno, nelle intestazioni di RF002 e nelle quote", async () => {

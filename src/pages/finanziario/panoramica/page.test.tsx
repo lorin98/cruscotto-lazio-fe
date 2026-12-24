@@ -250,5 +250,7 @@ describe('Decisioni del 24/12/2026: impegnato sulla dotazione senza top-up (D2),
     await waitFor(() => expect(card.textContent).toContain("non calcolabile con il filtro anno: la dotazione è dell'intero periodo"));
     expect(graficoDi(card)).toBeUndefined();
     expect(card.textContent).not.toContain('Clic su una barra');
+    // J12: il box della dotazione dice che non dipende dall'anno
+    expect((await screen.findByRole('region', { name: 'Dotazione spesa pubblica' })).textContent).toContain("non dipende dall'anno");
   });
 });

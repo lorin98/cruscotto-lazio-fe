@@ -33,6 +33,7 @@ import type { RigaSpesa } from '../dto';
 import { cellaImporto, codiceDi, problemaDotazione, valoreDi } from '../importi';
 import { PERIMETRO_ADA } from '../perimetro';
 import { titoloD18 } from '../voci-d18';
+import { NON_DIPENDE_DALL_ANNO } from '../filtri';
 
 export const MOTIVO_ADA_RAPPORTO = "perimetro ADA: la dotazione è regionale, i pagamenti sono dell'area: il rapporto non è confrontabile";
 /** I pagamenti totali di TX-0002 e TX-0005: lordi, dagli elenchi di liquidazione dei decreti (il netto e' di TX-0007 e TX-0011). */
@@ -271,10 +272,15 @@ export interface RigaDotazionePagato {
   pagatoTopUp?: ImportoLike | null;
 }
 
-/** Il tratteggio dei segmenti di top-up (lo stesso nelle tre barre: dotazione, impegnato, pagamenti). */
-const TRATTEGGIO = { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [3, 3], rotation: Math.PI / 4, color: 'rgba(255, 255, 255, 0.55)' };
+/** Il tratteggio dei segmenti di top-up (lo stesso nelle tre barre e nella ciambella delle quote, J9). */
+export const TRATTEGGIO = { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [3, 3], rotation: Math.PI / 4, color: 'rgba(255, 255, 255, 0.55)' };
 /** I puntini del segmento dei trascinamenti nell'impegnato: un motivo diverso da quello del top-up (J10). */
 const PUNTINATO = { symbol: 'circle', symbolSize: 0.7, dashArrayX: [4, 2], dashArrayY: [4, 2], color: 'rgba(255, 255, 255, 0.6)' };
+
+/** Un dato di programma col filtro anno: "non dipende dall'anno" nella legenda e nelle intestazioni (review step9, J12). */
+function conAnno(nome: string, filtroAnno: boolean): string {
+  return filtroAnno ? `${nome} (${NON_DIPENDE_DALL_ANNO})` : nome;
+}
 
 /** I campi Importo di una riga del grafico per intervento. */
 type CampoRigaDotazione = Exclude<keyof RigaDotazionePagato, 'codiceIntervento'>;
@@ -283,10 +289,10 @@ type CampoRigaDotazione = Exclude<keyof RigaDotazionePagato, 'codiceIntervento'>
  * Le colonne della tabella del grafico con le voci D-18, nell'ordine del wireframe dotazione (J10): una sola lista di coppie
  * titolo-campo (J24), i titoli D-18 dal dizionario unico.
  */
-function colonneConD18(nomePagato: string): ReadonlyArray<[string, CampoRigaDotazione]> {
+function colonneConD18(nomePagato: string, filtroAnno: boolean): ReadonlyArray<[string, CampoRigaDotazione]> {
   return [
-    ['Dotazione', 'dotazione'],
-    [titoloD18('dotazioneTopUp'), 'dotazioneTopUp'],
+    [conAnno('Dotazione', filtroAnno), 'dotazione'],
+    [conAnno(titoloD18('dotazioneTopUp'), filtroAnno), 'dotazioneTopUp'],
     [IMPEGNATO_SPESA_PUBBLICA, 'impegnato'],
     [titoloD18('impegnatoTopUp'), 'impegnatoTopUp'],
     [titoloD18('impegnatoTrascinamenti'), 'impegnatoTrascinamenti'],
@@ -317,6 +323,20 @@ const SEGMENTI: ReadonlyArray<{ stack: string; sopra: boolean; parti: ReadonlyAr
 /** Vero se almeno un intervento ha un top-up (della dotazione, dell'impegnato o del pagato) maggiore di zero. */
 export function conTopUp(righe: readonly RigaDotazionePagato[]): boolean {
   return righe.some((r) => [r.dotazioneTopUp, r.impegnatoTopUp, r.pagatoTopUp].some((x) => (valoreDi(x) ?? 0) > 0));
+}
+
+/** La voce del top-up senza la sua fonte (wireframe dotazione: legenda e nota; review step9, J11). */
+export const TOP_UP_FONTE_NON_ATTIVA = 'Top-up: fonte non attiva (Allegato V del PSP)';
+
+/** Vero se nessun intervento ha il top-up della dotazione perche' la sua fonte non e' attiva. */
+export function topUpSenzaFonte(righe: readonly RigaDotazionePagato[]): boolean {
+  return righe.length > 0 && righe.every((r) => r.dotazioneTopUp?.motivo === 'FONTE_NON_ATTIVA');
+}
+
+/** La nota della card delle barre: il tratteggio col top-up, la fonte non attiva senza; niente senza il contratto D-18. */
+export function notaTopUpBarre(righe: readonly RigaDotazionePagato[]): string | undefined {
+  if (conTopUp(righe)) return 'Tratteggio: il top-up (Allegato V del PSP), sopra la dotazione e dentro impegnato e pagamenti.';
+  return topUpSenzaFonte(righe) ? `${TOP_UP_FONTE_NON_ATTIVA}.` : undefined;
 }
 
 /** Vero se almeno un intervento ha trascinamenti PSR 2014-2020 maggiori di zero nell'impegnato. */
@@ -356,6 +376,14 @@ export function tooltipDellIntervento(perCodice: ReadonlyMap<string, RigaDotazio
   };
 }
 
+/** Una voce in piu' fra gli omessi del grafico e, se disegnato, nella sua descrizione accessibile. */
+function conOmesso(dati: DatiGrafico, voce: string): DatiGrafico {
+  const omessi = [...dati.omessi, voce];
+  if (dati.opzioni === null) return { ...dati, omessi };
+  const descrizione = (dati.opzioni.aria as { label?: { description?: string } } | undefined)?.label?.description ?? '';
+  return { ...dati, omessi, opzioni: { ...dati.opzioni, aria: aria(`${descrizione} ${voce}.`.trim()) } };
+}
+
 /** Le quote dei segmenti di un punto: ognuna al piu' quanto resta della barra se sta dentro (impegnato, pagamenti). */
 function quoteDelPunto(valore: number, r: RigaDotazionePagato | undefined, seg: (typeof SEGMENTI)[number]): number[] {
   let resto = valore;
@@ -372,10 +400,12 @@ function quoteDelPunto(valore: number, r: RigaDotazionePagato | undefined, seg: 
  * wireframe (J10), il tooltip con tutti gli importi e, con un top-up o un trascinamento, i segmenti: la dotazione impilata col
  * suo top-up, impegnato e pagamenti coi loro "di cui" in coda alla barra. Le barre restano affiancate (uno stack per misura).
  */
-function conVociD18(dati: DatiGrafico, righe: readonly RigaDotazionePagato[], nomePagato: string): DatiGrafico {
+function conVociD18(dati: DatiGrafico, righe: readonly RigaDotazionePagato[], nomePagato: string, filtroAnno: boolean): DatiGrafico {
   const perCodice = new Map(righe.map((r) => [codiceDi(r), r]));
-  const colonne = colonneConD18(nomePagato);
+  const colonne = colonneConD18(nomePagato, filtroAnno);
   const tabella: TabellaEquivalente = { ...dati.tabella, colonne: ['Intervento', ...colonne.map(([t]) => t)], righe: righe.map((r) => [codiceDi(r), ...colonne.map(([, c]) => cellaImporto(r[c]))]) };
+  // senza la fonte del top-up la voce fra gli omessi e nella descrizione (J11)
+  if (topUpSenzaFonte(righe)) dati = conOmesso(dati, TOP_UP_FONTE_NON_ATTIVA);
   if (dati.opzioni === null) return { ...dati, tabella };
   const tooltip = { trigger: 'axis' as const, formatter: tooltipDellIntervento(perCodice, nomePagato) };
   if (!conTopUp(righe) && !conTrascinamenti(righe)) return { ...dati, opzioni: { ...dati.opzioni, tooltip }, tabella };
@@ -392,7 +422,9 @@ function conVociD18(dati: DatiGrafico, righe: readonly RigaDotazionePagato[], no
     seg.parti.forEach((parte, j) => {
       if (quote.every((q) => q[j] <= 0)) return;
       const data = punti.map((x, i) => (x == null || quote[i][j] <= 0 ? null : { value: quote[i][j], name: x.name, codice: x.codice, dettaglio: `${String(x.name)}, ${parte.nome}: ${importoBreve(quote[i][j])}` }));
-      nuove.push({ type: 'bar', name: parte.nome, stack: seg.stack, data: data as BarSeriesOption['data'], itemStyle: { color: colore, decal: parte.decal } });
+      // il top-up della dotazione e' di programma: col filtro anno lo dice (J12)
+      const nome = seg.sopra ? conAnno(parte.nome, filtroAnno) : parte.nome;
+      nuove.push({ type: 'bar', name: nome, stack: seg.stack, data: data as BarSeriesOption['data'], itemStyle: { color: colore, decal: parte.decal } });
     });
   });
   const opzioni: EChartsOption = { ...dati.opzioni, tooltip, aria: { ...(dati.opzioni.aria as object), decal: { show: true } }, series: nuove };
@@ -413,7 +445,7 @@ function voce(r: RigaDotazionePagato, importi: Array<ImportoLike | null | undefi
  * quale pagato e': i pagamenti totali lordi degli elenchi di liquidazione (TX-0002) o i pagamenti al netto delle rettifiche
  * (TX-0011), mai l'uno per l'altro.
  */
-export function graficoDotazionePagamenti(righe: RigaDotazionePagato[], perimetro?: string | null, nomePagato = PAGAMENTI_LORDI): DatiGrafico {
+export function graficoDotazionePagamenti(righe: RigaDotazionePagato[], perimetro?: string | null, nomePagato = PAGAMENTI_LORDI, filtroAnno = false): DatiGrafico {
   const pagato = { nome: nomePagato, soggetto: nomePagato.toLowerCase() };
   // i pagamenti restano verdi come prima del 04/11/2026; l'impegnato, aggiunto in mezzo, ha il suo colore
   const impegnato = { nome: IMPEGNATO_SPESA_PUBBLICA, soggetto: 'impegnato di spesa pubblica', colore: COLORI.attenzione };
@@ -430,14 +462,14 @@ export function graficoDotazionePagamenti(righe: RigaDotazionePagato[], perimetr
   }
   const testi = {
     caption: `Dotazione, impegnato e ${pagato.soggetto} per intervento`,
-    colonne: ['Intervento', 'Dotazione', IMPEGNATO_SPESA_PUBBLICA, nomePagato],
+    colonne: ['Intervento', conAnno('Dotazione', filtroAnno), IMPEGNATO_SPESA_PUBBLICA, nomePagato],
     titolo: `Barre raggruppate di dotazione, impegnato e ${pagato.soggetto}`,
     vuoto: `nessun intervento con dotazione, impegnato o ${pagato.soggetto} valorizzati`,
     unita: INTERVENTI,
   };
-  const serie = [{ nome: 'Dotazione', soggetto: 'dotazione', colore: COLORI.primario }, impegnato, pagatoVerde];
+  const serie = [{ nome: conAnno('Dotazione', filtroAnno), soggetto: 'dotazione', colore: COLORI.primario }, impegnato, pagatoVerde];
   // in orizzontale: tutti gli interventi con la loro etichetta, uno per riga (R02, wireframe "tutte le etichette"; review K-01)
   const dati = barreRaggruppate(righe.map((r) => voce(r, [r.dotazione, r.impegnato, r.pagato])), serie, testi, { orizzontale: true });
   // D-18 (24/12/2026): solo dove le righe portano i campi del top-up (TX-0002); il riepilogo (TX-0011) resta com'era
-  return righe.some((r) => r.dotazioneTopUp !== undefined) ? conVociD18(dati, righe, nomePagato) : dati;
+  return righe.some((r) => r.dotazioneTopUp !== undefined) ? conVociD18(dati, righe, nomePagato, filtroAnno) : dati;
 }
