@@ -13,9 +13,9 @@
       ],
       "gates": {
         "handover_verified": {
-          "approved_hash": "sha256:dcd96bbec5efc72e0c22c911a23ae02ff7cbb994af29a4099044a623d0fc5a19",
+          "approved_hash": "sha256:e3da1d17ea7980e3558dfa555077ba03d3f3c324f1b346b8efd27367052d632b",
           "baseline_ref": "./plan/fisico/handover.json",
-          "approved_at": "2026-12-28T13:44:56Z"
+          "approved_at": "2026-12-28T19:23:36Z"
         }
       }
     },

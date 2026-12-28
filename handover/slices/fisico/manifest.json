@@ -21,7 +21,7 @@
       "ownership": "fisico",
       "path": "ARSCSR/pom.xml",
       "role": "artifact",
-      "sha256": "sha256:4c6a6c7cadd6a32fbd600124269e8e47b98479f86c301f26a21737f85557bf72",
+      "sha256": "sha256:a802797a151a7dc97b9f52d1694376257606e3c84ea1adebb6a7a590bc7a64c4",
       "step": "step1b-scaffold"
     },
     {
@@ -29,7 +29,7 @@
       "ownership": "fisico",
       "path": "./datamodel/fisico-decisions.json",
       "role": "migration",
-      "sha256": "sha256:6398763af50220a6d9756dbb6b3ca2e4b752693384cb96aa75a6d5625462a663",
+      "sha256": "sha256:fb9489ffbf471d763d7e4bf13b2b61e108afe01af60536c1245c0c9ea277f80c",
       "step": "step2-datamodel"
     },
     {
@@ -37,7 +37,7 @@
       "ownership": "fisico",
       "path": "./acceptance/fisico-scenarios.json",
       "role": "application",
-      "sha256": "sha256:89d5d99bcac388f1a7886275fdb2fd968e404d2035501a02f4efe3a53679eab6",
+      "sha256": "sha256:9f2751a8c3e2b375dcbff441e734eae58badbf5bfa25924e928da18f23579481",
       "step": "step5-service"
     },
     {
@@ -45,7 +45,7 @@
       "ownership": "fisico",
       "path": "./openapi/openapi-fisico.json",
       "role": "adapter-in-rest",
-      "sha256": "sha256:d0436e16d83a4dac1e3f81351936cc0dbfd66e214b7073d05f18595906f75815",
+      "sha256": "sha256:12602d0e048025893d17c59aed9dba8d55b8c7c7f3f5a1dbe265fd5e3431a06c",
       "step": "step8-rest"
     }
   ],
@@ -76,21 +76,26 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-10-31T11:11:13Z",
-      "approved_hash": "sha256:6398763af50220a6d9756dbb6b3ca2e4b752693384cb96aa75a6d5625462a663",
-      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+      "approved_at": "2026-12-28T16:18:45Z",
+      "approved_hash": "sha256:fb9489ffbf471d763d7e4bf13b2b61e108afe01af60536c1245c0c9ea277f80c",
+      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
+      "deviations_reviewed": [
+        "Filtro anno in tutti gli ambiti (28/12/2026): D-01 Rev. 4 (campagna a un anno sostituita da anno ripetibile, campagna rifiutata), approvata con DECISIONI-BE.md"
+      ],
+      "time_to_approve_s": 257
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-12-28T11:29:49Z",
-      "approved_hash": "sha256:89d5d99bcac388f1a7886275fdb2fd968e404d2035501a02f4efe3a53679eab6",
+      "approved_at": "2026-12-28T16:18:45Z",
+      "approved_hash": "sha256:9f2751a8c3e2b375dcbff441e734eae58badbf5bfa25924e928da18f23579481",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "Due profili (MIN-20261228), approvazione unica 2026-12-28T11:29:49Z tta 128 (scenari-cambiati.md): ruoli consultazione, caricamento e sistema-acquisizione"
+        "Due profili (MIN-20261228), approvazione unica 2026-12-28T11:29:49Z tta 128 (scenari-cambiati.md): ruoli consultazione, caricamento e sistema-acquisizione",
+        "Filtro anno (28/12/2026): SC-FS_SUPERFICIE_ANNI e SC-FS_PARAMETRO_CAMPAGNA nuovi; SC-FS_SUPERFICIE_CAMPAGNA, SC-FS_SUPERFICIE_NEGATIVA_E_CAMPAGNA, SC-FS_PARAMETRO_NON_VALIDO, SC-FS_ESPORTA su anno"
       ],
-      "time_to_approve_s": 128
+      "time_to_approve_s": 257
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -100,7 +105,7 @@
     "step9-functions.functions": "pass"
   },
   "openapi": {
-    "hash": "sha256:d0436e16d83a4dac1e3f81351936cc0dbfd66e214b7073d05f18595906f75815",
+    "hash": "sha256:12602d0e048025893d17c59aed9dba8d55b8c7c7f3f5a1dbe265fd5e3431a06c",
     "path": "./openapi/openapi-fisico.json"
   },
   "pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",

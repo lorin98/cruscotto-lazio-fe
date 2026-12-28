@@ -15,7 +15,7 @@
         "handover_verified": {
           "approved_hash": "sha256:e0eced7a6f1202c308d90f8e22b6435700d27a6dc9ed5b746a8ad5f2e1c61b3c",
           "baseline_ref": "./handover.json",
-          "approved_at": "2026-12-28T13:44:57Z"
+          "approved_at": "2026-12-28T19:23:21Z"
         }
       }
     },

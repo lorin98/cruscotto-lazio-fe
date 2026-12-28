@@ -359,6 +359,86 @@
       "test_tag": "SC-PC_FILTRO_SIGC",
       "approved": true,
       "role": "consultazione"
+    },
+    {
+      "scenario_id": "SC-PR_FILTRO_ANNO",
+      "req_uids": [
+        "RU-00000024",
+        "RU-00000026",
+        "RU-00000027",
+        "RU-00000028",
+        "RU-00000029",
+        "RU-00000031",
+        "RU-00000032"
+      ],
+      "given": "domande correnti di un intervento NO SIGC: una DS con campagna 2024, una DS NO SIGC senza campagna con anno di rilascio 2025, una DP CSR-DP con campagna 2025 e una DP CSR-DP senza anno della DS 2025 (CODICE_DOMANDA_SOSTEGNO); una sottofase di sostegno legata alle due DS",
+      "when": "chiama GET /api/procedurale/stati-sostegno, /stati-pagamento, /riepilogo, /domande-ammesse e le sottofasi con anno=2025, con anno=2024&anno=2025 e senza anno",
+      "then": "con anno=2025 contano le domande del 2025: la DS NO SIGC per l'anno di rilascio, la DP senza anno attraverso la sua DS; la DS 2024 resta fuori (stati di sostegno 1, di pagamento 2, area programmazione 3, sottofase 1); con 2024 e 2025 tutte; senza anno come prima (D-01 Rev. 3)",
+      "kind": "positive",
+      "test_tag": "SC-PR_FILTRO_ANNO",
+      "approved": true,
+      "role": "consultazione"
+    },
+    {
+      "scenario_id": "SC-PR_FILTRO_ANNO_NON_RILASCIATE",
+      "req_uids": [
+        "RU-00000027",
+        "RU-00000028",
+        "RU-00000029"
+      ],
+      "given": "le domande di SC-PR_FILTRO_ANNO e due righe DOMANDANONRILASCIATA di sostegno IN COMPILAZIONE dello stesso intervento",
+      "when": "chiama GET /api/procedurale/stati-sostegno e /riepilogo senza anno e con anno=2025",
+      "then": "senza anno le non rilasciate si contano (domandeNonRilasciate 2) e motivoNonRilasciate e' null; con anno=2025 domandeNonRilasciate vale 0, IN_COMPILAZIONE 0 (non FONTE_NON_ATTIVA), nessuna voce le conta e motivoNonRilasciate e' NON_FILTRABILE_PER_ANNO, anche nel riepilogo e negli stati di pagamento (D-04 Rev. 7)",
+      "kind": "positive",
+      "test_tag": "SC-PR_FILTRO_ANNO_NON_RILASCIATE",
+      "approved": true,
+      "role": "consultazione"
+    },
+    {
+      "scenario_id": "SC-PR_FILTRO_ANNO_NON_VALIDO",
+      "req_uids": [
+        "RU-00000024",
+        "RU-00000026",
+        "RU-00000027",
+        "RU-00000028",
+        "RU-00000029",
+        "RU-00000031",
+        "RU-00000032"
+      ],
+      "given": "utente del profilo consultazione",
+      "when": "chiama i report per domanda e le sottofasi con anno=1999, anno=abc, anno= senza valore e con 101 valori",
+      "then": "400 problem+json DATO_NON_VALIDO che nomina anno, nessuna lettura; la consultazione e' registrata in AUDIT_CONSULTAZIONE con esito FALLIMENTO e il valore come e' arrivato, come gli altri filtri non validi (D-01 Rev. 3)",
+      "kind": "negative",
+      "test_tag": "SC-PR_FILTRO_ANNO_NON_VALIDO",
+      "approved": true,
+      "role": "consultazione"
+    },
+    {
+      "scenario_id": "SC-PR_ANNI_RACCOLTA",
+      "req_uids": [
+        "RU-00000024"
+      ],
+      "given": "domande correnti con campagna 2024 e con anno di rilascio 2025, una DP senza anno della DS 2025, una domanda chiusa di un altro anno",
+      "when": "chiama GET /api/procedurale/filtri",
+      "then": "anniRaccolta porta gli anni di raccolta effettivi delle domande correnti in ordine crescente e senza ripetizioni (2024 e 2025 compresi), non quello della domanda chiusa, mai null (D-01 Rev. 3)",
+      "kind": "positive",
+      "test_tag": "SC-PR_ANNI_RACCOLTA",
+      "approved": true,
+      "role": "consultazione"
+    },
+    {
+      "scenario_id": "SC-PR_EXPORT_ANNO",
+      "req_uids": [
+        "RU-00000026",
+        "RU-00000029"
+      ],
+      "given": "le domande di SC-PC_ESPORTA con la sola S1 di campagna 2025",
+      "when": "GET /api/procedurale/riepilogo/csv e /domande-ammesse/csv con anno=2025 e l'header X-Requested-With, poi il riepilogo senza anno",
+      "then": "con anno=2025 l'intestazione ha 'Anno di raccolta: 2025', i filtri applicati con anno=2025 e, nel riepilogo, 'Domande non rilasciate: non contate con il filtro Anno di raccolta: non hanno l'anno'; i numeri sono quelli della risposta JSON con lo stesso filtro (la sola S1); senza anno nessuna delle due voci (D-01 Rev. 3, D-04 Rev. 7)",
+      "kind": "positive",
+      "test_tag": "SC-PR_EXPORT_ANNO",
+      "approved": true,
+      "role": "consultazione"
     }
   ]
 }

@@ -15,9 +15,9 @@
     {
       "slice": "procedurale",
       "spec_path": "handover/openapi-procedurale.json",
-      "spec_sha256": "sha256:412a75ac76bff4412efa83c1dd2ac35ff915af945d43ae41fe97b93e353e83ac",
+      "spec_sha256": "sha256:9e33df03622e7ecc49c51aaf889c27f484f0e7749759078e6e37bcfc9f215978",
       "manifest_path": "handover/slices/procedurale/manifest.json",
-      "manifest_openapi_hash": "sha256:412a75ac76bff4412efa83c1dd2ac35ff915af945d43ae41fe97b93e353e83ac",
+      "manifest_openapi_hash": "sha256:9e33df03622e7ecc49c51aaf889c27f484f0e7749759078e6e37bcfc9f215978",
       "manifest_hash_match": true,
       "backend_gates_ok": true
     }
