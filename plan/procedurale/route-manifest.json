@@ -220,7 +220,7 @@
     {
       "manifest_hash_match": true,
       "path": "handover/openapi-procedurale.json",
-      "sha256": "sha256:80e1a34487c08623cf8d4d6c004d941abaefaf98c7ebf9963a854bac21a22a1b",
+      "sha256": "sha256:a7b42f0d3923b052bef0619b7a584a75fd35bc58679b7cfda5daf6d81ba6255d",
       "slice": "procedurale"
     }
   ]

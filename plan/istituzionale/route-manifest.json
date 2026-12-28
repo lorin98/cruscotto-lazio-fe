@@ -80,7 +80,7 @@
     {
       "manifest_hash_match": true,
       "path": "handover/openapi-elenco-operativo.json",
-      "sha256": "sha256:54d2f0c47e3be3ea2aa1d5db180a2c95d61f1ecf31babfb48a20344ee7f67273",
+      "sha256": "sha256:41e899d2255a34dee4d5b3a3c625a14851d0c5c2b1c27671fef146ba2b1d64b0",
       "slice": "elenco-operativo"
     }
   ]
