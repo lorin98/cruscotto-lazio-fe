@@ -16,7 +16,7 @@
     {
       "name": "test",
       "status": "pass",
-      "evidence": "vitest.json verde (total=1880) + coverage>=soglie (L90.49 S90.59 F91.3 B82.59 vs L80 S80 F80 B70)"
+      "evidence": "vitest.json verde (total=1885) + coverage>=soglie (L90.33 S90.48 F91.24 B83.25 vs L80 S80 F80 B70)"
     },
     {
       "name": "a11y",

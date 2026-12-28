@@ -139,7 +139,7 @@
     },
     "step8-gate": {
       "status": "done",
-      "completed_at": "2026-12-28T19:38:47Z",
+      "completed_at": "2026-12-28T19:58:54Z",
       "artifacts": [
         "./plan/fisico/fe-gate-report.json"
       ],
@@ -159,7 +159,7 @@
     },
     "step9-review": {
       "status": "done",
-      "completed_at": "2026-12-28T19:41:16Z",
+      "completed_at": "2026-12-28T20:03:54Z",
       "gates": {
         "review": "pass"
       }

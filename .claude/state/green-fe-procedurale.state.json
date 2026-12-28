@@ -157,7 +157,7 @@
     },
     "step8-gate": {
       "status": "done",
-      "completed_at": "2026-12-28T19:37:37Z",
+      "completed_at": "2026-12-28T20:01:37Z",
       "artifacts": [
         "./plan/procedurale/fe-gate-report.json"
       ],
@@ -177,7 +177,7 @@
     },
     "step9-review": {
       "status": "done",
-      "completed_at": "2026-12-28T19:41:15Z",
+      "completed_at": "2026-12-28T20:03:57Z",
       "gates": {
         "review": "pass"
       }
