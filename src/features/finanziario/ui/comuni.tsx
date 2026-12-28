@@ -33,7 +33,7 @@ export const ContestoFiltri = createContext<(() => void) | null>(null);
 
 function MessaggioVuoto({ testo, perimetro, programma }: { testo: string; perimetro?: Perimetro | null; programma: boolean }) {
   const apriFiltri = useContext(ContestoFiltri);
-  // per le misure per domanda di un profilo ADA il vuoto puo' dipendere dall'area; i dati di programma sono gli stessi per tutti
+  // per le misure per domanda di un profilo ADA (oggi nessuno, DP-05) il vuoto puo' dipendere dall'area; i dati di programma sono gli stessi per tutti
   const messaggio =
     perimetro === PERIMETRO_ADA && !programma ? 'Nessun dato nella tua area (perimetro ADA) per i filtri scelti: le domande delle altre aree non rientrano nel tuo profilo.' : testo;
   return (

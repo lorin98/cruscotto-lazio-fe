@@ -18,7 +18,7 @@ import { server } from '../../../shared/api/mock/server';
 import { expectNoA11yViolations } from '../../../shared/testing/axe';
 import { problema, trattenuta } from '../../../shared/testing/msw';
 import { clientDiTest, renderConQuery } from '../../../shared/testing/render';
-import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, DETERMINE_P4_SOSTEGNO, DETERMINE_TIPO, DETERMINE_TIPO_SOSTEGNO } from '../../../features/procedurale/testing/fixture';
+import { DETERMINE, DETERMINE_CHIUSA, DETERMINE_NESSUNA, DETERMINE_ADA_SOSTEGNO, DETERMINE_REGIONALE, DETERMINE_TIPO, DETERMINE_TIPO_SOSTEGNO } from '../../../features/procedurale/testing/fixture';
 import Pagina from './page';
 
 const ROUTE = '/procedurale/determine/:codice?';
@@ -232,10 +232,11 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
 });
 
 describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA_REGIONALE e perimetro ADA inattivo, DP-05 (wireframe del procedurale approvato il 30/10/2026)', () => {
+  // nessun profilo del catalogo rev. 5 ha il perimetro ADA (DP-05): un profilo di prova, distinto da quelli veri
   const profiloAda = () =>
     server.use(
       http.get('*/auth/status', () =>
-        HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } }),
+        HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'profilo-ada-di-prova', roles: ['csr.tx-0020.read', 'csr.tx-0058.read', 'profilo-ada-di-prova'] } }),
       ),
     );
 
@@ -262,8 +263,8 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     profiloAda();
     servi({});
     apri('/procedurale/determine/54810769585');
-    const avvisoP4 = await screen.findByRole('alert');
-    expect({ testo: avvisoP4.textContent, classi: avvisoP4.className, focus: document.activeElement?.textContent, titolo: document.title }).toEqual(comeRegionale);
+    const avvisoAda = await screen.findByRole('alert');
+    expect({ testo: avvisoAda.textContent, classi: avvisoAda.className, focus: document.activeElement?.textContent, titolo: document.title }).toEqual(comeRegionale);
     expect(comeRegionale.testo).toBe('Domanda non trovata: nessuna domanda con il codice a barre 54810769585 fra quelle che puoi consultare. Cerca un altro codice');
     expect(comeRegionale.focus).toBe('Determine della domanda 54810769585');
     // niente testata coi badge, KPI o card: la pagina non dice altro della domanda
@@ -272,10 +273,21 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     expect(screen.queryByRole('region', { name: 'Determina attuale' })).toBeNull();
   });
 
+  it('consultazione, codice 54810769588: la PAGAMENTO di Frosinone con G00004 e perimetro regionale', async () => {
+    profilo(['consultazione', 'csr.tx-0020.read', 'csr.tx-0058.read']);
+    servi({ [DETERMINE_REGIONALE.codiceABarre]: DETERMINE_REGIONALE });
+    apri('/procedurale/determine/54810769588');
+    const sezione = await determineDi('54810769588');
+    const badge = within(screen.getByRole('list', { name: 'Dati principali' })).getAllByRole('listitem').map((l) => l.textContent);
+    expect(badge).toEqual(['Domanda di pagamento', '1 determina valida', 'Perimetro: regionale']);
+    expect(titoliDelleCard(sezione)).toEqual(['G00004 del 20/02/2025']);
+    expect(screen.getByRole('link', { name: 'Apri la scheda della domanda' }).getAttribute('href')).toBe('/elenco-operativo/domande/PAGAMENTO/54810769588');
+  });
+
   // review step9 PRO2-05: lo state della decisione D1 insieme al perimetro del profilo ADA; l'avviso non legge il perimetro
   it('D-11, profilo ADA di Latina dalla scheda SOSTEGNO 54810769588: la SOSTEGNO di Latina con perimetro ADA, nessun avviso', async () => {
     profiloAda();
-    servi({ [DETERMINE_P4_SOSTEGNO.codiceABarre]: DETERMINE_P4_SOSTEGNO });
+    servi({ [DETERMINE_ADA_SOSTEGNO.codiceABarre]: DETERMINE_ADA_SOSTEGNO });
     const { client, container } = apri({ pathname: '/procedurale/determine/54810769588', state: { tipoDellaScheda: 'SOSTEGNO' } });
     await determineDi('54810769588');
     await sessioneLetta(client);
@@ -315,8 +327,8 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     // profilo ADA di Latina: 54810769586 e' di Frosinone, il backend risponde 404 con lo stesso corpo
     profiloAda();
     servi({});
-    const p4 = apri(conState);
-    expect(await comeAppare(p4.client)).toEqual(comeRegionale);
+    const ada = apri(conState);
+    expect(await comeAppare(ada.client)).toEqual(comeRegionale);
     expect(comeRegionale.testo).toBe('Domanda non trovata: nessuna domanda con il codice a barre 54810769586 fra quelle che puoi consultare. Cerca un altro codice');
     expect(comeRegionale.focus).toBe('Determine della domanda 54810769586');
     // lo state c'era: la regione dell'avviso e' montata, vuota, e non dice nulla dell'altra domanda

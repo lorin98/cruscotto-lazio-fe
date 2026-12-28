@@ -21,6 +21,7 @@ import { Link, useLocation } from 'react-router';
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { schedaInizialeDalloState } from '../../../entities/domanda';
 import type { SchedaDellaDomanda } from '../../../entities/domanda';
+import { profiloDi } from '../../../shared/api/auth/stato';
 import { useAuthStatus } from '../../../shared/api/auth/use-auth-status';
 import { formatNumber, formatPercentuale, righeContesto } from '../../../shared/lib';
 import { AvvisoPagina, CardGrafico, ContestoIntestazione, Griglia, Kpi, Sezione, TabellaStatica, TestataDettaglio, VistaQuery, Vuoto, useFocusTitolo } from '../../../shared/ui';
@@ -407,7 +408,7 @@ export function SchedaDomanda({ tipo, codiceABarre }: { tipo: string | undefined
   const esito = esitoDi(valido, stato);
   const etichetta = valido ? `Domanda ${codiceABarre ?? ''}` : 'Domanda non valida';
   const h1 = useFocusTitolo<HTMLHeadingElement>(etichetta);
-  const contesto = useContestoScheda(stato.data, auth.data?.user?.profile);
+  const contesto = useContestoScheda(stato.data, profiloDi(auth.data));
   return (
     <main className="ui-pagina" id="contenuto">
       <Briciole voci={[{ etichetta: r.briciola, a: r.ritorno, stato: r.statoRitorno }, { etichetta }]} />

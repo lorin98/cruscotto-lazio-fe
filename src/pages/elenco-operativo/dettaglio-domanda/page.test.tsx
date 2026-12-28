@@ -87,7 +87,7 @@ describe("RA004: link alle determine della domanda nell'area Procedurale (OP-EO-
     expect(router.state.location.state).toEqual({ tipoDellaScheda: 'SOSTEGNO' });
   });
 
-  it('senza csr.tx-0020.read (es. p5) la scheda Determine resta com era: nessun link verso il procedurale', async () => {
+  it('senza csr.tx-0020.read la scheda Determine resta com era: nessun link verso il procedurale', async () => {
     servi(ELENCO);
     renderPagina(Pagina, ROUTE, SCHEDA);
     const pannello = await apriDetermine();

@@ -8,6 +8,7 @@ import { App } from '../src/app/App';
 import { CANALE_UTENTE, useUtenteDellaSessione } from '../src/app/utente-della-sessione';
 import { server } from '../src/shared/api/mock/server';
 import { AUTH_STATUS_QUERY_KEY, hasGrant, improntaIdentita, projection, type AuthStatus } from '../src/shared/api/auth/auth-status';
+import { profiloDi } from '../src/shared/api/auth/stato';
 import { useAuthStatus } from '../src/shared/api/auth/use-auth-status';
 
 function renderApp() {
@@ -18,6 +19,22 @@ function renderApp() {
     </QueryClientProvider>,
   );
 }
+
+describe('profiloDi: il nome del profilo per le intestazioni dei PNG', () => {
+  // la forma vera di AuthStatusDto: username, roles (profilo e grant insieme) e displayName, senza `profile`
+  const dalBackend = (roles: string[]): AuthStatus => ({ authenticated: true, user: { username: 'ANNA', roles, displayName: 'Anna' } });
+
+  it('viene da roles[], che il backend manda, senza i grant fini', () => {
+    expect(profiloDi(dalBackend(['consultazione', 'csr.tx-0001.read', 'csr.tx-0011.read']))).toBe('consultazione');
+    expect(profiloDi(dalBackend(['csr.tx-0001.read', 'caricamento', 'consultazione']))).toBe('caricamento, consultazione');
+  });
+
+  it('senza un profilo o senza utente: assente (la riga dice "non indicato")', () => {
+    expect(profiloDi(dalBackend([]))).toBeUndefined();
+    expect(profiloDi({ authenticated: false })).toBeUndefined();
+    expect(profiloDi(undefined)).toBeUndefined();
+  });
+});
 
 describe('MSW navigabile — /auth/status senza backend', () => {
   it('la feature e navigabile: /auth/status risponde dalla fixture di default', async () => {

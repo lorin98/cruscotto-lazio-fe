@@ -41,7 +41,7 @@ export function percorsoDomandeDeiPagamenti(criteri: Criteri): string {
  * Link determine-della-domanda (scelta S-3 b dell'utente del 30/10/2026, OP-EO-07): le determine della domanda della scheda
  * nell'area Procedurale (/procedurale/determine/<codice a barre>), solo col grant della loro lettura (puoAprireLeDetermine,
  * csr.tx-0020.read). L'indirizzo e' del contratto condiviso (entities/domanda): nessun import dalla feature procedurale.
- * Gate di UX, l'enforcement e' del backend: per il profilo ADA la scheda e' nel suo perimetro; con TX-0058 regionale da un altro
+ * Gate di UX, l'enforcement e' del backend: per un profilo ADA (oggi nessuno, MIN-20261228 DP-05) la scheda e' nel suo perimetro; con TX-0058 regionale da un altro
  * profilo e TX-0020 solo dal profilo ADA l'arrivo puo' rispondere 404, col messaggio unico (review step9 EO2-05). null = nessun
  * link.
  */

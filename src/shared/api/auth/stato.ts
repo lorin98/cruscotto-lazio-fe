@@ -20,6 +20,13 @@ export function hasGrant(status: AuthStatus | undefined, grant: string): boolean
   return status?.user?.roles?.includes(grant) ?? false;
 }
 
+// Il profilo della sessione in testo (intestazioni dei PNG): il backend non manda `profile`, il nome del profilo sta in
+// roles[] insieme ai grant fini (csr.*), quindi e' il ruolo che non e' un grant. SOLO testo, mai un controllo di accesso.
+export function profiloDi(status: AuthStatus | undefined): string | undefined {
+  const u = status?.user;
+  return (u?.roles ?? []).filter((r) => !r.startsWith('csr.')).sort().join(', ') || u?.profile;
+}
+
 // Impronta dell'identita' della sessione (review N-15): username, profilo e ruoli ordinati. Lo stesso username con un
 // altro profilo o altri ruoli (es. gruppo dell'IdP cambiato) e' un'altra identita': i dati letti dalla precedente non
 // valgono per lei. Serve SOLO a decidere quando svuotare la cache (app/utente-della-sessione.ts), come al piu' potrebbe

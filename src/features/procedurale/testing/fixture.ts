@@ -371,11 +371,25 @@ export const DETERMINE_TIPO_SOSTEGNO: DetermineDomanda = {
 };
 
 /**
- * Scelta nel solo perimetro (D-11, codice tenuto ma inattivo, MIN-20261228 DP-05): per un profilo ADA di Latina il codice 54810769588 da' la SOSTEGNO aperta di Latina con la
- * determina G00005 e perimetro ADA, anche se fra tutte le domande del codice la regola dell'aggancio sceglierebbe la
+ * SC-PC_DETERMINA_REGIONALE: per i profili del catalogo rev. 5 il codice 54810769588 da' la PAGAMENTO di Frosinone con la
+ * determina G00004 (fra le aperte la PAGAMENTO). La data non e' nello scenario.
+ */
+export const DETERMINE_REGIONALE: DetermineDomanda = {
+  codiceABarre: '54810769588',
+  tipoDomanda: 'PAGAMENTO',
+  domandaChiusa: false,
+  perimetro: 'REGIONALE',
+  ...SENZA_PROTOCOLLO,
+  corrente: { valore: det('G00004', '2025-02-20', true, true), motivo: null },
+  elenco: [det('G00004', '2025-02-20', true, true)],
+};
+
+/**
+ * Scelta nel solo perimetro (D-11, codice tenuto ma inattivo, MIN-20261228 DP-05): per un profilo ADA di Latina il codice
+ * 54810769588 da' la SOSTEGNO aperta di Latina con la determina G00005 e perimetro ADA, anche se fra tutte le domande del codice la regola dell'aggancio sceglierebbe la
  * PAGAMENTO di Frosinone (la scelta si fa solo fra le domande del suo perimetro). La data non e' nello scenario.
  */
-export const DETERMINE_P4_SOSTEGNO: DetermineDomanda = {
+export const DETERMINE_ADA_SOSTEGNO: DetermineDomanda = {
   codiceABarre: '54810769588',
   tipoDomanda: 'SOSTEGNO',
   domandaChiusa: false,

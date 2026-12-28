@@ -462,11 +462,18 @@ describe('RF016, RF018, RF026 e RF027: le card della Home coi profili del catalo
   it.each(['consultazione', 'caricamento'])('%s: tutte le aree nel profilo, ogni card legge i suoi dati', async (profilo) => {
     const { handlers, lette } = lettureProcedurale();
     server.use(...handlers);
-    const letture = registra([...Object.keys(FINANZIARIO), '/api/fisico/superficie-ammissibile', '/api/istituzionale/verifica-smp-non-sigc'], { ...FINANZIARIO, '/api/fisico/superficie-ammissibile': SUPERFICI });
+    const letture = registra([...Object.keys(FINANZIARIO), '/api/fisico/superficie-ammissibile', '/api/istituzionale/verifica-smp-non-sigc', '/api/istituzionale/verifica-smp-sigc'], {
+      ...FINANZIARIO,
+      '/api/fisico/superficie-ammissibile': SUPERFICI,
+      '/api/istituzionale/verifica-smp-non-sigc': VERIFICA,
+      '/api/istituzionale/verifica-smp-sigc': { perimetro: 'REGIONALE', righe: [], ultimiDatiSincronizzati: [] },
+    });
     apriHomeCon(grantDi(profilo));
     expect(await within(await screen.findByRole('region', { name: 'Fisico' })).findByText('Campagna 2025')).toBeTruthy();
     await waitFor(() => expect(letture['/api/finanziario/totale-domande']).toBe(1));
-    await waitFor(() => expect(letture['/api/istituzionale/verifica-smp-non-sigc']).toBeGreaterThan(0));
+    await waitFor(() => expect(letture['/api/finanziario/spesa-per-intervento']).toBe(1));
+    await waitFor(() => expect(letture['/api/istituzionale/verifica-smp-non-sigc']).toBe(1));
+    await waitFor(() => expect(letture['/api/istituzionale/verifica-smp-sigc']).toBe(1));
     await waitFor(() => expect([lette.ammesse, lette.sostegno]).toEqual([[''], ['']]));
     expect(screen.queryByText('Non disponibile per il tuo profilo')).toBeNull();
   });
