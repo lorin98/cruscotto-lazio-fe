@@ -5,7 +5,7 @@
       "ownership": "fisico",
       "path": "slice-plan.json",
       "role": "artifact",
-      "sha256": "sha256:1f0522505502f4188d52098d4a7f7536fc78ac4129d87846dcdd7a454416dd8b",
+      "sha256": "sha256:73662591369e09fa6dfd433163bedd2fab4a89b8a1904b255165e67cd2a08382",
       "step": "step1-import"
     },
     {
@@ -13,7 +13,7 @@
       "ownership": "fisico",
       "path": "authz-catalog.json",
       "role": "authz-catalog",
-      "sha256": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
+      "sha256": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
       "step": "authz-catalog"
     },
     {
@@ -37,7 +37,7 @@
       "ownership": "fisico",
       "path": "./acceptance/fisico-scenarios.json",
       "role": "application",
-      "sha256": "sha256:6edc685b8bd2405b43fb7b1d68b680cd1b72b6813082d1a2154c7f9e145b1bbe",
+      "sha256": "sha256:89d5d99bcac388f1a7886275fdb2fd968e404d2035501a02f4efe3a53679eab6",
       "step": "step5-service"
     },
     {
@@ -50,19 +50,19 @@
     }
   ],
   "authz_catalog": {
-    "hash": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
+    "hash": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
     "path": "authz-catalog.json"
   },
   "gates": {
     "authz-catalog.authz_approved": {
-      "approved_at": "2026-10-31T10:35:48Z",
-      "approved_hash": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
-      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+      "approved_at": "2026-12-28T11:08:01Z",
+      "approved_hash": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
+      "baseline_ref": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1"
     },
     "step1-import.plan_approved": {
-      "approved_at": "2026-10-31T10:35:48Z",
-      "approved_hash": "sha256:1f0522505502f4188d52098d4a7f7536fc78ac4129d87846dcdd7a454416dd8b",
-      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+      "approved_at": "2026-12-28T11:08:01Z",
+      "approved_hash": "sha256:73662591369e09fa6dfd433163bedd2fab4a89b8a1904b255165e67cd2a08382",
+      "baseline_ref": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1"
     },
     "step10-gate.acceptance": "pass",
     "step10-gate.assumptions": "pass",
@@ -84,9 +84,13 @@
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-10-31T11:11:13Z",
-      "approved_hash": "sha256:6edc685b8bd2405b43fb7b1d68b680cd1b72b6813082d1a2154c7f9e145b1bbe",
-      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+      "approved_at": "2026-12-28T11:29:49Z",
+      "approved_hash": "sha256:89d5d99bcac388f1a7886275fdb2fd968e404d2035501a02f4efe3a53679eab6",
+      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
+      "deviations_reviewed": [
+        "Due profili (MIN-20261228), approvazione unica 2026-12-28T11:29:49Z tta 128 (scenari-cambiati.md): ruoli consultazione, caricamento e sistema-acquisizione"
+      ],
+      "time_to_approve_s": 128
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -99,8 +103,8 @@
     "hash": "sha256:d0436e16d83a4dac1e3f81351936cc0dbfd66e214b7073d05f18595906f75815",
     "path": "./openapi/openapi-fisico.json"
   },
-  "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
-  "pack_version": "1.5.0",
+  "pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",
+  "pack_version": "1.6.0",
   "reqs": [
     "RU-00000017",
     "RU-00000018",

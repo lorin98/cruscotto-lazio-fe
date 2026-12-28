@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "feature": "fisico",
-  "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
+  "pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",
   "spec_pins": [
     {
       "slice": "fisico",
@@ -12,7 +12,7 @@
     {
       "slice": "elenco-operativo",
       "path": "handover/openapi-elenco-operativo.json",
-      "sha256": "sha256:41e899d2255a34dee4d5b3a3c625a14851d0c5c2b1c27671fef146ba2b1d64b0",
+      "sha256": "sha256:26be5b637155607dfc6c65a8b9460a60b93ae644fa16d717114a1e7a0d2b2764",
       "manifest_hash_match": true
     }
   ],
@@ -848,12 +848,12 @@
     {
       "id": "OP-FIS-01",
       "kind": "altro",
-      "detail": "RISOLTO il 22/10/2026 (decisione G2 dell'utente del 21/10/2026, alternativa (a)), esteso il 30/10/2026 alle pagine entrate col riallineamento degli ambiti: i valori dei pannelli dei filtri di /fisico/superfici, /fisico/output-regionale e /fisico/unit-amount e la descrizione dell'intervento (anteprime e testata di /fisico/interventi/:codice) vengono da TX-0060 dell'elenco operativo (GET /api/elenco-operativo/filtri: interventi con descrizione senza AT001, obiettivi specifici, generali e di policy, azioni portanti, legameAzioniDisponibile; nessun campo nuovo nel contratto di fisico). Ogni route dichiara TX-0060 fra le sue transazioni (RA006) e la slice elenco-operativo e' pinnata nell'handover e in spec_pins (le altre transazioni di quella slice restano dell'elenco: OP-FIS-09). Visibilita' delle route: il solo grant della transazione del report (csr.tx-0018.read, csr.tx-0017.read, csr.tx-0030.read; i tre per il dettaglio), perche' csr.tx-0060.read e' di tutti gli 11 profili e la visibilita' e' 'almeno un grant'; la lettura di TX-0060 e' un'azione hide-by-role con csr.tx-0060.read (step6), che hanno tutti i profili coi grant del fisico (P1, P2, P3 area fisica, P5: nessuno con perimetro ADA, quindi voci regionali). Senza quel grant o con TX-0060 in errore: Intervento coi codici della risposta senza descrizione, obiettivi e azioni senza voci, report comunque leggibile. Campagna (solo superfici): campagne della risposta di TX-0018. Per TX-0030 il filtro azione e' ora quello dei report fisici (SC-FS_UNIT_AMOUNT_AZIONE), non piu' escluso come nel procedurale (OP-PR-02 del procedurale)."
+      "detail": "RISOLTO il 22/10/2026 (decisione G2 dell'utente del 21/10/2026, alternativa (a)), esteso il 30/10/2026 alle pagine entrate col riallineamento degli ambiti: i valori dei pannelli dei filtri di /fisico/superfici, /fisico/output-regionale e /fisico/unit-amount e la descrizione dell'intervento (anteprime e testata di /fisico/interventi/:codice) vengono da TX-0060 dell'elenco operativo (GET /api/elenco-operativo/filtri: interventi con descrizione senza AT001, obiettivi specifici, generali e di policy, azioni portanti, legameAzioniDisponibile; nessun campo nuovo nel contratto di fisico). Ogni route dichiara TX-0060 fra le sue transazioni (RA006) e la slice elenco-operativo e' pinnata nell'handover e in spec_pins (le altre transazioni di quella slice restano dell'elenco: OP-FIS-09). Visibilita' delle route: il solo grant della transazione del report (csr.tx-0018.read, csr.tx-0017.read, csr.tx-0030.read; i tre per il dettaglio), perche' csr.tx-0060.read e' di tutti gli 11 profili e la visibilita' e' 'almeno un grant'; la lettura di TX-0060 e' un'azione hide-by-role con csr.tx-0060.read (step6), che hanno tutti i profili coi grant del fisico (P1, P2, P3 area fisica, P5: nessuno con perimetro ADA, quindi voci regionali). Senza quel grant o con TX-0060 in errore: Intervento coi codici della risposta senza descrizione, obiettivi e azioni senza voci, report comunque leggibile. Campagna (solo superfici): campagne della risposta di TX-0018. Per TX-0030 il filtro azione e' ora quello dei report fisici (SC-FS_UNIT_AMOUNT_AZIONE), non piu' escluso come nel procedurale (OP-PR-02 del procedurale). Aggiornato il 28/12/2026 (MIN-20261228, catalogo rev. 5): i profili sono due, consultazione e caricamento, con le stesse letture regionali; i profili P1-P7 citati qui non esistono piu'."
     },
     {
       "id": "OP-FIS-02",
       "kind": "altro",
-      "detail": "RISOLTO il 22/10/2026 (decisione G3, D-01 Rev. 3 del backend fisico), esteso il 30/10/2026: TX-0017, TX-0018 e TX-0030 portano ultimiDatiSincronizzati (UltimoDatoSincronizzato: flusso, conclusoIl), lo stesso elenco di TX-0001 anche per il P3 dell'area fisica che TX-0001 non lo legge (SC-FS_ULTIMO_DATO). Ogni pagina del fisico mostra la pill 'Dati al' come il finanziario e l'elenco (conclusione meno recente fra i flussi, dettaglio per flusso): superfici da TX-0018, output regionale da TX-0017, Unit Amount da TX-0030 stessa (nel procedurale veniva da TX-0024), dettaglio dell'intervento dalla prima risposta arrivata fra le tre. La pagina delle determine, che non l'aveva, e' uscita dalla feature (TX-0020 al procedurale, verbale del 29/10/2026). Restano fuori, come nel finanziario, il marcatore 'dato non aggiornato da N giorni' (NFR-25 c) e il 'da consolidare' (NFR-25 d, vedi OP-FIS-12)."
+      "detail": "RISOLTO il 22/10/2026 (decisione G3, D-01 Rev. 3 del backend fisico), esteso il 30/10/2026: TX-0017, TX-0018 e TX-0030 portano ultimiDatiSincronizzati (UltimoDatoSincronizzato: flusso, conclusoIl), lo stesso elenco di TX-0001 anche per il P3 dell'area fisica che TX-0001 non lo legge (SC-FS_ULTIMO_DATO). Ogni pagina del fisico mostra la pill 'Dati al' come il finanziario e l'elenco (conclusione meno recente fra i flussi, dettaglio per flusso): superfici da TX-0018, output regionale da TX-0017, Unit Amount da TX-0030 stessa (nel procedurale veniva da TX-0024), dettaglio dell'intervento dalla prima risposta arrivata fra le tre. La pagina delle determine, che non l'aveva, e' uscita dalla feature (TX-0020 al procedurale, verbale del 29/10/2026). Restano fuori, come nel finanziario, il marcatore 'dato non aggiornato da N giorni' (NFR-25 c) e il 'da consolidare' (NFR-25 d, vedi OP-FIS-12). Aggiornato il 28/12/2026 (MIN-20261228, catalogo rev. 5): i profili sono due, consultazione e caricamento, con le stesse letture regionali; i profili P1-P7 citati qui non esistono piu'."
     },
     {
       "id": "OP-FIS-03",

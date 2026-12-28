@@ -21,7 +21,7 @@
             "$ref": "#/components/schemas/Importo"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -59,7 +59,7 @@
             "$ref": "#/components/schemas/Importo"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -81,7 +81,7 @@
             "type": "object"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -113,7 +113,7 @@
             "type": "array"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -254,7 +254,7 @@
             "type": "integer"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -347,7 +347,7 @@
         "description": "TX-0010",
         "properties": {
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -414,7 +414,7 @@
             "type": "object"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -576,7 +576,7 @@
             ]
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -703,7 +703,7 @@
             "$ref": "#/components/schemas/Importo"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -772,7 +772,7 @@
             "$ref": "#/components/schemas/Importo"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -855,7 +855,7 @@
             "$ref": "#/components/schemas/Importo"
           },
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -1051,7 +1051,7 @@
         "description": "TX-0002",
         "properties": {
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -1181,7 +1181,7 @@
         "description": "TX-0009: domande presentate = di sostegno o SIGC (D-07)",
         "properties": {
           "perimetro": {
-            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante, P4). I report di soli dati di programma sono sempre REGIONALE",
+            "description": "A quali domande si riferiscono le misure per domanda: REGIONALE (tutte) o ADA (solo quelle dei perimetri ADA del chiamante). I report di soli dati di programma sono sempre REGIONALE",
             "enum": [
               "REGIONALE",
               "ADA"

@@ -221,7 +221,7 @@
             "type": "array"
           },
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -296,7 +296,7 @@
         "description": "TX-0026: domande ammesse per intervento",
         "properties": {
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -563,7 +563,7 @@
         "description": "TX-0029: tabella di riepilogo per intervento di tutte le misure procedurali",
         "properties": {
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -737,7 +737,7 @@
         "description": "TX-0027/TX-0028: domande per stato e intervento sul catalogo di SR-01 del tipo",
         "properties": {
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"

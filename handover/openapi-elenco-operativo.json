@@ -163,7 +163,7 @@
             "type": "object"
           },
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -649,7 +649,7 @@
             "type": "integer"
           },
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -685,7 +685,7 @@
             "type": "integer"
           },
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -897,7 +897,7 @@
             "type": "array"
           },
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"
@@ -1142,7 +1142,7 @@
             "type": "array"
           },
           "perimetro": {
-            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante (P4)",
+            "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
               "REGIONALE",
               "ADA"

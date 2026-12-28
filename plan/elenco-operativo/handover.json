@@ -1,23 +1,23 @@
 {
   "schema_version": "1.0",
   "pack": {
-    "version": "1.5.0",
-    "hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+    "version": "1.6.0",
+    "hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1"
   },
   "authz_catalog": {
     "path": "handover/authz-catalog.json",
     "grants": 69,
-    "profiles": 11,
-    "sha256": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
+    "profiles": 3,
+    "sha256": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
     "sealed": true
   },
   "slices": [
     {
       "slice": "elenco-operativo",
       "spec_path": "handover/openapi-elenco-operativo.json",
-      "spec_sha256": "sha256:41e899d2255a34dee4d5b3a3c625a14851d0c5c2b1c27671fef146ba2b1d64b0",
+      "spec_sha256": "sha256:26be5b637155607dfc6c65a8b9460a60b93ae644fa16d717114a1e7a0d2b2764",
       "manifest_path": "handover/slices/elenco-operativo/manifest.json",
-      "manifest_openapi_hash": "sha256:41e899d2255a34dee4d5b3a3c625a14851d0c5c2b1c27671fef146ba2b1d64b0",
+      "manifest_openapi_hash": "sha256:26be5b637155607dfc6c65a8b9460a60b93ae644fa16d717114a1e7a0d2b2764",
       "manifest_hash_match": true,
       "backend_gates_ok": true
     }

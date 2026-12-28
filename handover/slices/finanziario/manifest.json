@@ -5,7 +5,7 @@
       "ownership": "finanziario",
       "path": "slice-plan.json",
       "role": "artifact",
-      "sha256": "sha256:1f0522505502f4188d52098d4a7f7536fc78ac4129d87846dcdd7a454416dd8b",
+      "sha256": "sha256:73662591369e09fa6dfd433163bedd2fab4a89b8a1904b255165e67cd2a08382",
       "step": "step1-import"
     },
     {
@@ -13,7 +13,7 @@
       "ownership": "finanziario",
       "path": "authz-catalog.json",
       "role": "authz-catalog",
-      "sha256": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
+      "sha256": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
       "step": "authz-catalog"
     },
     {
@@ -45,7 +45,7 @@
       "ownership": "finanziario",
       "path": "./acceptance/finanziario-scenarios.json",
       "role": "application",
-      "sha256": "sha256:275b310841301ee345d5d19b4f201da4a553e6589e47fb23559520b8cf51f71d",
+      "sha256": "sha256:3e9747b6fe08f2b88cd353142c3f4ed8eb24ba18e938ca6579da022f670bdbc9",
       "step": "step5-service"
     },
     {
@@ -53,24 +53,24 @@
       "ownership": "finanziario",
       "path": "./openapi/openapi-finanziario.json",
       "role": "adapter-in-rest",
-      "sha256": "sha256:07b89806fd17f36dcb59efa495ca1b404df9706626c319cc9d69901bf4317efa",
+      "sha256": "sha256:39401e283438a5e2b955af1ebd8adc9d1dc267ee6d68d302d5e079812dd7ca02",
       "step": "step8-rest"
     }
   ],
   "authz_catalog": {
-    "hash": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
+    "hash": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
     "path": "authz-catalog.json"
   },
   "gates": {
     "authz-catalog.authz_approved": {
-      "approved_at": "2026-10-31T10:35:48Z",
-      "approved_hash": "sha256:ab5b9bad2e63c914d0d9897e0d32671ddd960c1154d7548dbdfc76b2fe2e5dac",
-      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+      "approved_at": "2026-12-28T11:08:01Z",
+      "approved_hash": "sha256:75b50de9edf70e56d1d0e8702895baad2645b396d1311c93be6471a428abb950",
+      "baseline_ref": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1"
     },
     "step1-import.plan_approved": {
-      "approved_at": "2026-10-31T10:35:48Z",
-      "approved_hash": "sha256:1f0522505502f4188d52098d4a7f7536fc78ac4129d87846dcdd7a454416dd8b",
-      "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f"
+      "approved_at": "2026-12-28T11:08:01Z",
+      "approved_hash": "sha256:73662591369e09fa6dfd433163bedd2fab4a89b8a1904b255165e67cd2a08382",
+      "baseline_ref": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1"
     },
     "step10-gate.acceptance": "pass",
     "step10-gate.assumptions": "pass",
@@ -97,8 +97,8 @@
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-12-24T09:39:25Z",
-      "approved_hash": "sha256:275b310841301ee345d5d19b4f201da4a553e6589e47fb23559520b8cf51f71d",
+      "approved_at": "2026-12-28T11:29:49Z",
+      "approved_hash": "sha256:3e9747b6fe08f2b88cd353142c3f4ed8eb24ba18e938ca6579da022f670bdbc9",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-FI_RESIDUO_PAGAMENTI e SC-FI_RIEPILOGO: per un P4 anche il netto e FUORI_PERIMETRO",
@@ -106,9 +106,10 @@
         "SC-FI_SIGC_DOMANDE (D-09 Rev. 4, 18/11/2026): presentate 6, pagate 2, pagate in parte 1, da pagare 1, ammesso e pagato a zero 1, senza importi 1",
         "SC-FI_RIEPILOGO aggiornato (D-08 Rev. 1), approvato dall'utente il 10/12/2026",
         "SC-FI_RISERVA aggiornato con le due quote, le percentuali e le finestre (D-14, 15/12/2026)",
-        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: 7 scenari nuovi"
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: 7 scenari nuovi",
+        "Due profili (MIN-20261228), approvazione unica 2026-12-28T11:29:49Z tta 128 (scenari-cambiati.md): ruoli consultazione, caricamento e sistema-acquisizione"
       ],
-      "time_to_approve_s": 37
+      "time_to_approve_s": 128
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -118,11 +119,11 @@
     "step9-functions.functions": "pass"
   },
   "openapi": {
-    "hash": "sha256:07b89806fd17f36dcb59efa495ca1b404df9706626c319cc9d69901bf4317efa",
+    "hash": "sha256:39401e283438a5e2b955af1ebd8adc9d1dc267ee6d68d302d5e079812dd7ca02",
     "path": "openapi/openapi-finanziario.json"
   },
-  "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
-  "pack_version": "1.5.0",
+  "pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",
+  "pack_version": "1.6.0",
   "reqs": [
     "RU-00000001",
     "RU-00000002",

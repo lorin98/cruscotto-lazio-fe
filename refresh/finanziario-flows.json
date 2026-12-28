@@ -1,32 +1,32 @@
 [
   {
-    "name": "domande",
-    "decision": "revoked",
-    "expected": "sha256:67bb6e94750c9514d15c72bb2480ad9b68596156bef3a4d4968ff4c71ee97313",
-    "current": "sha256:42044d92f11ff9f32732bcedfd9d9dc08d14a65d8a9d6d5a952e65f846f2fb49"
-  },
-  {
-    "name": "dotazione-avanzamento",
-    "decision": "revoked",
-    "expected": "sha256:ead559227a1e9ae2ffc680cd48943ee02bf23af206b3918efc799feb6092636c",
-    "current": "sha256:f58ac4b6d85415f4730317e76a79a32753a7ce9555b7814f1c4b938f46d8ff37"
-  },
-  {
     "name": "panoramica",
-    "decision": "revoked",
-    "expected": "sha256:62847ef999d2117747d48ade82cec4c30d0962fd65ef67fc7172f2931fa3ba82",
-    "current": "sha256:eef21421e079a20be7e6384a553fd2117be2b21df84b86fe2c9ecc810324e898"
+    "decision": "carried_over",
+    "expected": "sha256:3873158b221790d4395ee8a2dceecb811db8f52655e1ba64f94f45d05fa5d000",
+    "current": "sha256:3873158b221790d4395ee8a2dceecb811db8f52655e1ba64f94f45d05fa5d000"
   },
   {
     "name": "riepilogo",
-    "decision": "revoked",
-    "expected": "sha256:8d3e3739ae6f988cf64e6a6cd38a05299388742a85ffe1a6d8b0596d7bdfe2d1",
-    "current": "sha256:904a7d7d51d493a612bfcc0c30f2aeed97027a9bfcf86a2f5a256c4d3cbf2816"
+    "decision": "carried_over",
+    "expected": "sha256:cf4fa85d85df48c26bdf8a248663adf7ce8cbcc3655bfbf3fa09ec34a6aa32bb",
+    "current": "sha256:cf4fa85d85df48c26bdf8a248663adf7ce8cbcc3655bfbf3fa09ec34a6aa32bb"
+  },
+  {
+    "name": "dotazione-avanzamento",
+    "decision": "carried_over",
+    "expected": "sha256:d1eb365f2636861b9b4fb16415576b998a7be7d412c9bce62461873bd0df2ae2",
+    "current": "sha256:d1eb365f2636861b9b4fb16415576b998a7be7d412c9bce62461873bd0df2ae2"
+  },
+  {
+    "name": "domande",
+    "decision": "carried_over",
+    "expected": "sha256:74ec2d08a566ca7b6dd1c4123a6d591dd672338062f2d2bac5342e5d38ce58a0",
+    "current": "sha256:74ec2d08a566ca7b6dd1c4123a6d591dd672338062f2d2bac5342e5d38ce58a0"
   },
   {
     "name": "sigc",
-    "decision": "revoked",
-    "expected": "sha256:8189d3aa39192515b10f93dd9c087b24a95b335ade329052113204612766b0cf",
-    "current": "sha256:40c91f3ee0bc3ce33d891d9da8bf919c68a74ed57e3fc8de708fcd92c41e771d"
+    "decision": "carried_over",
+    "expected": "sha256:fd096083b73fec14d79c2ee97429e3402f04ec28c8a21913cbfbbc137f7c64c8",
+    "current": "sha256:fd096083b73fec14d79c2ee97429e3402f04ec28c8a21913cbfbbc137f7c64c8"
   }
 ]

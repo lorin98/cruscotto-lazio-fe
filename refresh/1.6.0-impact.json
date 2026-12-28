@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-28T13:46:53Z",
+  "from_pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
+  "to_pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",
+  "changed": {
+    "pack": true,
+    "style_guide": false,
+    "specs": [
+      "elenco-operativo",
+      "finanziario",
+      "procedurale"
+    ]
+  },
+  "stale_features": [
+    {
+      "name": "finanziario",
+      "reason": "pack-changed",
+      "reopen_step": 1,
+      "changed_slices": [
+        "finanziario"
+      ],
+      "flows": [
+        {
+          "name": "panoramica",
+          "decision": "carried_over",
+          "expected": "sha256:3873158b221790d4395ee8a2dceecb811db8f52655e1ba64f94f45d05fa5d000",
+          "current": "sha256:3873158b221790d4395ee8a2dceecb811db8f52655e1ba64f94f45d05fa5d000"
+        },
+        {
+          "name": "riepilogo",
+          "decision": "carried_over",
+          "expected": "sha256:cf4fa85d85df48c26bdf8a248663adf7ce8cbcc3655bfbf3fa09ec34a6aa32bb",
+          "current": "sha256:cf4fa85d85df48c26bdf8a248663adf7ce8cbcc3655bfbf3fa09ec34a6aa32bb"
+        },
+        {
+          "name": "dotazione-avanzamento",
+          "decision": "carried_over",
+          "expected": "sha256:d1eb365f2636861b9b4fb16415576b998a7be7d412c9bce62461873bd0df2ae2",
+          "current": "sha256:d1eb365f2636861b9b4fb16415576b998a7be7d412c9bce62461873bd0df2ae2"
+        },
+        {
+          "name": "domande",
+          "decision": "carried_over",
+          "expected": "sha256:74ec2d08a566ca7b6dd1c4123a6d591dd672338062f2d2bac5342e5d38ce58a0",
+          "current": "sha256:74ec2d08a566ca7b6dd1c4123a6d591dd672338062f2d2bac5342e5d38ce58a0"
+        },
+        {
+          "name": "sigc",
+          "decision": "carried_over",
+          "expected": "sha256:fd096083b73fec14d79c2ee97429e3402f04ec28c8a21913cbfbbc137f7c64c8",
+          "current": "sha256:fd096083b73fec14d79c2ee97429e3402f04ec28c8a21913cbfbbc137f7c64c8"
+        }
+      ]
+    },
+    {
+      "name": "elenco-operativo",
+      "reason": "pack-changed",
+      "reopen_step": 1,
+      "changed_slices": [
+        "elenco-operativo"
+      ],
+      "flows": [
+        {
+          "name": "domande",
+          "decision": "carried_over",
+          "expected": "sha256:2f85ae68ca5988eae832090757b1ec8cd84322c7fd4b0bcfc99315bc1c3923f8",
+          "current": "sha256:2f85ae68ca5988eae832090757b1ec8cd84322c7fd4b0bcfc99315bc1c3923f8"
+        },
+        {
+          "name": "dettaglio-domanda",
+          "decision": "carried_over",
+          "expected": "sha256:9c4b5e7201a3ee3ba3a25939f8d76cbfa6a98ba427b1ff64ee32adf9cf0b1af0",
+          "current": "sha256:9c4b5e7201a3ee3ba3a25939f8d76cbfa6a98ba427b1ff64ee32adf9cf0b1af0"
+        },
+        {
+          "name": "pagamenti",
+          "decision": "carried_over",
+          "expected": "sha256:4200abee10dd968d4a96545fb187b18dea9674b8d8fe071d12dc736f833a63dd",
+          "current": "sha256:4200abee10dd968d4a96545fb187b18dea9674b8d8fe071d12dc736f833a63dd"
+        }
+      ]
+    },
+    {
+      "name": "fisico",
+      "reason": "pack-changed",
+      "reopen_step": 1,
+      "changed_slices": [
+        "elenco-operativo"
+      ],
+      "flows": [
+        {
+          "name": "superfici",
+          "decision": "carried_over",
+          "expected": "sha256:adc3cd69c141049281bf7f9f49a7027ae9cb67b9adda3cfd71053cc2212ec5db",
+          "current": "sha256:adc3cd69c141049281bf7f9f49a7027ae9cb67b9adda3cfd71053cc2212ec5db"
+        },
+        {
+          "name": "output-regionale",
+          "decision": "carried_over",
+          "expected": "sha256:e070c121442ee83eb91045076c1a5739e10f714e97df5ee7ad160354aeed0c43",
+          "current": "sha256:e070c121442ee83eb91045076c1a5739e10f714e97df5ee7ad160354aeed0c43"
+        },
+        {
+          "name": "unit-amount",
+          "decision": "carried_over",
+          "expected": "sha256:a55975764e3a33d49bffa6230ffadcba6e4c66f08ad1bd09ae6527bf8c38862a",
+          "current": "sha256:a55975764e3a33d49bffa6230ffadcba6e4c66f08ad1bd09ae6527bf8c38862a"
+        },
+        {
+          "name": "intervento",
+          "decision": "carried_over",
+          "expected": "sha256:3a82800617a2553050444b114be9a22a9c066147f270c3970c231bd86a78ab25",
+          "current": "sha256:3a82800617a2553050444b114be9a22a9c066147f270c3970c231bd86a78ab25"
+        }
+      ]
+    },
+    {
+      "name": "istituzionale",
+      "reason": "pack-changed",
+      "reopen_step": 1,
+      "changed_slices": [
+        "elenco-operativo"
+      ],
+      "flows": [
+        {
+          "name": "verifica-smp-non-sigc",
+          "decision": "carried_over",
+          "expected": "sha256:04475639930796897596104807ebe00b1f9673ca326e11d68fdef79e9c13d677",
+          "current": "sha256:04475639930796897596104807ebe00b1f9673ca326e11d68fdef79e9c13d677"
+        },
+        {
+          "name": "verifica-smp-sigc",
+          "decision": "carried_over",
+          "expected": "sha256:3a04c74e4018de30d958110877d5b4648158147a730adf56da38f59cf3e04840",
+          "current": "sha256:3a04c74e4018de30d958110877d5b4648158147a730adf56da38f59cf3e04840"
+        },
+        {
+          "name": "intervento",
+          "decision": "carried_over",
+          "expected": "sha256:b61a762dc33fc421cc51cc0602b931934442f716aa2da78a39ca803e64742519",
+          "current": "sha256:b61a762dc33fc421cc51cc0602b931934442f716aa2da78a39ca803e64742519"
+        }
+      ]
+    },
+    {
+      "name": "procedurale",
+      "reason": "pack-changed",
+      "reopen_step": 1,
+      "changed_slices": [
+        "procedurale"
+      ],
+      "flows": [
+        {
+          "name": "panoramica",
+          "decision": "carried_over",
+          "expected": "sha256:282b12d4f34881aa96ac2db8d956d9eb45ff753c0dca3d318ad241f8a7271593",
+          "current": "sha256:282b12d4f34881aa96ac2db8d956d9eb45ff753c0dca3d318ad241f8a7271593"
+        },
+        {
+          "name": "stati",
+          "decision": "carried_over",
+          "expected": "sha256:7df1c416411ac74fde44164faeae9b1fdb0e2dbb399a8ea55a56c69c51f3f576",
+          "current": "sha256:7df1c416411ac74fde44164faeae9b1fdb0e2dbb399a8ea55a56c69c51f3f576"
+        },
+        {
+          "name": "ammesse",
+          "decision": "carried_over",
+          "expected": "sha256:6bcb0d7ed80005f5ae4bad99764b511f7f3b2010fb9e8c2eafaa20ba36ff2bc7",
+          "current": "sha256:6bcb0d7ed80005f5ae4bad99764b511f7f3b2010fb9e8c2eafaa20ba36ff2bc7"
+        },
+        {
+          "name": "riepilogo",
+          "decision": "carried_over",
+          "expected": "sha256:318d12d1c3674792301f7bc1165144f72e222dd984916b9547dd01f59c5ac839",
+          "current": "sha256:318d12d1c3674792301f7bc1165144f72e222dd984916b9547dd01f59c5ac839"
+        },
+        {
+          "name": "determine",
+          "decision": "carried_over",
+          "expected": "sha256:d3f3a40463f90dd315d34362b997116a9f013496bed25ca38ad5863ba76ad492",
+          "current": "sha256:d3f3a40463f90dd315d34362b997116a9f013496bed25ca38ad5863ba76ad492"
+        }
+      ]
+    }
+  ]
+}

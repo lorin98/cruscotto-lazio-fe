@@ -13,7 +13,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_FILTRI",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_STATI_AREA",
@@ -26,7 +26,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_STATI_AREA",
       "approved": true,
-      "role": "p2-referente-adg"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_AMMESSE",
@@ -39,7 +39,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_AMMESSE",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_STATI_SOSTEGNO",
@@ -52,7 +52,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_STATI_SOSTEGNO",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_IN_COMPILAZIONE",
@@ -65,20 +65,20 @@
       "kind": "positive",
       "test_tag": "SC-PC_IN_COMPILAZIONE",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_STATI_PAGAMENTO",
       "req_uids": [
         "RU-00000028"
       ],
-      "given": "SRD01 (perimetro 'SIGC no') e SRA01 collegati a OS4, SRD02 collegato a OS5 senza domande; domande correnti di SRD01: S1 SOSTEGNO RILASCIATO ADA Latina, stato area programmazione AMMESSA, determina corrente G2 del 2025-06-30 con contributo richiesto 1000,00 e ammesso 800,00 (riga piu' vecchia G1 del 2025-01-10 con 900,00 e 700,00); S2 SOSTEGNO 'ISTRUITA CON ESITO POSITIVO SU TUTTE LE MISURE' ADA Frosinone, AMMESSA, determina G3 con richiesto 500,00 e ammesso non valorizzato; S3 SOSTEGNO RILASCIATO ADA Latina senza determina; P1 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO - DA REVISIONARE' ADA Latina, stato area programmazione REVOCATA (codice PROSA fuori catalogo); domande di SRA01: S4 SOSTEGNO 'SOSPESA' (stato SIAN fuori catalogo) ADA Latina, AMMESSA, determina G4 senza contributi; inoltre di SRD01 una domanda di PAGAMENTO SIGC (presenza ASR2-08 aperta), una domanda minima creata da un decreto, P2 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO-AUT.ELENCO ENTE TERRITORIALE' ADA Frosinone e P3 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE' ADA Latina, entrambe senza stato area programmazione; utente P3 dell'area procedurale; nessuna domanda non rilasciata del tipo nel database",
+      "given": "SRD01 (perimetro 'SIGC no') e SRA01 collegati a OS4, SRD02 collegato a OS5 senza domande; domande correnti di SRD01: S1 SOSTEGNO RILASCIATO ADA Latina, stato area programmazione AMMESSA, determina corrente G2 del 2025-06-30 con contributo richiesto 1000,00 e ammesso 800,00 (riga piu' vecchia G1 del 2025-01-10 con 900,00 e 700,00); S2 SOSTEGNO 'ISTRUITA CON ESITO POSITIVO SU TUTTE LE MISURE' ADA Frosinone, AMMESSA, determina G3 con richiesto 500,00 e ammesso non valorizzato; S3 SOSTEGNO RILASCIATO ADA Latina senza determina; P1 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO - DA REVISIONARE' ADA Latina, stato area programmazione REVOCATA (codice PROSA fuori catalogo); domande di SRA01: S4 SOSTEGNO 'SOSPESA' (stato SIAN fuori catalogo) ADA Latina, AMMESSA, determina G4 senza contributi; inoltre di SRD01 una domanda di PAGAMENTO SIGC (presenza ASR2-08 aperta), una domanda minima creata da un decreto, P2 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO-AUT.ELENCO ENTE TERRITORIALE' ADA Frosinone e P3 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE' ADA Latina, entrambe senza stato area programmazione; utente del profilo consultazione; nessuna domanda non rilasciata del tipo nel database",
       "when": "chiama GET /api/procedurale/stati-pagamento",
       "then": "200, le 5 voci di RF028: SRD01 PROPOSTA_DA_REVISIONARE 1 (P1) e PROPOSTA_AUTORIZZAZIONE_ENTE 1 (P2), alias dei testi dello scarico CSR-DP del 27/07/2026 (D-04 Rev. 2), IN_COMPILAZIONE null con FONTE_NON_ATTIVA DOMANDE_IN_COMPILAZIONE (D-04 Rev. 3), le altre 0; P3 tra gli altri stati col suo codice (l'estrazione a campione non e' tra i 5 stati, punto aperto); totale 3; la domanda SIGC e la domanda minima non sono contate (solo PAGAMENTO con presenza CSR-DP aperta); nessuna domanda di sostegno",
       "kind": "positive",
       "test_tag": "SC-PC_STATI_PAGAMENTO",
       "approved": true,
-      "role": "p3-funzionario-area"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_FILTRO_STATO",
@@ -94,7 +94,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_FILTRO_STATO",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_RIEPILOGO",
@@ -107,7 +107,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_RIEPILOGO",
       "approved": true,
-      "role": "p2-referente-adg"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_DETERMINA",
@@ -120,7 +120,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_DETERMINA",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_DETERMINA_TIPO",
@@ -133,7 +133,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_DETERMINA_TIPO",
       "approved": true,
-      "role": "p3-funzionario-area"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_DETERMINA_NESSUNA",
@@ -146,7 +146,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_DETERMINA_NESSUNA",
       "approved": true,
-      "role": "p2-referente-adg"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_DETERMINA_ASSENTE",
@@ -159,7 +159,7 @@
       "kind": "negative",
       "test_tag": "SC-PC_DETERMINA_ASSENTE",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_SOTTOFASI",
@@ -169,40 +169,24 @@
       ],
       "given": "anagrafica SOTTOFASEAMMISSIBILITA (TX-1008): per PAGAMENTO 'Antimafia' col codice della voce DP_ANTIMAFIA (esito OK), 'Garanzie e pagamenti' codice GAR e 'garanzie e pagamenti' codice GAR2, 'Verifica DURC'; per SOSTEGNO 'Congruenza e conformita' documenti allegati'; P1 (PAGAMENTO, ADA Latina) e P2 (PAGAMENTO, ADA Frosinone) nella sottofase Antimafia (DOMANDASOTTOFASE); legate ad Antimafia anche una domanda di pagamento dell'Assistenza tecnica con presenza CSR-DP, una domanda di sostegno e una domanda di pagamento senza presenza CSR-DP; poi una seconda sottofase di pagamento 'Verifica antimafia' col codice ANTIMAFIA, che abbina la stessa voce, con P3 (pagamento con presenza CSR-DP), e P4 (pagamento con presenza CSR-DP) nella sottofase GAR; infine P1 legata anche alla seconda sottofase ANTIMAFIA (D-06 Rev. 5)",
       "when": "chiama GET /api/procedurale/sottofasi-sostegno e GET /api/procedurale/sottofasi-pagamento",
-      "then": "200, perimetro REGIONALE: sostegno con le 6 voci di RF031 (la prima censita, le altre no), pagamento con le 7 di RF032 nell'ordine di SR-01, Antimafia censita con esito OK e 2 domande (P1 e P2: non l'Assistenza tecnica, non la domanda di sostegno, non quella di pagamento senza CSR-DP, D-06 Rev. 3); con le domande l'abbinamento e' solo per codice e alias (D-06 Rev. 3): garanzie e pagamenti resta non censita (NON_VALORIZZATO) e GAR e GAR2 sono tra le altre con la verifica DURC; senza domande legate del tipo (il sostegno) l'abbinamento vale anche per descrizione (la prima voce censita); le voci non censite hanno il numero di domande null NON_VALORIZZATO; senza domande legate a sottofasi del tipo ogni voce e' null con FONTE_NON_ATTIVA SOTTOFASI_DOMANDA (D-06 Rev. 2, OP-009); anagrafica vuota = tutte le voci non censite, nessun errore; con la seconda sottofase (D-06 Rev. 4) la voce Antimafia e' censita con la prima per codice (ANTIMAFIA, con la sua sola domanda P3) e conta le domande delle due sottofasi che la abbinano (3), DP_ANTIMAFIA non e' tra le altre, e le altre dicono le loro domande (GAR 1 con P4, GAR2 0); con P1 legata anche ad ANTIMAFIA la voce conta le domande distinte (D-06 Rev. 5, decisione D16): resta 3 (P1, P2 e P3, P1 una volta) e non 4, mentre ANTIMAFIA, censita, ne espone 2 (P1 e P3), sempre nel perimetro del chiamante (il P4 di Latina vede la voce e ANTIMAFIA a 1, la sola P1)",
+      "then": "200, perimetro REGIONALE: sostegno con le 6 voci di RF031 (la prima censita, le altre no), pagamento con le 7 di RF032 nell'ordine di SR-01, Antimafia censita con esito OK e 2 domande (P1 e P2: non l'Assistenza tecnica, non la domanda di sostegno, non quella di pagamento senza CSR-DP, D-06 Rev. 3); con le domande l'abbinamento e' solo per codice e alias (D-06 Rev. 3): garanzie e pagamenti resta non censita (NON_VALORIZZATO) e GAR e GAR2 sono tra le altre con la verifica DURC; senza domande legate del tipo (il sostegno) l'abbinamento vale anche per descrizione (la prima voce censita); le voci non censite hanno il numero di domande null NON_VALORIZZATO; senza domande legate a sottofasi del tipo ogni voce e' null con FONTE_NON_ATTIVA SOTTOFASI_DOMANDA (D-06 Rev. 2, OP-009); anagrafica vuota = tutte le voci non censite, nessun errore; con la seconda sottofase (D-06 Rev. 4) la voce Antimafia e' censita con la prima per codice (ANTIMAFIA, con la sua sola domanda P3) e conta le domande delle due sottofasi che la abbinano (3), DP_ANTIMAFIA non e' tra le altre, e le altre dicono le loro domande (GAR 1 con P4, GAR2 0); con P1 legata anche ad ANTIMAFIA la voce conta le domande distinte (D-06 Rev. 5, decisione D16): resta 3 (P1, P2 e P3, P1 una volta) e non 4, mentre ANTIMAFIA, censita, ne espone 2 (P1 e P3)",
       "kind": "positive",
       "test_tag": "SC-PC_SOTTOFASI",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
-      "scenario_id": "SC-PC_SCOPE_P4",
-      "req_uids": [
-        "RU-00000026",
-        "RU-00000027",
-        "RU-00000028",
-        "RU-00000029"
-      ],
-      "given": "SRD01 (perimetro 'SIGC no') e SRA01 collegati a OS4, SRD02 collegato a OS5 senza domande; domande correnti di SRD01: S1 SOSTEGNO RILASCIATO ADA Latina, stato area programmazione AMMESSA, determina corrente G2 del 2025-06-30 con contributo richiesto 1000,00 e ammesso 800,00 (riga piu' vecchia G1 del 2025-01-10 con 900,00 e 700,00); S2 SOSTEGNO 'ISTRUITA CON ESITO POSITIVO SU TUTTE LE MISURE' ADA Frosinone, AMMESSA, determina G3 con richiesto 500,00 e ammesso non valorizzato; S3 SOSTEGNO RILASCIATO ADA Latina senza determina; P1 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO - DA REVISIONARE' ADA Latina, stato area programmazione REVOCATA (codice PROSA fuori catalogo); domande di SRA01: S4 SOSTEGNO 'SOSPESA' (stato SIAN fuori catalogo) ADA Latina, AMMESSA, determina G4 senza contributi; un P4 di Latina; un P4 senza alcun gruppo ADA; per le domande non rilasciate due righe DOMANDANONRILASCIATA di sostegno di SRD01 IN COMPILAZIONE, una di Latina e una di Frosinone (ente delegato e provincia della riga)",
-      "when": "chiamano GET /api/procedurale/domande-ammesse, /stati-sostegno, /stati-pagamento, /riepilogo e /sottofasi-pagamento",
-      "then": "il P4 di Latina vede perimetro ADA e le sole domande di Latina (ammesse SRD01 1 con richiesto 1000.00, mai S2 di Frosinone; stati sostegno RILASCIATO 2; stati pagamento senza P2 di Frosinone; riepilogo con gli stessi numeri ristretti), gli interventi del perimetro ufficiale; nelle sottofasi di pagamento perimetro ADA e Antimafia con 1 domanda (P1, non P2 di Frosinone, D-07 Rev. 1); il P4 senza gruppi ADA vede zero domande (deny-by-default), non un errore; nessun parametro della richiesta cambia il perimetro (D-07); delle non rilasciate il P4 di Latina conta la sola di Latina (IN_COMPILAZIONE 1 per SRD01 e nel totale, nei report per stato e nel riepilogo) e il P4 senza gruppi ADA IN_COMPILAZIONE 0, non FONTE_NON_ATTIVA (D-04 Rev. 4: perimetro su ente e provincia della riga)",
-      "kind": "negative",
-      "test_tag": "SC-PC_SCOPE_P4",
-      "approved": true,
-      "role": "p4-responsabile-procedimento-ada"
-    },
-    {
-      "scenario_id": "SC-PC_DETERMINA_SCOPE_P4",
+      "scenario_id": "SC-PC_DETERMINA_REGIONALE",
       "req_uids": [
         "RU-00000020"
       ],
-      "given": "domanda di PAGAMENTO 54810769585 corrente dell'ADA di Latina (ente delegato e provincia) con la riga DETERMINADOMANDA aperta della determina G00001 del 2025-01-10; domanda di PAGAMENTO 54810769586 dell'ADA di Frosinone con la determina G00002; domanda di PAGAMENTO 54810769587 senza ente delegato con la determina G00003; il codice 54810769588 di una domanda di PAGAMENTO aperta dell'ADA di Frosinone con la determina G00004 e di una domanda di SOSTEGNO aperta dell'ADA di Latina con la determina G00005; nessuna domanda con il codice 99999999999; un P1, un P4 di Latina, un P4 senza alcun gruppo ADA e un utente con i gruppi di P1 e di P4 Latina",
-      "when": "chiamano GET /api/procedurale/domande/{codice}/determina con 54810769585, 54810769586, 54810769587, 54810769588 e 99999999999",
-      "then": "il P4 di Latina: 200 con perimetro ADA per 54810769585 (determina G00001) e per 54810769588, dove vede la domanda di SOSTEGNO di Latina con G00005 anche se fra tutte le domande con il codice la regola dell'aggancio sceglierebbe la PAGAMENTO di Frosinone (la scelta di D-03 di fisico si fa solo fra le domande del suo perimetro, D-11); 404 problem+json NOT_FOUND per 54810769586 (fuori dal suo perimetro), per 54810769587 (senza ente delegato: in nessun perimetro ADA, D-03 di finanziario) e per 99999999999 (inesistente), con lo stesso corpo: un P4 non scopre l'esistenza di domande di altre aree (regola di TX-0058, D-06 di elenco-operativo); il P4 senza gruppi ADA 404 per tutte (deny-by-default), mai 403 (D-04 Rev. 2 A1 di fisico superata per TX-0020); il P1 e l'utente con i gruppi di P1 e di P4 Latina hanno perimetro REGIONALE (il grant arriva anche da un profilo non scoped), vedono anche 54810769586 e per 54810769588 la PAGAMENTO di Frosinone con G00004 (a parita' di righe aperte, fra le aperte la PAGAMENTO: D-03 Rev. 3 di fisico); nessun parametro della richiesta cambia il perimetro; ogni consultazione in AUDIT_CONSULTAZIONE con operazione TX-0020, i 404 con esito FALLIMENTO uguali per la domanda fuori perimetro e per quella inesistente, il codice a barre col segnaposto della regola comune (NFR-84)",
-      "kind": "negative",
-      "test_tag": "SC-PC_DETERMINA_SCOPE_P4",
+      "given": "domanda di PAGAMENTO 54810769585 corrente dell'ADA di Latina (ente delegato e provincia) con la riga DETERMINADOMANDA aperta della determina G00001 del 2025-01-10; domanda di PAGAMENTO 54810769586 dell'ADA di Frosinone con la determina G00002; domanda di PAGAMENTO 54810769587 senza ente delegato con la determina G00003; il codice 54810769588 di una domanda di PAGAMENTO aperta dell'ADA di Frosinone con la determina G00004 e di una domanda di SOSTEGNO aperta dell'ADA di Latina con la determina G00005; nessuna domanda con il codice 99999999999; un utente del profilo consultazione",
+      "when": "chiama GET /api/procedurale/domande/{codice}/determina con 54810769585, 54810769586, 54810769587, 54810769588 e 99999999999",
+      "then": "200 con perimetro REGIONALE anche per 54810769586 (Frosinone) e per 54810769587 (senza ente delegato); per 54810769588 la PAGAMENTO di Frosinone con G00004 (a parita' di righe aperte, fra le aperte la PAGAMENTO: D-03 Rev. 3 di fisico); 404 problem+json NOT_FOUND per 99999999999 (inesistente). Nessun profilo ha un perimetro ADA (MIN-20261228 DP-05): la scelta nel solo perimetro (D-11) resta verificata sul servizio",
+      "kind": "positive",
+      "test_tag": "SC-PC_DETERMINA_REGIONALE",
       "approved": true,
-      "role": "p4-responsabile-procedimento-ada"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_DETERMINA_SCHEDE",
@@ -215,20 +199,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_DETERMINA_SCHEDE",
       "approved": true,
-      "role": "p3-funzionario-area"
-    },
-    {
-      "scenario_id": "SC-PC_DETERMINA_TIPOLOGIA_P4",
-      "req_uids": [
-        "RU-00000020"
-      ],
-      "given": "domanda di SOSTEGNO 54810769592 corrente dell'ADA di Latina con la riga aperta ISTRUTTORIA della determina G02001 del 2025-05-05, che ha anche righe aperte AMMESSA di due domande dell'ADA di Frosinone; un P4 di Latina",
-      "when": "il P4 di Latina chiama GET /api/procedurale/domande/54810769592/determina",
-      "then": "200 con perimetro ADA; G02001 con tipologia AMMISSIBILITA (gli stati di tutte le righe della determina, D-13 a) e statoAssegnato ISTRUTTORIA (la riga della sua domanda); la risposta non contiene codici, importi ne' conteggi delle domande di Frosinone; le domande di Frosinone restano 404 per lo stesso P4 (D-11)",
-      "kind": "positive",
-      "test_tag": "SC-PC_DETERMINA_TIPOLOGIA_P4",
-      "approved": true,
-      "role": "p4-responsabile-procedimento-ada"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_DENY",
@@ -243,13 +214,13 @@
         "RU-00000031",
         "RU-00000032"
       ],
-      "given": "un utente P5, P6 o P7, un P3 delle aree finanziaria, istituzionale, fisica o primo pilastro, e un utente non autenticato",
+      "given": "l'utenza di sistema e un utente non autenticato",
       "when": "chiama uno qualsiasi dei 9 endpoint GET /api/procedurale/...",
-      "then": "403 problem+json ACCESSO_NEGATO per P5, P6, P7 e per i P3 delle altre aree (il catalogo rev. 4 concede TX-0020, TX-0024..TX-0029, TX-0031 e TX-0032 a P1, P2, al P3 dell'area procedurale e a P4 con perimetro: P5 e il P3 dell'area fisica non hanno piu' TX-0020, MIN-20261029 A-2), 401 senza autenticazione; nessuna lettura; nessuna riga di AUDIT_CONSULTAZIONE per l'anonimo",
+      "then": "403 problem+json ACCESSO_NEGATO per l'utenza di sistema (il catalogo rev. 5 concede TX-0020, TX-0024..TX-0029, TX-0031 e TX-0032 ai profili consultazione e caricamento), 401 senza autenticazione; nessuna lettura; nessuna riga di AUDIT_CONSULTAZIONE per l'anonimo",
       "kind": "negative",
       "test_tag": "SC-PC_DENY",
       "approved": true,
-      "role": "p6-amministratore-tecnico"
+      "role": "sistema-acquisizione"
     },
     {
       "scenario_id": "SC-PC_PARAMETRO_NON_VALIDO",
@@ -259,13 +230,13 @@
         "RU-00000028",
         "RU-00000029"
       ],
-      "given": "un P1",
+      "given": "un utente del profilo consultazione",
       "when": "chiama un report con un filtro vuoto (intervento=%20 o stato= senza valore, anche os, og, op), con piu' di 100 valori in una dimensione, con ?stato=BOH, con ?stato= un codice PROSA abbinato da una voce (va chiesto con la voce), con ?azione=1",
       "then": "400 problem+json DATO_NON_VALIDO con il nome del parametro (intervento, os, og, op, stato, azione) nel dettaglio, mai il valore inviato; nessuna lettura dei report; la consultazione e' registrata in AUDIT_CONSULTAZIONE con esito FALLIMENTO e i valori come sono arrivati; azione non e' un parametro del contratto dei report procedurali (D-01 Rev. 1: RF024 e TX-0024 non prevedono le azioni portanti), nemmeno per l'indirizzo storico riepilogo/csv, che sta anche nel contratto di nfr-conformance, e un ?azione= resta un 400, mai ignorato",
       "kind": "negative",
       "test_tag": "SC-PC_PARAMETRO_NON_VALIDO",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_STORICO",
@@ -281,7 +252,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_STORICO",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_CAPACITA",
@@ -302,7 +273,7 @@
       "kind": "negative",
       "test_tag": "SC-PC_CAPACITA",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_AUDIT",
@@ -317,13 +288,13 @@
         "RU-00000031",
         "RU-00000032"
       ],
-      "given": "un P1 e un P4",
+      "given": "un utente del profilo consultazione",
       "when": "consultano i report, anche con esito negativo (400, 404)",
       "then": "una riga in AUDIT_CONSULTAZIONE per consultazione, con operazione TX-00nn, utente, profili, esito e parametri come sono arrivati (intervento, os, og, op, azione, stato; nessun parametro per filtri e stati, TX-0024 e TX-0025; le sottofasi, TX-0031 e TX-0032, registrano i filtri come i report, D-06 Rev. 6; TX-0020 registra codiceABarre, sostituito dal segnaposto <omesso> quando ha 11 cifre come una partita IVA, NFR-84 e D-04 di fisico), mai importi ne' dati personali; nella catena di impronte",
       "kind": "positive",
       "test_tag": "SC-PC_AUDIT",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_SOTTOFASI_FILTRI",
@@ -339,20 +310,20 @@
       "kind": "positive",
       "test_tag": "SC-PC_SOTTOFASI_FILTRI",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_ULTIMO_DATO",
       "req_uids": [
         "RU-00000024"
       ],
-      "given": "[NFR-25] un'esecuzione d'import SUCCESS di un flusso proprio conclusa il 2026-03-02 alle 09:30 UTC; un P3 dell'area procedurale (senza il grant di TX-0001) e un utente che legge anche TX-0001",
+      "given": "[NFR-25] un'esecuzione d'import SUCCESS di un flusso proprio conclusa il 2026-03-02 alle 09:30 UTC; un utente del profilo consultazione",
       "when": "GET /api/procedurale/filtri",
-      "then": "200 con i valori dei filtri e ultimiDatiSincronizzati: per ogni flusso d'import con un'esecuzione conclusa la conclusione della piu' recente, il flusso proprio con 2026-03-02T09:30:00Z, lo stesso elenco di GET /api/finanziario/filtri (TX-0001) per chi lo puo' leggere, anche al P3 dell'area, che TX-0001 non lo legge (403); letto fuori dal tetto delle letture e fuori dall'audit: per ogni richiesta una sola riga di AUDIT_CONSULTAZIONE, quella del report (D-01 Rev. 2)",
+      "then": "200 con i valori dei filtri e ultimiDatiSincronizzati: per ogni flusso d'import con un'esecuzione conclusa la conclusione della piu' recente, il flusso proprio con 2026-03-02T09:30:00Z, lo stesso elenco di GET /api/finanziario/filtri (TX-0001); letto fuori dal tetto delle letture e fuori dall'audit: per ogni richiesta una sola riga di AUDIT_CONSULTAZIONE, quella del report (D-01 Rev. 2)",
       "kind": "positive",
       "test_tag": "SC-PC_ULTIMO_DATO",
       "approved": true,
-      "role": "p3-funzionario-area"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_ESPORTA",
@@ -364,13 +335,13 @@
         "RU-00000031",
         "RU-00000032"
       ],
-      "given": "[NFR-06, NFR-34, NFR-50] un intervento P (perimetro 'SIGC no') con S1 SOSTEGNO RILASCIATO di Latina, AMMESSA, determina con richiesto 1000,00 e ammesso 800,00, S2 SOSTEGNO 'SOSPESA' (fuori catalogo) di Frosinone senza stato area programmazione, D1 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO - DA REVISIONARE' di Latina; un intervento Q senza domande; per la prova delle sottofasi D1 legata alla sottofase Antimafia; un P1, un P3 dell'area procedurale, un P4 di Latina e un P5 (senza grant procedurali)",
-      "when": "GET /api/procedurale/domande-ammesse, /stati-sostegno, /stati-pagamento, /riepilogo, /sottofasi-sostegno e /sottofasi-pagamento seguiti da /csv o /xlsx, con ?intervento=P&intervento=Q e l'header X-Requested-With; /riepilogo/csv anche come indirizzo storico; poi senza l'header, con HEAD, con /pdf, con ?stato=BOH, con ?azione=1, con un intervento vuoto e da un P5",
-      "then": "200 con allegato (text/csv o XLSX, Content-Disposition attachment tx-00nn-<data>, Cache-Control no-store) per ognuno, con gli stessi numeri della risposta JSON con gli stessi filtri: TX-0026 una riga per intervento (P: si', 1 ammessa, 1000,00 e 800,00) e la riga 'Totale' (1 su 2 interventi attivati); TX-0027 e TX-0028 una riga per intervento e stato (P: RILASCIATO 1, SOSPESA tra gli altri stati, totale 2) con il di cui non rilasciate e le righe del totale; TX-0029 nei due formati con le stesse righe e colonne, riepilogo/csv invariato; TX-0032 le voci di SR-01 e le sottofasi fuori catalogo, con ?intervento=P la voce Antimafia a 1 (D1); intestazione con titolo della TX, fonte, filtri applicati, perimetro (REGIONALE, ADA per il P4, che esporta solo le domande di Latina), tipo di domanda per stati e sottofasi, ultimo dato sincronizzato per flusso e dicitura d'uso interno; una riga di AUDIT_ESPORTAZIONE per file (area A4, requisito TX-0026..TX-0029, TX-0031 o TX-0032, formato, campi identificativi falso, impronta dei byte, filtri come arrivati) e la consultazione del report in AUDIT_CONSULTAZIONE; senza X-Requested-With 403 RICHIESTA_NON_AMMESSA, HEAD 405, formato sconosciuto 404, stato fuori dominio, azione (D-01 Rev. 1) o intervento vuoto 400 DATO_NON_VALIDO, P5 403 ACCESSO_NEGATO per ogni export: nessun file e nessuna riga di AUDIT_ESPORTAZIONE (D-10) La colonna 'Perimetro intervento' dei file di TX-0026 e TX-0029 scrive i testi 'SIGC' e 'NO SIGC' (D-14); con il solo intervento P la riga 'Totale' c'e' comunque nei file.",
+      "given": "[NFR-06, NFR-34, NFR-50] un intervento P (perimetro 'SIGC no') con S1 SOSTEGNO RILASCIATO di Latina, AMMESSA, determina con richiesto 1000,00 e ammesso 800,00, S2 SOSTEGNO 'SOSPESA' (fuori catalogo) di Frosinone senza stato area programmazione, D1 PAGAMENTO CSR-DP 'PROPOSTO AL PAGAMENTO - DA REVISIONARE' di Latina; un intervento Q senza domande; per la prova delle sottofasi D1 legata alla sottofase Antimafia; un utente del profilo consultazione e l'utenza di sistema (senza grant procedurali)",
+      "when": "GET /api/procedurale/domande-ammesse, /stati-sostegno, /stati-pagamento, /riepilogo, /sottofasi-sostegno e /sottofasi-pagamento seguiti da /csv o /xlsx, con ?intervento=P&intervento=Q e l'header X-Requested-With; /riepilogo/csv anche come indirizzo storico; poi senza l'header, con HEAD, con /pdf, con ?stato=BOH, con ?azione=1, con un intervento vuoto e dall'utenza di sistema",
+      "then": "200 con allegato (text/csv o XLSX, Content-Disposition attachment tx-00nn-<data>, Cache-Control no-store) per ognuno, con gli stessi numeri della risposta JSON con gli stessi filtri: TX-0026 una riga per intervento (P: si', 1 ammessa, 1000,00 e 800,00) e la riga 'Totale' (1 su 2 interventi attivati); TX-0027 e TX-0028 una riga per intervento e stato (P: RILASCIATO 1, SOSPESA tra gli altri stati, totale 2) con il di cui non rilasciate e le righe del totale; TX-0029 nei due formati con le stesse righe e colonne, riepilogo/csv invariato; TX-0032 le voci di SR-01 e le sottofasi fuori catalogo, con ?intervento=P la voce Antimafia a 1 (D1); intestazione con titolo della TX, fonte, filtri applicati, perimetro REGIONALE, tipo di domanda per stati e sottofasi, ultimo dato sincronizzato per flusso e dicitura d'uso interno; una riga di AUDIT_ESPORTAZIONE per file (area A4, requisito TX-0026..TX-0029, TX-0031 o TX-0032, formato, campi identificativi falso, impronta dei byte, filtri come arrivati) e la consultazione del report in AUDIT_CONSULTAZIONE; senza X-Requested-With 403 RICHIESTA_NON_AMMESSA, HEAD 405, formato sconosciuto 404, stato fuori dominio, azione (D-01 Rev. 1) o intervento vuoto 400 DATO_NON_VALIDO, utenza di sistema 403 ACCESSO_NEGATO per ogni export: nessun file e nessuna riga di AUDIT_ESPORTAZIONE (D-10) La colonna 'Perimetro intervento' dei file di TX-0026 e TX-0029 scrive i testi 'SIGC' e 'NO SIGC' (D-14); con il solo intervento P la riga 'Totale' c'e' comunque nei file.",
       "kind": "positive",
       "test_tag": "SC-PC_ESPORTA",
       "approved": true,
-      "role": "p3-funzionario-area"
+      "role": "consultazione"
     },
     {
       "scenario_id": "SC-PC_FILTRO_SIGC",
@@ -387,7 +358,7 @@
       "kind": "positive",
       "test_tag": "SC-PC_FILTRO_SIGC",
       "approved": true,
-      "role": "p1-dirigente"
+      "role": "consultazione"
     }
   ]
 }
