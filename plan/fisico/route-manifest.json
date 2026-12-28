@@ -100,7 +100,7 @@
     {
       "manifest_hash_match": true,
       "path": "handover/openapi-fisico.json",
-      "sha256": "sha256:d0436e16d83a4dac1e3f81351936cc0dbfd66e214b7073d05f18595906f75815",
+      "sha256": "sha256:12602d0e048025893d17c59aed9dba8d55b8c7c7f3f5a1dbe265fd5e3431a06c",
       "slice": "fisico"
     },
     {
