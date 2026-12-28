@@ -79,11 +79,16 @@ export interface PropsPannelloProgramma<C extends Filtri> {
   altriGruppi?: (bozza: C, setBozza: Dispatch<SetStateAction<C>>) => ReactNode;
   /** Da dove vengono le voci (nota in fondo al pannello). */
   nota: string;
+  /**
+   * Perche' la pagina non ha il filtro Anno di raccolta degli altri ambiti (revisioni del 28/12/2026, scelte A4 e A5
+   * dell'utente: output regionale, Unit Amount, verifiche SMP): una nota dopo quella delle voci, prima di Azzera.
+   */
+  notaAnno?: string;
   /** Senza il gruppo dell'azione portante (report che non la filtrano: il procedurale, RF024). */
   senzaAzione?: boolean;
 }
 
-export function PannelloFiltriProgramma<C extends Filtri>({ aperto, titolo, criteri, valori, codiciRisposta, nessuno, onApplica, onChiudi, altriGruppi, nota, senzaAzione = false }: PropsPannelloProgramma<C>) {
+export function PannelloFiltriProgramma<C extends Filtri>({ aperto, titolo, criteri, valori, codiciRisposta, nessuno, onApplica, onChiudi, altriGruppi, nota, notaAnno, senzaAzione = false }: PropsPannelloProgramma<C>) {
   // la bozza dei criteri riparte da quelli applicati a ogni apertura (come nel finanziario)
   const { bozza, setBozza, imposta } = useBozzaFiltri(aperto, criteri);
   return (
@@ -107,6 +112,7 @@ export function PannelloFiltriProgramma<C extends Filtri>({ aperto, titolo, crit
       <GruppiDelPannello valori={valori} codiciRisposta={codiciRisposta} bozza={bozza} imposta={imposta} senzaAzione={senzaAzione} />
       {altriGruppi?.(bozza, setBozza)}
       <p className="ui-nota">{nota}</p>
+      {notaAnno && <p className="ui-nota">{notaAnno}</p>}
     </PannelloLaterale>
   );
 }

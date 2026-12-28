@@ -33,7 +33,18 @@ export {
   vociDelPannello,
 } from './lib/programma';
 export type { ChiaveFiltro, Filtri, FiltroAttivo, FiltroNellaBarra, ValoriProgramma } from './lib/programma';
+export {
+  ETICHETTA_ANNO_RACCOLTA,
+  PARAMETRO_ANNO_RACCOLTA,
+  annoDiRaccoltaValido,
+  anniDaRicerca,
+  anniNumerici,
+  ricercaDegliAnni,
+  testoAnni,
+} from './lib/annoRaccolta';
 export { GruppiProgramma } from './ui/GruppiProgramma';
+export { GruppoAnnoRaccolta } from './ui/GruppoAnnoRaccolta';
+export type { PropsGruppoAnnoRaccolta } from './ui/GruppoAnnoRaccolta';
 export { ID_TITOLO_INTERVENTO, InterventoNonValido } from './ui/InterventoNonValido';
 export { PaginaReportProgramma } from './ui/PaginaReportProgramma';
 export type { PaginaDelReport, RispostaReportProgramma } from './ui/PaginaReportProgramma';
