@@ -59,6 +59,7 @@ export function VerificaSmpNonSigc() {
       pagina={pagina}
       stato={stato}
       briciola="Verifica SMP NO SIGC"
+      notaAnno="Anno di raccolta: qui non c'è. La verifica SMP NO SIGC è per anno del monitoraggio: vale l'anno scelto nella pagina, non l'anno di raccolta degli altri ambiti."
       titolo="Istituzionale: verifica SMP NO SIGC"
       titoloDocumento="Verifica SMP NO SIGC - Istituzionale"
       sottotitolo={SOTTOTITOLO}

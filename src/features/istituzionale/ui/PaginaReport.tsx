@@ -44,6 +44,8 @@ interface PropsPagina<D extends RispostaReport> {
   sottotitolo: string;
   /** Sotto il sottotitolo (la frase verso l'altra verifica dell'area, coi filtri comuni). */
   nota?: ReactNode;
+  /** Perche' il pannello non ha il filtro Anno di raccolta (revisioni del 28/12/2026, scelta A5 dell'utente). */
+  notaAnno?: string;
   /** Al posto del report quando la pagina non legge (la verifica SMP SIGC senza l'esercizio): un testo, nessuna lettura. */
   senzaLettura?: ReactNode;
   /** Il testo dello stato vuoto al posto di quello comune dei report (la verifica SIGC lo dice dell'esercizio scelto). */
@@ -68,9 +70,9 @@ function PillDellaRisposta<D extends RispostaReport>({ d, pill }: { d: D | undef
   );
 }
 
-export function PaginaReport<D extends RispostaReport>({ pagina, stato, briciola, titolo, titoloDocumento, sottotitolo, nota, senzaLettura, testoDelVuoto, pill, sopra, children, np }: PropsPagina<D>) {
+export function PaginaReport<D extends RispostaReport>({ pagina, stato, briciola, titolo, titoloDocumento, sottotitolo, nota, notaAnno, senzaLettura, testoDelVuoto, pill, sopra, children, np }: PropsPagina<D>) {
   const { filtri, valori, pannello, chiudi, onApplica } = pagina;
-  const pannelloFiltri = <PannelloFiltriIstituzionale aperto={pannello !== null} filtri={filtri} valori={valori} codiciRisposta={codiciDi(stato.data)} onApplica={onApplica} onChiudi={chiudi} />;
+  const pannelloFiltri = <PannelloFiltriIstituzionale aperto={pannello !== null} filtri={filtri} valori={valori} codiciRisposta={codiciDi(stato.data)} onApplica={onApplica} onChiudi={chiudi} notaAnno={notaAnno} />;
   return (
     <PaginaReportProgramma
       pagina={pagina}

@@ -21,6 +21,8 @@ interface PropsPannello {
   codiciRisposta: readonly string[];
   onApplica: (f: Filtri) => void;
   onChiudi: () => void;
+  /** Perche' il pannello non ha il filtro Anno di raccolta (revisioni del 28/12/2026, scelta A5 dell'utente). */
+  notaAnno?: string;
 }
 
 export function PannelloFiltriIstituzionale({ filtri, ...pannello }: PropsPannello) {

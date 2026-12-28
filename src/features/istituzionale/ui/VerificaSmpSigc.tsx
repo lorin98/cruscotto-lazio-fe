@@ -90,6 +90,7 @@ export function VerificaSmpSigc() {
       pagina={pagina}
       stato={stato}
       briciola="Verifica SMP SIGC"
+      notaAnno="Anno di raccolta: qui non c'è. La verifica SMP è per esercizio finanziario (16/10/n-1 - 15/10/n) e l'esercizio n paga domande di campagne diverse: vale l'esercizio scelto nella pagina, non l'anno di raccolta degli altri ambiti."
       titolo="Istituzionale: verifica SMP SIGC"
       titoloDocumento="Verifica SMP SIGC - Istituzionale"
       sottotitolo={SOTTOTITOLO}
