@@ -16,12 +16,12 @@
     {
       "name": "test",
       "status": "pass",
-      "evidence": "vitest.json verde (total=1795) + coverage>=soglie (L90.01 S90.14 F90.87 B82.14 vs L80 S80 F80 B70)"
+      "evidence": "vitest.json verde (total=1875) + coverage>=soglie (L90.49 S90.59 F91.3 B82.6 vs L80 S80 F80 B70)"
     },
     {
       "name": "a11y",
       "status": "pass",
-      "evidence": "axe.json: 0 violations su 140 run (wcag2a/2aa/22aa); incomplete=119 dichiarato"
+      "evidence": "axe.json: 0 violations su 143 run (wcag2a/2aa/22aa); incomplete=122 dichiarato"
     },
     {
       "name": "build",
@@ -67,7 +67,7 @@
   "total": 11,
   "verdict": "pass",
   "a11y_residual": {
-    "incomplete": 119,
+    "incomplete": 122,
     "manual_checklist_ref": "wireframes/<flusso>.md note WCAG + review FULL"
   }
 }
