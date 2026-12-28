@@ -231,7 +231,7 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
   });
 });
 
-describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA_REGIONALE (wireframe del procedurale approvato il 30/10/2026)', () => {
+describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA_REGIONALE e perimetro ADA inattivo, DP-05 (wireframe del procedurale approvato il 30/10/2026)', () => {
   const profiloAda = () =>
     server.use(
       http.get('*/auth/status', () =>
