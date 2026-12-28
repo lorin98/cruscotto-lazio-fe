@@ -29,7 +29,7 @@
       "ownership": "finanziario",
       "path": "./datamodel/finanziario-decisions.json",
       "role": "migration",
-      "sha256": "sha256:c5712c573636276ea00920f6b7e97d5723b7238954479cbe7de7a0e0e8649725",
+      "sha256": "sha256:fbceb34b656cd6b26e53f54ef768addbef470225fb86f3a1be16a804180c820d",
       "step": "step2-datamodel"
     },
     {
@@ -45,7 +45,7 @@
       "ownership": "finanziario",
       "path": "./acceptance/finanziario-scenarios.json",
       "role": "application",
-      "sha256": "sha256:82bee2d67dd69052f45030af7498f1a8828f26a658b0b10701838685e3c1ce7e",
+      "sha256": "sha256:275b310841301ee345d5d19b4f201da4a553e6589e47fb23559520b8cf51f71d",
       "step": "step5-service"
     },
     {
@@ -53,7 +53,7 @@
       "ownership": "finanziario",
       "path": "./openapi/openapi-finanziario.json",
       "role": "adapter-in-rest",
-      "sha256": "sha256:bfa86ad8c6b33cbf3589b07b4c9a1e205abd8ae9cfd2dea64ee51514c3b1685a",
+      "sha256": "sha256:07b89806fd17f36dcb59efa495ca1b404df9706626c319cc9d69901bf4317efa",
       "step": "step8-rest"
     }
   ],
@@ -84,29 +84,31 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-12-15T12:12:16Z",
-      "approved_hash": "sha256:c5712c573636276ea00920f6b7e97d5723b7238954479cbe7de7a0e0e8649725",
+      "approved_at": "2026-12-24T13:22:03Z",
+      "approved_hash": "sha256:fbceb34b656cd6b26e53f54ef768addbef470225fb86f3a1be16a804180c820d",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "D-14 (15/12/2026, R4a-c della mail Deloitte/Regione del 14/12/2026, scelta D6): TX-0014 con utilizzato del residuo, ancora disponibile, percentuali, finestre e utilizzi per quota e DGR; export allineato"
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: D-15, D-16, D-17, D-18",
+        "Seconda approvazione del 24/12/2026 13:22:03Z (tta 869, APPROVAZIONE-2412-B.md): precisazioni P-1..P-10 dalla review step11 passata 1"
       ],
-      "time_to_approve_s": 227
+      "time_to_approve_s": 869
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-12-15T12:12:16Z",
-      "approved_hash": "sha256:82bee2d67dd69052f45030af7498f1a8828f26a658b0b10701838685e3c1ce7e",
+      "approved_at": "2026-12-24T09:39:25Z",
+      "approved_hash": "sha256:275b310841301ee345d5d19b4f201da4a553e6589e47fb23559520b8cf51f71d",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-FI_RESIDUO_PAGAMENTI e SC-FI_RIEPILOGO: per un P4 anche il netto e FUORI_PERIMETRO",
         "SC-FI_STANZIATO_PER_ANNO e SC-FI_FONTI_DI_PROGRAMMA (D-13 Rev. 2, 02/11/2026): anno e intervento senza bandi con stanziato 0.00, /stanziato di due interventi 700.00",
         "SC-FI_SIGC_DOMANDE (D-09 Rev. 4, 18/11/2026): presentate 6, pagate 2, pagate in parte 1, da pagare 1, ammesso e pagato a zero 1, senza importi 1",
         "SC-FI_RIEPILOGO aggiornato (D-08 Rev. 1), approvato dall'utente il 10/12/2026",
-        "SC-FI_RISERVA aggiornato con le due quote, le percentuali e le finestre (D-14, 15/12/2026)"
+        "SC-FI_RISERVA aggiornato con le due quote, le percentuali e le finestre (D-14, 15/12/2026)",
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: 7 scenari nuovi"
       ],
-      "time_to_approve_s": 227
+      "time_to_approve_s": 37
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -116,7 +118,7 @@
     "step9-functions.functions": "pass"
   },
   "openapi": {
-    "hash": "sha256:bfa86ad8c6b33cbf3589b07b4c9a1e205abd8ae9cfd2dea64ee51514c3b1685a",
+    "hash": "sha256:07b89806fd17f36dcb59efa495ca1b404df9706626c319cc9d69901bf4317efa",
     "path": "openapi/openapi-finanziario.json"
   },
   "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",

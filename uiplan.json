@@ -6,7 +6,7 @@
     {
       "slice": "finanziario",
       "path": "handover/openapi-finanziario.json",
-      "sha256": "sha256:bfa86ad8c6b33cbf3589b07b4c9a1e205abd8ae9cfd2dea64ee51514c3b1685a",
+      "sha256": "sha256:07b89806fd17f36dcb59efa495ca1b404df9706626c319cc9d69901bf4317efa",
       "manifest_hash_match": true
     }
   ],

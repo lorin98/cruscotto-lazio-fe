@@ -29,7 +29,7 @@
       "ownership": "procedurale",
       "path": "./datamodel/procedurale-decisions.json",
       "role": "migration",
-      "sha256": "sha256:825eb6383b30509afbead9ed41f18b539cca6f8c1e36e6421debbcaf4845eb97",
+      "sha256": "sha256:78a7c9cc82d8abdb9f448e7b0dfba738f9c7d989be64b7aa606104c2df24d60e",
       "step": "step2-datamodel"
     },
     {
@@ -37,7 +37,7 @@
       "ownership": "procedurale",
       "path": "./acceptance/procedurale-scenarios.json",
       "role": "application",
-      "sha256": "sha256:1bba7df671d5b0a2bbfc828a5858c617aed88d230c456ecf6db5758ae4eb7fb1",
+      "sha256": "sha256:e1815016052a876c5a3a57f42db3b01c770158c864585ebf9c781fc756bf1b34",
       "step": "step5-service"
     },
     {
@@ -45,7 +45,7 @@
       "ownership": "procedurale",
       "path": "./openapi/openapi-procedurale.json",
       "role": "adapter-in-rest",
-      "sha256": "sha256:80e1a34487c08623cf8d4d6c004d941abaefaf98c7ebf9963a854bac21a22a1b",
+      "sha256": "sha256:a7b42f0d3923b052bef0619b7a584a75fd35bc58679b7cfda5daf6d81ba6255d",
       "step": "step8-rest"
     }
   ],
@@ -76,26 +76,28 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-12-10T11:54:51Z",
-      "approved_hash": "sha256:825eb6383b30509afbead9ed41f18b539cca6f8c1e36e6421debbcaf4845eb97",
+      "approved_at": "2026-12-24T13:22:03Z",
+      "approved_hash": "sha256:78a7c9cc82d8abdb9f448e7b0dfba738f9c7d989be64b7aa606104c2df24d60e",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "D-03 Rev. 5 e D-10 Rev. 1 (differenza tra richiesto e ammesso in TX-0026 e TX-0029 e nei file; note del 09/12/2026 P3), approvate dall'utente il 10/12/2026"
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: D-13, D-14",
+        "Seconda approvazione del 24/12/2026 13:22:03Z (tta 869, APPROVAZIONE-2412-B.md): precisazioni P-1..P-10 dalla review step11 passata 1"
       ],
-      "time_to_approve_s": 439
+      "time_to_approve_s": 869
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-12-10T11:54:51Z",
-      "approved_hash": "sha256:1bba7df671d5b0a2bbfc828a5858c617aed88d230c456ecf6db5758ae4eb7fb1",
+      "approved_at": "2026-12-24T09:39:25Z",
+      "approved_hash": "sha256:e1815016052a876c5a3a57f42db3b01c770158c864585ebf9c781fc756bf1b34",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-PC_STATI_SOSTEGNO: perimetro NO_SIGC al posto di SIGC no",
-        "SC-PC_AMMESSE aggiornato (D-03 Rev. 5), approvato dall'utente il 10/12/2026"
+        "SC-PC_AMMESSE aggiornato (D-03 Rev. 5), approvato dall'utente il 10/12/2026",
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: 2 scenari nuovi e 2 modificati"
       ],
-      "time_to_approve_s": 439
+      "time_to_approve_s": 37
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -105,7 +107,7 @@
     "step9-functions.functions": "pass"
   },
   "openapi": {
-    "hash": "sha256:80e1a34487c08623cf8d4d6c004d941abaefaf98c7ebf9963a854bac21a22a1b",
+    "hash": "sha256:a7b42f0d3923b052bef0619b7a584a75fd35bc58679b7cfda5daf6d81ba6255d",
     "path": "./openapi/openapi-procedurale.json"
   },
   "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",

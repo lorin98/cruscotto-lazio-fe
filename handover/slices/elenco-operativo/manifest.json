@@ -29,7 +29,7 @@
       "ownership": "elenco-operativo",
       "path": "datamodel/elenco-operativo-decisions.json",
       "role": "migration",
-      "sha256": "sha256:819b1a945ae6b3f45033ae1f46ac4699252fd1ec84fb274483d68705e031c392",
+      "sha256": "sha256:5db74204e544a3fbe7363859ca04a11990bbd95bbee10f04692e8a8ec37f80ef",
       "step": "step2-datamodel"
     },
     {
@@ -61,7 +61,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/domain/src/main/java/it/arsial/cruscottocsr/domain/elencooperativo/DettaglioDomanda.java",
       "role": "domain",
-      "sha256": "sha256:5b8bf668a06cc8831c30b7b000f21fe2103b15a4d485e0b2dccce9f8017ef8a6",
+      "sha256": "sha256:f12a4de20013bd64a5010b9775f595f47d969338810570a3fce6cd2cfb682049",
       "step": "step3-domain"
     },
     {
@@ -85,7 +85,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/domain/src/main/java/it/arsial/cruscottocsr/domain/elencooperativo/FiltroElenco.java",
       "role": "domain",
-      "sha256": "sha256:d23854f735b15e6ce6f957e7aa3ed1624ea7dc04ea8c9a07790fd54281fac514",
+      "sha256": "sha256:679fbb7fe9b691a934517052a348cdbfce09086aaa99135096a1446f927c94e9",
       "step": "step3-domain"
     },
     {
@@ -117,7 +117,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/domain/src/main/java/it/arsial/cruscottocsr/domain/elencooperativo/RigaDomanda.java",
       "role": "domain",
-      "sha256": "sha256:aad128db5fe1f18f50e43c4433a268e5bf96baffe419d058ff5cddee241e486f",
+      "sha256": "sha256:5018df59af3244fbcf2bf4472a752076137c705f7da25026ff928ba7f0e19d92",
       "step": "step3-domain"
     },
     {
@@ -125,7 +125,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/domain/src/main/java/it/arsial/cruscottocsr/domain/elencooperativo/RigaPagamento.java",
       "role": "domain",
-      "sha256": "sha256:1b101de6228f483e02777678256103d5516dbdb108d4dd9d5b0db06f39e25d67",
+      "sha256": "sha256:aba0bd871eef425c064e72b163e6a985cbd9c563d2a4a8ce3cec30dd44854189",
       "step": "step3-domain"
     },
     {
@@ -133,7 +133,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/domain/src/main/java/it/arsial/cruscottocsr/domain/elencooperativo/SinotticoElenco.java",
       "role": "domain",
-      "sha256": "sha256:75812c3ae79e8534e8f0e8894f8805341d062c988aaeaeb5e72e6223916f498b",
+      "sha256": "sha256:817eee6a3dd9fbf5517fe5826b81c23fb8dba1acf9e2b4a70fe5983fea72033d",
       "step": "step3-domain"
     },
     {
@@ -141,7 +141,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/domain/src/main/java/it/arsial/cruscottocsr/domain/elencooperativo/ValoriFiltriElenco.java",
       "role": "domain",
-      "sha256": "sha256:a6c1a5404a0034eb06d34a1d78fb569c0a7874c05798393bfe9daf56826b8586",
+      "sha256": "sha256:3448806bc4d28f1839214a096bbf393a3fde821d10fed98774116b25c204369e",
       "step": "step3-domain"
     },
     {
@@ -149,7 +149,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/application/src/main/java/it/arsial/cruscottocsr/application/port/in/ConsultaElencoOperativoUseCase.java",
       "role": "port",
-      "sha256": "sha256:a8e0a351faa2e648db878ba99119f3adaa7dbb64e7648175c7b0cd9cafcebf4a",
+      "sha256": "sha256:c957615648abbad74f0425db8f64ee08b5de452c7235f954bc2bd53d6c2410b5",
       "step": "step4-ports"
     },
     {
@@ -157,7 +157,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/application/src/main/java/it/arsial/cruscottocsr/application/port/out/ElencoOperativoPort.java",
       "role": "port",
-      "sha256": "sha256:39a9ae1691686ab2429eebfcfc2c327c5cbef51e7c75a7c59634533b8073b6c4",
+      "sha256": "sha256:80a1aa74c6b548c4e120a4e299445462c392a2b191e71cf70b6f296d8ba11bcc",
       "step": "step4-ports"
     },
     {
@@ -165,7 +165,7 @@
       "ownership": "elenco-operativo",
       "path": "acceptance/elenco-operativo-scenarios.json",
       "role": "application",
-      "sha256": "sha256:4e25baa738ea7912d726880dcd34d53c4b9197e98d9e92b4a9139954ae915fb0",
+      "sha256": "sha256:065bc1bd7e9bf586efac14ef4964d2ad5db652d018e797250a26ef02cf04ec8e",
       "step": "step5-service"
     },
     {
@@ -173,7 +173,7 @@
       "ownership": "elenco-operativo",
       "path": "ARSCSR/adapter-out/adapter-out-postgres/src/main/java/it/arsial/cruscottocsr/adapter/out/persistence/elencooperativo/PostgresElencoOperativoAdapter.java",
       "role": "adapter-out-pg",
-      "sha256": "sha256:b3747af04f4aeaf5d672c79b2e4f809f80f4e93fdf761cfd0d860b3fad272034",
+      "sha256": "sha256:0deb74b8536055e6045a4949ceeae5cdb8895c88a2a53313fe6caa722ab865c8",
       "step": "step6-adapter-pg"
     },
     {
@@ -181,7 +181,7 @@
       "ownership": "elenco-operativo",
       "path": "openapi/openapi-elenco-operativo.json",
       "role": "adapter-in-rest",
-      "sha256": "sha256:54d2f0c47e3be3ea2aa1d5db180a2c95d61f1ecf31babfb48a20344ee7f67273",
+      "sha256": "sha256:41e899d2255a34dee4d5b3a3c625a14851d0c5c2b1c27671fef146ba2b1d64b0",
       "step": "step8-rest"
     }
   ],
@@ -212,27 +212,29 @@
     "step11-review.review": "pass",
     "step1b-scaffold.reactor_compiles": "pass",
     "step2-datamodel.ddl_approved": {
-      "approved_at": "2026-12-15T12:12:16Z",
-      "approved_hash": "sha256:819b1a945ae6b3f45033ae1f46ac4699252fd1ec84fb274483d68705e031c392",
+      "approved_at": "2026-12-24T13:22:03Z",
+      "approved_hash": "sha256:5db74204e544a3fbe7363859ca04a11990bbd95bbee10f04692e8a8ec37f80ef",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
-        "D-09 Rev. 4 (15/12/2026, R3 della mail Deloitte/Regione del 14/12/2026, scelta D8): colonna Protocollo elenco nell'export dei pagamenti"
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: D-02 Rev. 8, D-03 Rev. 7, D-05 Rev. 4, D-06 Rev. 3, D-07 Rev. 3, D-08 Rev. 4, D-09 Rev. 5, D-11 Rev. 1",
+        "Seconda approvazione del 24/12/2026 13:22:03Z (tta 869, APPROVAZIONE-2412-B.md): precisazioni P-1..P-10 dalla review step11 passata 1"
       ],
-      "time_to_approve_s": 227
+      "time_to_approve_s": 869
     },
     "step3-domain.domain_compiles": "pass",
     "step3-domain.domain_pure": "pass",
     "step4-ports.ports_pure": "pass",
     "step5-service.acceptance_approved": {
-      "approved_at": "2026-12-15T12:12:16Z",
-      "approved_hash": "sha256:4e25baa738ea7912d726880dcd34d53c4b9197e98d9e92b4a9139954ae915fb0",
+      "approved_at": "2026-12-24T09:39:25Z",
+      "approved_hash": "sha256:065bc1bd7e9bf586efac14ef4964d2ad5db652d018e797250a26ef02cf04ec8e",
       "baseline_ref": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
       "deviations_reviewed": [
         "SC-EO_SINOTTICO, SC-EO_FILTRI_LIBERI e SC-EO_DRILLDOWN (D-02 Rev. 7, D-05 Rev. 3, 18/11/2026): voci esclusive, PAGATA [P2], PAGATA_IN_PARTE [P1], DA_PAGARE []",
         "SC-EO_ELENCO, SC-EO_ESPORTA, SC-EO_ESPORTA_LIMITE aggiornati (D-03 Rev. 6, D-09 Rev. 3), approvati dall'utente il 10/12/2026",
-        "scenari invariati (riapprovati senza modifiche il 15/12/2026)"
+        "scenari invariati (riapprovati senza modifiche il 15/12/2026)",
+        "Revisioni della riunione del 18/12/2026 e del procedurale del 22/12 (piano del 24/12, APPROVAZIONE-2412.md), approvazione unica 09:39:25Z tta 37: 5 scenari nuovi e 3 modificati"
       ],
-      "time_to_approve_s": 227
+      "time_to_approve_s": 37
     },
     "step5-service.authz_import_zero": "pass",
     "step6-adapter-pg.adapter_pg_compiles": "pass",
@@ -242,7 +244,7 @@
     "step9-functions.functions": "pass"
   },
   "openapi": {
-    "hash": "sha256:54d2f0c47e3be3ea2aa1d5db180a2c95d61f1ecf31babfb48a20344ee7f67273",
+    "hash": "sha256:41e899d2255a34dee4d5b3a3c625a14851d0c5c2b1c27671fef146ba2b1d64b0",
     "path": "./openapi/openapi-elenco-operativo.json"
   },
   "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",

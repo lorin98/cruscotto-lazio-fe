@@ -13,9 +13,9 @@
       ],
       "gates": {
         "handover_verified": {
-          "approved_hash": "sha256:3031ac388c23b73513babcb9c72a0c8ab2f5c1ff96c583aa616f709ec6c2890a",
+          "approved_hash": "sha256:ec810b9364cc133b5c176e42aa49a0bcd6fdb8270a739a7f5cbd4bbda3a0d85d",
           "baseline_ref": "./plan/procedurale/handover.json",
-          "approved_at": "2026-12-15T14:56:54Z"
+          "approved_at": "2026-12-28T07:13:15Z"
         }
       }
     },
