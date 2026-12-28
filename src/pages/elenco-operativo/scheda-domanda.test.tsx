@@ -18,8 +18,9 @@ import PaginaScheda from './dettaglio-domanda/page';
 // della lettura che aprono (A-05). Le tre pagine stanno in un router in memoria, come nell'applicazione.
 
 const TUTTI = ['csr.tx-0056.read', 'csr.tx-0057.read', 'csr.tx-0058.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
+// la forma vera di /auth/status: il nome del profilo sta in roles[], non c'e' `profile`
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', roles: ['consultazione', ...roles] } })));
 
 /** La domanda di sostegno della domanda di pagamento del DETTAGLIO, collegata a lei. */
 const SOSTEGNO = {

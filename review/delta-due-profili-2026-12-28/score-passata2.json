@@ -1,0 +1,10 @@
+{
+  "intensity": "FULL",
+  "critico": 0,
+  "maggiore": 0,
+  "minore": 0,
+  "cosmetico": 0,
+  "score": 100,
+  "threshold": 80,
+  "verdict": "pass"
+}

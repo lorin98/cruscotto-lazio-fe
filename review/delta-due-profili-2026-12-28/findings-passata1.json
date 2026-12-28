@@ -1,0 +1,65 @@
+[
+  {
+    "id": "R-01",
+    "severity": "MINORE",
+    "origine": "H-1 H-2 V-01 A-02",
+    "finding": "copie di catalogo, scenari, contratti e manifest non ancora allineate al BE sigillato",
+    "esito": "corretto: a1a763d"
+  },
+  {
+    "id": "R-02",
+    "severity": "MINORE",
+    "origine": "V-04 A-03",
+    "finding": "uiplan e manifest delle route sul pack 1.5.0, open point coi vecchi profili",
+    "esito": "corretto: refresh 1.6.0 e note"
+  },
+  {
+    "id": "R-03",
+    "severity": "MINORE",
+    "origine": "A-01",
+    "finding": "PNG con 'Profilo: non indicato': il BE non manda user.profile (preesistente)",
+    "esito": "corretto: profiloDi da roles[], 88542b9"
+  },
+  {
+    "id": "R-04",
+    "severity": "MINORE",
+    "origine": "V-02",
+    "finding": "confronto tautologico fra profilo regionale e ADA nel test delle determine",
+    "esito": "corretto: 88542b9"
+  },
+  {
+    "id": "R-05",
+    "severity": "MINORE",
+    "origine": "V-03",
+    "finding": "caso distintivo di SC-PC_DETERMINA_REGIONALE non provato",
+    "esito": "corretto: 88542b9"
+  },
+  {
+    "id": "R-06",
+    "severity": "MINORE",
+    "origine": "F1 antagonista",
+    "finding": "collegamento di profiloDi non coperto con la forma vera di /auth/status",
+    "esito": "corretto; con la mutazione i due test falliscono"
+  },
+  {
+    "id": "R-07",
+    "severity": "COSMETICO",
+    "origine": "H-3",
+    "finding": "titolo del test della Home piu' ampio delle asserzioni",
+    "esito": "corretto: 88542b9"
+  },
+  {
+    "id": "R-08",
+    "severity": "COSMETICO",
+    "origine": "V-05",
+    "finding": "nomi e commenti residui (P4, p5, perimetro ADA al presente)",
+    "esito": "corretto: 88542b9"
+  },
+  {
+    "id": "R-09",
+    "severity": "COSMETICO",
+    "origine": "F2 F3 antagonista",
+    "finding": "note del 28/12 fuori posto o mancanti negli open point",
+    "esito": "corretto"
+  }
+]

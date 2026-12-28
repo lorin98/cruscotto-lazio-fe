@@ -1,6 +1,6 @@
 {
   "feature": "finanziario",
-  "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
+  "pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",
   "routes": [
     {
       "actions": [
@@ -223,7 +223,7 @@
     {
       "manifest_hash_match": true,
       "path": "handover/openapi-finanziario.json",
-      "sha256": "sha256:07b89806fd17f36dcb59efa495ca1b404df9706626c319cc9d69901bf4317efa",
+      "sha256": "sha256:39401e283438a5e2b955af1ebd8adc9d1dc267ee6d68d302d5e079812dd7ca02",
       "slice": "finanziario"
     }
   ]

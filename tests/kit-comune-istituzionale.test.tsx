@@ -279,19 +279,19 @@ describe('useRigheContesto del kit: le righe di contesto del PNG dei grafici (re
   }
 
   it('criteri applicati, perimetro solo se dato, profilo della sessione, ultimo dato; coi dati uguali le righe sono le stesse', async () => {
-    server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p4-prova', roles: [] } })));
+    server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', roles: ['csr.tx-0001.read', 'profilo-di-prova'] } })));
     const client = clientDiTest();
     const conQuery = (ui: ReactElement) => <QueryClientProvider client={client}>{ui}</QueryClientProvider>;
     const ultimi = [{ flusso: 'DS-12', conclusoIl: '2026-03-02T09:15:00Z' }];
     const { rerender } = render(conQuery(<Righe criteri={['Intervento: SRA01', 'Anno di riferimento: 2024']} ultimi={ultimi} perimetro="regionale" />));
     const voci = () => screen.getAllByRole('listitem').map((l) => l.textContent);
-    await waitFor(() => expect(voci()).toContain('Profilo: p4-prova'));
-    expect(voci()).toEqual(['Filtri applicati: Intervento: SRA01; Anno di riferimento: 2024', 'Perimetro: regionale', 'Profilo: p4-prova', 'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15']);
+    await waitFor(() => expect(voci()).toContain('Profilo: profilo-di-prova'));
+    expect(voci()).toEqual(['Filtri applicati: Intervento: SRA01; Anno di riferimento: 2024', 'Perimetro: regionale', 'Profilo: profilo-di-prova', 'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15']);
     // criteri nuovi ma uguali: le stesse righe (lo stesso oggetto nel contesto del PNG)
     rerender(conQuery(<Righe criteri={['Intervento: SRA01', 'Anno di riferimento: 2024']} ultimi={ultimi} perimetro="regionale" />));
     expect(viste.at(-1)).toBe(viste.at(-2));
     rerender(conQuery(<Righe criteri={[]} />));
-    expect(voci()).toEqual(['Filtri applicati: nessuno', 'Profilo: p4-prova', 'Ultimo dato sincronizzato: non disponibile']);
+    expect(voci()).toEqual(['Filtri applicati: nessuno', 'Profilo: profilo-di-prova', 'Ultimo dato sincronizzato: non disponibile']);
   });
 
   it("l'elenco operativo usa l'hook del kit: useInterrogazione non ha piu' la sua copia (review H1 v1 iter2)", () => {

@@ -1,6 +1,6 @@
 {
   "feature": "procedurale",
-  "pack_hash": "sha256:b606aaee3b2f7add11e8b239ea50e03b3f206913e8b013e5ec7604cb3b4a310f",
+  "pack_hash": "sha256:e123423684e863f871153e791564e60c6bed821deabf49f7ea577ebbc2d23dd1",
   "routes": [
     {
       "actions": [
@@ -220,7 +220,7 @@
     {
       "manifest_hash_match": true,
       "path": "handover/openapi-procedurale.json",
-      "sha256": "sha256:a7b42f0d3923b052bef0619b7a584a75fd35bc58679b7cfda5daf6d81ba6255d",
+      "sha256": "sha256:412a75ac76bff4412efa83c1dd2ac35ff915af945d43ae41fe97b93e353e83ac",
       "slice": "procedurale"
     }
   ]

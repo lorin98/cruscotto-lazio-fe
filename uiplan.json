@@ -1731,7 +1731,7 @@
     {
       "id": "OP-FE-02",
       "kind": "altro",
-      "detail": "Runtime BFF del backend ARSCSR diverso dal pattern green-fe: esportazioni (TX-0011 CSV) e scritture richiedono l'header X-Requested-With e un Origin ammesso (RegolaOrigine), non il double-submit X-XSRF-TOKEN; /auth/status non espone 'profile' (solo username, roles, displayName). Da allineare in step2-codegen (mutator e auth-status) senza toccare la spec sigillata. Aggiornato il 28/12/2026 (MIN-20261228, catalogo rev. 5): i profili sono due, consultazione e caricamento, con le stesse letture regionali; i profili P1-P7 citati qui non esistono piu'."
+      "detail": "Runtime BFF del backend ARSCSR diverso dal pattern green-fe: esportazioni (TX-0011 CSV) e scritture richiedono l'header X-Requested-With e un Origin ammesso (RegolaOrigine), non il double-submit X-XSRF-TOKEN; /auth/status non espone 'profile' (solo username, roles, displayName). Da allineare in step2-codegen (mutator e auth-status) senza toccare la spec sigillata. Dal 28/12/2026 le intestazioni dei PNG prendono il nome del profilo da roles[] (profiloDi)."
     },
     {
       "id": "OP-FE-03",
@@ -1751,7 +1751,7 @@
     {
       "id": "OP-FE-09",
       "kind": "altro",
-      "detail": "Profili misti e drill-down (review v4 X-01, scelta dell'utente del 13/10/2026: limite noto): il backend risolve il perimetro grant per grant, quindi per un utente P4 che ha anche un profilo regionale (P3 di un'altra area, P6 o P7) i report del finanziario sono ADA mentre l'elenco operativo aperto dal link (TX-0056/TX-0059) e' regionale, e il numero non coincide. Da chiedere ad ARSIAL se questi profili misti esistono; se si', un parametro del backend che restringe il perimetro di TX-0056/TX-0059 a quello del report (mai un allargamento). Superato il 28/12/2026 (MIN-20261228, catalogo rev. 5): nessun profilo ha il perimetro ADA (DP-05), quindi i profili misti non esistono; lo scenario SC-PC_DETERMINA_SCOPE_P4 e' sostituito da SC-PC_DETERMINA_REGIONALE."
+      "detail": "Profili misti e drill-down (review v4 X-01, scelta dell'utente del 13/10/2026: limite noto): il backend risolve il perimetro grant per grant, quindi per un utente P4 che ha anche un profilo regionale (P3 di un'altra area, P6 o P7) i report del finanziario sono ADA mentre l'elenco operativo aperto dal link (TX-0056/TX-0059) e' regionale, e il numero non coincide. Da chiedere ad ARSIAL se questi profili misti esistono; se si', un parametro del backend che restringe il perimetro di TX-0056/TX-0059 a quello del report (mai un allargamento). Superato il 28/12/2026 (MIN-20261228, catalogo rev. 5): nessun profilo ha il perimetro ADA (DP-05), quindi i profili misti non esistono."
     },
     {
       "id": "OP-FE-06",
