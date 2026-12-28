@@ -1,23 +1,36 @@
 # =============================================================================
 # nginx del frontend del Cruscotto CSR: SPA statica + proxy same-origin verso il BFF.
-# Template: all'avvio ${CSR_BE_UPSTREAM} diventa l'indirizzo del backend (vedi Dockerfile).
+# Template: all'avvio ${CSR_BE_UPSTREAM} diventa l'indirizzo del backend e ${CSR_HOST_AMMESSI} l'elenco degli
+# host ai quali l'app risponde (vedi Dockerfile).
 # =============================================================================
 
-# Se davanti c'e' gia' un proxy (ingress con TLS) le sue intestazioni X-Forwarded-* passano
-# invariate; altrimenti si dichiarano qui. Sovrascriverle con i valori di questo nginx
-# (http, porta interna) farebbe costruire al backend redirect OIDC sbagliati.
+# Se davanti c'e' gia' un proxy (ingress con TLS) il suo X-Forwarded-Proto passa invariato; altrimenti si dichiara
+# qui. Sovrascriverlo con lo schema di questo nginx (http) farebbe costruire al backend redirect OIDC sbagliati.
 map $http_x_forwarded_proto $csr_fwd_proto {
     default $http_x_forwarded_proto;
     ""      $scheme;
 }
-map $http_x_forwarded_host $csr_fwd_host {
-    default $http_x_forwarded_host;
-    ""      $http_host;
+
+# Host non ammesso, o assente: 421 senza contenuto e senza arrivare al backend, che dall'host costruisce i redirect
+# OIDC (CWE-644). Resta solo la sonda, che i controlli di salute chiamano con l'indirizzo del container.
+server {
+    listen 8080 default_server;
+    server_name _;
+    server_tokens off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+    location / {
+        return 421;
+    }
 }
 
 server {
     listen 8080;
-    server_name _;
+    server_name ${CSR_HOST_AMMESSI};
     root /usr/share/nginx/html;
     index index.html;
 
@@ -46,7 +59,12 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $csr_fwd_proto;
-        proxy_set_header X-Forwarded-Host $csr_fwd_host;
+        # Mai quello ricevuto: l'host controllato e' Host. Il proxy davanti deve passare l'host pubblico in Host.
+        proxy_set_header X-Forwarded-Host $http_host;
+        # Il backend usa solo traceparent. La lettura di tracestate e baggage ha due falle nell'OpenTelemetry di Quarkus
+        # (CVE-2026-118259, CVE-2026-45292): non gli arrivano. Togliere quando Quarkus porta la 1.67.0.
+        proxy_set_header tracestate "";
+        proxy_set_header baggage "";
         # Cookie della sessione (token divisi) e risposte OIDC sono grandi: con i buffer
         # predefiniti il ritorno da Keycloak da' 502.
         proxy_buffer_size 128k;

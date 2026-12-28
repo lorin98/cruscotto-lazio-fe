@@ -104,7 +104,7 @@ async function preparaPagina(page: Page) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return route.fulfill({ status: 404, json: { type: 'about:blank', status: 404, title: 'Not Found' } });
     if (route.request().resourceType() === 'document') {
       const r = await route.fetch();
-      return route.fulfill({ response: r, headers: { ...r.headers(), 'content-security-policy': CSP } });
+      return route.fulfill({ response: r, headers: { ...r.headers(), 'content-security-policy': CSP, 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-resource-policy': 'same-origin' } });
     }
     return route.continue();
   });

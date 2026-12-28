@@ -14,6 +14,7 @@
 # L'indirizzo del backend si sceglie a RUNTIME con CSR_BE_UPSTREAM
 # (predefinito http://csr-be:8080, il nome del container sulla rete Docker); nginx lo
 # risolve all'avvio, quindi il backend deve essere gia' raggiungibile.
+# Gli host ammessi si scelgono a runtime con CSR_HOST_AMMESSI (predefinito localhost e 127.0.0.1).
 #   docker run --rm --network csr-rete -p 127.0.0.1:8088:8080 cruscotto-csr-fe
 # =============================================================================
 
@@ -33,12 +34,19 @@ COPY . .
 RUN npm run api:generate && npm run build
 
 # ---- Fase 2: nginx statico, NON privilegiato ---------------------------------
-FROM nginxinc/nginx-unprivileged:1.27-alpine@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0 AS runtime
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7 AS runtime
+
+# Correzioni di sicurezza di Alpine uscite dopo la pubblicazione dell'immagine di base.
+USER root
+RUN apk upgrade --no-cache
 
 # Indirizzo del backend. Il template viene risolto all'avvio dallo script envsubst
 # dell'immagine (20-envsubst-on-templates.sh), che scrive /etc/nginx/conf.d/default.conf:
 # sostituisce SOLO le variabili d'ambiente definite, non quelle di nginx ($host, $uri...).
 ENV CSR_BE_UPSTREAM=http://csr-be:8080
+# Host ai quali l'app risponde, separati da spazi, senza porta (server_name di nginx): in esercizio il nome pubblico.
+# Gli altri ricevono 421. Il predefinito vale per le prove in locale.
+ENV CSR_HOST_AMMESSI="localhost 127.0.0.1"
 
 COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
 # Fuori da conf.d: tutto cio' che sta li' viene incluso a livello http.

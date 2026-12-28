@@ -201,6 +201,10 @@ docker run --rm --network csr-rete -p 127.0.0.1:8088:8080 -e CSR_BE_UPSTREAM=htt
 - Il nginx (`docker/nginx.conf.template`) serve la SPA e inoltra `/api` e `/auth` al backend, come `npm run dev:be`:
   una sola origine per cookie di sessione, redirect OIDC e controllo dell'origine. `CSR_BE_UPSTREAM` sceglie il backend
   a runtime; nginx lo risolve all'avvio, quindi il backend deve essere gia' raggiungibile.
+- `CSR_HOST_AMMESSI` elenca gli host ai quali l'app risponde, separati da spazi e senza porta (predefinito
+  `localhost 127.0.0.1`): in esercizio va messo il nome pubblico, o ogni pagina risponde 421. Un proxy davanti deve
+  passare l'host pubblico in `Host`: `X-Forwarded-Host` ricevuto non viene usato.
+- Verso il backend non passano `tracestate` e `baggage` (CVE-2026-118259 e CVE-2026-45292 di OpenTelemetry).
 - Applica gli header e la regola dei separatori codificati descritti nelle due sezioni seguenti
   (`docker/intestazioni-sicurezza.conf`). Salute del container su `/healthz`.
 - L'URL dell'app deve essere fra i redirect URI del client Keycloak e fra le origini ammesse del backend
@@ -218,7 +222,11 @@ BFF, deve impostare:
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
 X-Content-Type-Options: nosniff
 Referrer-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
 ```
+
+`docker/intestazioni-sicurezza.conf` aggiunge le altre e, in sola segnalazione, `require-trusted-types-for 'script'`.
 
 La verifica e' un test e2e versionato: `npm run test:e2e` (`e2e/csp.spec.ts`) serve la build di produzione con questa
 CSP, apre la panoramica e la pagina delle domande, mostra i tooltip di un elemento e di un asse, apre il pannello dei
