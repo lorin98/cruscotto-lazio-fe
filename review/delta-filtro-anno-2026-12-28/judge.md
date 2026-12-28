@@ -62,4 +62,12 @@ codice, non di revisori separati.
   serie per campagna delle superfici (questo giro). Nessuna regressione.
 - vitest 1885/1885, tsc ed eslint puliti.
 
+## Finanziario ed elenco operativo
+
+Il giro tocca il codice comune di entities/filtri: un componente nuovo e una prop facoltativa del pannello comune. Le due
+feature non usano nessuno dei due e la prop, se assente, non cambia nulla. Il pannello del finanziario ha un suo gruppo
+locale con lo stesso nome, a chip (D-15), che non e' stato toccato (`git diff fb17848..HEAD -- src/features/finanziario` vuoto). Per conformita' sono state riaperte da step8 e hanno
+rifatto il gate: 11/11 x2 (`ambiente-prova/log/fe-gate-step8-2812-anno-2.out`). Le loro foto nel documento delle evidenze,
+rifatte e confrontate, sono identiche a parte il nome dell'utente in testata.
+
 Passata 1: nessun finding aperto, punteggio 100.
