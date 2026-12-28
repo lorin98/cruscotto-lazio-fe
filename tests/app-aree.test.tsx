@@ -455,13 +455,27 @@ describe('Home e menu dallo stesso catalogo', () => {
 describe('RF016, RF018, RF026 e RF027: le card della Home coi profili del catalogo e la cache condivisa con le pagine (review A-01, H3)', () => {
   const catalogo = JSON.parse(readFileSync(resolve(__dirname, '../handover/authz-catalog.json'), 'utf8')) as { profiles: { id: string; grants: string[] }[] };
   const grantDi = (profilo: string) => catalogo.profiles.find((p) => p.id === profilo)?.grants ?? [];
+  const GRANT_FINANZIARIO = ['csr.tx-0001.read', 'csr.tx-0002.read', 'csr.tx-0009.read', 'csr.tx-0011.read'];
+  const GRANT_PROCEDURALE = ['csr.tx-0024.read', 'csr.tx-0025.read', 'csr.tx-0026.read', 'csr.tx-0027.read'];
   const FINANZIARIO = { '/api/finanziario/spesa-per-intervento': F.SPESA, '/api/finanziario/totale-domande': F.TOTALE_DOMANDE };
 
-  it('p4-responsabile-procedimento-ada: legge solo le card del finanziario e del procedurale, mai superfici e verifica', async () => {
+  it.each(['consultazione', 'caricamento'])('%s: tutte le aree nel profilo, ogni card legge i suoi dati', async (profilo) => {
+    const { handlers, lette } = lettureProcedurale();
+    server.use(...handlers);
+    const letture = registra([...Object.keys(FINANZIARIO), '/api/fisico/superficie-ammissibile', '/api/istituzionale/verifica-smp-non-sigc'], { ...FINANZIARIO, '/api/fisico/superficie-ammissibile': SUPERFICI });
+    apriHomeCon(grantDi(profilo));
+    expect(await within(await screen.findByRole('region', { name: 'Fisico' })).findByText('Campagna 2025')).toBeTruthy();
+    await waitFor(() => expect(letture['/api/finanziario/totale-domande']).toBe(1));
+    await waitFor(() => expect(letture['/api/istituzionale/verifica-smp-non-sigc']).toBeGreaterThan(0));
+    await waitFor(() => expect([lette.ammesse, lette.sostegno]).toEqual([[''], ['']]));
+    expect(screen.queryByText('Non disponibile per il tuo profilo')).toBeNull();
+  });
+
+  it('un profilo coi soli grant del finanziario e del procedurale legge solo le card del finanziario e del procedurale, mai superfici e verifica', async () => {
     const { handlers, lette } = lettureProcedurale();
     server.use(...handlers);
     const letture = registra([...Object.keys(FINANZIARIO), '/api/fisico/superficie-ammissibile', '/api/istituzionale/verifica-smp-non-sigc', '/api/istituzionale/verifica-smp-sigc'], FINANZIARIO);
-    apriHomeCon(grantDi('p4-responsabile-procedimento-ada'));
+    apriHomeCon(GRANT_FINANZIARIO.concat(GRANT_PROCEDURALE));
     const procedurale = await screen.findByRole('region', { name: 'Procedurale' });
     expect(await within(procedurale).findByText('2 su 3 (66,7 %)')).toBeTruthy();
     await waitFor(() => expect(lette.sostegno).toEqual(['']));
@@ -473,11 +487,11 @@ describe('RF016, RF018, RF026 e RF027: le card della Home coi profili del catalo
     expect(within(screen.getByRole('region', { name: 'Fisico' })).getByText('Non disponibile per il tuo profilo')).toBeTruthy();
   });
 
-  it('p5-amministratore-funzionale: legge solo le card del finanziario e del fisico, mai procedurale e verifica', async () => {
+  it('un profilo coi soli grant del finanziario e del fisico legge solo le card del finanziario e del fisico, mai procedurale e verifica', async () => {
     const { handlers, lette } = lettureProcedurale();
     server.use(...handlers);
     const letture = registra([...Object.keys(FINANZIARIO), '/api/fisico/superficie-ammissibile', '/api/istituzionale/verifica-smp-non-sigc'], { ...FINANZIARIO, '/api/fisico/superficie-ammissibile': SUPERFICI });
-    apriHomeCon(grantDi('p5-amministratore-funzionale'));
+    apriHomeCon(GRANT_FINANZIARIO.concat('csr.tx-0018.read'));
     const fisico = await screen.findByRole('region', { name: 'Fisico' });
     expect(await within(fisico).findByText('Campagna 2025')).toBeTruthy();
     await waitFor(() => expect(letture['/api/finanziario/totale-domande']).toBe(1));

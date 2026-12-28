@@ -56,7 +56,7 @@ function vuoto(pagina: PaginaDeiCriteri, soggetto: string) {
   return (d: { perimetro?: 'REGIONALE' | 'ADA' }) => <VuotoConFiltri onModifica={() => pagina.apri('vuoto')}>{testoVuoto(soggetto, conFiltri(pagina.filtri), d.perimetro)}</VuotoConFiltri>;
 }
 
-/** Il vuoto degli interventi (dati di programma): solo i filtri lo producono, il perimetro ADA no (SC-PC_SCOPE_P4). */
+/** Il vuoto degli interventi (dati di programma): solo i filtri lo producono, il perimetro ADA no. */
 function vuotoInterventi(pagina: PaginaDeiCriteri) {
   return <VuotoConFiltri onModifica={() => pagina.apri('vuoto')}>{testoNessunIntervento(conFiltri(pagina.filtri))}</VuotoConFiltri>;
 }

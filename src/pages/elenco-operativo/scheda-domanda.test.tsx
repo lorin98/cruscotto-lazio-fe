@@ -19,7 +19,7 @@ import PaginaScheda from './dettaglio-domanda/page';
 
 const TUTTI = ['csr.tx-0056.read', 'csr.tx-0057.read', 'csr.tx-0058.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p1-dirigente', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 /** La domanda di sostegno della domanda di pagamento del DETTAGLIO, collegata a lei. */
 const SOSTEGNO = {
@@ -443,7 +443,7 @@ describe("RA004: PNG del grafico della scheda con domanda, perimetro e profilo n
     const intestazione = png.mock.calls[0][1].intestazione;
     expect(intestazione).toContain('Domanda: pagamento 54230000001');
     expect(intestazione).toContain('Perimetro: regionale');
-    expect(intestazione).toContain('Profilo: p1-dirigente');
+    expect(intestazione).toContain('Profilo: consultazione');
     expect((clic.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/54230000001/);
     clic.mockRestore();
   });

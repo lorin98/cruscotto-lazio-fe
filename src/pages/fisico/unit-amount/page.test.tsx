@@ -103,7 +103,7 @@ describe('RF030: pagamenti per Unit Amount degli interventi selezionati (TX-0030
     expect(percorso().getAttribute('href')).toBe('/fisico/superfici');
     unmount();
 
-    server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-fis', roles: ['csr.tx-0030.read'] } })));
+    server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles: ['csr.tx-0030.read'] } })));
     servi();
     apri();
     await tabella();

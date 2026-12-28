@@ -21,7 +21,7 @@ type SuperficieAmmissibile = Parameters<typeof superficiPer>[0];
 const PERCORSO = '/fisico/superfici';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-fis', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 /**
  * Le letture di TX-0018 (query string) e di TX-0060 dichiarate dal test. TX-0018 risponde come il backend ai criteri della
@@ -97,7 +97,7 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     expect(png.mock.calls[0][1].intestazione.slice(2, 6)).toEqual([
       'Filtri applicati: Intervento: SRB01',
       'Perimetro: regionale',
-      'Profilo: p3-funzionario-area-fis',
+      'Profilo: consultazione',
       expect.stringMatching(/^Ultimo dato sincronizzato: /),
     ]);
   });

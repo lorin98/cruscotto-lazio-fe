@@ -5,13 +5,13 @@
 // voce di menu) il solo modulo di ricerca e lo stato "senza codice", nessuna lettura; con un codice valido UNA lettura di
 // TX-0020. Percorso, modulo di ricerca (link cerca-domanda), testata con un solo h1 (le determine della domanda o, senza
 // codice, il titolo della pagina: focus a ogni cambio di route e dopo una ricerca), badge in testo col perimetro della
-// risposta (regionale, o ADA per il P4: scelta 2 del dossier) e "Apri la scheda della
+// risposta (regionale, o ADA per il profilo ADA: scelta 2 del dossier) e "Apri la scheda della
 // domanda" (link scheda-domanda verso l'elenco operativo: solo col grant di TX-0058 e con la domanda non chiusa), due KPI
 // (numero di determine valide e determina attuale) e una card per determina valida, dalla piu' recente, con la tipologia in
 // un badge di testo, i campi della tipologia e la riga "Da questa determina la domanda prende" (revisione del procedurale
 // del 22/12/2026, P8, wireframe approvato il 24/12/2026). Niente pill "Dati al" ne' download: TX-0020 non li ha (G3).
 // Stati: senza codice, nessuna determina valida, domanda non piu' negli scarichi SIAN, caricamento, domanda non trovata (404 sul problem-type: un solo messaggio, stato e focus per
-// la domanda inesistente e per quella fuori dal perimetro del P4, scelta 3, con "Cerca un altro codice" che porta il
+// la domanda inesistente e per quella fuori dal perimetro del profilo ADA, scelta 3, con "Cerca un altro codice" che porta il
 // focus al campo), codice non valido (400 sul problem-type, sotto il campo), il resto (403, 429, 503) con l'avviso della
 // pagina: Riprova come nelle altre pagine e "Cerca un altro codice" col focus al campo, come nel 404 (decisione D2
 // dell'utente del 30/10/2026, review step9 PRO-02). In arrivo dalla scheda dell'elenco (link determine-della-domanda, il
@@ -247,7 +247,7 @@ function CercaUnAltroCodice({ campo }: { campo: RefObject<HTMLInputElement | nul
   );
 }
 
-/** Domanda non trovata (404): lo stesso messaggio per la domanda inesistente e per quella fuori dal perimetro del P4. */
+/** Domanda non trovata (404): lo stesso messaggio per la domanda inesistente e per quella fuori dal perimetro del profilo ADA. */
 function DomandaNonTrovata({ codice, campo }: { codice: string; campo: RefObject<HTMLInputElement | null> }) {
   return (
     <div className="alert alert-danger" role="alert">

@@ -256,7 +256,7 @@ describe('RiepilogoReport: casi limite', () => {
     expect(screen.queryByText(/^Colonne nascoste/)).toBeNull();
   });
 
-  // V-05: nessuna colonna parte nascosta, nemmeno senza valori; ogni cella dice il suo motivo (anche per un P4)
+  // V-05: nessuna colonna parte nascosta, nemmeno senza valori; ogni cella dice il suo motivo (anche per un profilo ADA)
   it('nessun intervento con un valore: le colonne restano visibili, ogni cella dice il suo motivo, anche i totali (N-02)', async () => {
     const riga = {
       codiceIntervento: 'SRA01',
@@ -386,7 +386,7 @@ describe('DotazioneReport: casi limite', () => {
     expect(graficiVivi()).toHaveLength(0);
   });
 
-  // X-04: le righe di TX-0002 sono dati di programma, uguali per ogni profilo: il vuoto non dipende dall'area del P4
+  // X-04: le righe di TX-0002 sono dati di programma, uguali per ogni profilo: il vuoto non dipende dall'area del profilo ADA
   it('selezione senza interventi nel perimetro ADA: il vuoto viene da dati di programma (TX-0002) e non nomina la propria area', async () => {
     server.use(
       rispondi('/api/finanziario/spesa-per-intervento', { perimetro: 'ADA', righe: [] }),

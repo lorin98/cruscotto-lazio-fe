@@ -22,7 +22,7 @@ const TITOLO = 'Procedurale: riepilogo per intervento';
 const GRAFICO = 'Domande per intervento';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-pro', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 function servi(basi?: Basi) {
   const { handlers, lette } = lettureProcedurale(basi);

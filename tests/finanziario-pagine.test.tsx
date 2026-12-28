@@ -102,7 +102,7 @@ describe('pagine del finanziario (step6)', () => {
   it("PNG di un grafico con l'intestazione di NFR-50: filtri della barra, profilo, ultimo dato sincronizzato (review v3 V-01)", async () => {
     server.use(
       http.get('*/auth/status', () =>
-        HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'P1', roles: ['csr.tx-0001.read', 'csr.tx-0002.read', 'csr.tx-0003.read'] } }),
+        HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles: ['csr.tx-0001.read', 'csr.tx-0002.read', 'csr.tx-0003.read'] } }),
       ),
       rispondi('/api/finanziario/filtri', F.FILTRI),
       rispondi('/api/finanziario/spesa-per-intervento', F.SPESA),
@@ -120,7 +120,7 @@ describe('pagine del finanziario (step6)', () => {
       'Cruscotto CSR Lazio - Dotazione, impegnato e pagamenti per intervento',
       'Fonte: TX-0002 · Perimetro REGIONALE',
       'Filtri applicati: Intervento: SRA01',
-      'Profilo: P1',
+      'Profilo: consultazione',
       'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15; PROSA DS-04 03/03/2026 09:30',
     ]);
     expect((clic.mock.contexts[0] as HTMLAnchorElement).download).toBe('dotazione-impegnato-e-pagamenti-per-intervento-tx-0002.png');
@@ -129,7 +129,7 @@ describe('pagine del finanziario (step6)', () => {
 
   it("PNG della riserva: l'anno della pagina fra i filtri applicati, come nei file del backend (review v3 N-02)", async () => {
     server.use(
-      http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'P1', roles: ['csr.tx-0014.read'] } })),
+      http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles: ['csr.tx-0014.read'] } })),
       rispondi('/api/finanziario/riserva/2025', F.RISERVA),
     );
     const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});

@@ -5,7 +5,7 @@
 // operativo) e i testi della testata, dei riquadri e della tabella. I si'/no (siNo di lib/formato) e la determina corrente
 // sono in testo. Dal
 // wireframe del procedurale approvato il 30/10/2026: il perimetro della risposta in un badge di testo e un solo messaggio
-// per la domanda non trovata, inesistente o fuori dal perimetro ADA del P4 (scelte 2 e 3 del dossier). Dalla decisione D1
+// per la domanda non trovata, inesistente o fuori dal perimetro ADA del chiamante (scelte 2 e 3 del dossier). Dalla decisione D1
 // dell'utente del 30/10/2026 (review step9 EO-01, flusso riapprovato): l'avviso "domanda dell'altro tipo" e il link
 // scheda-di-partenza, in arrivo dalla scheda dell'elenco con un tipo diverso da quello della risposta. Dalla revisione del
 // procedurale del 22/12/2026 (P8, wireframe approvato il 24/12/2026, D-13 del backend): determine "valide" e determina
@@ -107,8 +107,9 @@ export function percorsoSchedaDiPartenza(tipoDellaScheda: TipoDellaDomanda, codi
 export const ARRIVO_SU_DETERMINE = arrivoSullaScheda('determine');
 
 /**
- * Il perimetro della risposta in testo (WCAG 1.4.1, non solo un colore): regionale per P1, P2 e il P3 dell'area procedurale
- * (e per chi ha anche uno di questi profili, OP-PR-06), ADA per il solo P4, che trova solo le domande della sua area.
+ * Il perimetro della risposta in testo (WCAG 1.4.1, non solo un colore): regionale per tutti i profili di
+ * oggi (catalogo rev. 5); ADA per un profilo col perimetro territoriale, che trova solo le domande della sua area (codice
+ * tenuto ma inattivo, MIN-20261228 DP-05).
  */
 export function badgePerimetro(perimetro: Perimetro): string {
   return perimetro === 'ADA' ? 'Perimetro: ADA, domande della tua area' : 'Perimetro: regionale';
@@ -125,7 +126,7 @@ export function badgeDetermine(d: Determine): string[] {
 }
 
 /**
- * Il 404 NOT_FOUND di TX-0020: lo stesso messaggio per la domanda inesistente e per quella fuori dal perimetro del P4 (il
+ * Il 404 NOT_FOUND di TX-0020: lo stesso messaggio per la domanda inesistente e per quella fuori dal perimetro del profilo ADA (il
  * backend risponde con lo stesso corpo), cosi' la pagina non rivela l'esistenza di domande di altre aree.
  */
 export function messaggioDomandaNonTrovata(codice: string): string {

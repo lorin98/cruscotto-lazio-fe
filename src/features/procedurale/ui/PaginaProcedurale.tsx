@@ -1,6 +1,6 @@
 // PaginaProcedurale — l'impaginazione comune delle pagine di report del procedurale (wireframe approvati del 22/10/2026),
 // sull'impaginazione del kit (PaginaConFiltri): la barra dei filtri a chip col pannello (voci da TX-0024 e TX-0025), le
-// pill del perimetro della risposta (REGIONALE o ADA del P4) e
+// pill del perimetro della risposta (REGIONALE o ADA) e
 // "Dati al" (ultimiDatiSincronizzati di TX-0024, G3: senza il suo grant la pill non c'e', in errore e' "non
 // disponibile"); il percorso Home > Procedurale > pagina; un solo h1 col focus e il titolo del documento; lo stato dei
 // valori dei filtri non disponibili (TX-0024 o TX-0025 in errore, Riprova); il corpo nell'avviso unico della pagina; le

@@ -39,7 +39,7 @@ function sinotticoFiltrato(url: URL) {
 
 function servi(dettaglio: typeof DETTAGLIO = DETTAGLIO) {
   server.use(
-    http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p1-dirigente', roles: TUTTI } })),
+    http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles: TUTTI } })),
     http.get('*/api/elenco-operativo/filtri', () => HttpResponse.json(VALORI)),
     http.get('*/api/elenco-operativo/domande/sinottico', ({ request }) => HttpResponse.json(sinotticoFiltrato(new URL(request.url)))),
     http.get('*/api/elenco-operativo/domande', () => HttpResponse.json(PAGINA_DOMANDE)),

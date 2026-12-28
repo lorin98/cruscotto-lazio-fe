@@ -21,12 +21,12 @@ const ROUTE = '/elenco-operativo/domande/:tipo/:codiceABarre';
 const SCHEDA = '/elenco-operativo/domande/PAGAMENTO/54230000001';
 const LINK = "Apri le determine della domanda nell'area Procedurale";
 const ELENCO = ['csr.tx-0056.read', 'csr.tx-0057.read', 'csr.tx-0058.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
-/** p1-dirigente, p2-referente-adg, p3-funzionario-area-pro e p4 hanno anche le determine (TX-0020); p5 no (catalogo rev. 4). */
+/** I profili del catalogo rev. 5 hanno anche le determine (TX-0020); la pagina regge anche senza. */
 const CON_DETERMINE = [...ELENCO, 'csr.tx-0020.read'];
 
 function servi(roles: string[], dettaglio: typeof DETTAGLIO = DETTAGLIO) {
   server.use(
-    http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p1-dirigente', roles } })),
+    http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })),
     // la pagina legge anche attoConcessioneDisponibile dai valori dei filtri (TX-0060, review delta 21/10 X2 e passata 2 V1)
     http.get('*/api/elenco-operativo/filtri', () => HttpResponse.json(VALORI)),
     http.get('*/api/elenco-operativo/domande/:tipo/:codice', () => HttpResponse.json(dettaglio)),

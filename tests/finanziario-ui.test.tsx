@@ -474,7 +474,7 @@ describe('Panoramica (route /finanziario: TX-0002, TX-0009, TX-0012, TX-0013)', 
     expect(within(avanzamento).queryByRole('group', { name: /^Vista di/ })).toBeNull();
     expect(testo(within(avanzamento).getByRole('table').textContent)).toContain('non confrontabile (perimetro ADA)');
     await regioneContiene('Pagato lordo sulla dotazione', "Non confrontabile: dotazione regionale e pagamenti dell'area (perimetro ADA)");
-    // la dotazione e' un dato di programma: per un P4 resta regionale e lo si dichiara
+    // la dotazione e' un dato di programma: per un profilo ADA resta regionale e lo si dichiara
     await regioneContiene('Dotazione spesa pubblica (regionale)', '1,0 M€');
     expect(screen.queryByRole('region', { name: 'Dotazione spesa pubblica' })).toBeNull();
     expect(screen.getByText(/i due valori non sono confrontabili/)).toBeTruthy();
@@ -2034,7 +2034,7 @@ describe('Stato vuoto azionabile (V-21) e perimetro del vuoto (X-04)', () => {
     expect(apriFiltri).toHaveBeenCalledTimes(1);
   });
 
-  it("per un P4 il vuoto delle misure per domanda (SIGC) nomina la sua area, quello dei dati di programma (righe di TX-0002) no", async () => {
+  it("per un profilo ADA il vuoto delle misure per domanda (SIGC) nomina la sua area, quello dei dati di programma (righe di TX-0002) no", async () => {
     server.use(
       rispondi('/api/finanziario/spesa-per-intervento', { perimetro: 'ADA', righe: [] }),
       rispondi('/api/finanziario/sigc/domande', { perimetro: 'ADA', ...SIGC_SENZA_DOMANDE }),

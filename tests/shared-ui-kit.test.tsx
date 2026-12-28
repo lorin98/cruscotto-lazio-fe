@@ -453,7 +453,7 @@ describe('CardGrafico', () => {
     const png = vi.mocked(pngDelGrafico);
     png.mockClear();
     render(
-      <ContestoIntestazione.Provider value={['Filtri applicati: Intervento SRA01', 'Profilo: P4', 'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15']}>
+      <ContestoIntestazione.Provider value={['Filtri applicati: Intervento SRA01', 'Profilo: consultazione', 'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15']}>
         <CardGrafico titolo="Stanziato" dati={DATI} fonte="Fonte: TX-0004" scaricamenti={[{ formato: 'CSV', file: 'stanziato-rf004.csv', scarica: () => undefined }]} />
       </ContestoIntestazione.Provider>,
     );
@@ -464,7 +464,7 @@ describe('CardGrafico', () => {
       'Cruscotto CSR Lazio - Stanziato',
       'Fonte: TX-0004',
       'Filtri applicati: Intervento SRA01',
-      'Profilo: P4',
+      'Profilo: consultazione',
       'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15',
     ]);
     expect(intestazione[5]).toMatch(/^Estratto il \d{2}\/\d{2}\/\d{4} \d{2}:\d{2} \(Europe\/Rome\)$/);

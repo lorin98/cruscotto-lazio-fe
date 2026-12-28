@@ -61,14 +61,14 @@ describe('auth module — gate UX fine||coarse + projection security-inert', () 
 });
 
 describe("impronta dell'identita': username, profilo e ruoli ordinati (review N-15)", () => {
-  const p1: AuthStatus = { authenticated: true, user: { username: 'ANNA', profile: 'p1', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } };
+  const p1: AuthStatus = { authenticated: true, user: { username: 'ANNA', profile: 'consultazione', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } };
   it('stessa identita con i ruoli in un altro ordine; diversa per username, profilo o ruoli', () => {
-    const uguale: AuthStatus = { authenticated: true, user: { username: 'ANNA', profile: 'p1', roles: ['csr.tx-0001.read', 'csr.tx-0011.read'] } };
+    const uguale: AuthStatus = { authenticated: true, user: { username: 'ANNA', profile: 'consultazione', roles: ['csr.tx-0001.read', 'csr.tx-0011.read'] } };
     expect(improntaIdentita(uguale)).toBe(improntaIdentita(p1));
     const varianti: AuthStatus[] = [
-      { authenticated: true, user: { username: 'BRUNO', profile: 'p1', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } },
-      { authenticated: true, user: { username: 'ANNA', profile: 'p4', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } },
-      { authenticated: true, user: { username: 'ANNA', profile: 'p1', roles: ['csr.tx-0011.read'] } },
+      { authenticated: true, user: { username: 'BRUNO', profile: 'consultazione', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } },
+      { authenticated: true, user: { username: 'ANNA', profile: 'caricamento', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } },
+      { authenticated: true, user: { username: 'ANNA', profile: 'consultazione', roles: ['csr.tx-0011.read'] } },
     ];
     for (const v of varianti) expect(improntaIdentita(v)).not.toBe(improntaIdentita(p1));
   });
@@ -137,18 +137,18 @@ describe("cambio d'identita' senza 401: i dati della precedente lasciano la cach
     await annunciato();
   });
 
-  it('stesso username con altri ruoli (gruppo da P1 a P4): la cache si svuota (N-15)', async () => {
-    const client = clientDiAnna({ authenticated: true, user: { username: 'anna', profile: 'p1', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } });
+  it('stesso username con altri ruoli (gruppo cambiato): la cache si svuota (N-15)', async () => {
+    const client = clientDiAnna({ authenticated: true, user: { username: 'anna', profile: 'consultazione', roles: ['csr.tx-0011.read', 'csr.tx-0001.read'] } });
     montaShell(client);
-    rispondeStato({ authenticated: true, user: { username: 'anna', profile: 'p1', roles: ['csr.tx-0011.read'] } });
+    rispondeStato({ authenticated: true, user: { username: 'anna', profile: 'consultazione', roles: ['csr.tx-0011.read'] } });
     await rileggi(client);
     expect(client.getQueryData(REPORT)).toBeUndefined();
   });
 
   it('stesso username con un altro profilo: la cache si svuota (N-15)', async () => {
-    const client = clientDiAnna({ authenticated: true, user: { username: 'anna', profile: 'p1', roles: ['csr.tx-0011.read'] } });
+    const client = clientDiAnna({ authenticated: true, user: { username: 'anna', profile: 'consultazione', roles: ['csr.tx-0011.read'] } });
     montaShell(client);
-    rispondeStato({ authenticated: true, user: { username: 'anna', profile: 'p4', roles: ['csr.tx-0011.read'] } });
+    rispondeStato({ authenticated: true, user: { username: 'anna', profile: 'caricamento', roles: ['csr.tx-0011.read'] } });
     await rileggi(client);
     expect(client.getQueryData(REPORT)).toBeUndefined();
   });

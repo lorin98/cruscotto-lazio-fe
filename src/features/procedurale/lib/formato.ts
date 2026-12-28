@@ -7,7 +7,7 @@ import { testoPerimetro } from '../../../shared/lib';
 import type { Perimetro } from './dto';
 
 /**
- * La pill del perimetro della barra, dal perimetro della risposta (REGIONALE o ADA del P4); null finche' non e' arrivata. Le
+ * La pill del perimetro della barra, dal perimetro della risposta (REGIONALE o ADA); null finche' non e' arrivata. Le
  * pagine contano domande (TX-0026..TX-0029; le sottofasi, che avevano un perimetro diverso, sono uscite con le note del
  * 09/12/2026, P6).
  */
@@ -24,7 +24,7 @@ export function perimetroDelle(perimetri: ReadonlyArray<Perimetro | undefined>):
 
 /**
  * " nella tua area (perimetro ADA)" col perimetro ADA, altrimenti niente: lo dicono solo i testi delle domande, perche' il
- * perimetro ADA restringe le domande e non gli interventi, che il P4 vede tutti (SC-PC_SCOPE_P4).
+ * perimetro ADA restringe le domande e non gli interventi, che il profilo ADA vede tutti.
  */
 export function nellaTuaArea(perimetro: Perimetro | undefined): string {
   return perimetro === 'ADA' ? ' nella tua area (perimetro ADA)' : '';
@@ -37,7 +37,7 @@ export function testoVuoto(soggetto: string, conFiltri: boolean, perimetro?: Per
 
 /**
  * Lo stato vuoto degli interventi, come nei wireframe approvati: "Nessun intervento [per i filtri scelti]." Gli interventi
- * sono dati di programma: le righe mancano solo per i filtri, mai per il perimetro ADA (SC-PC_SCOPE_P4).
+ * sono dati di programma: le righe mancano solo per i filtri, mai per il perimetro ADA.
  */
 export function testoNessunIntervento(conFiltri: boolean): string {
   return `Nessun intervento${conFiltri ? ' per i filtri scelti' : ''}.`;

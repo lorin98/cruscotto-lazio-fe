@@ -17,7 +17,7 @@ import { useParams } from 'react-router';
 
 const TUTTI = ['csr.tx-0056.read', 'csr.tx-0057.read', 'csr.tx-0058.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p1-dirigente', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 function servi() {
   const richieste: string[] = [];
@@ -155,7 +155,7 @@ describe("RA006: PNG di un grafico del sinottico con filtri, perimetro e profilo
     expect(png.mock.calls[0][1].intestazione.slice(2, 6)).toEqual([
       'Filtri applicati: Intervento: SRA01 Produzione integrata',
       'Perimetro: ADA del tuo profilo',
-      'Profilo: p1-dirigente',
+      'Profilo: consultazione',
       expect.stringMatching(/^Ultimo dato sincronizzato: /),
     ]);
     clic.mockRestore();

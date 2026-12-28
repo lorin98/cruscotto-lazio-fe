@@ -23,7 +23,7 @@ const PERCORSO = '/procedurale';
 const TITOLO = 'Procedurale: panoramica';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-pro', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 function servi(basi?: Basi) {
   const { handlers, lette } = lettureProcedurale(basi);
@@ -367,9 +367,9 @@ describe('RF024: stati della panoramica (caricamento, errore, vuoto, perimetro)'
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('perimetro ADA (P4, SC-PC_SCOPE_P4): gli interventi del perimetro ufficiale con le domande a zero; KPI a 0, le domande dicono la propria area', async () => {
+  it('perimetro ADA (inattivo col catalogo rev. 5): gli interventi del perimetro ufficiale con le domande a zero; KPI a 0, le domande dicono la propria area', async () => {
     servi();
-    // la risposta del P4 senza domande nella sua ADA: tutti gli interventi, con zero domande
+    // la risposta del profilo ADA senza domande nella sua ADA: tutti gli interventi, con zero domande
     const zero = new URLSearchParams('stato=DECADENZA_TOTALE');
     server.use(
       http.get('*/api/procedurale/domande-ammesse', () => HttpResponse.json({ ...ammessePer(zero), perimetro: 'ADA' })),

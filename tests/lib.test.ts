@@ -147,12 +147,12 @@ describe('lib/nome-file — nome del file dal titolo', () => {
 
 describe('lib/intestazione — intestazione dei file generati nel browser (NFR-50, review v3 V-01)', () => {
   it('testata e titolo, fonte, righe della pagina, data e ora di estrazione (Roma), dicitura come nei file del backend', () => {
-    const righe = righeIntestazione({ titolo: 'Stanziato', fonte: 'Fonte: TX-0004', contesto: ['Filtri applicati: nessuno', 'Profilo: P1'], estrattoIl: new Date('2026-10-12T08:30:00Z') });
+    const righe = righeIntestazione({ titolo: 'Stanziato', fonte: 'Fonte: TX-0004', contesto: ['Filtri applicati: nessuno', 'Profilo: consultazione'], estrattoIl: new Date('2026-10-12T08:30:00Z') });
     expect(righe).toEqual([
       'Cruscotto CSR Lazio - Stanziato',
       'Fonte: TX-0004',
       'Filtri applicati: nessuno',
-      'Profilo: P1',
+      'Profilo: consultazione',
       'Estratto il 12/10/2026 10:30 (Europe/Rome)',
       `Uso: ${DICITURA_USO}`,
     ]);
@@ -160,7 +160,7 @@ describe('lib/intestazione — intestazione dei file generati nel browser (NFR-5
   });
   it('testoPerimetro (review H7 dell istituzionale, prima nel fisico e nell istituzionale): il perimetro della risposta in parole', () => {
     expect([testoPerimetro('REGIONALE'), testoPerimetro('ADA')]).toEqual(['regionale', 'ADA del tuo profilo']);
-    expect(righeContesto({ filtri: [], profilo: 'P1', ultimi: undefined, perimetro: testoPerimetro('REGIONALE') })[1]).toBe('Perimetro: regionale');
+    expect(righeContesto({ filtri: [], profilo: 'consultazione', ultimi: undefined, perimetro: testoPerimetro('REGIONALE') })[1]).toBe('Perimetro: regionale');
   });
   it('aCapo: linee entro il massimo fra le parole, una parola troppo lunga resta intera', () => {
     const misura = (t: string) => t.length;
@@ -191,9 +191,9 @@ describe('ultimo dato sincronizzato (NFR-25 b, OP-FE-04)', () => {
     expect(testoUltimiDati([{ flusso: 'DS-12' }, { conclusoIl: '2026-03-02T09:15:00Z' }])).toBe('nessuna acquisizione conclusa');
   });
   it('righe di contesto del PNG (NFR-50, review v3 V-01): filtri della barra, profilo, ultimo dato come negli export', () => {
-    expect(righeContesto({ filtri: ['Intervento: SRA01', 'Anno: 2024'], profilo: 'P4', ultimi: [{ flusso: 'DS-12', conclusoIl: '2026-03-02T09:15:00Z' }] })).toEqual([
+    expect(righeContesto({ filtri: ['Intervento: SRA01', 'Anno: 2024'], profilo: 'consultazione', ultimi: [{ flusso: 'DS-12', conclusoIl: '2026-03-02T09:15:00Z' }] })).toEqual([
       'Filtri applicati: Intervento: SRA01; Anno: 2024',
-      'Profilo: P4',
+      'Profilo: consultazione',
       'Ultimo dato sincronizzato: DS-12 02/03/2026 10:15',
     ]);
     expect(righeContesto({ filtri: [], profilo: undefined, ultimi: undefined })).toEqual([
@@ -201,7 +201,7 @@ describe('ultimo dato sincronizzato (NFR-25 b, OP-FE-04)', () => {
       'Profilo: non indicato',
       'Ultimo dato sincronizzato: non disponibile',
     ]);
-    expect(righeContesto({ filtri: [], profilo: 'P1', ultimi: [] })[2]).toBe('Ultimo dato sincronizzato: nessuna acquisizione conclusa');
+    expect(righeContesto({ filtri: [], profilo: 'consultazione', ultimi: [] })[2]).toBe('Ultimo dato sincronizzato: nessuna acquisizione conclusa');
   });
   it('menoRecente (X-07): l istante meno recente fra le voci complete, la data fino a cui tutti i flussi sono aggiornati, indipendente dall ordine', () => {
     const voci = [

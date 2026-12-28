@@ -1,9 +1,9 @@
 // Pagina /procedurale/determine/:codice? (green-fe step7; dal fisico col riallineamento degli ambiti del 29/10/2026, con
 // gli stessi casi della pagina /fisico/determine/:codice?): describe taggato col REQ della route (RF020), dati dagli scenari
-// del backend (SC-PC_DETERMINA, SC-PC_DETERMINA_NESSUNA, SC-PC_DETERMINA_ASSENTE, SC-PC_DETERMINA_SCOPE_P4), MSW seminato
+// del backend (SC-PC_DETERMINA, SC-PC_DETERMINA_NESSUNA, SC-PC_DETERMINA_ASSENTE, SC-PC_DETERMINA_REGIONALE), MSW seminato
 // con onUnhandledRequest 'error' (ogni lettura dichiarata qui), axe-core diretto, tastiera e focus del modulo di ricerca.
-// Dal wireframe del procedurale approvato il 30/10/2026: il badge del perimetro della risposta (regionale, ADA del P4) e
-// un solo messaggio, stato e focus per la domanda inesistente e per quella fuori dal perimetro del P4 (404 con lo stesso
+// Dal wireframe del procedurale approvato il 30/10/2026: il badge del perimetro della risposta (regionale, ADA del profilo ADA) e
+// un solo messaggio, stato e focus per la domanda inesistente e per quella fuori dal perimetro del profilo ADA (404 con lo stesso
 // corpo). Dalla revisione del procedurale del 22/12/2026 (P8, wireframe approvato il 24/12/2026): determine valide in card
 // (una per determina, con la tipologia), due KPI, niente "riga aperta", "corrente" o "domanda corrente" nei testi.
 import { describe, expect, it } from 'vitest';
@@ -24,7 +24,7 @@ import Pagina from './page';
 const ROUTE = '/procedurale/determine/:codice?';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p2-referente-adg', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 /** TX-0020: le risposte per codice (le altre 404), e i codici letti. */
 function servi(risposte: Record<string, object> = { [DETERMINE.codiceABarre]: DETERMINE }) {
@@ -231,16 +231,16 @@ describe("RF020: codice e data delle determine da cui la domanda prende l'inform
   });
 });
 
-describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA_SCOPE_P4 (wireframe del procedurale approvato il 30/10/2026)', () => {
-  const profiloP4 = () =>
+describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA_REGIONALE (wireframe del procedurale approvato il 30/10/2026)', () => {
+  const profiloAda = () =>
     server.use(
       http.get('*/auth/status', () =>
-        HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p4-responsabile-procedimento-ada', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } }),
+        HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } }),
       ),
     );
 
-  it('P4: la testata dice in testo il perimetro ADA; la scheda della domanda trovata si apre (TX-0058 sullo stesso perimetro); nessuna violazione axe', async () => {
-    profiloP4();
+  it('profilo ADA: la testata dice in testo il perimetro ADA; la scheda della domanda trovata si apre (TX-0058 sullo stesso perimetro); nessuna violazione axe', async () => {
+    profiloAda();
     servi({ [DETERMINE.codiceABarre]: { ...DETERMINE, perimetro: 'ADA' } });
     const { container } = apri('/procedurale/determine/54810769585');
     await determineDi('54810769585');
@@ -251,15 +251,15 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     await expectNoA11yViolations(container);
   });
 
-  it('404 fuori dal perimetro del P4 e 404 di una domanda inesistente: stesso messaggio, stesso stato, stesso focus', async () => {
+  it('404 fuori dal perimetro del profilo ADA e 404 di una domanda inesistente: stesso messaggio, stesso stato, stesso focus', async () => {
     // regionale: il codice non esiste
     servi({});
     const regionale = apri('/procedurale/determine/54810769585');
     const avvisoRegionale = await screen.findByRole('alert');
     const comeRegionale = { testo: avvisoRegionale.textContent, classi: avvisoRegionale.className, focus: document.activeElement?.textContent, titolo: document.title };
     regionale.unmount();
-    // P4: la stessa domanda esiste ma e' di un'altra area, il backend risponde 404 con lo stesso corpo
-    profiloP4();
+    // profilo ADA: la stessa domanda esiste ma e' di un'altra area, il backend risponde 404 con lo stesso corpo
+    profiloAda();
     servi({});
     apri('/procedurale/determine/54810769585');
     const avvisoP4 = await screen.findByRole('alert');
@@ -272,9 +272,9 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     expect(screen.queryByRole('region', { name: 'Determina attuale' })).toBeNull();
   });
 
-  // review step9 PRO2-05: lo state della decisione D1 insieme al perimetro del P4; l'avviso non legge il perimetro
-  it('D-11, P4 di Latina dalla scheda SOSTEGNO 54810769588: la SOSTEGNO di Latina con perimetro ADA, nessun avviso', async () => {
-    profiloP4();
+  // review step9 PRO2-05: lo state della decisione D1 insieme al perimetro del profilo ADA; l'avviso non legge il perimetro
+  it('D-11, profilo ADA di Latina dalla scheda SOSTEGNO 54810769588: la SOSTEGNO di Latina con perimetro ADA, nessun avviso', async () => {
+    profiloAda();
     servi({ [DETERMINE_P4_SOSTEGNO.codiceABarre]: DETERMINE_P4_SOSTEGNO });
     const { client, container } = apri({ pathname: '/procedurale/determine/54810769588', state: { tipoDellaScheda: 'SOSTEGNO' } });
     await determineDi('54810769588');
@@ -288,7 +288,7 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
     expect(screen.getByRole('link', { name: 'Apri la scheda della domanda' }).getAttribute('href')).toBe('/elenco-operativo/domande/SOSTEGNO/54810769588');
   });
 
-  it('404 con lo state della scheda SOSTEGNO: domanda inesistente (regionale) e fuori dal perimetro (P4) danno la stessa pagina', async () => {
+  it('404 con lo state della scheda SOSTEGNO: domanda inesistente (regionale) e fuori dal perimetro (profilo ADA) danno la stessa pagina', async () => {
     const conState = { pathname: '/procedurale/determine/54810769586', state: { tipoDellaScheda: 'SOSTEGNO' } };
     /** La pagina del 404 come la vede l'utente: avviso, focus, titolo e il main intero (gli id generati a parte). */
     const comeAppare = async (client: QueryClient) => {
@@ -305,15 +305,15 @@ describe('RF020: perimetro della risposta e domanda non trovata, SC-PC_DETERMINA
         regione: main.querySelector('.visually-hidden[role="status"]')?.textContent,
       };
     };
-    // regionale (stessi grant del P4: il perimetro lo decide il backend): il 404 della domanda inesistente, simulato sullo
+    // regionale (stessi grant del profilo ADA: il perimetro lo decide il backend): il 404 della domanda inesistente, simulato sullo
     // stesso codice per confrontare la pagina intera
     profilo(['csr.tx-0020.read', 'csr.tx-0058.read']);
     servi({});
     const regionale = apri(conState);
     const comeRegionale = await comeAppare(regionale.client);
     regionale.unmount();
-    // P4 di Latina: 54810769586 e' di Frosinone, il backend risponde 404 con lo stesso corpo
-    profiloP4();
+    // profilo ADA di Latina: 54810769586 e' di Frosinone, il backend risponde 404 con lo stesso corpo
+    profiloAda();
     servi({});
     const p4 = apri(conState);
     expect(await comeAppare(p4.client)).toEqual(comeRegionale);
@@ -517,7 +517,7 @@ describe("RF020: domanda dell'altro tipo in arrivo dalla scheda dell'elenco, SC-
     // un altro utente entra nello stesso browser: la nuova lettura di /auth/status trova un'altra identita'
     server.use(
       http.get('*/auth/status', () =>
-        HttpResponse.json({ authenticated: true, user: { username: 'ALTRO', profile: 'p4-responsabile-procedimento-ada', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } }),
+        HttpResponse.json({ authenticated: true, user: { username: 'ALTRO', profile: 'caricamento', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } }),
       ),
     );
     await act(async () => client.invalidateQueries({ queryKey: AUTH_STATUS_QUERY_KEY }));
@@ -531,7 +531,7 @@ describe("RF020: domanda dell'altro tipo in arrivo dalla scheda dell'elenco, SC-
   it('con TX-0020 gia in cache la regione role=status nasce vuota e si riempie dopo il montaggio (si annuncia)', async () => {
     servi({ [DETERMINE_TIPO.codiceABarre]: DETERMINE_TIPO });
     // anche la sessione gia' letta: al primo render ci sono la risposta e il link della scheda di partenza
-    const sessione = { authenticated: true, user: { username: 'U', profile: 'p2-referente-adg', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } };
+    const sessione = { authenticated: true, user: { username: 'U', profile: 'consultazione', roles: ['csr.tx-0020.read', 'csr.tx-0058.read'] } };
     server.use(http.get('*/auth/status', () => HttpResponse.json(sessione)));
     const client = clientDiTest();
     client.setQueryData(AUTH_STATUS_QUERY_KEY, sessione);

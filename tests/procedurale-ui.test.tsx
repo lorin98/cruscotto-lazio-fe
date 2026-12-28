@@ -36,7 +36,7 @@ const intestazioni = (t: HTMLElement) => within(t).getAllByRole('columnheader').
 const PROCEDURALE = ['20', '24', '25', '26', '27', '28', '29', '31', '32'].map((n) => `csr.tx-00${n}.read`);
 
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-pro', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 /** Le letture del procedurale come il backend, registrate per i controlli sui parametri. */
 function servi(basi?: Basi) {
@@ -605,7 +605,7 @@ describe('CercaDomanda e DetermineDellaDomanda (componenti)', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('perimetro della risposta in un badge di testo della testata: regionale, oppure ADA (P4); nessuna violazione axe', async () => {
+  it('perimetro della risposta in un badge di testo della testata: regionale, oppure ADA (profilo con perimetro); nessuna violazione axe', async () => {
     server.use(http.get('*/api/procedurale/domande/:codice/determina', () => HttpResponse.json({ ...DETERMINE, perimetro: 'ADA' })));
     const { container } = apriDetermine('/procedurale/determine/54810769585');
     const badge = await screen.findByRole('list', { name: 'Dati principali' });

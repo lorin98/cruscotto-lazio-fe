@@ -431,7 +431,7 @@ describe('procedurale: testi, KPI e assenze', () => {
     expect([nellaTuaArea('ADA'), nellaTuaArea('REGIONALE'), nellaTuaArea(undefined)]).toEqual([' nella tua area (perimetro ADA)', '', '']);
   });
 
-  it('nessun intervento: il testo dei wireframe, mai il perimetro ADA (gli interventi sono dati di programma, SC-PC_SCOPE_P4)', () => {
+  it('nessun intervento: il testo dei wireframe, mai il perimetro ADA (gli interventi sono dati di programma)', () => {
     expect([testoNessunIntervento(true), testoNessunIntervento(false)]).toEqual(['Nessun intervento per i filtri scelti.', 'Nessun intervento.']);
   });
 
@@ -763,7 +763,7 @@ describe('RF020: determine di una domanda (codice, link e testi)', () => {
     expect(badgePerimetro('ADA')).toBe('Perimetro: ADA, domande della tua area');
   });
 
-  it('domanda non trovata (scelta 3 del dossier): un solo messaggio, inesistente o fuori dal perimetro del P4', () => {
+  it('domanda non trovata (scelta 3 del dossier): un solo messaggio, inesistente o fuori dal perimetro del profilo ADA', () => {
     expect(messaggioDomandaNonTrovata('99999999999')).toBe('Domanda non trovata: nessuna domanda con il codice a barre 99999999999 fra quelle che puoi consultare.');
     // il testo non nomina il perimetro: non distingue i due casi e vale anche per i profili regionali
     expect(messaggioDomandaNonTrovata('1')).not.toMatch(/perimetro|ADA|area/i);

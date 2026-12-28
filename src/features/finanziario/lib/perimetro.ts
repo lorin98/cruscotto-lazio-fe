@@ -1,5 +1,6 @@
 // perimetro.ts — perimetro dei dati del finanziario, funzioni PURE (zero React): regionale, oppure l'area decentrata
-// (ADA) del profilo per le misure per domanda. I dati di programma (dotazione, quote) restano regionali anche per un P4.
+// (ADA) del profilo per le misure per domanda. I dati di programma (dotazione, quote) restano regionali anche per un profilo ADA
+// (nessuno nel catalogo rev. 5: codice tenuto ma inattivo, MIN-20261228 DP-05).
 // L'etichetta di una misura per domanda e' del kit (shared/lib), comune alle card della Home di tutti gli ambiti.
 export { etichettaDellArea } from '../../../shared/lib';
 

@@ -21,10 +21,10 @@ const TITOLO = 'Istituzionale: verifica SMP NO SIGC';
 const CARD = 'Spesa pubblica erogata per intervento (anticipi inclusi)';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-ist', roles } })));
-// p3-funzionario-area-ist (catalogo rev. 4): le due verifiche SMP e l'elenco; un profilo senza TX-0015 per la frase verso la verifica SIGC
-const P3_IST = ['csr.tx-0015.read', 'csr.tx-0016.read', 'csr.tx-0056.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
-const SENZA_SIGC = P3_IST.filter((g) => g !== 'csr.tx-0015.read');
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
+// letture dell'istituzionale (catalogo rev. 5): le due verifiche SMP e l'elenco; un profilo senza TX-0015 per la frase verso la verifica SIGC
+const LETTURE_IST = ['csr.tx-0015.read', 'csr.tx-0016.read', 'csr.tx-0056.read', 'csr.tx-0059.read', 'csr.tx-0060.read'];
+const SENZA_SIGC = LETTURE_IST.filter((g) => g !== 'csr.tx-0015.read');
 
 function servi(basi?: Parameters<typeof lettureIstituzionale>[0]) {
   const { handlers, lette } = lettureIstituzionale(basi);
@@ -102,7 +102,7 @@ describe('RF016: i dati ASR NO SIGC per intervento, da confrontare con SMP - Dat
 
   it('il PNG del grafico dichiara i filtri e l anno della pagina, il perimetro, il profilo e l ultimo dato (NFR-50)', async () => {
     servi();
-    profilo(P3_IST);
+    profilo(LETTURE_IST);
     URL.createObjectURL = vi.fn(() => 'blob:prova');
     URL.revokeObjectURL = vi.fn();
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
@@ -115,7 +115,7 @@ describe('RF016: i dati ASR NO SIGC per intervento, da confrontare con SMP - Dat
     expect(png.mock.calls[0][1].intestazione.slice(2, 6)).toEqual([
       'Filtri applicati: Intervento: SRD01; Anno di riferimento: 2024',
       'Perimetro: regionale',
-      'Profilo: p3-funzionario-area-ist',
+      'Profilo: consultazione',
       expect.stringMatching(/^Ultimo dato sincronizzato: /),
     ]);
   });

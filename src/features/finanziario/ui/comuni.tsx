@@ -33,7 +33,7 @@ export const ContestoFiltri = createContext<(() => void) | null>(null);
 
 function MessaggioVuoto({ testo, perimetro, programma }: { testo: string; perimetro?: Perimetro | null; programma: boolean }) {
   const apriFiltri = useContext(ContestoFiltri);
-  // per le misure per domanda di un P4 il vuoto puo' dipendere dall'area; i dati di programma sono gli stessi per tutti
+  // per le misure per domanda di un profilo ADA il vuoto puo' dipendere dall'area; i dati di programma sono gli stessi per tutti
   const messaggio =
     perimetro === PERIMETRO_ADA && !programma ? 'Nessun dato nella tua area (perimetro ADA) per i filtri scelti: le domande delle altre aree non rientrano nel tuo profilo.' : testo;
   return (
@@ -50,7 +50,7 @@ function MessaggioVuoto({ testo, perimetro, programma }: { testo: string; perime
 }
 
 /**
- * Stato vuoto azionabile, con il perimetro: per un P4 (perimetro ADA) il motivo delle misure per domanda puo' essere la
+ * Stato vuoto azionabile, con il perimetro: per un profilo col perimetro ADA il motivo delle misure per domanda puo' essere la
  * sua area, non i filtri; `programma` = il vuoto viene da dati di programma (righe per intervento di TX-0002/TX-0011),
  * uguali per ogni profilo. Nella pagina con il pannello dei filtri c'e' il bottone "Modifica i filtri", altrimenti
  * l'invito resta nel testo. Uso: vuoto={vuotoConPerimetro('Nessuna domanda per i filtri scelti.')}.
@@ -102,7 +102,7 @@ export function colonnaImporto<T>(etichetta: string, leggi: (riga: T) => Importo
   return [etichetta, (r) => <ValoreImporto importo={leggi(r)} />];
 }
 
-/** Un campo Importo di una riga per intervento: chiave, titolo, e se e' un dato di programma (regionale per un P4). */
+/** Un campo Importo di una riga per intervento: chiave, titolo, e se e' un dato di programma (regionale per un profilo ADA). */
 export interface CampoImporto<T> {
   chiave: keyof T & string;
   titolo: string;

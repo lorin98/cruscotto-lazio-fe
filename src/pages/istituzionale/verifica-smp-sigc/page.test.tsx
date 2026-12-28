@@ -252,7 +252,7 @@ describe('RF015: i dati ASR dell ambito SIGC per il confronto con SMP - Data Pla
 
 describe('RF015: link reciproci e stati della verifica SMP SIGC (wireframe verifica-smp-sigc del 30/10/2026)', () => {
   const profilo = (roles: string[]) =>
-    server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-ist', roles } })));
+    server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
   it('link verifica-smp-non-sigc: col grant di TX-0016 la frase porta alla verifica NO SIGC coi filtri comuni, non l esercizio; senza il grant non c e', async () => {
     servi();

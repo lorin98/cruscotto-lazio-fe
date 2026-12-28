@@ -506,10 +506,10 @@ describe('elenco operativo, testi rivisti di chip, aggregati e contesto (review 
     expect([perimetroDellaRisposta(null), perimetroDellaRisposta(undefined), perimetroDellaRisposta('ALTRO')]).toEqual([null, null, null]);
     // un nome proprio, non l'omonimo del kit con un altro contratto (review H9 del procedurale)
     expect(Object.keys(formatoElenco)).not.toContain('testoPerimetro');
-    expect(righeContesto({ filtri: ['Intervento: SRA01'], profilo: 'p1-dirigente', ultimi: undefined, perimetro: perimetroDellaRisposta('REGIONALE') })).toEqual([
+    expect(righeContesto({ filtri: ['Intervento: SRA01'], profilo: 'consultazione', ultimi: undefined, perimetro: perimetroDellaRisposta('REGIONALE') })).toEqual([
       'Filtri applicati: Intervento: SRA01',
       'Perimetro: regionale',
-      'Profilo: p1-dirigente',
+      'Profilo: consultazione',
       'Ultimo dato sincronizzato: non disponibile',
     ]);
     expect(righeContesto({ filtri: [], profilo: undefined, ultimi: undefined }).some((r) => r.startsWith('Perimetro'))).toBe(false);

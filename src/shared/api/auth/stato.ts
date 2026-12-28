@@ -21,7 +21,7 @@ export function hasGrant(status: AuthStatus | undefined, grant: string): boolean
 }
 
 // Impronta dell'identita' della sessione (review N-15): username, profilo e ruoli ordinati. Lo stesso username con un
-// altro profilo o altri ruoli (es. gruppo dell'IdP da P1 a P4) e' un'altra identita': i dati letti dalla precedente non
+// altro profilo o altri ruoli (es. gruppo dell'IdP cambiato) e' un'altra identita': i dati letti dalla precedente non
 // valgono per lei. Serve SOLO a decidere quando svuotare la cache (app/utente-della-sessione.ts), come al piu' potrebbe
 // la contextProjection: MAI a concedere o negare un accesso. undefined = nessun utente collegato.
 export function improntaIdentita(status: AuthStatus | undefined): string | undefined {

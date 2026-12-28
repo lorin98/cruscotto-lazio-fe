@@ -25,7 +25,7 @@ function servi(roles = TUTTI) {
     return HttpResponse.json(corpo);
   };
   server.use(
-    http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p1-dirigente', roles } })),
+    http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })),
     http.get('*/api/elenco-operativo/filtri', registra('filtri', VALORI)),
     http.get('*/api/elenco-operativo/domande/sinottico', registra('sinottico', SINOTTICO)),
     http.get('*/api/elenco-operativo/domande', registra('domande', PAGINA_DOMANDE)),

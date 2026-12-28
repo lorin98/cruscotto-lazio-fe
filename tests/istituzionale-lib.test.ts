@@ -67,7 +67,7 @@ import { QUOTA_NON_SIGC, SENZA_DATO_NON_SIGC, anteprimaVerifica, anteprimaVerifi
 import type { RigaVerifica } from '../src/features/istituzionale/lib/dto';
 
 const dato = (campo: DatoVerifica['campo']) => DATI_VERIFICA.find((d) => d.campo === campo) as DatoVerifica;
-const status = (roles: string[]) => ({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-ist', roles } });
+const status = (roles: string[]) => ({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } });
 
 describe('RF016 e RF015: grant e pagine dell istituzionale (menu e Home)', () => {
   it('grant verbatim del catalogo; puoLeggere col solo hasGrant, senza stato no', () => {

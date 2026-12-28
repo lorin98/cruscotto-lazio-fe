@@ -49,7 +49,7 @@ function inRouterConQuery(ui: ReactElement) {
   return { ...renderConQuery(<RouterProvider router={router} />), router };
 }
 
-const profilo = (roles: string[]) => server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-fis', roles } })));
+const profilo = (roles: string[]) => server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 describe('SuperficiAmmissibili (pagina delle superfici, componente)', () => {
   it('barra coi chip e le pill, KPI della campagna di riferimento, tre card grafico e nessuna violazione axe', async () => {

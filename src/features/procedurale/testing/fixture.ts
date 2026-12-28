@@ -371,7 +371,7 @@ export const DETERMINE_TIPO_SOSTEGNO: DetermineDomanda = {
 };
 
 /**
- * SC-PC_DETERMINA_SCOPE_P4 (D-11): per il P4 di Latina il codice 54810769588 da' la SOSTEGNO aperta di Latina con la
+ * SC-PC_DETERMINA_REGIONALE (D-11): per il profilo ADA di Latina il codice 54810769588 da' la SOSTEGNO aperta di Latina con la
  * determina G00005 e perimetro ADA, anche se fra tutte le domande del codice la regola dell'aggancio sceglierebbe la
  * PAGAMENTO di Frosinone (la scelta si fa solo fra le domande del suo perimetro). La data non e' nello scenario.
  */

@@ -56,7 +56,7 @@ export function senzaDomande(ammesse: RigaAmmesse | undefined, sostegno: Distrib
 }
 
 /**
- * Il vuoto del dettaglio senza domande, con la regola di testoVuoto: col perimetro ADA dice la propria area (il P4 vede
+ * Il vuoto del dettaglio senza domande, con la regola di testoVuoto: col perimetro ADA dice la propria area (il profilo ADA vede
  * le sole domande della sua ADA), altrimenti "nei report procedurali"; con lo stato scelto lo dice.
  */
 export function testoNessunaDomanda(codice: string, conStato: boolean, perimetro: Perimetro | undefined): string {

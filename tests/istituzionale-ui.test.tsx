@@ -30,7 +30,7 @@ import type { ValoriFiltriElenco } from '../src/features/istituzionale/api';
 
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-ist', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 /** TX-0016, TX-0015 e TX-0060 come il backend (le righe dei filtri della query); TX-0060 in errore con `valori` null. */
 function servi(valori: object | null = VALORI) {

@@ -17,7 +17,7 @@ import Pagina from './page';
 const PERCORSO = '/istituzionale/interventi/:codice';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-ist', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 function servi(basi?: Parameters<typeof lettureIstituzionale>[0]) {
   const { handlers, lette } = lettureIstituzionale(basi);

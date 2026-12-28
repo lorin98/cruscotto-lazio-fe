@@ -23,7 +23,7 @@ const TITOLO = 'SRD01 - Investimenti produttivi agricoli per la competitività';
 const AGGIORNAMENTO = 'Aggiornamento dei risultati: restano visibili quelli precedenti finché arrivano i nuovi.';
 const testo = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 const profilo = (roles: string[]) =>
-  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'p3-funzionario-area-pro', roles } })));
+  server.use(http.get('*/auth/status', () => HttpResponse.json({ authenticated: true, user: { username: 'U', profile: 'consultazione', roles } })));
 
 function servi(basi?: Basi) {
   const { handlers, lette } = lettureProcedurale(basi);
@@ -301,9 +301,9 @@ describe('RF024: stati del dettaglio (caricamento, errore, senza dati, nessuna d
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('perimetro ADA (P4) senza domande di SRD01 nella sua ADA: la pill in evidenza, il vuoto e la barra dicono l ADA', async () => {
+  it('perimetro ADA (profilo con perimetro) senza domande di SRD01 nella sua ADA: la pill in evidenza, il vuoto e la barra dicono l ADA', async () => {
     servi();
-    // le tre letture del P4: la riga di SRD01 c'e' (dato di programma), con zero domande nella sua ADA
+    // le tre letture del profilo ADA: la riga di SRD01 c'e' (dato di programma), con zero domande nella sua ADA
     const zero = new URLSearchParams('intervento=SRD01&stato=DECADENZA_TOTALE');
     server.use(
       http.get('*/api/procedurale/domande-ammesse', () => HttpResponse.json({ ...ammessePer(zero), perimetro: 'ADA' })),

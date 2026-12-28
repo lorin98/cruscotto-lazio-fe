@@ -37,7 +37,7 @@ export function aCapo(testo: string, massimo: number, misura: (t: string) => num
 
 /**
  * Il perimetro di una risposta in parole, per le pill, le righe di contesto e i riferimenti: REGIONALE = "regionale", ADA
- * = "ADA del tuo profilo" (le domande del P4, come nell'elenco operativo, che prima ne aveva la sua copia; ora anche nel
+ * = "ADA del tuo profilo" (le domande del profilo ADA, come nell'elenco operativo, che prima ne aveva la sua copia; ora anche nel
  * procedurale).
  */
 export function testoPerimetro(perimetro: string): string {

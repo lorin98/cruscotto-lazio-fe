@@ -7,7 +7,7 @@
 import type { DatoMotivatoLike } from '../../../entities/importo';
 import type { UltimoDato } from '../../../shared/lib';
 
-/** Perimetro di una risposta: REGIONALE, oppure ADA per le domande del P4 (i dati di programma restano regionali). */
+/** Perimetro di una risposta: REGIONALE, oppure ADA per le domande di un profilo ADA (i dati di programma restano regionali). */
 export type Perimetro = 'REGIONALE' | 'ADA';
 export type TipoDomanda = 'SOSTEGNO' | 'PAGAMENTO';
 
@@ -161,7 +161,7 @@ export interface TestoMotivato {
 
 /**
  * DetermineDomanda di TX-0020: la determina corrente (oppure null con NON_VALORIZZATO), le determine valide (riga aperta),
- * il perimetro della risposta (REGIONALE, oppure ADA per il P4: le sole domande della sua area) e, dal 24/12/2026 (D-13),
+ * il perimetro della risposta (REGIONALE, oppure ADA per il profilo ADA: le sole domande della sua area) e, dal 24/12/2026 (D-13),
  * protocollo AGEA e data di presentazione della domanda (CSR-DS; NON_VALORIZZATO se non li ha).
  */
 export interface Determine {
