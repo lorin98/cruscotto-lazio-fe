@@ -448,7 +448,9 @@ describe("RA003: drill-down dal riepilogo all'elenco operativo", () => {
     within(screen.getByRole('navigation', { name: 'Percorso' })).getByRole('link', { name: 'Riepilogo per intervento' }).focus();
     await userEvent.keyboard('{Enter}');
     await ritrovato();
-  });
+    // due andate e ritorni fra riepilogo e dettaglio: da solo ~2,2 s, con la suite intera in parallelo oltre i 5 s di default
+    // (gate step2 del 28/12/2026, timeout due volte di fila)
+  }, 15000);
   // review v4 iter3 X-01, adattato il 04/11/2026: non c'e' piu' la vista da riportare; dal dettaglio aperto dal grafico
   // "Torna al riepilogo" riporta la pagina con la tabella e il grafico, e nello state non c'e' una vista
   it('dal dettaglio aperto dal grafico "Torna al riepilogo" riporta la tabella e il grafico', async () => {
