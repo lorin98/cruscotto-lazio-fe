@@ -102,7 +102,7 @@ function ReportStati({ tipo, d, pagina, voce, onVoce, aperto, onApri }: PropsRep
   };
   return (
     <>
-      <TessereKpi kpi={kpiDegliStati(d.totale, tipo, (pagina.filtri.stato ?? []).length > 0)} criteri={pagina.filtri} colonne={2} />
+      <TessereKpi kpi={kpiDegliStati(d.totale, tipo, (pagina.filtri.stato ?? []).length > 0, d.motivoNonRilasciate)} criteri={pagina.filtri} colonne={2} />
       <CardStati tipo={tipo} d={d.totale} titolo={testi.card} sottotitolo="Clic su una barra: la tabella per intervento resta con gli interventi che hanno domande in quella voce." fonte={`Fonte: ${testi.tx} (totale). PNG: l'immagine del grafico con l'intestazione, non registrata in audit; CSV e XLSX: l'export del report coi filtri della pagina, una riga per intervento e stato, poi il totale.`} onVoce={onVoce} onFiltra={onVoce} link={conLink ? link : undefined} scaricamenti={file} oggettoDati={OGGETTO_FILE[REPORT[tipo]]} />
       <TabellaStatiInterventi
         titolo={testi.tabella}

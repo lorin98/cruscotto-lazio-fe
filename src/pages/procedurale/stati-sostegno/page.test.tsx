@@ -66,6 +66,23 @@ describe('RF027: stati della domanda di sostegno per intervento (TX-0027)', () =
     expect(stampato.getAttribute('href')).toBe('/elenco-operativo/domande?statoSostegno=STAMPATO&intervento=SRD01');
   });
 
+  it("filtro Anno di raccolta (SC-PR_FILTRO_ANNO_NON_RILASCIATE): la lettura con l'anno, il di cui non rilasciate a 0 lo dice, i link lo portano", async () => {
+    const lette = servi({ varianti: { nonRilasciate: true } });
+    apri(`${PERCORSO}?intervento=SRD01&anno=2025`);
+    const kpi = await screen.findByRole('region', { name: 'Di cui non rilasciate' });
+    expect(lette.sostegno).toEqual(['?intervento=SRD01&anno=2025']);
+    expect(testo(kpi.textContent)).toContain("con il filtro Anno di raccolta non si contano: non hanno l'anno");
+    expect(testo(kpi.textContent)).toContain('0');
+    // la parte non rilasciata vale 0 anche nella tabella: In compilazione con la fonte attiva e 0 domande
+    const tab = await tabellaDi(await trovaCard(CARD));
+    expect(testo(within(tab).getByRole('row', { name: /^In compilazione/ }).textContent)).toMatch(/^In compilazione00/);
+    // il chip dell'anno nella barra; i link verso l'elenco portano l'anno
+    expect(screen.getByRole('button', { name: 'Togli il filtro Anno di raccolta 2025' })).toBeTruthy();
+    const t = await tabellaDi(await trovaCard(CARD));
+    const rilasciato = within(within(t).getByRole('row', { name: /^Rilasciato/ })).getByRole('link');
+    expect(rilasciato.getAttribute('href')).toBe('/elenco-operativo/domande?statoSostegno=RILASCIATO&intervento=SRD01&anno=2025');
+  });
+
   it('il clic su una barra filtra la tabella sulla voce; la voce resta mentre la lettura riparte; tolto il chip il focus va sul titolo', async () => {
     const lette = servi();
     apri(`${PERCORSO}?intervento=SRA01&intervento=SRD01`);

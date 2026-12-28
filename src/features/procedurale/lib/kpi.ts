@@ -10,7 +10,7 @@ import { apreConAtto, apreLeAmmesse, VOCE_AMMESSA } from './collegamenti';
 import type { IdLinkElenco, PuntoElenco } from './collegamenti';
 import type { CriteriProcedurali } from './criteri';
 import type { Dato, Distribuzione, RigaAmmesse, TipoDomanda, TotaleAmmesse } from './dto';
-import { NOTA_NON_RILASCIATE } from './formato';
+import { NON_RILASCIATE_CON_ANNO, NOTA_NON_RILASCIATE } from './formato';
 import { diTipo } from './stati';
 
 export type ChiaveKpi = 'ammesse' | 'conAtto' | 'richiesto' | 'contributo' | 'interventi' | 'domande' | 'nonRilasciate';
@@ -135,12 +135,16 @@ export function kpiInterventi(t: TotaleAmmesse): KpiProcedurale {
   };
 }
 
-/** I due KPI della pagina degli stati: le domande del tipo e il di cui non rilasciate, con la regola del filtro per stato. */
-export function kpiDegliStati(totale: Distribuzione | undefined, tipo: TipoDomanda, conStato: boolean): KpiProcedurale[] {
+/**
+ * I due KPI della pagina degli stati: le domande del tipo e il di cui non rilasciate, con la regola del filtro per stato;
+ * col filtro anno (`motivoNonRilasciate` NON_FILTRABILE_PER_ANNO della risposta, D-04 Rev. 7) il di cui vale 0 e lo dice.
+ */
+export function kpiDegliStati(totale: Distribuzione | undefined, tipo: TipoDomanda, conStato: boolean, motivoNonRilasciate?: string | null): KpiProcedurale[] {
   const nota = tipo === 'SOSTEGNO' ? "in compilazione o stampate, non ancora nell'elenco operativo" : "non ancora nell'elenco operativo";
+  const notaNonRilasciate = motivoNonRilasciate === 'NON_FILTRABILE_PER_ANNO' ? NON_RILASCIATE_CON_ANNO : conStato ? `${nota}. ${NOTA_NON_RILASCIATE}` : nota;
   return [
     { chiave: 'domande', etichetta: `Domande ${diTipo(tipo)}`, valore: formatNumber(totale?.totale), nota: `${tipo === 'PAGAMENTO' ? 'CSR-DP: ' : ''}voci, altri stati e domande non rilasciate comprese` },
-    { chiave: 'nonRilasciate', etichetta: 'Di cui non rilasciate', valore: formatNumber(totale?.domandeNonRilasciate), nota: conStato ? `${nota}. ${NOTA_NON_RILASCIATE}` : nota },
+    { chiave: 'nonRilasciate', etichetta: 'Di cui non rilasciate', valore: formatNumber(totale?.domandeNonRilasciate), nota: notaNonRilasciate },
   ];
 }
 

@@ -406,6 +406,14 @@
       "FiltriProcedurali": {
         "description": "TX-0024: valori selezionabili dei filtri per intervento e obiettivi",
         "properties": {
+          "anniRaccolta": {
+            "description": "Valori del filtro anno (D-01 Rev. 3): anni di raccolta effettivi delle domande correnti, in ordine crescente; vuoto se non ce ne sono",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "interventi": {
             "description": "Interventi del CSR, senza l'Assistenza tecnica AT001",
             "items": {
@@ -562,6 +570,13 @@
       "RiepilogoProcedurale": {
         "description": "TX-0029: tabella di riepilogo per intervento di tutte le misure procedurali",
         "properties": {
+          "motivoNonRilasciate": {
+            "description": "Perche' le domande non rilasciate non sono contate: NON_FILTRABILE_PER_ANNO con il filtro anno (la fonte non ha anno, D-04 Rev. 7); null senza filtro anno, quando sono contate se la fonte e' attiva (stati di sostegno e di pagamento)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "perimetro": {
             "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
@@ -736,6 +751,13 @@
       "StatiDomande": {
         "description": "TX-0027/TX-0028: domande per stato e intervento sul catalogo di SR-01 del tipo",
         "properties": {
+          "motivoNonRilasciate": {
+            "description": "Perche' le domande non rilasciate non sono contate: NON_FILTRABILE_PER_ANNO con il filtro anno (la fonte non ha anno, D-04 Rev. 7); null senza filtro anno, quando sono contate se la fonte e' attiva",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "perimetro": {
             "description": "REGIONALE, oppure ADA se le domande sono ristrette ai perimetri ADA del chiamante",
             "enum": [
@@ -905,6 +927,17 @@
       "get": {
         "operationId": "TX-0026",
         "parameters": [
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
           {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
@@ -1077,6 +1110,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -1562,6 +1606,17 @@
         "operationId": "TX-0029",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
@@ -1723,6 +1778,17 @@
     "/api/procedurale/riepilogo/csv": {
       "get": {
         "parameters": [
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
           {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
@@ -1907,6 +1973,17 @@
             }
           },
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
@@ -2085,6 +2162,17 @@
         "operationId": "TX-0032",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
@@ -2256,6 +2344,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -2437,6 +2536,17 @@
         "operationId": "TX-0031",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
@@ -2608,6 +2718,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -2789,6 +2910,17 @@
         "operationId": "TX-0028",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
@@ -2960,6 +3092,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -3141,6 +3284,17 @@
         "operationId": "TX-0027",
         "parameters": [
           {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
             "description": "Codice intervento (ripetibile); l'Assistenza tecnica AT001 non e' selezionabile",
             "in": "query",
             "name": "intervento",
@@ -3312,6 +3466,17 @@
                 "csv",
                 "xlsx"
               ]
+            }
+          },
+          {
+            "description": "Anno di raccolta (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda, altrimenti il suo anno di raccolta; per la domanda di pagamento senza anno, quelli della domanda di sostegno indicata (D-01 Rev. 3 di procedurale, la regola del finanziario e dell'elenco operativo). Con il filtro le domande non rilasciate non si contano: non hanno anno (D-04 Rev. 7, motivoNonRilasciate NON_FILTRABILE_PER_ANNO)",
+            "in": "query",
+            "name": "anno",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {

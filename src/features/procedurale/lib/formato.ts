@@ -53,6 +53,9 @@ export function siNo(v: boolean, siTesto = 'sì'): string {
 /** Sotto il KPI "di cui non rilasciate" (D-04 Rev. 4). */
 export const NOTA_NON_RILASCIATE = 'Con il filtro per stato area programmazione le domande non rilasciate (che non hanno quello stato) contano solo se il filtro chiede le domande senza stato.';
 
+/** Sotto il valore del KPI "Di cui non rilasciate" col filtro anno (D-04 Rev. 7 del backend, wireframe stati del 28/12/2026). */
+export const NON_RILASCIATE_CON_ANNO = "con il filtro Anno di raccolta non si contano: non hanno l'anno";
+
 /** Sotto il titolo degli stati di pagamento (D-04). */
 export const NOTA_SOLO_CSR_DP = 'Le domande SIGC (ASR2-08, ASR2-20) e le domande minime dei decreti non hanno questi stati e restano fuori.';
 

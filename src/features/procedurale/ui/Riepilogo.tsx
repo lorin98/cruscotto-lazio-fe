@@ -26,7 +26,7 @@ const SOTTOTITOLO = 'Grafico per intervento (clic su una barra per il dettaglio)
 const TITOLO_GRAFICO = 'Domande per intervento';
 
 function GraficoRiepilogo({ d, pagina }: { d: DatiRiepilogo; pagina: PaginaDeiCriteri }) {
-  const { dalClic } = useApriIntervento(pagina.filtri.stato);
+  const { dalClic } = useApriIntervento(pagina.filtri.stato, pagina.filtri.anno);
   const dati = useMemo(() => graficoRiepilogo(righeRiepilogo(d), TITOLO_GRAFICO), [d]);
   return (
     <CardGrafico

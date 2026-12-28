@@ -6,7 +6,7 @@
 // chiavi di TX-0025); i link per stato (statoSostegno, statoPagamento) aprono la parte rilasciata della voce. Fail-closed:
 // un codice d'intervento o una chiave di stato della risposta che non si possono esprimere non danno un link (null),
 // mai un elenco piu' largo di quello che il report conta. La visibilita' per grant la decide chi rende il link.
-import { codiceDelPercorso } from '../../../entities/filtri';
+import { PARAMETRO_ANNO_RACCOLTA, codiceDelPercorso } from '../../../entities/filtri';
 import { PERCORSO_ELENCO_DOMANDE } from '../../../entities/domanda';
 import { formatNumber, scriviRipetuti } from '../../../shared/lib';
 import { PARAMETRO_STATO, chiaveStatoValida, conCriteri, statoAmmette } from './criteri';
@@ -29,15 +29,22 @@ function conQuery(percorso: string, chiavi: readonly string[], valori: Readonly<
 
 /**
  * link:dettaglio-intervento-* : il dettaglio dell'intervento, col codice nel percorso CODIFICATO (un valore con '/' resta
- * un solo segmento della route) e lo stato area programmazione della pagina.
+ * un solo segmento della route), l'anno di raccolta (dal 28/12/2026) e lo stato area programmazione della pagina.
  */
-export function percorsoIntervento(codice: string, stato?: readonly string[]): string {
-  return conQuery(`${PERCORSI.interventi}/${encodeURIComponent(codice)}`, [PARAMETRO_STATO], { [PARAMETRO_STATO]: stato });
+export function percorsoIntervento(codice: string, stato?: readonly string[], anno?: readonly string[]): string {
+  return conQuery(`${PERCORSI.interventi}/${encodeURIComponent(codice)}`, [PARAMETRO_ANNO_RACCOLTA, PARAMETRO_STATO], {
+    [PARAMETRO_ANNO_RACCOLTA]: anno,
+    [PARAMETRO_STATO]: stato,
+  });
 }
 
-/** link:panoramica-intervento: la panoramica filtrata sull'intervento, con lo stato del dettaglio. */
-export function panoramicaDellIntervento(codice: string, stato?: readonly string[]): string {
-  return conQuery(PERCORSI.panoramica, ['intervento', PARAMETRO_STATO], { intervento: [codice], [PARAMETRO_STATO]: stato });
+/** link:panoramica-intervento: la panoramica filtrata sull'intervento, con l'anno e lo stato del dettaglio. */
+export function panoramicaDellIntervento(codice: string, stato?: readonly string[], anno?: readonly string[]): string {
+  return conQuery(PERCORSI.panoramica, ['intervento', PARAMETRO_ANNO_RACCOLTA, PARAMETRO_STATO], {
+    intervento: [codice],
+    [PARAMETRO_ANNO_RACCOLTA]: anno,
+    [PARAMETRO_STATO]: stato,
+  });
 }
 
 /** link:stati-sostegno-panoramica e link:stati-pagamento-panoramica: la pagina degli stati coi criteri della panoramica. */
@@ -54,24 +61,24 @@ const ATTO = ['concessione', 'tipo', 'voceProgrammazione'] as const;
 
 /** I link dello uiplan verso /elenco-operativo/domande: la `query` copiata da `links[]`. */
 export const LINK_ELENCO = {
-  'elenco-ammesse-panoramica': ['voceProgrammazione', ...PROGRAMMA],
-  'elenco-con-atto-panoramica': [...ATTO, ...PROGRAMMA],
-  'elenco-area-programmazione-panoramica': ['voceProgrammazione', ...PROGRAMMA],
-  'elenco-ammesse-intervento': ['voceProgrammazione', 'intervento'],
-  'elenco-con-atto-intervento': [...ATTO, 'intervento'],
-  'elenco-stato-sostegno-intervento': ['statoSostegno', 'voceProgrammazione', 'intervento'],
-  'elenco-stato-pagamento-intervento': ['statoPagamento', 'voceProgrammazione', 'intervento'],
-  'elenco-area-programmazione-intervento': ['voceProgrammazione', 'intervento'],
-  'elenco-stato-sostegno': ['statoSostegno', 'voceProgrammazione', ...PROGRAMMA],
-  'elenco-stato-sostegno-riga': ['statoSostegno', 'voceProgrammazione', 'intervento'],
-  'elenco-stato-pagamento': ['statoPagamento', 'voceProgrammazione', ...PROGRAMMA],
-  'elenco-stato-pagamento-riga': ['statoPagamento', 'voceProgrammazione', 'intervento'],
-  'elenco-ammesse': ['voceProgrammazione', ...PROGRAMMA],
-  'elenco-con-atto': [...ATTO, ...PROGRAMMA],
-  'elenco-ammesse-riga': ['voceProgrammazione', 'intervento'],
-  'elenco-con-atto-riga': [...ATTO, 'intervento'],
-  'elenco-ammesse-riepilogo': ['voceProgrammazione', 'intervento'],
-  'elenco-con-atto-riepilogo': [...ATTO, 'intervento'],
+  'elenco-ammesse-panoramica': ['voceProgrammazione', ...PROGRAMMA, 'anno'],
+  'elenco-con-atto-panoramica': [...ATTO, ...PROGRAMMA, 'anno'],
+  'elenco-area-programmazione-panoramica': ['voceProgrammazione', ...PROGRAMMA, 'anno'],
+  'elenco-ammesse-intervento': ['voceProgrammazione', 'intervento', 'anno'],
+  'elenco-con-atto-intervento': [...ATTO, 'intervento', 'anno'],
+  'elenco-stato-sostegno-intervento': ['statoSostegno', 'voceProgrammazione', 'intervento', 'anno'],
+  'elenco-stato-pagamento-intervento': ['statoPagamento', 'voceProgrammazione', 'intervento', 'anno'],
+  'elenco-area-programmazione-intervento': ['voceProgrammazione', 'intervento', 'anno'],
+  'elenco-stato-sostegno': ['statoSostegno', 'voceProgrammazione', ...PROGRAMMA, 'anno'],
+  'elenco-stato-sostegno-riga': ['statoSostegno', 'voceProgrammazione', 'intervento', 'anno'],
+  'elenco-stato-pagamento': ['statoPagamento', 'voceProgrammazione', ...PROGRAMMA, 'anno'],
+  'elenco-stato-pagamento-riga': ['statoPagamento', 'voceProgrammazione', 'intervento', 'anno'],
+  'elenco-ammesse': ['voceProgrammazione', ...PROGRAMMA, 'anno'],
+  'elenco-con-atto': [...ATTO, ...PROGRAMMA, 'anno'],
+  'elenco-ammesse-riga': ['voceProgrammazione', 'intervento', 'anno'],
+  'elenco-con-atto-riga': [...ATTO, 'intervento', 'anno'],
+  'elenco-ammesse-riepilogo': ['voceProgrammazione', 'intervento', 'anno'],
+  'elenco-con-atto-riepilogo': [...ATTO, 'intervento', 'anno'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IdLinkElenco = keyof typeof LINK_ELENCO;
@@ -120,6 +127,8 @@ function parametri(id: IdLinkElenco, c: CriteriProcedurali, p: PuntoElenco): Rec
     statoPagamento: p.statoPagamento === undefined ? undefined : [p.statoPagamento],
     concessione: p.concessione ? ['true'] : undefined,
     tipo: p.concessione ? ['SOSTEGNO'] : undefined,
+    // l'anno di raccolta della pagina (revisioni del 28/12/2026): nell'elenco ha la stessa regola (anno di raccolta effettivo)
+    anno: c.anno,
   };
 }
 

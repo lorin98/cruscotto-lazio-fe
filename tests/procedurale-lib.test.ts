@@ -190,6 +190,27 @@ describe('procedurale: criteri nell indirizzo (RF024: intervento, OS, OG, OP e s
     expect([conFiltri({}), conFiltri({ stato: ['AMMESSA'] }), conFiltri({ intervento: [] })]).toEqual([false, true, false]);
   });
 
+  it("anno di raccolta (revisioni del 28/12/2026): ripetibile, anni validi in ordine, fra il programma e lo stato; conta come filtro", () => {
+    expect(criteriDaRicerca('?anno=2025&anno=2024&anno=2025&anno=1999&anno=abc&stato=AMMESSA')).toEqual({ anno: ['2024', '2025'], stato: ['AMMESSA'] });
+    expect(ricercaDaCriteri({ stato: ['AMMESSA'], anno: ['2025', '2024'], os: ['OS4'] })).toBe('os=OS4&anno=2024&anno=2025&stato=AMMESSA');
+    expect(conFiltri({ anno: ['2025'] })).toBe(true);
+    expect(criteriDelReport({ anno: ['2025'], azione: ['3'] })).toEqual({ anno: ['2025'] });
+    expect(criteriDellIntervento('SRD01', ['AMMESSA'], ['2025'])).toEqual({ intervento: ['SRD01'], anno: ['2025'], stato: ['AMMESSA'] });
+    expect(criteriDellIntervento('SRD01', undefined, [])).toEqual({ intervento: ['SRD01'] });
+  });
+
+  it('chip della barra: un chip per anno di raccolta, fra il programma e lo stato; togliere l ultimo toglie il filtro', () => {
+    const chip = criteriNellaBarra({ intervento: ['SRD01'], anno: ['2024', '2025'], stato: ['AMMESSA'] }, STATI_AREA.valori);
+    expect(chip.map((c) => [c.chiave, c.etichetta, c.valore])).toEqual([
+      ['intervento:SRD01', 'Intervento', 'SRD01'],
+      ['anno:2024', 'Anno di raccolta', '2024'],
+      ['anno:2025', 'Anno di raccolta', '2025'],
+      ['stato:AMMESSA', ETICHETTA_STATO, 'Ammessa'],
+    ]);
+    expect(chip[1].senza).toEqual({ intervento: ['SRD01'], anno: ['2025'], stato: ['AMMESSA'] });
+    expect(criteriNellaBarra({ anno: ['2025'] }, undefined)[0].senza).toEqual({});
+  });
+
   it('chiavi di stato: voci, codici osservati e SIAN fuori catalogo; niente spazi ai bordi, markup o testo lungo', () => {
     for (const ok of ['AMMESSA', 'SENZA_STATO', 'REVOCATA', 'NUL', 'SOSPESA', 'PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE', 'RETTIFICATA - SOSTITUITA']) expect(chiaveStatoValida(ok)).toBe(true);
     for (const no of ['', ' AMMESSA', 'AMMESSA ', '<x>', 'a'.repeat(101), null, undefined]) expect(chiaveStatoValida(no)).toBe(false);
@@ -244,10 +265,14 @@ describe('procedurale: link dello uiplan (fail-closed, solo i parametri della qu
     expect(percorsoIntervento('SR/D01')).toBe('/procedurale/interventi/SR%2FD01');
     expect(panoramicaDellIntervento('SRD01', ['REVOCATA'])).toBe('/procedurale?intervento=SRD01&stato=REVOCATA');
     expect(paginaDegliStati('statiPagamento', { os: ['OS4'], stato: ['AMMESSA'] })).toBe('/procedurale/stati-pagamento?os=OS4&stato=AMMESSA');
+    // l'anno di raccolta passa fra le pagine e al dettaglio, prima dello stato (url_params dello uiplan)
+    expect(percorsoIntervento('SRD01', ['AMMESSA'], ['2024', '2025'])).toBe('/procedurale/interventi/SRD01?anno=2024&anno=2025&stato=AMMESSA');
+    expect(panoramicaDellIntervento('SRD01', undefined, ['2025'])).toBe('/procedurale?intervento=SRD01&anno=2025');
+    expect(paginaDegliStati('statiSostegno', { anno: ['2025'], stato: ['AMMESSA'] })).toBe('/procedurale/stati-sostegno?anno=2025&stato=AMMESSA');
   });
 
   it('elenco operativo: la query di ogni link verbatim dallo uiplan, coi criteri della pagina e il punto del report', () => {
-    expect(LINK_ELENCO['elenco-con-atto-riepilogo']).toEqual(['concessione', 'tipo', 'voceProgrammazione', 'intervento']);
+    expect(LINK_ELENCO['elenco-con-atto-riepilogo']).toEqual(['concessione', 'tipo', 'voceProgrammazione', 'intervento', 'anno']);
     expect(LINK_STATO.PAGAMENTO).toEqual({ pagina: 'elenco-stato-pagamento', riga: 'elenco-stato-pagamento-riga', intervento: 'elenco-stato-pagamento-intervento' });
     expect([puntoDelloStato('SOSTEGNO', 'RILASCIATO'), puntoDelloStato('PAGAMENTO', 'FINANZIATO', 'SRD01')]).toEqual([{ statoSostegno: 'RILASCIATO' }, { statoPagamento: 'FINANZIATO', intervento: 'SRD01' }]);
     const c = { intervento: ['SRD01', 'SRA01'], os: ['OS4'], stato: ['AMMESSA', 'SENZA_STATO'] };
@@ -263,6 +288,14 @@ describe('procedurale: link dello uiplan (fail-closed, solo i parametri della qu
     // fail-closed: un codice o una chiave che non si possono esprimere non danno un link piu' largo
     expect(indirizzoElenco('elenco-ammesse-riga', c, { voceProgrammazione: 'AMMESSA', intervento: 'SR/D01' })).toBeNull();
     expect(indirizzoElenco('elenco-stato-sostegno', c, { statoSostegno: ' <x>' })).toBeNull();
+    // l'anno di raccolta della pagina (revisioni del 28/12/2026) chiude la query di ogni link, anche per riga
+    const conAnno = { ...c, anno: ['2024', '2025'] };
+    expect(indirizzoElenco('elenco-ammesse-panoramica', conAnno, { voceProgrammazione: 'AMMESSA' })).toBe(
+      '/elenco-operativo/domande?voceProgrammazione=AMMESSA&intervento=SRD01&intervento=SRA01&os=OS4&anno=2024&anno=2025',
+    );
+    expect(indirizzoElenco('elenco-stato-sostegno-riga', conAnno, { statoSostegno: 'RILASCIATO', intervento: 'SRD01' })).toBe(
+      '/elenco-operativo/domande?statoSostegno=RILASCIATO&voceProgrammazione=AMMESSA&voceProgrammazione=SENZA_STATO&intervento=SRD01&anno=2024&anno=2025',
+    );
   });
 
   // revisioni del 31/10/2026 (R01), review step9 J-06: sigc nell'elenco vale per intervento come nei report
@@ -482,6 +515,9 @@ describe('procedurale: testi, KPI e assenze', () => {
     ]);
     expect(kpiDegliStati(PAGAMENTO.totale, 'PAGAMENTO', true)[1].nota).toMatch(/^non ancora nell'elenco operativo\. Con il filtro per stato area programmazione/);
     expect(kpiDegliStati(PAGAMENTO.totale, 'PAGAMENTO', false)[0].nota).toBe('CSR-DP: voci, altri stati e domande non rilasciate comprese');
+    // col filtro anno le non rilasciate non si contano: il di cui lo dice (D-04 Rev. 7, motivoNonRilasciate)
+    expect(kpiDegliStati(SOSTEGNO_NR.totale, 'SOSTEGNO', true, 'NON_FILTRABILE_PER_ANNO')[1].nota).toBe("con il filtro Anno di raccolta non si contano: non hanno l'anno");
+    expect(kpiDegliStati(SOSTEGNO_NR.totale, 'SOSTEGNO', false, null)[1].nota).toBe("in compilazione o stampate, non ancora nell'elenco operativo");
     const sostegno = SOSTEGNO_NR.righe?.[1]?.stati;
     const pagamento = PAGAMENTO.righe?.[1]?.stati;
     expect(kpiDomandeDellIntervento(sostegno, pagamento)).toMatchObject({ etichetta: 'Domande di sostegno', valore: '9', nota: 'di cui non rilasciate 5; domande di pagamento 3' });

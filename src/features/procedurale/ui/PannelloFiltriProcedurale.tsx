@@ -1,7 +1,9 @@
 // PannelloFiltriProcedurale — pannello laterale dei filtri dei report procedurali (wireframe panoramica approvato, "Filtri
 // dei report procedurali"): il pannello comune di entities/filtri (PannelloFiltriProgramma, lo stesso di fisico e
 // istituzionale) con le voci di TX-0024 della slice (interventi senza AT001, OS, OG, OP) e senza l'azione portante
-// (RF024), poi il gruppo dello stato domanda area programmazione con le voci di TX-0025 (le dieci di RF025, gli stati
+// (RF024), poi il gruppo "Anno di raccolta" con gli anni di TX-0024 (entities/filtri, revisioni del 28/12/2026, D-01 Rev. 3
+// del backend: con un anno le domande non rilasciate restano fuori), poi il gruppo dello stato domanda area programmazione
+// con le voci di TX-0025 (le dieci di RF025, gli stati
 // osservati, la voce senza stato; non uno stato osservato con un codice che l'indirizzo non esprime, detto in una nota).
 // Il dettaglio dell'intervento ha il solo gruppo dello stato (la forma senza il gruppo dello stato era delle Unit Amount,
 // TX-0030, del fisico dal 29/10/2026: tolta). La nota dice che i filtri valgono per tutte le pagine dei report del
@@ -11,7 +13,7 @@
 // bootstrap-italia nativi del kit.
 import { useId } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { PannelloFiltriProgramma, useBozzaFiltri } from '../../../entities/filtri';
+import { GruppoAnnoRaccolta, PannelloFiltriProgramma, useBozzaFiltri } from '../../../entities/filtri';
 import { Caricamento, Caselle, Gruppo, PannelloLaterale } from '../../../shared/ui';
 import type { StatoQuery } from '../../../shared/ui';
 import { etichettaStatoArea, notaStatiEsclusi, vociDelloStatoNelPannello } from '../lib/criteri';
@@ -22,6 +24,8 @@ import type { FormaCriteri } from './useCriteriNellIndirizzo';
 const NOTA =
   "I filtri restano nell'indirizzo della pagina e valgono per tutte le pagine dei report del procedurale; le determine di una domanda si cercano per codice a barre, senza filtri. Voci da TX-0024 e TX-0025 (dati di programma, regionali).";
 const TITOLO_STATO = 'Stato domanda area programmazione';
+const NOTA_ANNO =
+  "Campagna della domanda (per le domande di sostegno NO SIGC l'anno di rilascio; per una domanda di pagamento senza anno quello della sua domanda di sostegno). Gli anni presenti nei dati (TX-0024, anniRaccolta). Con un anno scelto le domande non rilasciate, che non hanno l'anno, restano fuori.";
 
 interface PropsStato {
   statiArea: StatoQuery<ValoriStatiArea> | null;
@@ -103,6 +107,12 @@ function PannelloDelloStato({ aperto, criteri, statiArea, onApplica, onChiudi }:
 export function PannelloFiltriProcedurale(props: PropsPannello) {
   const { forma, criteri, statiArea, ...pannello } = props;
   if (forma === 'soloStato') return <PannelloDelloStato {...props} />;
-  const altriGruppi = (bozza: CriteriProcedurali, setBozza: Dispatch<SetStateAction<CriteriProcedurali>>) => <GruppoStato statiArea={statiArea} bozza={bozza} setBozza={setBozza} />;
+  const anni = props.valori?.data?.anniRaccolta;
+  const altriGruppi = (bozza: CriteriProcedurali, setBozza: Dispatch<SetStateAction<CriteriProcedurali>>) => (
+    <>
+      <GruppoAnnoRaccolta anni={anni} scelti={bozza.anno ?? []} onCambia={(v) => setBozza((b) => ({ ...b, anno: v.length > 0 ? v : undefined }))} nota={NOTA_ANNO} />
+      <GruppoStato statiArea={statiArea} bozza={bozza} setBozza={setBozza} />
+    </>
+  );
   return <PannelloFiltriProgramma<CriteriProcedurali> {...pannello} criteri={criteri} titolo="Filtri dei report procedurali" nessuno={{}} nota={NOTA} senzaAzione altriGruppi={altriGruppi} />;
 }

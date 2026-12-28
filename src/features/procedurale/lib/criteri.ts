@@ -1,16 +1,27 @@
 // criteri.ts — i criteri dei report procedurali nell'indirizzo della pagina (PURO): i filtri del programma di RF024
 // (intervento, OS, OG, OP: formato, lettura e chip di entities/filtri, senza l'azione portante, che RF024 non prevede e il
-// contratto rifiuta con 400, D-01 Rev. 1) e lo stato area programmazione (`stato`, chiavi di TX-0025). Sono gli
-// url_params delle route dello uiplan, gli stessi in tutte le pagine (passano dal menu); il dettaglio dell'intervento
-// prende dall'indirizzo il solo stato. Le determine di una domanda non hanno criteri (il codice a barre e' nel percorso).
-import { filtriDaRicerca, filtriNellaBarra, ricercaDaFiltri } from '../../../entities/filtri';
+// contratto rifiuta con 400, D-01 Rev. 1), lo stato area programmazione (`stato`, chiavi di TX-0025) e dal 28/12/2026
+// l'anno di raccolta (`anno`, ripetibile, anni di TX-0024: D-01 Rev. 3 del backend, wireframe panoramica approvato il
+// 28/12/2026). Sono gli url_params delle route dello uiplan, gli stessi in tutte le pagine (passano dal menu); il dettaglio
+// dell'intervento prende dall'indirizzo lo stato e l'anno. Le determine di una domanda non hanno criteri (il codice a barre
+// e' nel percorso).
+import {
+  ETICHETTA_ANNO_RACCOLTA,
+  PARAMETRO_ANNO_RACCOLTA,
+  anniDaRicerca,
+  filtriDaRicerca,
+  filtriNellaBarra,
+  ricercaDaFiltri,
+  ricercaDegliAnni,
+} from '../../../entities/filtri';
 import type { Filtri, FiltroNellaBarra } from '../../../entities/filtri';
 import { leggiRipetuti, maiuscolaIniziale, righeSigc, scriviRipetuti } from '../../../shared/lib';
 import type { StatoArea } from './dto';
 
-/** I criteri dei report: i filtri del programma (mai l'azione portante) e lo stato area programmazione. */
+/** I criteri dei report: i filtri del programma (mai l'azione portante), lo stato area programmazione e l'anno di raccolta. */
 export interface CriteriProcedurali extends Filtri {
   stato?: string[];
+  anno?: string[];
 }
 
 /** Il parametro dello stato area programmazione nell'indirizzo e nelle letture (TX-0026..TX-0029). */
@@ -45,16 +56,17 @@ function soloProgramma(f: Filtri): Filtri {
 }
 
 const conStato = (stato: readonly string[] | undefined): Pick<CriteriProcedurali, 'stato'> => ((stato ?? []).length > 0 ? { stato: [...(stato ?? [])] } : {});
+const conAnno = (anno: readonly string[] | undefined): Pick<CriteriProcedurali, 'anno'> => ((anno ?? []).length > 0 ? { anno: [...(anno ?? [])].sort() } : {});
 
 /** I criteri dalla query string: chiavi note, valori nel formato ammesso, senza doppioni, al piu' 100 per chiave. */
 export function criteriDaRicerca(ricerca: string | URLSearchParams): CriteriProcedurali {
   const p = typeof ricerca === 'string' ? new URLSearchParams(ricerca) : ricerca;
-  return { ...soloProgramma(filtriDaRicerca(p)), ...conStato(leggiRipetuti(p, PARAMETRO_STATO, chiaveStatoValida)) };
+  return { ...soloProgramma(filtriDaRicerca(p)), ...conAnno(anniDaRicerca(p)), ...conStato(leggiRipetuti(p, PARAMETRO_STATO, chiaveStatoValida)) };
 }
 
-/** La query string dei criteri (senza "?"): i filtri del programma nell'ordine delle chiavi, poi lo stato. */
+/** La query string dei criteri (senza "?"): i filtri del programma nell'ordine delle chiavi, poi l'anno, poi lo stato. */
 export function ricercaDaCriteri(c: CriteriProcedurali): string {
-  return [ricercaDaFiltri(soloProgramma(c)), scriviRipetuti([PARAMETRO_STATO], () => c.stato)].filter(Boolean).join('&');
+  return [ricercaDaFiltri(soloProgramma(c)), ricercaDegliAnni(c.anno), scriviRipetuti([PARAMETRO_STATO], () => c.stato)].filter(Boolean).join('&');
 }
 
 /** La parte dell'indirizzo che resta passando dal menu da una pagina all'altra del procedurale: i criteri validi. */
@@ -73,9 +85,14 @@ export function conFiltri(c: CriteriProcedurali): boolean {
   return ricercaDaCriteri(c) !== '';
 }
 
-/** I criteri di una lettura dei report per domanda (i cinque filtri, mai l'azione). */
+/** I criteri di una lettura dei report per domanda (i filtri del programma, l'anno e lo stato, mai l'azione). */
 export function criteriDelReport(c: CriteriProcedurali): CriteriProcedurali {
-  return { ...soloProgramma(c), ...conStato(c.stato) };
+  return { ...soloProgramma(c), ...conAnno(c.anno), ...conStato(c.stato) };
+}
+
+/** Vero se il filtro anno e' attivo: le domande non rilasciate non si contano (D-04 Rev. 7 del backend). */
+export function conFiltroAnno(c: CriteriProcedurali): boolean {
+  return (c.anno ?? []).length > 0;
 }
 
 /** I criteri dei report della panoramica aperta senza filtri: la card della Home legge con questi, nella stessa cache. */
@@ -83,9 +100,9 @@ export function criteriSenzaFiltri(): CriteriProcedurali {
   return criteriDelReport(criteriDaRicerca(''));
 }
 
-/** I criteri del dettaglio dell'intervento: l'intervento della route e lo stato dell'indirizzo. */
-export function criteriDellIntervento(codice: string, stato: readonly string[] | undefined): CriteriProcedurali {
-  return { intervento: [codice], ...conStato(stato) };
+/** I criteri del dettaglio dell'intervento: l'intervento della route, lo stato e l'anno dell'indirizzo. */
+export function criteriDellIntervento(codice: string, stato: readonly string[] | undefined, anno?: readonly string[]): CriteriProcedurali {
+  return { intervento: [codice], ...conAnno(anno), ...conStato(stato) };
 }
 
 /** La descrizione di una voce di TX-0025 com'e' nei chip ("Ammessa"); senza i valori, la chiave. */
@@ -122,11 +139,26 @@ function senzaLoStato(c: CriteriProcedurali, valore: string): CriteriProcedurali
   return { ...resto, ...conStato((stato ?? []).filter((s) => s !== valore)) };
 }
 
+/** I criteri senza un anno di raccolta (il chip tolto); senza anni rimasti il filtro sparisce. */
+function senzaLAnno(c: CriteriProcedurali, valore: string): CriteriProcedurali {
+  const resto = { ...c };
+  delete resto.anno;
+  return { ...resto, ...conAnno((c.anno ?? []).filter((a) => a !== valore)) };
+}
+
 /**
  * I criteri attivi come voci della barra, nell'ordine dei parametri: i filtri del programma (chip di entities/filtri, col
- * codice come nei wireframe) e lo stato con la descrizione di TX-0025; ogni voce coi criteri senza di lei.
+ * codice come nei wireframe), l'anno di raccolta (un chip per anno, "Anno di raccolta: 2025", come nel wireframe delle
+ * superfici del fisico del 28/12/2026) e lo stato con la descrizione di TX-0025; ogni voce coi criteri senza di lei.
  */
 export function criteriNellaBarra(c: CriteriProcedurali, valori: readonly StatoArea[] | undefined): FiltroNellaBarra<CriteriProcedurali>[] {
+  const anno = (c.anno ?? []).map((a) => ({
+    chiave: `${PARAMETRO_ANNO_RACCOLTA}:${a}`,
+    etichetta: ETICHETTA_ANNO_RACCOLTA,
+    valore: a,
+    dimensione: null,
+    senza: senzaLAnno(c, a),
+  }));
   const stati = (c.stato ?? []).map((s) => ({
     chiave: `${PARAMETRO_STATO}:${s}`,
     etichetta: ETICHETTA_STATO,
@@ -134,7 +166,7 @@ export function criteriNellaBarra(c: CriteriProcedurali, valori: readonly StatoA
     dimensione: null,
     senza: senzaLoStato(c, s),
   }));
-  return [...filtriNellaBarra(c), ...stati];
+  return [...filtriNellaBarra(c), ...anno, ...stati];
 }
 
 /** "Etichetta: valore" di ogni criterio applicato alla lettura, per l'intestazione del PNG dei grafici (NFR-50). */

@@ -98,7 +98,7 @@ export function AnteprimaAmmesse({ riga, criteri, onChiudi }: { riga: RigaAmmess
             <div><dt>Contributo ammesso</dt><dd><ValoreImporto importo={riga.contributoAmmesso} /></dd></div>
             <div><dt>Differenza tra richiesto e ammesso</dt><dd><ValoreImporto importo={riga.deltaRichiestoAmmesso} /></dd></div>
           </dl>
-          <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(riga.codiceIntervento, criteri.stato)}>
+          <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(riga.codiceIntervento, criteri.stato, criteri.anno)}>
             {"Apri il dettaglio dell'intervento"}
           </Link>
         </>

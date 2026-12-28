@@ -53,6 +53,8 @@ export interface Stati {
   tipoDomanda?: TipoDomanda;
   righe?: RigaStati[];
   totale?: Distribuzione;
+  /** NON_FILTRABILE_PER_ANNO col filtro anno: le domande non rilasciate non si contano (D-04 Rev. 7); null senza. */
+  motivoNonRilasciate?: string | null;
 }
 
 /** DomandeAmmesseRiga di TX-0026. */
@@ -107,6 +109,8 @@ export interface Riepilogo {
   perimetro?: Perimetro;
   righe?: RigaRiepilogo[];
   totale?: TotaleRiepilogo;
+  /** Come negli stati: NON_FILTRABILE_PER_ANNO col filtro anno (D-04 Rev. 7); null senza. */
+  motivoNonRilasciate?: string | null;
 }
 
 /** StatoAreaProgrammazione di TX-0025: chiave da rimandare in ?stato=, descrizione, origine. */
@@ -130,6 +134,8 @@ export interface ValoriFiltri {
   obiettiviGenerali?: string[];
   obiettiviPolicy?: string[];
   ultimiDatiSincronizzati?: UltimoDato[];
+  /** Gli anni di raccolta delle domande correnti, in ordine crescente (D-01 Rev. 3): le voci del filtro anno. */
+  anniRaccolta?: number[];
 }
 
 /** Tipologia di una determina (D-13 del backend): dagli stati area programmazione di tutte le sue righe aperte. */

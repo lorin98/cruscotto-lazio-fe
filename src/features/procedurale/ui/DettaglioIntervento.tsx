@@ -59,15 +59,15 @@ function CodiceNonValido() {
 }
 
 /** La testata: sopratitolo, h1, badge in testo e i link verso la panoramica (solo se il profilo la apre). */
-function TestataIntervento({ h1, codice, titolo, badge, stato }: { h1: Ref<HTMLHeadingElement>; codice: string; titolo: string; badge: string[]; stato: readonly string[] | undefined }) {
+function TestataIntervento({ h1, codice, titolo, badge, stato, anno }: { h1: Ref<HTMLHeadingElement>; codice: string; titolo: string; badge: string[]; stato: readonly string[] | undefined; anno: readonly string[] | undefined }) {
   const auth = useAuthStatus().data;
   const conPanoramica = pagineVisibili((g) => hasGrant(auth, g)).some((p) => p.percorso === PERCORSI.panoramica);
   const azioni = conPanoramica && (
     <>
-      <Link className="btn btn-light btn-sm" to={panoramicaDellIntervento(codice, stato)}>
+      <Link className="btn btn-light btn-sm" to={panoramicaDellIntervento(codice, stato, anno)}>
         Filtra i report procedurali su questo intervento
       </Link>
-      <Link className="btn btn-outline-light btn-sm" to={conCriteri(PERCORSI.panoramica, stato ? { stato: [...stato] } : {})}>
+      <Link className="btn btn-outline-light btn-sm" to={conCriteri(PERCORSI.panoramica, { ...(stato ? { stato: [...stato] } : {}), ...(anno ? { anno: [...anno] } : {}) })}>
         Torna alla panoramica
       </Link>
     </>
@@ -179,7 +179,7 @@ function BarraDelDettaglio({ pagina, perimetro, codice }: { pagina: PaginaDeiCri
 
 function Dettaglio({ codice }: { codice: string }) {
   const pagina = useCriteriDellaPagina('soloStato');
-  const criteri = criteriDellIntervento(codice, pagina.filtri.stato);
+  const criteri = criteriDellIntervento(codice, pagina.filtri.stato, pagina.filtri.anno);
   const letture = useLetture(criteri);
   const stato = useStatoDelCorpo(letture);
   const [scheda, setScheda] = useState<IdScheda | null>(null);
@@ -193,7 +193,7 @@ function Dettaglio({ codice }: { codice: string }) {
       <BarraDelDettaglio pagina={pagina} perimetro={perimetro} codice={codice} />
       <main className="ui-pagina" id="contenuto">
         <Briciole voci={[{ etichetta: 'Procedurale', a: ingresso }, { etichetta: `Intervento ${codice}` }]} />
-        <TestataIntervento h1={pagina.h1} codice={codice} titolo={titolo} badge={badgeIntervento(righe(codice, letture).ammesse)} stato={pagina.filtri.stato} />
+        <TestataIntervento h1={pagina.h1} codice={codice} titolo={titolo} badge={badgeIntervento(righe(codice, letture).ammesse)} stato={pagina.filtri.stato} anno={pagina.filtri.anno} />
         <ValoriFiltriNonDisponibili letture={[pagina.valori, pagina.statiArea]} h1={pagina.h1} />
         <AvvisoPagina>
           <ErroriDelleLetture letture={[letture.ammesse, letture.sostegno, letture.pagamento]} />

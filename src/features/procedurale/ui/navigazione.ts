@@ -23,10 +23,10 @@ export function useIngressoArea(c: CriteriProcedurali): string | undefined {
   return prima === undefined ? undefined : conCriteri(prima, c);
 }
 
-/** Il dettaglio dell'intervento (con lo stato della pagina) dal clic su una barra; un clic fuori dai codici non naviga. */
-export function useApriIntervento(stato?: readonly string[]) {
+/** Il dettaglio dell'intervento (con lo stato e l'anno della pagina) dal clic su una barra; un clic fuori dai codici non naviga. */
+export function useApriIntervento(stato?: readonly string[], anno?: readonly string[]) {
   const naviga = useNavigate();
-  const apri = (codice: string) => void naviga(percorsoIntervento(codice, stato));
+  const apri = (codice: string) => void naviga(percorsoIntervento(codice, stato, anno));
   const dalClic = (p: ClicGrafico) => {
     const codice = codiceDelPercorso(codiceDalClic(p));
     if (codice !== null) apri(codice);

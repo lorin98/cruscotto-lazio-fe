@@ -77,7 +77,7 @@ export function AnteprimaStati({ tipo, riga, criteri, onChiudi }: { tipo: TipoDo
         <>
           <VociDellIntervento tipo={tipo} riga={riga} voci={voci} criteri={criteri} />
           {tipo === 'SOSTEGNO' && <MiniGrafico codice={codice} voci={voci} />}
-          <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(codice, criteri.stato)}>
+          <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(codice, criteri.stato, criteri.anno)}>
             {"Apri il dettaglio dell'intervento"}
           </Link>
         </>

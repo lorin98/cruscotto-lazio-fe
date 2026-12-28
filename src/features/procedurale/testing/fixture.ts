@@ -49,6 +49,8 @@ export const VALORI: FiltriProcedurali = {
   obiettiviGenerali: ['OG2', 'OG3'],
   obiettiviPolicy: ['OP1', 'OP2'],
   ultimiDatiSincronizzati: ULTIMI,
+  // gli anni di raccolta delle domande correnti (SC-PR_ANNI_RACCOLTA, revisioni del 28/12/2026)
+  anniRaccolta: [2024, 2025],
 };
 
 /** Le dieci voci di RF025 (TX-0025) col testo di SR-01, nell'ordine del catalogo. */
@@ -108,17 +110,19 @@ interface Domanda {
   ammesso?: number;
   atto?: boolean;
   rilasciata?: boolean;
+  /** L'anno di raccolta effettivo (SC-PR_FILTRO_ANNO); le non rilasciate non l'hanno. */
+  anno?: number;
 }
 
 /** SC-PC_FILTRI e SC-PC_STATI_PAGAMENTO: S1..S4 di sostegno, P1..P3 di pagamento CSR-DP (SRD02 senza domande). */
 const DOMANDE: readonly Domanda[] = [
-  { id: 'S1', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'RILASCIATO', area: 'AMMESSA', richiesto: 1000, ammesso: 800, atto: true },
-  { id: 'S2', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'ESITO_POSITIVO_TUTTE_LE_MISURE', area: 'AMMESSA', richiesto: 500 },
-  { id: 'S3', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'RILASCIATO', area: null },
-  { id: 'P1', intervento: 'SRD01', tipo: 'PAGAMENTO', stato: 'PROPOSTA_DA_REVISIONARE', area: 'REVOCATA' },
-  { id: 'P2', intervento: 'SRD01', tipo: 'PAGAMENTO', stato: 'PROPOSTA_AUTORIZZAZIONE_ENTE', area: null },
-  { id: 'P3', intervento: 'SRD01', tipo: 'PAGAMENTO', stato: 'PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE', area: null },
-  { id: 'S4', intervento: 'SRA01', tipo: 'SOSTEGNO', stato: 'SOSPESA', area: 'AMMESSA' },
+  { id: 'S1', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'RILASCIATO', area: 'AMMESSA', richiesto: 1000, ammesso: 800, atto: true, anno: 2024 },
+  { id: 'S2', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'ESITO_POSITIVO_TUTTE_LE_MISURE', area: 'AMMESSA', richiesto: 500, anno: 2025 },
+  { id: 'S3', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'RILASCIATO', area: null, anno: 2025 },
+  { id: 'P1', intervento: 'SRD01', tipo: 'PAGAMENTO', stato: 'PROPOSTA_DA_REVISIONARE', area: 'REVOCATA', anno: 2025 },
+  { id: 'P2', intervento: 'SRD01', tipo: 'PAGAMENTO', stato: 'PROPOSTA_AUTORIZZAZIONE_ENTE', area: null, anno: 2025 },
+  { id: 'P3', intervento: 'SRD01', tipo: 'PAGAMENTO', stato: 'PROPOSTO AL PAGAMENTO-ESTRAZ. CAMPIONE-DA ESEGUIRE', area: null, anno: 2024 },
+  { id: 'S4', intervento: 'SRA01', tipo: 'SOSTEGNO', stato: 'SOSPESA', area: 'AMMESSA', anno: 2025 },
 ];
 
 /**
@@ -131,7 +135,7 @@ const NON_RILASCIATE: readonly Domanda[] = [
   { id: 'N3', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'STAMPATO', area: null, rilasciata: false },
   { id: 'N4', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'STAMPATO', area: null, rilasciata: false },
   { id: 'N5', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'STAMPATO', area: null, rilasciata: false },
-  { id: 'N6', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'STAMPATO', area: null },
+  { id: 'N6', intervento: 'SRD01', tipo: 'SOSTEGNO', stato: 'STAMPATO', area: null, anno: 2025 },
 ];
 
 /** Le varianti dei calcoli: domande non rilasciate (SC-PC_IN_COMPILAZIONE), atto di concessione nel database (SC-PC_AMMESSE). */
@@ -156,7 +160,15 @@ function interventiSelezionati(p: URLSearchParams): (typeof INTERVENTI)[number][
 function domandeDi(p: URLSearchParams, codice: string, x: Varianti): Domanda[] {
   const stato = tutti(p, 'stato').map((s) => s.toUpperCase());
   const conStato = (d: Domanda) => stato.length === 0 || stato.includes(d.area ?? 'SENZA_STATO');
-  return [...DOMANDE, ...(x.nonRilasciate ? NON_RILASCIATE : [])].filter((d) => d.intervento === codice && conStato(d));
+  // l'anno di raccolta come il backend (D-01 Rev. 3, D-04 Rev. 7): le domande di quegli anni; le non rilasciate, senza anno, mai
+  const anni = annoDi(p);
+  const conAnno = (d: Domanda) => anni.length === 0 || (d.anno !== undefined && anni.includes(d.anno));
+  return [...DOMANDE, ...(x.nonRilasciate ? NON_RILASCIATE : [])].filter((d) => d.intervento === codice && conStato(d) && conAnno(d));
+}
+
+/** Gli anni di raccolta della query (parametro anno ripetibile). */
+function annoDi(p: URLSearchParams): number[] {
+  return tutti(p, 'anno').map(Number);
 }
 
 const conta = (ds: readonly Domanda[], f: (d: Domanda) => boolean) => ds.filter(f).length;
@@ -208,10 +220,13 @@ function somma(ds: readonly DistribuzioneStati[], modello: DistribuzioneStati): 
 /** TX-0027 o TX-0028 coi parametri della query. */
 export function statiPer(tipo: 'SOSTEGNO' | 'PAGAMENTO', p: URLSearchParams, x: Varianti = {}): StatiDomande {
   const voci = tipo === 'SOSTEGNO' ? VOCI_SOSTEGNO : VOCI_PAGAMENTO;
+  // col filtro anno le non rilasciate non si contano (D-04 Rev. 7): non hanno anno e domandeDi le toglie; con la fonte attiva
+  // la voce In compilazione vale 0, come nella risposta del backend
+  const conAnno = annoDi(p).length > 0;
   const conFonte = tipo === 'SOSTEGNO' && !!x.nonRilasciate;
   const righe = interventiSelezionati(p).map((i) => ({ codiceIntervento: i.codice, stati: distribuzioneStati(domandeDi(p, i.codice, x).filter((d) => d.tipo === tipo), voci, conFonte) }));
   const vuota = distribuzioneStati([], voci, conFonte);
-  return { perimetro: 'REGIONALE', tipoDomanda: tipo, righe, totale: somma(righe.map((r) => r.stati), vuota) };
+  return { perimetro: 'REGIONALE', tipoDomanda: tipo, righe, totale: somma(righe.map((r) => r.stati), vuota), motivoNonRilasciate: conAnno ? 'NON_FILTRABILE_PER_ANNO' : null };
 }
 
 /** La somma di un importo delle ammesse: 0 senza ammesse, NON_VALORIZZATO se nessuna lo valorizza (D-03 Rev. 1-3). */
@@ -276,7 +291,7 @@ export function riepilogoPer(p: URLSearchParams, x: Varianti = {}): RiepilogoPro
   const pagamento = statiPer('PAGAMENTO', p, x);
   const aree = interventiSelezionati(p).map((i) => distribuzioneArea(domandeDi(p, i.codice, x)));
   const righe = (ammesse.righe ?? []).map((r, k) => ({ ammesse: r, statiAreaProgrammazione: aree[k], statiSostegno: sostegno.righe?.[k]?.stati, statiPagamento: pagamento.righe?.[k]?.stati }));
-  return { perimetro: 'REGIONALE', righe, totale: { ammesse: ammesse.totale, statiAreaProgrammazione: somma(aree, distribuzioneArea([])), statiSostegno: sostegno.totale, statiPagamento: pagamento.totale } };
+  return { perimetro: 'REGIONALE', righe, totale: { ammesse: ammesse.totale, statiAreaProgrammazione: somma(aree, distribuzioneArea([])), statiSostegno: sostegno.totale, statiPagamento: pagamento.totale }, motivoNonRilasciate: sostegno.motivoNonRilasciate };
 }
 
 // ---------------------------------------------------------------- determine di una domanda (TX-0020, dal fisico il 29/10/2026)

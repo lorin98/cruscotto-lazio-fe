@@ -65,6 +65,21 @@ describe('RF024: filtri dei report procedurali e ultimo dato sincronizzato (TX-0
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Filtri/ })));
   });
 
+  it("Anno di raccolta (revisioni del 28/12/2026): voci da TX-0024 anniRaccolta con la regola, l'anno in tutte le letture e nel chip", async () => {
+    const lette = servi();
+    const { router } = apri();
+    await sintesi('sostegno');
+    await userEvent.click(screen.getByRole('button', { name: /^Filtri/ }));
+    const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
+    expect(within(pannello).getAllByRole('checkbox', { name: /^20\d\d$/ })).toHaveLength(2);
+    expect(within(pannello).getByText(/^Campagna della domanda \(per le domande di sostegno NO SIGC/)).toBeTruthy();
+    await userEvent.click(within(pannello).getByRole('checkbox', { name: '2025' }));
+    await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?anno=2025'));
+    for (const l of [lette.ammesse, lette.sostegno, lette.pagamento, lette.riepilogo]) await waitFor(() => expect(l.at(-1)).toBe('?anno=2025'));
+    expect(screen.getByRole('button', { name: 'Togli il filtro Anno di raccolta 2025' })).toBeTruthy();
+  });
+
   it('TX-0024 in errore: lo stato dei valori con Riprova e la pill "non disponibile"; sparito col Riprova, il focus va sul titolo', async () => {
     let tentativi = 0;
     servi();

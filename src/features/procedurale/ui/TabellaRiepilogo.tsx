@@ -129,7 +129,7 @@ export function AnteprimaRiepilogo({ riga, criteri, onChiudi }: { riga: RigaRiep
             <div><dt>Domande di pagamento</dt><dd>{testoConNonRilasciate(riga.statiPagamento)}</dd></div>
             <div><dt>Senza stato area programmazione</dt><dd>{numero(senzaStatoDi(riga))}</dd></div>
           </dl>
-          <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(a.codiceIntervento, criteri.stato)}>
+          <Link className="btn btn-primary mt-3 w-100" to={percorsoIntervento(a.codiceIntervento, criteri.stato, criteri.anno)}>
             {"Apri il dettaglio dell'intervento"}
           </Link>
         </>

@@ -25,7 +25,7 @@ interface PropsCard {
 
 /** Importo richiesto e contributo ammesso per intervento; clic su una barra: il dettaglio dell'intervento. */
 export function CardImporti({ righe, criteri }: PropsCard) {
-  const { dalClic } = useApriIntervento(criteri.stato);
+  const { dalClic } = useApriIntervento(criteri.stato, criteri.anno);
   const dati = useMemo(() => graficoImporti(righe, TITOLO_IMPORTI), [righe]);
   return (
     <CardGrafico
@@ -54,7 +54,7 @@ function TabellaConAtto({ righe, criteri }: PropsCard) {
 
 /** Domande ammesse e con atto di concessione per intervento; clic su una barra: il dettaglio dell'intervento. */
 export function CardAmmesseConAtto({ righe, criteri }: PropsCard) {
-  const { dalClic } = useApriIntervento(criteri.stato);
+  const { dalClic } = useApriIntervento(criteri.stato, criteri.anno);
   const dati = useMemo(() => graficoAmmesseConAtto(righe, TITOLO_CON_ATTO), [righe]);
   const conLink = usePuoAprireElenco();
   return (
