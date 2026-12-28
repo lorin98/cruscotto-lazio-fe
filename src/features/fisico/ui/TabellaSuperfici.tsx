@@ -40,7 +40,7 @@ const ettari = (chiave: CampoEttari): ColonnaTabella<RigaSuperficie> => ({
 
 const COLONNE: ColonnaTabella<RigaSuperficie>[] = [
   { chiave: 'intervento', titolo: ETICHETTE.intervento, valore: (r) => r.codiceIntervento, fissa: true },
-  { chiave: 'campagna', titolo: ETICHETTE.campagna, valore: (r) => r.campagna?.anno ?? null, resa: (r) => (r.campagna ? String(r.campagna.anno) : testoSenzaSuperfici(r.campagnaRisposta)) },
+  { chiave: 'campagna', titolo: ETICHETTE.campagna, valore: (r) => r.campagna?.anno ?? null, resa: (r) => (r.campagna ? String(r.campagna.anno) : testoSenzaSuperfici(r.anniRisposta)) },
   numero('domandePagamento'),
   numero('domandeSostegno'),
   ettari('superficieDs'),
@@ -81,14 +81,14 @@ const testoRicerca = (r: RigaSuperficie) => `${r.codiceIntervento} ${r.campagna?
 
 interface PropsTabella {
   righe: readonly InterventoSuperficie[];
-  /** La campagna della risposta (null = letta senza il filtro Campagna). */
-  campagnaRisposta: number | null;
+  /** Gli anni della risposta (vuoto = letta senza il filtro Anno di raccolta). */
+  anniRisposta: readonly number[];
   criteri: CriteriSuperfici;
   onRiga: (codice: string) => void;
 }
 
-export function TabellaSuperfici({ righe, campagnaRisposta, criteri, onRiga }: PropsTabella) {
-  const righeDellaTabella = useMemo(() => righeTabella(righe, campagnaRisposta), [righe, campagnaRisposta]);
+export function TabellaSuperfici({ righe, anniRisposta, criteri, onRiga }: PropsTabella) {
+  const righeDellaTabella = useMemo(() => righeTabella(righe, anniRisposta), [righe, anniRisposta]);
   return (
     <>
       <TabellaInterattiva

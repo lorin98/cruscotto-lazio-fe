@@ -13,12 +13,13 @@ export function campagnePresenti(righe: readonly InterventoSuperficie[]): number
 
 /**
  * La campagna di riferimento di KPI, barre per intervento e verifica incrociata (scelta di disegno approvata il
- * 22/10/2026): quella del filtro Campagna, altrimenti la piu' recente presente nella risposta; null se la risposta non ha
- * campagne (nessuna superficie).
+ * 22/10/2026; dal 28/12/2026 con l'anno di raccolta a scelta multipla): la piu' recente presente nella risposta, che col
+ * filtro Anno di raccolta ha le sole campagne scelte (D-01 Rev. 4 del backend), cioe' la piu' recente fra gli anni scelti
+ * con superfici. Senza superfici: la piu' recente degli anni scelti, null senza filtro.
  */
-export function campagnaDiRiferimento(righe: readonly InterventoSuperficie[], filtro: number | undefined): number | null {
-  if (filtro !== undefined) return filtro;
-  return campagnePresenti(righe)[0] ?? null;
+export function campagnaDiRiferimento(righe: readonly InterventoSuperficie[], anniFiltro: readonly number[]): number | null {
+  const presenti = campagnePresenti(righe).filter((a) => anniFiltro.length === 0 || anniFiltro.includes(a));
+  return presenti[0] ?? (anniFiltro.length === 0 ? null : Math.max(...anniFiltro));
 }
 
 /** La campagna `anno` di un intervento, se ha domande con superfici in quella campagna. */
@@ -75,8 +76,8 @@ export function quotaDpOltreDs(t: Pick<TotaliCampagna, 'domandeDpOltreDs' | 'dom
 
 /**
  * Perche' un intervento manca dai grafici della campagna: nessuna superficie in nessuna campagna (risposta letta senza il
- * filtro Campagna: intervento non a superficie o NO SIGC), superfici solo in altre campagne della risposta, oppure nessuna
- * superficie nella campagna filtrata. Con il filtro la risposta ha le sole superfici di quella campagna e NON_VALORIZZATO
+ * filtro Anno di raccolta: intervento non a superficie o NO SIGC), superfici solo in altre campagne della risposta, oppure
+ * nessuna superficie negli anni filtrati. Con il filtro la risposta ha le sole superfici di quegli anni e NON_VALORIZZATO
  * per ogni altro intervento scelto, anche se ne ha in altre campagne (SC-FS_SUPERFICIE_CAMPAGNA): mai "in nessuna campagna".
  */
 export type MotivoSenzaSuperfici = 'nessuna-campagna' | 'non-in-campagna' | 'campagna-filtrata';
@@ -86,15 +87,15 @@ export interface InterventoSenzaSuperfici {
   motivo: MotivoSenzaSuperfici;
 }
 
-/** Il motivo per un intervento senza superfici nella campagna; `campagnaRisposta`: la campagna della risposta (null = tutte). */
-export function motivoSenzaSuperfici(riga: InterventoSuperficie, campagnaRisposta: number | null): MotivoSenzaSuperfici {
+/** Il motivo per un intervento senza superfici nella campagna; `anniRisposta`: gli anni della risposta (vuoto = tutte). */
+export function motivoSenzaSuperfici(riga: InterventoSuperficie, anniRisposta: readonly number[]): MotivoSenzaSuperfici {
   if (riga.campagne.length > 0) return 'non-in-campagna';
-  return campagnaRisposta === null ? 'nessuna-campagna' : 'campagna-filtrata';
+  return anniRisposta.length === 0 ? 'nessuna-campagna' : 'campagna-filtrata';
 }
 
 /** Gli interventi fuori dai grafici della campagna `anno`, nell'ordine della risposta (codice). */
-export function senzaSuperfici(righe: readonly InterventoSuperficie[], anno: number, campagnaRisposta: number | null): InterventoSenzaSuperfici[] {
-  return righe.filter((r) => campagnaDi(r, anno) === undefined).map((r) => ({ codice: r.codiceIntervento, motivo: motivoSenzaSuperfici(r, campagnaRisposta) }));
+export function senzaSuperfici(righe: readonly InterventoSuperficie[], anno: number, anniRisposta: readonly number[]): InterventoSenzaSuperfici[] {
+  return righe.filter((r) => campagnaDi(r, anno) === undefined).map((r) => ({ codice: r.codiceIntervento, motivo: motivoSenzaSuperfici(r, anniRisposta) }));
 }
 
 /** Una riga della tabella: un intervento in una campagna, oppure l'intervento senza superfici (campagna null). */
@@ -104,18 +105,18 @@ export interface RigaSuperficie {
   campagna: CampagnaSuperficie | null;
   /** Motivo dell'assenza della riga senza campagna (NON_VALORIZZATO). */
   motivo: string | null;
-  /** La campagna della risposta (null = letta senza il filtro Campagna): dice il testo della riga senza superfici. */
-  campagnaRisposta: number | null;
+  /** Gli anni della risposta (vuoto = letta senza il filtro Anno di raccolta): dicono il testo della riga senza superfici. */
+  anniRisposta: readonly number[];
 }
 
 /** Una riga per intervento e campagna (come il file CSV e XLSX di D-06); un intervento senza superfici ha una riga sola. */
-export function righeTabella(righe: readonly InterventoSuperficie[], campagnaRisposta: number | null): RigaSuperficie[] {
+export function righeTabella(righe: readonly InterventoSuperficie[], anniRisposta: readonly number[]): RigaSuperficie[] {
   const riga = (r: InterventoSuperficie, c: CampagnaSuperficie | null): RigaSuperficie => ({
     chiave: c ? `${r.codiceIntervento}:${c.anno}` : r.codiceIntervento,
     codiceIntervento: r.codiceIntervento,
     campagna: c,
     motivo: c ? null : (r.motivo ?? 'NON_VALORIZZATO'),
-    campagnaRisposta,
+    anniRisposta,
   });
   return righe.flatMap((r) => (r.campagne.length === 0 ? [riga(r, null)] : r.campagne.map((c) => riga(r, c))));
 }
@@ -134,11 +135,6 @@ export function campagneDellAnteprima(riga: InterventoSuperficie, campagna: numb
   return { riferimento, altre, premio: riferimento ?? altre[0] };
 }
 
-/** Le campagne del pannello: quelle della risposta, e quella scelta se non c'e' (con una campagna gia' nell'indirizzo). */
-export function campagneProposte(campagne: readonly number[], scelta: number | undefined): readonly number[] {
-  return scelta === undefined || campagne.includes(scelta) ? campagne : [scelta, ...campagne];
-}
-
 /** Le righe della tabella riportate agli interventi (per i totali sulle righe trovate dalla ricerca). */
 export function interventiDelleRighe(righe: readonly RigaSuperficie[]): InterventoSuperficie[] {
   const perCodice = new Map<string, CampagnaSuperficie[]>();
@@ -151,14 +147,15 @@ export function interventiDelleRighe(righe: readonly RigaSuperficie[]): Interven
 }
 
 /**
- * Cosa mostra la pagina: nessun intervento per i filtri; interventi ma nessuna superficie nella campagna di riferimento (o
- * in nessuna campagna, senza filtro Campagna): mai una pagina di zeri; altrimenti i dati.
+ * Cosa mostra la pagina: nessun intervento per i filtri; interventi ma nessuna superficie negli anni di raccolta della
+ * risposta (o in nessuna campagna, senza filtro Anno di raccolta): mai una pagina di zeri; altrimenti i dati della campagna
+ * di riferimento.
  */
-export type EsitoSuperfici = { tipo: 'nessun-intervento' } | { tipo: 'senza-superfici'; campagna: number | null } | { tipo: 'dati'; campagna: number };
+export type EsitoSuperfici = { tipo: 'nessun-intervento' } | { tipo: 'senza-superfici'; anni: readonly number[] } | { tipo: 'dati'; campagna: number };
 
-export function esitoSuperfici(righe: readonly InterventoSuperficie[], filtroCampagna: number | undefined): EsitoSuperfici {
+export function esitoSuperfici(righe: readonly InterventoSuperficie[], anniFiltro: readonly number[]): EsitoSuperfici {
   if (righe.length === 0) return { tipo: 'nessun-intervento' };
-  const campagna = campagnaDiRiferimento(righe, filtroCampagna);
-  if (campagna === null || totaliCampagna(righe, campagna) === null) return { tipo: 'senza-superfici', campagna };
+  const campagna = campagnaDiRiferimento(righe, anniFiltro);
+  if (campagna === null || totaliCampagna(righe, campagna) === null) return { tipo: 'senza-superfici', anni: anniFiltro };
   return { tipo: 'dati', campagna };
 }

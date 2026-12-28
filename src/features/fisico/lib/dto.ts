@@ -26,9 +26,9 @@ export interface InterventoSuperficie {
   campagne: CampagnaSuperficie[];
 }
 
-/** SuperficieAmmissibile di TX-0018: campagna richiesta (null = tutte), perimetro sempre REGIONALE, ultimo dato. */
+/** SuperficieAmmissibile di TX-0018: anni di raccolta richiesti (vuoto = tutte le campagne), perimetro sempre REGIONALE, ultimo dato. */
 export interface Superfici {
-  campagna: number | null;
+  anni: number[];
   perimetro: string;
   righe: InterventoSuperficie[];
   ultimiDatiSincronizzati: UltimoDato[];

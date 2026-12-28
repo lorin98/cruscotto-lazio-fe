@@ -75,7 +75,7 @@ function kpiSuperficie(chiave: 'ds' | 'dp' | 'oltre', anno: number | null, valor
 
 /** La campagna di riferimento dei KPI delle superfici: la piu' recente della riga; null se l'intervento non ne ha. */
 export function campagnaDeiKpi(riga: InterventoSuperficie): number | null {
-  return campagnaDiRiferimento([riga], undefined);
+  return campagnaDiRiferimento([riga], []);
 }
 
 function kpiSuperfici(riga: InterventoSuperficie): KpiIntervento[] {

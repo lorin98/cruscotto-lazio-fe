@@ -89,19 +89,18 @@ describe('SuperficiAmmissibili (pagina delle superfici, componente)', () => {
 });
 
 describe('PannelloFiltriSuperfici (componente)', () => {
-  it('voci di TX-0060 e campagne della risposta; Applica porta i criteri nell indirizzo; nessuna violazione axe', async () => {
+  it('voci di TX-0060 anche per Anno di raccolta; Applica porta i criteri nell indirizzo; nessuna violazione axe', async () => {
     serviSuperfici();
     const { router } = renderPagina(SuperficiAmmissibili, '/fisico/superfici');
     await screen.findByRole('heading', { level: 2, name: 'Totali della campagna 2025' });
     await userEvent.click(screen.getByRole('button', { name: /^Filtri/ }));
     const pannello = await screen.findByRole('dialog', { name: 'Filtri delle superfici ammissibili' });
     await userEvent.click(within(pannello).getByRole('checkbox', { name: 'SRB01 Sostegno zone con svantaggi naturali montagna' }));
-    const campagna = within(pannello).getByRole('group', { name: 'Campagna' });
-    expect(within(campagna).getAllByRole('button').map((b) => b.textContent)).toEqual(['Tutte le campagne', '2025', '2024']);
-    await userEvent.click(within(campagna).getByRole('button', { name: '2024' }));
+    expect(within(pannello).getAllByRole('checkbox', { name: /^20\d\d$/ })).toHaveLength(3);
+    await userEvent.click(within(pannello).getByRole('checkbox', { name: '2024' }));
     await expectNoA11yViolations(pannello);
     await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRB01&campagna=2024'));
+    await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRB01&anno=2024'));
   });
 
   it('senza i valori di TX-0060 (in errore) lo dice in testo e propone i codici della risposta', async () => {

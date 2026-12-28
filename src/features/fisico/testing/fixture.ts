@@ -31,7 +31,7 @@ export const ULTIMI = [
 
 /** SC-FS_SUPERFICIE: SRA29 senza superfici; SRB01 nel 2024 e nel 2025 (le campagne non si sommano). */
 export const SUPERFICI: SuperficieAmmissibile = {
-  campagna: null,
+  anni: [],
   perimetro: 'REGIONALE',
   righe: [
     { codiceIntervento: 'SRA29', motivo: 'NON_VALORIZZATO', campagne: [] },
@@ -57,9 +57,9 @@ export const SUPERFICI_TRE: SuperficieAmmissibile = {
   ],
 };
 
-/** SC-FS_SUPERFICIE_CAMPAGNA con ?campagna=2023: interventi senza campagne, NON_VALORIZZATO. */
+/** SC-FS_SUPERFICIE_CAMPAGNA con ?anno=2023: interventi senza campagne, NON_VALORIZZATO. */
 export const SUPERFICI_SENZA: SuperficieAmmissibile = {
-  campagna: 2023,
+  anni: [2023],
   perimetro: 'REGIONALE',
   righe: [
     { codiceIntervento: 'SRA29', motivo: 'NON_VALORIZZATO', campagne: [] },
@@ -70,23 +70,22 @@ export const SUPERFICI_SENZA: SuperficieAmmissibile = {
 
 /**
  * La risposta di TX-0018 che il backend darebbe ai criteri della query, come il mock del dev server (review del fisico V2):
- * solo gli interventi richiesti; con la campagna le sole superfici di quella e, per gli interventi che non ne hanno, campagne
- * vuote e NON_VALORIZZATO anche se ne hanno in altre campagne (SC-FS_SUPERFICIE_CAMPAGNA). Gli altri filtri del programma
- * non si simulano: le fixture non hanno le dimensioni del programma.
+ * solo gli interventi richiesti; con gli anni di raccolta (dal 28/12/2026, D-01 Rev. 4) le sole superfici di quegli anni e,
+ * per gli interventi che non ne hanno, campagne vuote e NON_VALORIZZATO anche se ne hanno in altre campagne
+ * (SC-FS_SUPERFICIE_CAMPAGNA). Gli altri filtri del programma non si simulano: le fixture non hanno le dimensioni del programma.
  */
 export function superficiPer(corpo: SuperficieAmmissibile, ricerca: string | URLSearchParams): SuperficieAmmissibile {
   const p = typeof ricerca === 'string' ? new URLSearchParams(ricerca) : ricerca;
   const interventi = p.getAll('intervento');
-  const testo = p.get('campagna');
-  const anno = testo === null ? null : Number(testo);
+  const anni = [...new Set(p.getAll('anno').map(Number))].sort((a, b) => a - b);
   const righe = corpo.righe
     .filter((r) => interventi.length === 0 || interventi.includes(r.codiceIntervento))
     .map((r) => {
-      if (anno === null) return r;
-      const campagne = r.campagne.filter((c) => c.anno === anno);
+      if (anni.length === 0) return r;
+      const campagne = r.campagne.filter((c) => anni.includes(c.anno));
       return { ...r, campagne, motivo: campagne.length === 0 ? 'NON_VALORIZZATO' : null };
     });
-  return { ...corpo, campagna: anno, righe };
+  return { ...corpo, anni, righe };
 }
 
 /**
@@ -95,7 +94,7 @@ export function superficiPer(corpo: SuperficieAmmissibile, ricerca: string | URL
  * SRD01, strutturale, senza superfici (NON_VALORIZZATO). AT001 non c'e' mai (SC-FS_FILTRI).
  */
 export const SUPERFICI_INTERVENTI: SuperficieAmmissibile = {
-  campagna: null,
+  anni: [],
   perimetro: 'REGIONALE',
   righe: [
     {
@@ -111,8 +110,8 @@ export const SUPERFICI_INTERVENTI: SuperficieAmmissibile = {
   ultimiDatiSincronizzati: ULTIMI,
 };
 
-/** SUPERFICI_TRE letta con ?campagna=2024: SRB02 (superfici solo nel 2025) e SRA29 con campagne vuote e NON_VALORIZZATO. */
-export const SUPERFICI_TRE_2024: SuperficieAmmissibile = superficiPer(SUPERFICI_TRE, '?campagna=2024');
+/** SUPERFICI_TRE letta con ?anno=2024: SRB02 (superfici solo nel 2025) e SRA29 con campagne vuote e NON_VALORIZZATO. */
+export const SUPERFICI_TRE_2024: SuperficieAmmissibile = superficiPer(SUPERFICI_TRE, '?anno=2024');
 
 /** TX-0060: valori regionali (nessun profilo con csr.tx-0018.read ha un perimetro ADA), legame con le azioni assente. */
 export const VALORI: ValoriFiltriElenco = {
@@ -126,6 +125,8 @@ export const VALORI: ValoriFiltriElenco = {
   obiettiviPolicy: ['OP1'],
   azioniPortanti: [],
   legameAzioniDisponibile: false,
+  // gli anni di raccolta di TX-0060: le voci del filtro Anno di raccolta (dal 28/12/2026)
+  anni: [2023, 2024, 2025],
 };
 
 // ---------------------------------------------------------------- output regionale (TX-0017) e Unit Amount (TX-0030)

@@ -4,7 +4,7 @@
 // l'aspetto (icona, tono) e i gestori dei clic restano nella UI. I testi sono quelli del wireframe approvato.
 import { ettari, formatNumber } from '../../../shared/lib';
 import type { DatiGrafico } from '../../../shared/lib';
-import { conCampagna } from './criteri';
+import { conAnni } from './criteri';
 import type { Criteri } from './criteri';
 import type { InterventoSuperficie, Superfici } from './dto';
 import { notaQuantitaPremio, testoDifferenza, testoDomande, testoQuotaOltreDs } from './formato';
@@ -84,20 +84,20 @@ export interface CardSuperfici {
   fonte: string;
   /** I criteri dei file CSV e XLSX: quelli della pagina, con la campagna della card nelle card della campagna di riferimento. */
   criteriFile: Criteri;
-  /** Il clic su un dato: l'anteprima dell'intervento, oppure il filtro Campagna su quell'anno. */
+  /** Il clic su un dato: l'anteprima dell'intervento, oppure il filtro Anno di raccolta su quell'anno. */
   clic: 'intervento' | 'campagna';
 }
 
-type DatiDelReport = Pick<Superfici, 'campagna' | 'righe'>;
+type DatiDelReport = Pick<Superfici, 'anni' | 'righe'>;
 
 function cardPerIntervento(d: DatiDelReport, criteri: Criteri, campagna: number): CardSuperfici {
   return {
     chiave: 'per-intervento',
     titolo: `Superficie DS e DP per intervento, campagna ${campagna}`,
     sottotitolo: "Clic su una barra per l'anteprima dell'intervento",
-    dati: graficoPerIntervento(d.righe, campagna, d.campagna),
+    dati: graficoPerIntervento(d.righe, campagna, d.anni),
     fonte: `Fonte: TX-0018, campagna ${campagna}. CSV e XLSX: la tabella di TX-0018 della campagna ${campagna} con i filtri della pagina, come il grafico.`,
-    criteriFile: conCampagna(criteri, campagna),
+    criteriFile: conAnni(criteri, [campagna]),
     clic: 'intervento',
   };
 }
@@ -106,11 +106,11 @@ function cardPerCampagna(d: DatiDelReport, criteri: Criteri): CardSuperfici {
   return {
     chiave: 'per-campagna',
     titolo: 'Superficie DS e DP per campagna',
-    sottotitolo: 'Somma degli interventi dentro ogni campagna, mai fra campagne; clic su un punto per scegliere la campagna',
-    dati: graficoPerCampagna(totaliPerCampagna(d.righe), criteri.campagna),
+    sottotitolo: "Somma degli interventi dentro ogni campagna, mai fra campagne; clic su un punto per filtrare su quell'anno di raccolta",
+    dati: graficoPerCampagna(totaliPerCampagna(d.righe), d.anni),
     fonte:
-      criteri.campagna !== undefined
-        ? `Fonte: TX-0018 con il filtro Campagna ${criteri.campagna}. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina.`
+      d.anni.length > 0
+        ? `Fonte: TX-0018 con il filtro Anno di raccolta ${d.anni.join(', ')}. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina.`
         : 'Fonte: TX-0018, tutte le campagne della risposta. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina, tutte le campagne.',
     criteriFile: criteri,
     clic: 'campagna',
@@ -122,9 +122,9 @@ function cardVerifica(d: DatiDelReport, criteri: Criteri, campagna: number): Car
     chiave: 'verifica',
     titolo: `Verifica incrociata: differenza DP - DS per intervento, campagna ${campagna}`,
     sottotitolo: "A destra dello zero la DP supera la DS, a sinistra è minore; clic su una barra per l'anteprima",
-    dati: graficoVerifica(d.righe, campagna, d.campagna),
+    dati: graficoVerifica(d.righe, campagna, d.anni),
     fonte: `Fonte: TX-0018 (differenza DP - DS, domande con DP oltre la DS). ${notaQuantitaPremio(d.righe, campagna)} CSV e XLSX: come il grafico per intervento, campagna ${campagna}.`,
-    criteriFile: conCampagna(criteri, campagna),
+    criteriFile: conAnni(criteri, [campagna]),
     clic: 'intervento',
   };
 }

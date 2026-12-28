@@ -6,13 +6,12 @@ import type { EChartsOption } from 'echarts';
 import { describe, expect, it } from 'vitest';
 import { COLORI, ettari, valoreEttari } from '../src/shared/lib';
 import { NON_DISPONIBILE_BREVE } from '../src/entities/importo';
-import { criteriAttivi, criteriDaRicerca, criteriDellIntervento, campagnaDaTesto, conCampagna, conFiltriDelProgramma, ricercaDaCriteri, soloIntervento, testiCriteri } from '../src/features/fisico/lib/criteri';
+import { anniDelFiltro, criteriAttivi, criteriDaRicerca, criteriDellIntervento, campagnaDaTesto, conAnni, conFiltriDelProgramma, ricercaDaCriteri, soloIntervento, testiCriteri } from '../src/features/fisico/lib/criteri';
 import {
   campagnaDi,
   campagnaDiRiferimento,
   campagneDellAnteprima,
   campagnePresenti,
-  campagneProposte,
   esitoSuperfici,
   interventiDelleRighe,
   quotaDpOltreDs,
@@ -47,7 +46,8 @@ import {
 import { TESTI_KPI, cardDelleSuperfici, kpiDellaCampagna } from '../src/features/fisico/lib/report';
 import { anteprimaSuperfici } from '../src/features/fisico/lib/anteprima';
 import {
-  MOTIVO_CON_CAMPAGNA,
+  MOTIVO_UN_ANNO,
+  MOTIVO_UN_ANNO_ANTEPRIMA,
   graficoInterventoPerCampagna,
   graficoOutputPerAnno,
   graficoPerCampagna,
@@ -125,45 +125,57 @@ const prova = (o: EChartsOption | null): OpzioniProva => {
 };
 
 describe('RF018: criteri delle superfici nell indirizzo (filtri del programma e campagna)', () => {
-  it('filtri come nei report finanziari e una sola campagna valida', () => {
-    expect(criteriDaRicerca('?intervento=SRB01&os=OS4&campagna=2025&campagna=2024')).toEqual({ intervento: ['SRB01'], os: ['OS4'], campagna: 2025 });
-    expect(criteriDaRicerca('?campagna=abc&campagna=1999&campagna=2024')).toEqual({ campagna: 2024 });
-    expect(criteriDaRicerca('?campagna=20250')).toEqual({});
+  it('filtri come nei report finanziari e gli anni di raccolta validi, in ordine; campagna= salvato ignorato (D-01 Rev. 4)', () => {
+    expect(criteriDaRicerca('?intervento=SRB01&os=OS4&anno=2025&anno=2024&anno=2025')).toEqual({ intervento: ['SRB01'], os: ['OS4'], anno: ['2024', '2025'] });
+    expect(criteriDaRicerca('?anno=abc&anno=1999&anno=2024')).toEqual({ anno: ['2024'] });
+    expect(criteriDaRicerca('?anno=20250')).toEqual({});
+    // un indirizzo salvato col vecchio parametro apre la pagina senza filtro per anno
+    expect(criteriDaRicerca('?intervento=SRB01&campagna=2025')).toEqual({ intervento: ['SRB01'] });
+    expect(anniDelFiltro({ anno: ['2024', '2025'] })).toEqual([2024, 2025]);
+    expect(anniDelFiltro({})).toEqual([]);
     expect(campagnaDaTesto(' 2025 ')).toBe(2025);
     expect(campagnaDaTesto('2101')).toBeUndefined();
     expect(campagnaDaTesto(null)).toBeUndefined();
   });
 
-  it('scrittura: filtri ripetuti, poi la campagna; con, senza campagna e solo un intervento', () => {
-    expect(ricercaDaCriteri({ campagna: 2025, intervento: ['SRB01', 'SRA29'] })).toBe('intervento=SRB01&intervento=SRA29&campagna=2025');
-    expect(ricercaDaCriteri({ campagna: 1800 })).toBe('');
+  it('scrittura: filtri ripetuti, poi gli anni in ordine; con, senza anni e solo un intervento', () => {
+    expect(ricercaDaCriteri({ anno: ['2025', '2024'], intervento: ['SRB01', 'SRA29'] })).toBe('intervento=SRB01&intervento=SRA29&anno=2024&anno=2025');
+    expect(ricercaDaCriteri({ anno: ['1800'] })).toBe('');
     expect(ricercaDaCriteri({})).toBe('');
-    expect(conCampagna({ os: ['OS4'], campagna: 2025 }, undefined)).toEqual({ os: ['OS4'] });
-    expect(conCampagna({ os: ['OS4'] }, 2024)).toEqual({ os: ['OS4'], campagna: 2024 });
-    expect(soloIntervento({ intervento: ['SRA29', 'SRB01'], campagna: 2025 }, 'SRB01')).toEqual({ intervento: ['SRB01'], campagna: 2025 });
+    expect(conAnni({ os: ['OS4'], anno: ['2025'] }, undefined)).toEqual({ os: ['OS4'] });
+    expect(conAnni({ os: ['OS4'], anno: ['2025'] }, [])).toEqual({ os: ['OS4'] });
+    expect(conAnni({ os: ['OS4'] }, [2025, 2024, 2025])).toEqual({ os: ['OS4'], anno: ['2024', '2025'] });
+    expect(soloIntervento({ intervento: ['SRA29', 'SRB01'], anno: ['2025'] }, 'SRB01')).toEqual({ intervento: ['SRB01'], anno: ['2025'] });
   });
 
-  it('chip: un criterio per valore, la campagna in fondo; ogni chip sa i criteri senza di lui', () => {
-    const attivi = criteriAttivi({ intervento: ['SRB01'], campagna: 2025 });
+  it('chip: un criterio per valore, un chip per anno in fondo; ogni chip sa i criteri senza di lui', () => {
+    const attivi = criteriAttivi({ intervento: ['SRB01'], anno: ['2024', '2025'] });
     expect(attivi.map((c) => [c.chiave, c.etichetta, c.valore])).toEqual([
       ['intervento:SRB01', 'Intervento', 'SRB01'],
-      ['campagna:2025', 'Campagna', '2025'],
+      ['anno:2024', 'Anno di raccolta', '2024'],
+      ['anno:2025', 'Anno di raccolta', '2025'],
     ]);
-    expect(attivi[0].senza).toEqual({ campagna: 2025 });
-    expect(attivi[1].senza).toEqual({ intervento: ['SRB01'] });
-    expect(testiCriteri({ os: ['OS4'], campagna: 2024 })).toEqual(['OS: OS4', 'Campagna: 2024']);
+    expect(attivi[0].senza).toEqual({ anno: ['2024', '2025'] });
+    expect(attivi[1].senza).toEqual({ intervento: ['SRB01'], anno: ['2025'] });
+    expect(attivi[2].senza).toEqual({ intervento: ['SRB01'], anno: ['2024'] });
+    expect(criteriAttivi({ anno: ['2025'] })[0].senza).toEqual({});
+    expect(testiCriteri({ os: ['OS4'], anno: ['2024'] })).toEqual(['OS: OS4', 'Anno di raccolta: 2024']);
     expect(criteriAttivi({})).toEqual([]);
-    expect(conFiltriDelProgramma({ campagna: 2025 })).toBe(false);
+    expect(conFiltriDelProgramma({ anno: ['2025'] })).toBe(false);
     expect(conFiltriDelProgramma({ op: ['OP1'] })).toBe(true);
   });
 });
 
 describe('RF018: superfici per campagna (le campagne non si sommano, D-01)', () => {
-  it('campagne presenti dalla piu recente; riferimento = filtro o la piu recente', () => {
+  it('campagne presenti dalla piu recente; riferimento = la piu recente fra gli anni scelti con superfici, o la piu recente', () => {
     expect(campagnePresenti(SUPERFICI.righe)).toEqual([2025, 2024]);
-    expect(campagnaDiRiferimento(SUPERFICI.righe, undefined)).toBe(2025);
-    expect(campagnaDiRiferimento(SUPERFICI.righe, 2024)).toBe(2024);
-    expect(campagnaDiRiferimento(SUPERFICI_SENZA.righe, undefined)).toBeNull();
+    expect(campagnaDiRiferimento(SUPERFICI.righe, [])).toBe(2025);
+    expect(campagnaDiRiferimento(SUPERFICI.righe, [2024])).toBe(2024);
+    expect(campagnaDiRiferimento(SUPERFICI.righe, [2024, 2025])).toBe(2025);
+    // l'anno piu' recente scelto senza superfici: la campagna di riferimento e' la piu' recente scelta che ne ha
+    expect(campagnaDiRiferimento(superficiPer(SUPERFICI, '?anno=2024&anno=2026').righe, [2024, 2026])).toBe(2024);
+    expect(campagnaDiRiferimento(SUPERFICI_SENZA.righe, [])).toBeNull();
+    expect(campagnaDiRiferimento(SUPERFICI_SENZA.righe, [2023])).toBe(2023);
     expect(campagnaDi(SUPERFICI.righe[1], 2024)?.superficieDs).toBe(10.5);
     expect(campagnaDi(SUPERFICI.righe[0], 2024)).toBeUndefined();
   });
@@ -194,42 +206,45 @@ describe('RF018: superfici per campagna (le campagne non si sommano, D-01)', () 
   });
 
   it('interventi senza superfici: in nessuna campagna o non in quella scelta', () => {
-    expect(senzaSuperfici(SUPERFICI_TRE.righe, 2025, null)).toEqual([
+    expect(senzaSuperfici(SUPERFICI_TRE.righe, 2025, [])).toEqual([
       { codice: 'SRA29', motivo: 'nessuna-campagna' },
       { codice: 'SRB03', motivo: 'non-in-campagna' },
     ]);
   });
 
-  it('con il filtro Campagna un intervento con campagne vuote e non nella campagna filtrata, mai in nessuna campagna (V1)', () => {
+  it('con il filtro Anno di raccolta un intervento con campagne vuote e non negli anni filtrati, mai in nessuna campagna (V1)', () => {
     // la risposta filtrata: SRB02 ha superfici solo nel 2025, ma col filtro 2024 ha campagne vuote e NON_VALORIZZATO
-    expect(SUPERFICI_TRE_2024.campagna).toBe(2024);
+    expect(SUPERFICI_TRE_2024.anni).toEqual([2024]);
     expect(SUPERFICI_TRE_2024.righe.find((r) => r.codiceIntervento === 'SRB02')).toMatchObject({ campagne: [], motivo: 'NON_VALORIZZATO' });
-    expect(senzaSuperfici(SUPERFICI_TRE_2024.righe, 2024, 2024)).toEqual([
+    expect(senzaSuperfici(SUPERFICI_TRE_2024.righe, 2024, [2024])).toEqual([
       { codice: 'SRA29', motivo: 'campagna-filtrata' },
       { codice: 'SRB02', motivo: 'campagna-filtrata' },
     ]);
-    expect(righeTabella(SUPERFICI_TRE_2024.righe, 2024).filter((r) => r.campagna === null).map((r) => [r.codiceIntervento, r.campagnaRisposta])).toEqual([
-      ['SRA29', 2024],
-      ['SRB02', 2024],
+    expect(righeTabella(SUPERFICI_TRE_2024.righe, [2024]).filter((r) => r.campagna === null).map((r) => [r.codiceIntervento, r.anniRisposta])).toEqual([
+      ['SRA29', [2024]],
+      ['SRB02', [2024]],
     ]);
   });
 
-  it('la risposta filtrata dei test: interventi richiesti e la sola campagna richiesta (forma del contratto, V2)', () => {
-    const r = superficiPer(SUPERFICI_TRE, '?intervento=SRB01&intervento=SRB03&campagna=2025');
-    expect(r.campagna).toBe(2025);
+  it('la risposta filtrata dei test: interventi richiesti e i soli anni richiesti (forma del contratto, V2)', () => {
+    const r = superficiPer(SUPERFICI_TRE, '?intervento=SRB01&intervento=SRB03&anno=2025');
+    expect(r.anni).toEqual([2025]);
     expect(r.righe.map((x) => [x.codiceIntervento, x.campagne.map((c) => c.anno), x.motivo])).toEqual([
       ['SRB01', [2025], null],
       ['SRB03', [], 'NON_VALORIZZATO'],
     ]);
+    const due = superficiPer(SUPERFICI_TRE, '?anno=2025&anno=2024');
+    expect(due.anni).toEqual([2024, 2025]);
+    expect(due.righe.find((x) => x.codiceIntervento === 'SRB01')?.campagne.map((c) => c.anno)).toEqual([2024, 2025]);
     expect(superficiPer(SUPERFICI, '')).toEqual(SUPERFICI);
   });
 
   it('righe della tabella: una per intervento e campagna; l intervento senza superfici ha una riga sola', () => {
-    const righe = righeTabella(SUPERFICI.righe, null);
-    expect(righe.map((r) => [r.chiave, r.campagna?.anno ?? null, r.motivo, r.campagnaRisposta])).toEqual([
-      ['SRA29', null, 'NON_VALORIZZATO', null],
-      ['SRB01:2024', 2024, null, null],
-      ['SRB01:2025', 2025, null, null],
+    const righe = righeTabella(SUPERFICI.righe, []);
+    expect(righe.map((r) => [r.chiave, r.campagna?.anno ?? null, r.motivo, r.anniRisposta])).toEqual([
+      ['SRA29', null, 'NON_VALORIZZATO', []],
+      ['SRB01:2024', 2024, null, []],
+      ['SRB01:2025', 2025, null, []],
     ]);
     // dalle righe (anche solo quelle trovate dalla ricerca) si torna agli interventi per i totali per campagna
     expect(interventiDelleRighe(righe.slice(2)).map((r) => [r.codiceIntervento, r.campagne.map((c) => c.anno)])).toEqual([['SRB01', [2025]]]);
@@ -237,11 +252,12 @@ describe('RF018: superfici per campagna (le campagne non si sommano, D-01)', () 
   });
 
   it('esito: nessun intervento, nessuna superficie (mai una pagina di zeri) o i dati della campagna', () => {
-    expect(esitoSuperfici([], undefined)).toEqual({ tipo: 'nessun-intervento' });
-    expect(esitoSuperfici(SUPERFICI_SENZA.righe, 2023)).toEqual({ tipo: 'senza-superfici', campagna: 2023 });
-    expect(esitoSuperfici(SUPERFICI_SENZA.righe, undefined)).toEqual({ tipo: 'senza-superfici', campagna: null });
-    expect(esitoSuperfici(SUPERFICI.righe, 2023)).toEqual({ tipo: 'senza-superfici', campagna: 2023 });
-    expect(esitoSuperfici(SUPERFICI.righe, undefined)).toEqual({ tipo: 'dati', campagna: 2025 });
+    expect(esitoSuperfici([], [])).toEqual({ tipo: 'nessun-intervento' });
+    expect(esitoSuperfici(SUPERFICI_SENZA.righe, [2023])).toEqual({ tipo: 'senza-superfici', anni: [2023] });
+    expect(esitoSuperfici(SUPERFICI_SENZA.righe, [])).toEqual({ tipo: 'senza-superfici', anni: [] });
+    expect(esitoSuperfici(SUPERFICI.righe, [2023])).toEqual({ tipo: 'senza-superfici', anni: [2023] });
+    expect(esitoSuperfici(SUPERFICI.righe, [])).toEqual({ tipo: 'dati', campagna: 2025 });
+    expect(esitoSuperfici(SUPERFICI.righe, [2024, 2025])).toEqual({ tipo: 'dati', campagna: 2025 });
   });
 });
 
@@ -265,24 +281,27 @@ describe('RF018: testi delle superfici (ettari con due decimali, assenze mai a z
     expect(SENZA_SUPERFICI).toContain('non valorizzato');
     expect(testoNonInCampagna(2025)).toBe('nessuna superficie nella campagna 2025');
     expect(testoNonNellaCampagnaFiltrata(2024)).toBe('nessuna superficie nella campagna 2024 (non valorizzato)');
-    expect(testoSenzaSuperfici(null)).toBe(SENZA_SUPERFICI);
-    expect(testoSenzaSuperfici(2024)).toBe('nessuna superficie nella campagna 2024 (non valorizzato)');
+    expect(testoSenzaSuperfici([])).toBe(SENZA_SUPERFICI);
+    expect(testoSenzaSuperfici([2024])).toBe('nessuna superficie nella campagna 2024 (non valorizzato)');
+    expect(testoSenzaSuperfici([2025, 2024])).toBe('nessuna superficie nelle campagne 2024, 2025 (non valorizzato)');
     expect(n(testoQuotaOltreDs(3, 33.3))).toBe('su 3 domande di pagamento: 33,3 %');
     expect(n(testoQuotaOltreDs(1, 100))).toBe('su 1 domanda di pagamento: 100 %');
     expect(testoQuotaOltreDs(0, null)).toBe('nessuna domanda di pagamento');
   });
 
-  it('stato vuoto nessuna superficie: senza filtro non a superficie o NO SIGC, col filtro Campagna solo quella (D1)', () => {
-    expect(testoNessunaSuperficie(null)).toBe('Nessuna superficie per gli interventi scelti: gli interventi non sono a superficie o non sono SIGC (non valorizzato).');
-    expect(testoNessunaSuperficie(2023)).toBe('Nessuna superficie per gli interventi scelti nella campagna 2023 (non valorizzato). Togli il filtro Campagna per vedere le altre campagne.');
-    expect(fonteLineaIntervento(null)).toBe("Fonte: TX-0018, superfici dell'intervento campagna per campagna (le campagne non si sommano).");
-    expect(fonteLineaIntervento(2024)).toBe("Fonte: TX-0018 con il filtro Campagna 2024: l'anteprima mostra solo la campagna 2024.");
+  it('stato vuoto nessuna superficie: senza filtro non a superficie o NO SIGC, col filtro Anno di raccolta solo quegli anni (D1)', () => {
+    expect(testoNessunaSuperficie([])).toBe('Nessuna superficie per gli interventi scelti: gli interventi non sono a superficie o non sono SIGC (non valorizzato).');
+    expect(testoNessunaSuperficie([2023])).toBe('Nessuna superficie per gli interventi scelti nella campagna 2023 (non valorizzato). Togli il filtro Anno di raccolta per vedere le altre campagne.');
+    expect(testoNessunaSuperficie([2023, 2022])).toBe('Nessuna superficie per gli interventi scelti nelle campagne 2022, 2023 (non valorizzato). Togli il filtro Anno di raccolta per vedere le altre campagne.');
+    expect(fonteLineaIntervento([])).toBe("Fonte: TX-0018, superfici dell'intervento campagna per campagna (le campagne non si sommano).");
+    expect(fonteLineaIntervento([2024])).toBe("Fonte: TX-0018 con il filtro Anno di raccolta 2024: l'anteprima mostra solo la campagna 2024.");
+    expect(fonteLineaIntervento([2025, 2024])).toBe("Fonte: TX-0018 con il filtro Anno di raccolta 2024, 2025: l'anteprima mostra solo le campagne 2024, 2025.");
   });
 });
 
 describe('RF018: grafici delle superfici (tabella equivalente, omessi dichiarati)', () => {
   it('barre DS e DP per intervento nella campagna: SRA29 omesso e dichiarato, in ettari', () => {
-    const g = graficoPerIntervento(SUPERFICI.righe, 2025, null);
+    const g = graficoPerIntervento(SUPERFICI.righe, 2025, []);
     const o = prova(g.opzioni);
     expect(o.xAxis?.data).toEqual(['SRB01']);
     expect(o.series.map((s) => s.name)).toEqual(['Superficie DS', 'Superficie DP']);
@@ -298,26 +317,28 @@ describe('RF018: grafici delle superfici (tabella equivalente, omessi dichiarati
   });
 
   it('nessun intervento con la campagna: non disegnabile col motivo, la tabella resta', () => {
-    const g = graficoPerIntervento(SUPERFICI_SENZA.righe, 2023, 2023);
+    const g = graficoPerIntervento(SUPERFICI_SENZA.righe, 2023, [2023]);
     expect(g.opzioni).toBeNull();
     expect(g.motivoAssenza).toBe('nessun intervento con superfici nella campagna 2023');
     expect(g.tabella.righe).toHaveLength(2);
   });
 
-  it('con il filtro Campagna gli omessi sono non nella campagna filtrata, mai in nessuna campagna (V1)', () => {
-    const g = graficoPerIntervento(SUPERFICI_TRE_2024.righe, 2024, 2024);
+  it('con il filtro Anno di raccolta gli omessi sono non nella campagna filtrata, mai in nessuna campagna (V1)', () => {
+    const g = graficoPerIntervento(SUPERFICI_TRE_2024.righe, 2024, [2024]);
     expect(g.omessi).toEqual(['SRA29: nessuna superficie nella campagna 2024 (non valorizzato)', 'SRB02: nessuna superficie nella campagna 2024 (non valorizzato)']);
     expect(g.tabella.righe.slice(-2)).toEqual([
       ['SRA29', 'nessuna superficie (non valorizzato)', 'nessuna superficie (non valorizzato)'],
       ['SRB02', 'nessuna superficie (non valorizzato)', 'nessuna superficie (non valorizzato)'],
     ]);
-    const v = graficoVerifica(SUPERFICI_TRE_2024.righe, 2024, 2024);
+    const v = graficoVerifica(SUPERFICI_TRE_2024.righe, 2024, [2024]);
     expect(v.omessi).toEqual(g.omessi);
     expect(v.omessi.join(' ')).not.toContain('in nessuna campagna');
   });
 
-  it('linea per campagna: un punto per campagna col suo anno (clic = filtro Campagna)', () => {
-    const g = graficoPerCampagna([{ anno: 2024, superficieDs: 10.5, superficieDp: 10 }, { anno: 2025, superficieDs: 15.5, superficieDp: 16.2 }], undefined);
+  it('linea per campagna: un punto per campagna col suo anno (clic = filtro Anno di raccolta); con piu anni gli anni scelti', () => {
+    const punti = [{ anno: 2024, superficieDs: 10.5, superficieDp: 10 }, { anno: 2025, superficieDs: 15.5, superficieDp: 16.2 }];
+    expect(graficoPerCampagna(punti, [2024, 2025]).opzioni).not.toBeNull();
+    const g = graficoPerCampagna(punti, []);
     const o = prova(g.opzioni);
     expect(o.xAxis?.data).toEqual(['2024', '2025']);
     expect(o.series.map((s) => [s.type, s.name])).toEqual([
@@ -332,31 +353,34 @@ describe('RF018: grafici delle superfici (tabella equivalente, omessi dichiarati
     ]);
   });
 
-  it('con il filtro Campagna la serie non si disegna e lo dice; senza campagne neppure', () => {
-    const g = graficoPerCampagna([{ anno: 2025, superficieDs: 15.5, superficieDp: 16.2 }], 2025);
+  it('con un solo anno di raccolta la serie non si disegna e lo dice; senza campagne neppure', () => {
+    const g = graficoPerCampagna([{ anno: 2025, superficieDs: 15.5, superficieDp: 16.2 }], [2025]);
     expect(g.opzioni).toBeNull();
-    expect(g.motivoAssenza).toBe(MOTIVO_CON_CAMPAGNA);
+    expect(g.motivoAssenza).toBe(MOTIVO_UN_ANNO);
+    expect(MOTIVO_UN_ANNO).toBe('scegli più anni o togli il filtro Anno di raccolta per vedere la serie');
     expect(g.tabella.righe).toHaveLength(1);
     expect(lineePerCampagna([], { caption: 'c', titolo: 't' }).motivoAssenza).toBe('nessuna campagna con superfici');
   });
 
   it("mini linea dell'anteprima: le campagne del solo intervento", () => {
-    const o = prova(graficoInterventoPerCampagna(SUPERFICI.righe[1], null).opzioni);
+    const o = prova(graficoInterventoPerCampagna(SUPERFICI.righe[1], []).opzioni);
     expect(n(o.aria?.label.description)).toContain('Linee della superficie DS e DP di SRB01 per campagna dal 2024 al 2025');
-    expect(graficoInterventoPerCampagna(SUPERFICI.righe[0], null).opzioni).toBeNull();
+    expect(graficoInterventoPerCampagna(SUPERFICI.righe[0], []).opzioni).toBeNull();
+    // con piu' anni scelti la mini linea ha gli anni scelti
+    expect(graficoInterventoPerCampagna(SUPERFICI.righe[1], [2024, 2025]).opzioni).not.toBeNull();
   });
 
-  it("mini linea dell'anteprima con il filtro Campagna: non si disegna e lo dice, la tabella resta (V1)", () => {
+  it("mini linea dell'anteprima con un solo anno di raccolta: non si disegna e lo dice, la tabella resta (V1)", () => {
     const srb01 = SUPERFICI_TRE_2024.righe.find((r) => r.codiceIntervento === 'SRB01');
     if (!srb01) throw new Error('SRB01 assente');
-    const g = graficoInterventoPerCampagna(srb01, 2024);
+    const g = graficoInterventoPerCampagna(srb01, [2024]);
     expect(g.opzioni).toBeNull();
-    expect(g.motivoAssenza).toBe(MOTIVO_CON_CAMPAGNA);
+    expect(g.motivoAssenza).toBe(MOTIVO_UN_ANNO_ANTEPRIMA);
     expect(g.tabella.righe).toEqual([['2024', '10,50', '10,00']]);
   });
 
   it('verifica incrociata: barre dalla differenza maggiore, zero al centro, segno nel testo e colore per verso', () => {
-    const g = graficoVerifica(SUPERFICI_TRE.righe, 2025, null);
+    const g = graficoVerifica(SUPERFICI_TRE.righe, 2025, []);
     const o = prova(g.opzioni);
     expect(o.yAxis).toMatchObject({ type: 'category', inverse: true, data: ['SRB01', 'SRB02'] });
     expect(o.xAxis?.min).toBe(-(o.xAxis?.max ?? 0));
@@ -371,7 +395,7 @@ describe('RF018: grafici delle superfici (tabella equivalente, omessi dichiarati
     expect(n(o.aria?.label.description)).toBe(
       "Barre orizzontali della differenza fra superficie DP e superficie DS per 2 interventi nella campagna 2025: dalla più alta, SRB01 +0,70 ha, alla più bassa, SRB02 -0,30 ha; a destra dello zero la DP supera la DS. 2 voci omesse per dati mancanti o non utilizzabili.",
     );
-    expect(graficoVerifica(SUPERFICI_SENZA.righe, 2023, 2023).opzioni).toBeNull();
+    expect(graficoVerifica(SUPERFICI_SENZA.righe, 2023, [2023]).opzioni).toBeNull();
   });
 });
 
@@ -400,15 +424,21 @@ describe('RF018: il report come dati e i calcoli spostati dai componenti (H3, H4
       'Verifica incrociata: differenza DP - DS per intervento, campagna 2025',
     ]);
     expect([perIntervento.clic, perCampagna.clic, verifica.clic]).toEqual(['intervento', 'campagna', 'intervento']);
-    expect(perIntervento.criteriFile).toEqual({ intervento: ['SRB01'], campagna: 2025 });
+    expect(perIntervento.criteriFile).toEqual({ intervento: ['SRB01'], anno: ['2025'] });
     expect(perCampagna.criteriFile).toEqual({ intervento: ['SRB01'] });
-    expect(verifica.criteriFile).toEqual({ intervento: ['SRB01'], campagna: 2025 });
+    expect(verifica.criteriFile).toEqual({ intervento: ['SRB01'], anno: ['2025'] });
     expect(perCampagna.fonte).toBe('Fonte: TX-0018, tutte le campagne della risposta. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina, tutte le campagne.');
     expect(verifica.fonte).toContain('Quantità richiesta a premio: non disponibile (fonte quantità richiesta a premio non attiva).');
     expect(perIntervento.dati.omessi).toEqual([`SRA29: ${SENZA_SUPERFICI}`]);
-    const filtrate = cardDelleSuperfici(SUPERFICI_TRE_2024, { campagna: 2024 }, 2024);
-    expect(filtrate[1].fonte).toBe('Fonte: TX-0018 con il filtro Campagna 2024. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina.');
-    expect(filtrate[1].dati.motivoAssenza).toBe(MOTIVO_CON_CAMPAGNA);
+    const filtrate = cardDelleSuperfici(SUPERFICI_TRE_2024, { anno: ['2024'] }, 2024);
+    expect(filtrate[1].fonte).toBe('Fonte: TX-0018 con il filtro Anno di raccolta 2024. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina.');
+    expect(filtrate[1].dati.motivoAssenza).toBe(MOTIVO_UN_ANNO);
+    // con due anni la serie ha i due anni, KPI e barre della campagna piu' recente (le campagne non si sommano)
+    const due = cardDelleSuperfici(superficiPer(SUPERFICI_TRE, '?anno=2024&anno=2025'), { anno: ['2024', '2025'] }, 2025);
+    expect(due[0].titolo).toBe('Superficie DS e DP per intervento, campagna 2025');
+    expect(due[1].dati.opzioni).not.toBeNull();
+    expect(due[1].dati.tabella.righe.map((r) => r[0])).toEqual(['2024', '2025']);
+    expect(due[1].fonte).toBe('Fonte: TX-0018 con il filtro Anno di raccolta 2024, 2025. CSV e XLSX: la tabella di TX-0018 coi filtri della pagina.');
     expect(filtrate[0].dati.omessi).toContain('SRB02: nessuna superficie nella campagna 2024 (non valorizzato)');
   });
 
@@ -427,12 +457,6 @@ describe('RF018: il report come dati e i calcoli spostati dai componenti (H3, H4
     expect([senza.riferimento, senza.altre.map((c) => c.anno), senza.premio?.anno]).toEqual([undefined, [2025, 2024], 2025]);
     expect(campagneDellAnteprima(srb01, 2023).riferimento).toBeUndefined();
     expect(campagneDellAnteprima(SUPERFICI.righe[0], 2025)).toEqual({ riferimento: undefined, altre: [], premio: undefined });
-  });
-
-  it('pannello: campagne proposte dalla risposta e quella scelta (voci e descrizione dell intervento: entities/filtri)', () => {
-    expect(campagneProposte([2025, 2024], undefined)).toEqual([2025, 2024]);
-    expect(campagneProposte([2025, 2024], 2024)).toEqual([2025, 2024]);
-    expect(campagneProposte([2024], 2023)).toEqual([2023, 2024]);
   });
 });
 

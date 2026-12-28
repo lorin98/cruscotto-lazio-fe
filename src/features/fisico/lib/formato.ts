@@ -35,8 +35,8 @@ export function testoQuantitaPremio(q: DatoMotivatoLike<number> | null | undefin
 }
 
 /**
- * Motivo di una riga senza superfici nella risposta letta SENZA il filtro Campagna (NON_VALORIZZATO): intervento non a
- * superficie o NO SIGC (D-01 del backend). Con il filtro vale testoNonNellaCampagnaFiltrata.
+ * Motivo di una riga senza superfici nella risposta letta SENZA il filtro Anno di raccolta (NON_VALORIZZATO): intervento
+ * non a superficie o NO SIGC (D-01 del backend). Con il filtro vale testoSenzaSuperfici con gli anni.
  */
 export const SENZA_SUPERFICI = 'nessuna superficie in nessuna campagna (non valorizzato: intervento non a superficie o NO SIGC)';
 
@@ -46,31 +46,40 @@ export function testoNonInCampagna(anno: number): string {
 }
 
 /**
- * "nessuna superficie nella campagna 2024 (non valorizzato)": con il filtro Campagna la risposta dice NON_VALORIZZATO anche
- * per un intervento che ha superfici in altre campagne (SC-FS_SUPERFICIE_CAMPAGNA), quindi mai "in nessuna campagna" (D1).
+ * "nessuna superficie nella campagna 2024 (non valorizzato)": con il filtro Anno di raccolta la risposta dice
+ * NON_VALORIZZATO anche per un intervento che ha superfici in altre campagne (SC-FS_SUPERFICIE_CAMPAGNA), quindi mai "in
+ * nessuna campagna" (D1).
  */
 export function testoNonNellaCampagnaFiltrata(anno: number): string {
   return `${testoNonInCampagna(anno)} (non valorizzato)`;
 }
 
-/** Un intervento senza superfici nella risposta: in nessuna campagna (letta senza filtro) o nella campagna filtrata. */
-export function testoSenzaSuperfici(campagnaRisposta: number | null): string {
-  return campagnaRisposta === null ? SENZA_SUPERFICI : testoNonNellaCampagnaFiltrata(campagnaRisposta);
+/** "nella campagna 2024" o "nelle campagne 2024, 2025": gli anni di raccolta filtrati, in ordine crescente. */
+export function nelleCampagne(anni: readonly number[]): string {
+  const ordinati = [...anni].sort((a, b) => a - b);
+  return ordinati.length === 1 ? `nella campagna ${ordinati[0]}` : `nelle campagne ${ordinati.join(', ')}`;
+}
+
+/** Un intervento senza superfici nella risposta: in nessuna campagna (letta senza filtro) o negli anni filtrati. */
+export function testoSenzaSuperfici(anniRisposta: readonly number[]): string {
+  return anniRisposta.length === 0 ? SENZA_SUPERFICI : `nessuna superficie ${nelleCampagne(anniRisposta)} (non valorizzato)`;
 }
 
 /**
  * Lo stato vuoto "nessuna superficie" (decisione D1 del 22/10/2026): senza filtro gli interventi non sono a superficie o
  * non sono SIGC; con il filtro Campagna la risposta dice solo di quella campagna, e la frase dice come vedere le altre.
  */
-export function testoNessunaSuperficie(campagnaRisposta: number | null): string {
-  if (campagnaRisposta === null) return 'Nessuna superficie per gli interventi scelti: gli interventi non sono a superficie o non sono SIGC (non valorizzato).';
-  return `Nessuna superficie per gli interventi scelti nella campagna ${campagnaRisposta} (non valorizzato). Togli il filtro Campagna per vedere le altre campagne.`;
+export function testoNessunaSuperficie(anniRisposta: readonly number[]): string {
+  if (anniRisposta.length === 0) return 'Nessuna superficie per gli interventi scelti: gli interventi non sono a superficie o non sono SIGC (non valorizzato).';
+  return `Nessuna superficie per gli interventi scelti ${nelleCampagne(anniRisposta)} (non valorizzato). Togli il filtro Anno di raccolta per vedere le altre campagne.`;
 }
 
-/** La fonte della mini linea dell'anteprima: con il filtro Campagna l'anteprima mostra solo la campagna filtrata, e lo dice. */
-export function fonteLineaIntervento(campagnaRisposta: number | null): string {
-  if (campagnaRisposta === null) return "Fonte: TX-0018, superfici dell'intervento campagna per campagna (le campagne non si sommano).";
-  return `Fonte: TX-0018 con il filtro Campagna ${campagnaRisposta}: l'anteprima mostra solo la campagna ${campagnaRisposta}.`;
+/** La fonte della mini linea dell'anteprima: con il filtro Anno di raccolta l'anteprima mostra solo gli anni filtrati, e lo dice. */
+export function fonteLineaIntervento(anniRisposta: readonly number[]): string {
+  if (anniRisposta.length === 0) return "Fonte: TX-0018, superfici dell'intervento campagna per campagna (le campagne non si sommano).";
+  const testo = [...anniRisposta].sort((a, b) => a - b).join(', ');
+  const solo = anniRisposta.length === 1 ? `la campagna ${testo}` : `le campagne ${testo}`;
+  return `Fonte: TX-0018 con il filtro Anno di raccolta ${testo}: l'anteprima mostra solo ${solo}.`;
 }
 
 /** "su 3 domande di pagamento: 33,3 %", oppure "nessuna domanda di pagamento" (la quota non si calcola). */

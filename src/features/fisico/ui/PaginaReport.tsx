@@ -41,6 +41,8 @@ interface PropsPagina<D extends RispostaReport> {
   sottotitolo: string;
   /** Il titolo del pannello dei filtri. */
   titoloPannello: string;
+  /** Perche' il pannello non ha il filtro Anno di raccolta (revisioni del 28/12/2026, scelta A4 dell'utente). */
+  notaAnno?: string;
   /** Il testo della pill della risposta nella barra, fra il perimetro e "Dati al" (il periodo dell'output); nessuna pill senza. */
   pill?: (d: D) => string;
   /** Il testo dello stato vuoto, coi filtri attivi o senza. */
@@ -61,7 +63,7 @@ function PillDellaRisposta<D extends RispostaReport>({ d, pill }: { d: D | undef
   );
 }
 
-export function PaginaReport<D extends RispostaReport>({ pagina, stato, briciola, titolo, titoloDocumento, sottotitolo, titoloPannello, pill, testoVuoto, codiciRisposta, children }: PropsPagina<D>) {
+export function PaginaReport<D extends RispostaReport>({ pagina, stato, briciola, titolo, titoloDocumento, sottotitolo, titoloPannello, notaAnno, pill, testoVuoto, codiciRisposta, children }: PropsPagina<D>) {
   const { filtri, valori, pannello, chiudi, onApplica } = pagina;
   // righe di contesto del PNG dei grafici (NFR-50, hook del kit): filtri applicati, perimetro, profilo, ultimo dato
   const d = stato.data;
@@ -77,6 +79,7 @@ export function PaginaReport<D extends RispostaReport>({ pagina, stato, briciola
       onApplica={onApplica}
       onChiudi={chiudi}
       nota={NOTA_PANNELLO}
+      notaAnno={notaAnno}
     />
   );
   return (

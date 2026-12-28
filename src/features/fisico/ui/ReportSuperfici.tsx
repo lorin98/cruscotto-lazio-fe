@@ -11,7 +11,7 @@ import { CardGrafico, ConMotivoSeNonPertinente, Griglia, InterruttoreVista, Kpi,
 import type { ClicGrafico, NomeIcona, TonoKpi, VistaGrafico } from '../../../shared/ui';
 import type { SuperficieAmmissibile } from '../api';
 import type { InterventoSuperficie } from '../lib/dto';
-import { campagnaDaTesto, conCampagna, soloIntervento } from '../lib/criteri';
+import { campagnaDaTesto, conAnni, soloIntervento } from '../lib/criteri';
 import type { Criteri } from '../lib/criteri';
 import { testoNessunaSuperficie } from '../lib/formato';
 import { cardDelleSuperfici, kpiDellaCampagna } from '../lib/report';
@@ -87,13 +87,13 @@ export interface PropsReport {
   descrizioneDi: (codice: string) => string | undefined;
 }
 
-/** Nessuna superficie per gli interventi scelti: in nessuna campagna, o nella campagna filtrata (D1); mai una pagina di zeri. */
-function NessunaSuperficie({ campagna, onModifica }: { campagna: number | null; onModifica: () => void }) {
+/** Nessuna superficie per gli interventi scelti: in nessuna campagna, o negli anni filtrati (D1); mai una pagina di zeri. */
+function NessunaSuperficie({ anni, onModifica }: { anni: readonly number[]; onModifica: () => void }) {
   // con le superfici non pertinenti il vuoto dice il motivo e non invita a cambiare i filtri (review M-05)
   return (
     <ConMotivoSeNonPertinente>
       <Vuoto>
-        <VuotoConFiltri onModifica={onModifica}>{testoNessunaSuperficie(campagna)}</VuotoConFiltri>
+        <VuotoConFiltri onModifica={onModifica}>{testoNessunaSuperficie(anni)}</VuotoConFiltri>
       </Vuoto>
     </ConMotivoSeNonPertinente>
   );
@@ -102,8 +102,8 @@ function NessunaSuperficie({ campagna, onModifica }: { campagna: number | null; 
 /** Il report della campagna di riferimento: KPI, card con le due viste, anteprima; senza superfici lo stato vuoto. */
 export function Report({ d, criteri, vista, onVista, applica, onModificaFiltri, descrizioneDi }: PropsReport) {
   const [aperto, setAperto] = useState<string | null>(null);
-  const esito = esitoSuperfici(d.righe, criteri.campagna);
-  if (esito.tipo !== 'dati') return <NessunaSuperficie campagna={esito.tipo === 'senza-superfici' ? esito.campagna : null} onModifica={onModificaFiltri} />;
+  const esito = esitoSuperfici(d.righe, d.anni);
+  if (esito.tipo !== 'dati') return <NessunaSuperficie anni={esito.tipo === 'senza-superfici' ? esito.anni : []} onModifica={onModificaFiltri} />;
   const riga = aperto === null ? null : (d.righe.find((r) => r.codiceIntervento === aperto) ?? null);
   const mostraSolo = (codice: string) => {
     setAperto(null);
@@ -116,12 +116,12 @@ export function Report({ d, criteri, vista, onVista, applica, onModificaFiltri, 
         {/* interruttore di pagina: quello del kit, nello stesso ordine Grafico | Tabella di ogni card */}
         <InterruttoreVista etichetta="Vista delle superfici" vista={vista} onVista={onVista} className="mb-3" />
         {vista === 'tabella' ? (
-          <TabellaSuperfici righe={d.righe} campagnaRisposta={d.campagna} criteri={criteri} onRiga={setAperto} />
+          <TabellaSuperfici righe={d.righe} anniRisposta={d.anni} criteri={criteri} onRiga={setAperto} />
         ) : (
-          <Grafici d={d} criteri={criteri} campagna={esito.campagna} onIntervento={setAperto} onCampagna={(anno) => applica(conCampagna(criteri, anno))} />
+          <Grafici d={d} criteri={criteri} campagna={esito.campagna} onIntervento={setAperto} onCampagna={(anno) => applica(conAnni(criteri, [anno]))} />
         )}
       </Sezione>
-      <AnteprimaIntervento riga={riga} campagna={esito.campagna} campagnaRisposta={d.campagna} descrizione={riga ? descrizioneDi(riga.codiceIntervento) : undefined} onChiudi={() => setAperto(null)} onMostraSolo={mostraSolo} />
+      <AnteprimaIntervento riga={riga} campagna={esito.campagna} anniRisposta={d.anni} descrizione={riga ? descrizioneDi(riga.codiceIntervento) : undefined} onChiudi={() => setAperto(null)} onMostraSolo={mostraSolo} />
     </>
   );
 }

@@ -127,6 +127,7 @@ export function UnitAmount() {
       titoloDocumento="Unit Amount - Fisico"
       sottotitolo={SOTTOTITOLO}
       titoloPannello="Filtri dei report fisici"
+      notaAnno="Anno di raccolta: qui non c'è. Le righe di Unit Amount sono per esercizio finanziario, non per domanda: il filtro per anno di raccolta degli altri ambiti non si applica."
       testoVuoto={testoVuotoUnitAmount}
       codiciRisposta={[...new Set((stato.data?.righe ?? []).flatMap((r) => (r.codiceIntervento ? [r.codiceIntervento] : [])))]}
     >

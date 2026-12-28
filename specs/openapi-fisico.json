@@ -430,13 +430,13 @@
       "SuperficieAmmissibile": {
         "description": "TX-0018: superficie ammissibile della domanda di sostegno e della domanda di pagamento per intervento e campagna",
         "properties": {
-          "campagna": {
-            "description": "Campagna richiesta; null = tutte le campagne presenti",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
+          "anni": {
+            "description": "Anni di raccolta (campagne) del filtro anno, in ordine crescente; vuoto = tutte le campagne presenti (D-01 Rev. 4)",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
           },
           "perimetro": {
             "description": "Sempre REGIONALE: le letture dell'area fisica non hanno perimetro ADA",
@@ -460,7 +460,7 @@
           }
         },
         "required": [
-          "campagna",
+          "anni",
           "perimetro",
           "righe",
           "ultimiDatiSincronizzati"
@@ -937,9 +937,9 @@
         "operationId": "TX-0018",
         "parameters": [
           {
-            "description": "Id dell'azione portante (ripetibile, numerico)",
+            "description": "Anno di raccolta, cioe' la campagna (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda o, per l'ASR2-20, quella della presenza. Assente = tutte le campagne presenti. Sostituisce il parametro campagna, che e' rifiutato (400 DATO_NON_VALIDO)",
             "in": "query",
-            "name": "azione",
+            "name": "anno",
             "schema": {
               "items": {
                 "type": "string"
@@ -948,12 +948,14 @@
             }
           },
           {
-            "description": "Anno di campagna, 2000-2100; assente = tutte le campagne presenti",
-            "example": 2025,
+            "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
-            "name": "campagna",
+            "name": "azione",
             "schema": {
-              "type": "integer"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {
@@ -1120,9 +1122,9 @@
             }
           },
           {
-            "description": "Id dell'azione portante (ripetibile, numerico)",
+            "description": "Anno di raccolta, cioe' la campagna (ripetibile, 2000-2100, al piu' 100 valori; valori in alternativa): la campagna della domanda o, per l'ASR2-20, quella della presenza. Assente = tutte le campagne presenti. Sostituisce il parametro campagna, che e' rifiutato (400 DATO_NON_VALIDO)",
             "in": "query",
-            "name": "azione",
+            "name": "anno",
             "schema": {
               "items": {
                 "type": "string"
@@ -1131,12 +1133,14 @@
             }
           },
           {
-            "description": "Anno di campagna, 2000-2100; assente = tutte le campagne presenti",
-            "example": 2025,
+            "description": "Id dell'azione portante (ripetibile, numerico)",
             "in": "query",
-            "name": "campagna",
+            "name": "azione",
             "schema": {
-              "type": "integer"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           {

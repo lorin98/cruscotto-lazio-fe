@@ -2,53 +2,43 @@
 // finanziario: OP-FIS-01). Il pannello dei filtri del programma con le voci di TX-0060 dell'elenco operativo (decisione G2)
 // e il suo stato senza voci (senza il grant di TX-0060 o con TX-0060 in errore: Intervento propone i codici delle righe
 // della risposta, il report resta leggibile) e' quello comune di entities/filtri (PannelloFiltriProgramma, nato qui e
-// spostato quando l'istituzionale ne ha avuto bisogno uguale); qui la campagna: una sola, o "Tutte le campagne", dalle
-// campagne della risposta di TX-0018 (con una campagna nell'indirizzo la risposta ha solo quella: il gruppo propone
-// quella e "Tutte le campagne", senza una seconda lettura: scelta approvata il 22/10/2026). La scelta e' una bozza:
-// "Applica i filtri" la porta nell'indirizzo, "Azzera" toglie subito i filtri. I controlli sono quelli del kit (gruppo, chip a scelta
-// singola per la campagna: review H1), bootstrap-italia nativi; focus trap ed Esc del PannelloLaterale di react-aria.
-import { PannelloFiltriProgramma } from '../../../entities/filtri';
-import { Gruppo, Scelte } from '../../../shared/ui';
+// spostato quando l'istituzionale ne ha avuto bisogno uguale); qui l'anno di raccolta (dal 28/12/2026, al posto della
+// campagna a un solo anno: wireframe superfici approvato il 28/12/2026, D-01 Rev. 4 del backend), a scelta multipla con le
+// voci di TX-0060 (`anni`), che restano tutte anche con anni gia' scelti; gli anni scelti che TX-0060 non ha restano voci.
+// La scelta e' una bozza: "Applica i filtri" la porta nell'indirizzo, "Azzera" toglie subito i filtri. I controlli sono
+// quelli del kit (gruppo, caselle), bootstrap-italia nativi; focus trap ed Esc del PannelloLaterale di react-aria.
+import { GruppoAnnoRaccolta, PannelloFiltriProgramma } from '../../../entities/filtri';
 import type { StatoQuery } from '../../../shared/ui';
 import type { ValoriFiltriElenco } from '../api';
-import { campagnaDaTesto, conCampagna } from '../lib/criteri';
+import { conAnni } from '../lib/criteri';
 import type { Criteri } from '../lib/criteri';
-import { campagneProposte } from '../lib/superfici';
 
 const NOTA =
-  "Voci di Intervento, obiettivi e azioni portanti da TX-0060 dell'elenco operativo (valori regionali); voci di Campagna dalle campagne della risposta. La campagna è una sola alla volta.";
+  "Voci di Intervento, obiettivi e azioni portanti da TX-0060 dell'elenco operativo (valori regionali: nessun profilo con csr.tx-0018.read ha un perimetro ADA); voci di Anno di raccolta dagli anni di TX-0060. Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). Con più anni scelti KPI, barre per intervento e verifica incrociata sono dell'anno più recente fra quelli scelti (le superfici di campagne diverse non si sommano) e la serie per campagna mostra gli anni scelti. I filtri restano nell'indirizzo della pagina.";
 
-/** Campagna: una sola alla volta, oppure tutte (parametro non ripetibile di TX-0018): "Tutte le campagne" e' la voce senza valore. */
-function GruppoCampagna({ campagne, scelta, onScegli }: { campagne: readonly number[]; scelta: number | undefined; onScegli: (c: number | undefined) => void }) {
-  const voci = [{ valore: '', etichetta: 'Tutte le campagne' }, ...campagne.map((c) => ({ valore: String(c), etichetta: String(c) }))];
-  return (
-    <Gruppo titolo="Campagna (un solo anno)" scelti={scelta === undefined ? 0 : 1} aperto>
-      <Scelte etichetta="Campagna" opzioni={voci} scelti={[scelta === undefined ? '' : String(scelta)]} esclusive onCambia={(v) => onScegli(campagnaDaTesto(v[0]))} />
-    </Gruppo>
-  );
-}
+const NOTA_ANNO = "Campagna della domanda, come negli altri ambiti (per l'ASR2-20 la campagna del file). Gli anni di TX-0060 dell'elenco operativo (anni). Nessun anno scelto = tutte le campagne.";
 
 interface PropsPannello {
   aperto: boolean;
   criteri: Criteri;
   /** La lettura di TX-0060; null senza il grant csr.tx-0060.read. */
   valori: StatoQuery<ValoriFiltriElenco> | null;
-  /** Campagne proposte: quelle della risposta di TX-0018 (e quella scelta). */
-  campagne: readonly number[];
   /** Codici degli interventi della risposta: le voci di Intervento senza TX-0060. */
   codiciRisposta: readonly string[];
   onApplica: (c: Criteri) => void;
   onChiudi: () => void;
 }
 
-export function PannelloFiltriSuperfici({ campagne, ...pannello }: PropsPannello) {
+export function PannelloFiltriSuperfici(pannello: PropsPannello) {
   return (
     <PannelloFiltriProgramma<Criteri>
       {...pannello}
       titolo="Filtri delle superfici ammissibili"
       nessuno={{}}
       nota={NOTA}
-      altriGruppi={(bozza, setBozza) => <GruppoCampagna campagne={campagneProposte(campagne, bozza.campagna)} scelta={bozza.campagna} onScegli={(c) => setBozza((b) => conCampagna(b, c))} />}
+      altriGruppi={(bozza, setBozza) => (
+        <GruppoAnnoRaccolta anni={pannello.valori?.data?.anni} scelti={bozza.anno ?? []} onCambia={(anni) => setBozza((b) => conAnni(b, anni))} nota={NOTA_ANNO} />
+      )}
     />
   );
 }

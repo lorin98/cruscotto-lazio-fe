@@ -25,7 +25,7 @@ const profilo = (roles: string[]) =>
 
 /**
  * Le letture di TX-0018 (query string) e di TX-0060 dichiarate dal test. TX-0018 risponde come il backend ai criteri della
- * query (superficiPer: interventi richiesti; con la campagna, la sola campagna e NON_VALORIZZATO per gli altri; review V2).
+ * query (superficiPer: interventi richiesti; con gli anni, le sole campagne di quegli anni e NON_VALORIZZATO per gli altri; review V2).
  */
 function servi(corpo: SuperficieAmmissibile = SUPERFICI, valori: object = VALORI) {
   const superfici: string[] = [];
@@ -102,17 +102,38 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     ]);
   });
 
-  it('con il filtro Campagna i KPI sono di quella campagna e la serie per campagna dice perche non si disegna', async () => {
+  it('con un solo anno di raccolta i KPI sono di quella campagna e la serie per campagna dice perche non si disegna', async () => {
     const { superfici } = servi();
-    apri(`${PERCORSO}?campagna=2024`);
+    apri(`${PERCORSO}?anno=2024`);
     await titoloKpi(2024);
-    expect(superfici).toEqual(['?campagna=2024']);
+    expect(superfici).toEqual(['?anno=2024']);
     const serie = await trovaCard('Superficie DS e DP per campagna');
     expect(serie.getAttribute('data-card-grafico')).toBe('assente');
-    expect(serie.textContent).toContain('togli il filtro Campagna per vedere tutte le campagne');
+    expect(serie.textContent).toContain('scegli più anni o togli il filtro Anno di raccolta per vedere la serie');
   });
 
-  it('il clic su un punto della serie per campagna mette il filtro Campagna su quell anno (stessa pagina)', async () => {
+  it("con piu anni di raccolta KPI e barre dell'anno piu recente scelto, la serie con gli anni scelti (D-01 Rev. 4)", async () => {
+    const { superfici } = servi(SUPERFICI_TRE);
+    apri(`${PERCORSO}?anno=2025&anno=2024`);
+    await titoloKpi(2025);
+    expect(superfici).toEqual(['?anno=2024&anno=2025']);
+    expect(await trovaCard('Superficie DS e DP per intervento, campagna 2025')).toBeTruthy();
+    const serie = await trovaCard('Superficie DS e DP per campagna');
+    expect(serie.getAttribute('data-card-grafico')).not.toBe('assente');
+    expect(serie.textContent).toContain('Fonte: TX-0018 con il filtro Anno di raccolta 2024, 2025.');
+    // un chip per anno nella barra dei filtri
+    expect(screen.getByRole('button', { name: 'Togli il filtro Anno di raccolta 2024' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Togli il filtro Anno di raccolta 2025' })).toBeTruthy();
+  });
+
+  it('un indirizzo salvato col vecchio parametro campagna apre la pagina senza filtro per anno', async () => {
+    const { superfici } = servi();
+    apri(`${PERCORSO}?campagna=2024`);
+    await titoloKpi(2025);
+    expect(superfici).toEqual(['']);
+  });
+
+  it('il clic su un punto della serie per campagna mette il filtro Anno di raccolta su quell anno (stessa pagina)', async () => {
     servi();
     const { router } = apri();
     const card = await trovaCard('Superficie DS e DP per campagna');
@@ -121,7 +142,7 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     // il focus dentro la card, come dopo l'interruttore Grafico | Tabella
     within(card).getByRole('button', { name: 'Grafico' }).focus();
     clicSulDato(grafico, 0, 0);
-    await waitFor(() => expect(router.state.location.search).toBe('?campagna=2024'));
+    await waitFor(() => expect(router.state.location.search).toBe('?anno=2024'));
     expect(router.state.location.pathname).toBe(PERCORSO);
     // la card sparisce col report: il focus va sul titolo della pagina, non sul body (A1)
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Fisico: superfici ammissibili per intervento' })));
@@ -163,7 +184,7 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     await userEvent.click(screen.getByRole('button', { name: 'Scarica la tabella Superfici per intervento e campagna in CSV' }));
     await waitFor(() => expect(clic).toHaveBeenCalledTimes(3));
     expect(richieste).toEqual([
-      '/api/fisico/superficie-ammissibile/csv?intervento=SRB01&campagna=2025 XMLHttpRequest',
+      '/api/fisico/superficie-ammissibile/csv?intervento=SRB01&anno=2025 XMLHttpRequest',
       '/api/fisico/superficie-ammissibile/xlsx?intervento=SRB01 XMLHttpRequest',
       '/api/fisico/superficie-ammissibile/csv?intervento=SRB01 XMLHttpRequest',
     ]);
@@ -195,25 +216,25 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
 
   it('nessuna superficie nella campagna scelta: lo stato dice solo di quella campagna e come vedere le altre (D1), mai una pagina di zeri', async () => {
     const { superfici } = servi();
-    apri(`${PERCORSO}?campagna=2023`);
+    apri(`${PERCORSO}?anno=2023`);
     // SRB01 ha superfici nel 2024 e nel 2025: con il filtro 2023 la pagina non dice che non e' a superficie
-    const vuoto = await screen.findByText('Nessuna superficie per gli interventi scelti nella campagna 2023 (non valorizzato). Togli il filtro Campagna per vedere le altre campagne.');
+    const vuoto = await screen.findByText('Nessuna superficie per gli interventi scelti nella campagna 2023 (non valorizzato). Togli il filtro Anno di raccolta per vedere le altre campagne.');
     expect(vuoto.closest('[role="status"]')).not.toBeNull();
-    expect(superfici).toEqual(['?campagna=2023']);
+    expect(superfici).toEqual(['?anno=2023']);
     expect(screen.queryByRole('heading', { level: 2, name: /^Totali della campagna/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Modifica i filtri' })).toBeTruthy();
   });
 
-  it('nessuna superficie in nessuna campagna, senza filtro Campagna: gli interventi non sono a superficie o non sono SIGC', async () => {
+  it('nessuna superficie in nessuna campagna, senza filtro Anno di raccolta: gli interventi non sono a superficie o non sono SIGC', async () => {
     servi();
     apri(`${PERCORSO}?intervento=SRA29`);
     expect(await screen.findByText('Nessuna superficie per gli interventi scelti: gli interventi non sono a superficie o non sono SIGC (non valorizzato).')).toBeTruthy();
   });
 
-  it('con il filtro Campagna un intervento con superfici in altre campagne e detto non nella campagna filtrata (V1)', async () => {
-    // SRB02 ha superfici solo nel 2025: con ?campagna=2024 la risposta lo da' con campagne vuote e NON_VALORIZZATO
+  it('con il filtro Anno di raccolta un intervento con superfici in altre campagne e detto non nella campagna filtrata (V1)', async () => {
+    // SRB02 ha superfici solo nel 2025: con ?anno=2024 la risposta lo da' con campagne vuote e NON_VALORIZZATO
     servi(SUPERFICI_TRE);
-    apri(`${PERCORSO}?campagna=2024`);
+    apri(`${PERCORSO}?anno=2024`);
     await titoloKpi(2024);
     const perIntervento = await trovaCard('Superficie DS e DP per intervento, campagna 2024');
     expect(perIntervento.textContent).toContain('SRB02: nessuna superficie nella campagna 2024 (non valorizzato)');
@@ -232,8 +253,8 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     await userEvent.click(within(tabella).getByRole('row', { name: "Apri l'anteprima dell'intervento SRB01, campagna 2024" }));
     const linea = await trovaCard('Superficie DS e DP di SRB01 per campagna');
     expect(linea.getAttribute('data-card-grafico')).toBe('assente');
-    expect(linea.textContent).toContain('togli il filtro Campagna per vedere tutte le campagne');
-    expect(linea.textContent).toContain("Fonte: TX-0018 con il filtro Campagna 2024: l'anteprima mostra solo la campagna 2024.");
+    expect(linea.textContent).toContain('con il filtro Anno di raccolta la serie non si disegna: togli il filtro Anno di raccolta per vedere tutte le campagne');
+    expect(linea.textContent).toContain("Fonte: TX-0018 con il filtro Anno di raccolta 2024: l'anteprima mostra solo la campagna 2024.");
   });
 
   it('caricamento con lo scheletro e aria-live, poi i dati', async () => {
@@ -272,14 +293,14 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
 
   it("anteprima dell'intervento dalla riga (Invio), con la descrizione di TX-0060; Mostra solo resta nella pagina", async () => {
     servi();
-    const { router } = apri(`${PERCORSO}?campagna=2025`);
+    const { router } = apri(`${PERCORSO}?anno=2025`);
     await userEvent.click(within(await screen.findByRole('group', { name: 'Vista delle superfici' })).getByRole('button', { name: 'Tabella' }));
     screen.getByRole('row', { name: "Apri l'anteprima dell'intervento SRB01, campagna 2025" }).focus();
     await userEvent.keyboard('{Enter}');
     const anteprima = await screen.findByRole('dialog', { name: 'SRB01' });
     expect(anteprima.textContent).toContain('Sostegno zone con svantaggi naturali montagna');
     await userEvent.click(within(anteprima).getByRole('button', { name: 'Mostra solo SRB01' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRB01&campagna=2025'));
+    await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRB01&anno=2025'));
     expect(router.state.location.pathname).toBe(PERCORSO);
     // la riga che ha aperto l'anteprima sparisce col report: il focus va sul titolo della pagina, non sul body (A1)
     const h1 = screen.getByRole('heading', { level: 1, name: 'Fisico: superfici ammissibili per intervento' });
@@ -290,7 +311,7 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
 
   it("link dettaglio-intervento-superfici: Apri il dettaglio dell'intervento porta al dettaglio del fisico (un link vero, nessun filtro)", async () => {
     servi();
-    const { router } = apri(`${PERCORSO}?campagna=2025`);
+    const { router } = apri(`${PERCORSO}?anno=2025`);
     await userEvent.click(within(await screen.findByRole('group', { name: 'Vista delle superfici' })).getByRole('button', { name: 'Tabella' }));
     screen.getByRole('row', { name: "Apri l'anteprima dell'intervento SRB01, campagna 2025" }).focus();
     await userEvent.keyboard('{Enter}');
@@ -307,7 +328,7 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
   it('il link al dettaglio si nasconde senza nessuno dei grant del dettaglio; Mostra solo resta', async () => {
     profilo(['csr.tx-0060.read']);
     servi();
-    apri(`${PERCORSO}?campagna=2025`);
+    apri(`${PERCORSO}?anno=2025`);
     await userEvent.click(within(await screen.findByRole('group', { name: 'Vista delle superfici' })).getByRole('button', { name: 'Tabella' }));
     screen.getByRole('row', { name: "Apri l'anteprima dell'intervento SRB01, campagna 2025" }).focus();
     await userEvent.keyboard('{Enter}');
@@ -350,15 +371,15 @@ describe('RF018: superficie ammissibile della domanda di sostegno e di pagamento
     const bottone = screen.getByRole('button', { name: /^Filtri/ });
     await userEvent.click(bottone);
     const pannello = await screen.findByRole('dialog', { name: 'Filtri delle superfici ammissibili' });
-    await userEvent.click(within(pannello).getByRole('button', { name: '2024' }));
+    await userEvent.click(within(pannello).getByRole('checkbox', { name: '2024' }));
     await userEvent.click(within(pannello).getByRole('button', { name: 'Applica i filtri' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?campagna=2024'));
+    await waitFor(() => expect(router.state.location.search).toBe('?anno=2024'));
     await waitFor(() => expect(document.activeElement).toBe(bottone));
   });
 });
 
 describe("RA006: valori dei filtri delle superfici da TX-0060 dell'elenco operativo (decisione G2)", () => {
-  it('le voci di Intervento e degli obiettivi vengono da TX-0060; la campagna dalle campagne della risposta', async () => {
+  it('le voci di Intervento, degli obiettivi e di Anno di raccolta vengono da TX-0060', async () => {
     const { filtri } = servi();
     apri();
     await titoloKpi(2025);
@@ -367,20 +388,18 @@ describe("RA006: valori dei filtri delle superfici da TX-0060 dell'elenco operat
     expect(within(pannello).getByRole('checkbox', { name: 'SRA29 Agricoltura biologica' })).toBeTruthy();
     expect(within(pannello).getByRole('group', { name: 'Obiettivo specifico (OS)' })).toBeTruthy();
     expect(within(pannello).getByText("Non disponibile finché nessun intervento è collegato a un'azione portante.")).toBeTruthy();
-    expect(within(within(pannello).getByRole('group', { name: 'Campagna' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Tutte le campagne', '2025', '2024']);
+    expect(within(pannello).getAllByRole('checkbox', { name: /^20\d\d$/ }).map((c) => c.getAttribute('aria-label') ?? c.closest('label')?.textContent?.trim())).toEqual(['2023', '2024', '2025']);
+    expect(within(pannello).getByText(/^Campagna della domanda, come negli altri ambiti/)).toBeTruthy();
     expect(filtri.length).toBeGreaterThan(0);
   });
 
-  it('con una campagna nell indirizzo il pannello propone quella e Tutte le campagne, senza una seconda lettura di TX-0018', async () => {
+  it('con un anno nell indirizzo il pannello propone tutti gli anni di TX-0060 con quello scelto, senza una seconda lettura di TX-0018', async () => {
     const { superfici } = servi();
-    apri(`${PERCORSO}?campagna=2024`);
+    apri(`${PERCORSO}?anno=2024`);
     await titoloKpi(2024);
     await userEvent.click(screen.getByRole('button', { name: /^Filtri/ }));
-    const campagna = within(await screen.findByRole('dialog', { name: 'Filtri delle superfici ammissibili' })).getByRole('group', { name: 'Campagna' });
-    expect(within(campagna).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-      ['Tutte le campagne', 'false'],
-      ['2024', 'true'],
-    ]);
+    const pannello = await screen.findByRole('dialog', { name: 'Filtri delle superfici ammissibili' });
+    expect(['2023', '2024', '2025'].map((a) => (within(pannello).getByRole('checkbox', { name: a }) as HTMLInputElement).checked)).toEqual([false, true, false]);
     expect(superfici).toHaveLength(1);
   });
 
@@ -422,9 +441,9 @@ describe("RA006: valori dei filtri delle superfici da TX-0060 dell'elenco operat
 
   it('i chip della barra si tolgono uno alla volta (stessa pagina, nuova lettura) e il focus resta nella barra', async () => {
     const { superfici } = servi();
-    const { router } = apri(`${PERCORSO}?intervento=SRB01&campagna=2025`);
+    const { router } = apri(`${PERCORSO}?intervento=SRB01&anno=2025`);
     await titoloKpi(2025);
-    const togli = screen.getByRole('button', { name: 'Togli il filtro Campagna 2025' });
+    const togli = screen.getByRole('button', { name: 'Togli il filtro Anno di raccolta 2025' });
     await userEvent.click(togli);
     await waitFor(() => expect(router.state.location.search).toBe('?intervento=SRB01'));
     await waitFor(() => expect(superfici.at(-1)).toBe('?intervento=SRB01'));

@@ -25,7 +25,6 @@ import { useSuperfici } from '../api';
 import type { SuperficieAmmissibile } from '../api';
 import { ricercaDaCriteri, testiCriteri } from '../lib/criteri';
 import { PERCORSI } from '../lib/pagine';
-import { campagnePresenti } from '../lib/superfici';
 import { PannelloFiltriSuperfici } from './PannelloFiltriSuperfici';
 import { Report } from './ReportSuperfici';
 import type { PropsReport } from './ReportSuperfici';
@@ -94,7 +93,7 @@ export function SuperficiAmmissibili() {
         <TestaPagina titolo="Fisico: superfici ammissibili per intervento" titoloDocumento="Superfici ammissibili - Fisico" sottotitolo={SOTTOTITOLO} refTitolo={h1} />
         <CorpoSuperfici stato={stato} inAttesa={inAttesa} np={np} criteri={criteri} vista={vista} onVista={setVista} applica={applicaConFocus} onModificaFiltri={() => apri('vuoto')} descrizioneDi={descrizioneDi} />
       </main>
-      <PannelloFiltriSuperfici aperto={pannello !== null} criteri={criteri} valori={valori} campagne={campagnePresenti(righe)} codiciRisposta={righe.map((r) => r.codiceIntervento)} onChiudi={chiudi} onApplica={onApplica} />
+      <PannelloFiltriSuperfici aperto={pannello !== null} criteri={criteri} valori={valori} codiciRisposta={righe.map((r) => r.codiceIntervento)} onChiudi={chiudi} onApplica={onApplica} />
     </>
   );
 }

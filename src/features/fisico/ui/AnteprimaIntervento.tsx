@@ -43,11 +43,11 @@ function VociRiferimento({ c }: { c: CampagnaSuperficie }) {
 }
 
 /** Superfici della campagna di riferimento con la verifica incrociata, poi le altre campagne dalla piu' recente. */
-function Superfici({ riga, campagna, campagnaRisposta }: { riga: InterventoSuperficie; campagna: number | null; campagnaRisposta: number | null }) {
+function Superfici({ riga, campagna, anniRisposta }: { riga: InterventoSuperficie; campagna: number | null; anniRisposta: readonly number[] }) {
   if (riga.campagne.length === 0) {
     return (
       <dl className="ui-dl">
-        <Voce termine="Superfici">{testoSenzaSuperfici(campagnaRisposta)}</Voce>
+        <Voce termine="Superfici">{testoSenzaSuperfici(anniRisposta)}</Voce>
       </dl>
     );
   }
@@ -76,15 +76,15 @@ interface PropsAnteprima {
   riga: InterventoSuperficie | null;
   /** Campagna di riferimento della pagina (filtro o la piu' recente). */
   campagna: number | null;
-  /** La campagna della risposta di TX-0018 (null = letta senza il filtro Campagna). */
-  campagnaRisposta: number | null;
+  /** Gli anni della risposta di TX-0018 (vuoto = letta senza il filtro Anno di raccolta). */
+  anniRisposta: readonly number[];
   /** Descrizione dell'intervento dalle voci di TX-0060, se lette. */
   descrizione: string | undefined;
   onMostraSolo: (codice: string) => void;
   onChiudi: () => void;
 }
 
-export function AnteprimaIntervento({ riga, campagna, campagnaRisposta, descrizione, onMostraSolo, onChiudi }: PropsAnteprima) {
+export function AnteprimaIntervento({ riga, campagna, anniRisposta, descrizione, onMostraSolo, onChiudi }: PropsAnteprima) {
   const codice = riga?.codiceIntervento ?? '';
   const conDettaglio = puoAprireIntervento(useAuthStatus().data);
   return (
@@ -92,14 +92,14 @@ export function AnteprimaIntervento({ riga, campagna, campagnaRisposta, descrizi
       {riga && (
         <>
           <p>{descrizione ? `${codice} - ${descrizione}` : codice}</p>
-          <Superfici riga={riga} campagna={campagna} campagnaRisposta={campagnaRisposta} />
+          <Superfici riga={riga} campagna={campagna} anniRisposta={anniRisposta} />
           {riga.campagne.length > 0 && (
             <CardGrafico
               titolo={`Superficie DS e DP di ${codice} per campagna`}
               livello={3}
               altezza="mini"
-              dati={graficoInterventoPerCampagna(riga, campagnaRisposta)}
-              fonte={fonteLineaIntervento(campagnaRisposta)}
+              dati={graficoInterventoPerCampagna(riga, anniRisposta)}
+              fonte={fonteLineaIntervento(anniRisposta)}
               nomeFile={`Superfici di ${codice} per campagna`}
             />
           )}

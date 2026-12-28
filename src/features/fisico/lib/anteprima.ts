@@ -16,7 +16,7 @@ export interface AnteprimaSuperfici {
 
 /** I numeri della campagna piu' recente della risposta; null se nessun intervento ha superfici. */
 export function anteprimaSuperfici(d: Pick<Superfici, 'righe'>): AnteprimaSuperfici | null {
-  const campagna = campagnaDiRiferimento(d.righe, undefined);
+  const campagna = campagnaDiRiferimento(d.righe, []);
   const t = campagna === null ? null : totaliCampagna(d.righe, campagna);
   if (campagna === null || !t) return null;
   return { campagna, superficieDs: t.superficieDs, superficieDp: t.superficieDp, domandePagamento: t.domandePagamento, quotaOltreDs: quotaDpOltreDs(t) };

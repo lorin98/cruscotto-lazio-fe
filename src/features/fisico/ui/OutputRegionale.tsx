@@ -64,6 +64,7 @@ export function OutputRegionale() {
       titoloDocumento="Output regionale - Fisico"
       sottotitolo={SOTTOTITOLO}
       titoloPannello="Filtri dei report fisici"
+      notaAnno="Anno di raccolta: qui non c'è. Gli indicatori di output sono per anno di rilevazione, non per domanda: il filtro per anno di raccolta degli altri ambiti non si applica."
       pill={(d) => pillPeriodo(d.annoInizio, d.annoFine)}
       testoVuoto={testoVuotoOutput}
       codiciRisposta={(stato.data?.righe ?? []).map((r) => r.codiceIntervento)}

@@ -43,7 +43,7 @@ const SERIE_DS_DP = [
   { nome: 'Superficie DP', soggetto: 'superficie DP' },
 ];
 
-/** Perche' l'intervento non e' nel grafico della campagna, in testo (con il filtro Campagna mai "in nessuna campagna"). */
+/** Perche' l'intervento non e' nel grafico della campagna, in testo (con il filtro Anno di raccolta mai "in nessuna campagna"). */
 const MOTIVI_FUORI: Record<MotivoSenzaSuperfici, (anno: number) => string> = {
   'nessuna-campagna': () => SENZA_SUPERFICI,
   'non-in-campagna': testoNonInCampagna,
@@ -69,10 +69,10 @@ function cellaFuori(f: InterventoSenzaSuperfici): string {
 
 /**
  * Barre raggruppate della superficie DS e DP di ogni intervento nella campagna; clic: anteprima dell'intervento (codice).
- * `campagnaRisposta`: la campagna della risposta (null = letta senza filtro), che dice il motivo degli omessi.
+ * `anniRisposta`: gli anni della risposta (vuoto = letta senza filtro), che dicono il motivo degli omessi.
  */
-export function graficoPerIntervento(righe: readonly InterventoSuperficie[], anno: number, campagnaRisposta: number | null): DatiGrafico {
-  const fuori = senzaSuperfici(righe, anno, campagnaRisposta);
+export function graficoPerIntervento(righe: readonly InterventoSuperficie[], anno: number, anniRisposta: readonly number[]): DatiGrafico {
+  const fuori = senzaSuperfici(righe, anno, anniRisposta);
   const voci: VoceRaggruppata[] = righe.flatMap((r) => {
     const c = campagnaDi(r, anno);
     return c ? [{ categoria: r.codiceIntervento, codice: r.codiceIntervento, valori: [c.superficieDs, c.superficieDp], celle: [cellaSuperficie(c.superficieDs), cellaSuperficie(c.superficieDp)] }] : [];
@@ -107,7 +107,7 @@ function descrizioneLinee(titolo: string, punti: readonly PuntoCampagna[]): stri
   return `${titolo} ${periodo}, superfici in ettari: nel ${ultimo.anno} DS ${ettari(ultimo.superficieDs)} e DP ${ettari(ultimo.superficieDp)}.`;
 }
 
-/** Linee della superficie DS e DP campagna per campagna; il clic su un punto porta il suo anno (filtro Campagna). */
+/** Linee della superficie DS e DP campagna per campagna; il clic su un punto porta il suo anno (filtro Anno di raccolta). */
 export function lineePerCampagna(punti: readonly PuntoCampagna[], { caption, titolo }: { caption: string; titolo: string }): DatiGrafico {
   const tabella: TabellaEquivalente = {
     caption,
@@ -128,26 +128,32 @@ export function lineePerCampagna(punti: readonly PuntoCampagna[], { caption, tit
   return { opzioni, tabella, omessi: [] };
 }
 
-/** Motivo del grafico per campagna non disegnato quando la pagina ha il filtro Campagna (la risposta ha una campagna). */
-export const MOTIVO_CON_CAMPAGNA = 'con il filtro Campagna la serie non si disegna: togli il filtro Campagna per vedere tutte le campagne';
+/**
+ * Motivo del grafico per campagna non disegnato con un solo anno di raccolta filtrato (la risposta ha una campagna; wireframe
+ * superfici del 28/12/2026): con piu' anni la serie ha gli anni scelti.
+ */
+export const MOTIVO_UN_ANNO = 'scegli più anni o togli il filtro Anno di raccolta per vedere la serie';
 
-/** La serie della card "Superficie DS e DP per campagna": con il filtro Campagna non si disegna e lo dice. */
-export function graficoPerCampagna(punti: readonly PuntoCampagna[], filtroCampagna: number | undefined): DatiGrafico {
+/** Motivo della mini linea dell'anteprima non disegnata con un solo anno di raccolta filtrato (wireframe superfici del 28/12/2026). */
+export const MOTIVO_UN_ANNO_ANTEPRIMA = 'con il filtro Anno di raccolta la serie non si disegna: togli il filtro Anno di raccolta per vedere tutte le campagne';
+
+/** La serie della card "Superficie DS e DP per campagna": con un solo anno filtrato non si disegna e lo dice. */
+export function graficoPerCampagna(punti: readonly PuntoCampagna[], anniFiltro: readonly number[]): DatiGrafico {
   const g = lineePerCampagna(punti, { caption: 'Superficie DS e DP per campagna (somma degli interventi scelti dentro ogni campagna)', titolo: 'Linee della superficie DS e DP per campagna' });
-  return filtroCampagna === undefined ? g : nonDisegnabile(MOTIVO_CON_CAMPAGNA, g.tabella, []);
+  return anniFiltro.length === 1 ? nonDisegnabile(MOTIVO_UN_ANNO, g.tabella, []) : g;
 }
 
 /**
  * La mini linea dell'anteprima: le superfici di un solo intervento campagna per campagna. Con il filtro Campagna
- * (`campagnaRisposta` non null) la risposta ha la sola campagna filtrata: la serie non si disegna e lo dice, come la card
+ * di un solo anno la risposta ha la sola campagna filtrata: la serie non si disegna e lo dice, come la card
  * della pagina, senza una seconda lettura di TX-0018 (una lettura per pagina, scelta approvata).
  */
-export function graficoInterventoPerCampagna(riga: InterventoSuperficie, campagnaRisposta: number | null): DatiGrafico {
+export function graficoInterventoPerCampagna(riga: InterventoSuperficie, anniRisposta: readonly number[]): DatiGrafico {
   const g = lineePerCampagna(riga.campagne, {
     caption: `Superficie DS e DP di ${riga.codiceIntervento} per campagna`,
     titolo: `Linee della superficie DS e DP di ${riga.codiceIntervento} per campagna`,
   });
-  return campagnaRisposta === null ? g : nonDisegnabile(MOTIVO_CON_CAMPAGNA, g.tabella, []);
+  return anniRisposta.length === 1 ? nonDisegnabile(MOTIVO_UN_ANNO_ANTEPRIMA, g.tabella, []) : g;
 }
 
 /**
@@ -202,8 +208,8 @@ function estremo(voci: readonly VoceVerifica[]): number {
 }
 
 /** Barre orizzontali della differenza DP - DS per intervento nella campagna, dalla maggiore; clic: anteprima. */
-export function graficoVerifica(righe: readonly InterventoSuperficie[], anno: number, campagnaRisposta: number | null): DatiGrafico {
-  const fuori = senzaSuperfici(righe, anno, campagnaRisposta);
+export function graficoVerifica(righe: readonly InterventoSuperficie[], anno: number, anniRisposta: readonly number[]): DatiGrafico {
+  const fuori = senzaSuperfici(righe, anno, anniRisposta);
   const omessi = fuori.map((f) => `${f.codice}: ${motivoFuori(f, anno)}`);
   const conCampagna = righe.flatMap((r) => {
     const c = campagnaDi(r, anno);

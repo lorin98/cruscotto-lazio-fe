@@ -18,7 +18,7 @@ const SUPERFICI = { campagna: null, perimetro: 'REGIONALE', righe: [], ultimiDat
 const OUTPUT = { annoInizio: 2023, annoFine: 2029, perimetro: 'REGIONALE', realizzatoNonSigcCumulativo: true, righe: [], ultimiDatiSincronizzati: [] };
 
 describe('feature fisico, wrapper api (step3) su MSW', () => {
-  it('useSuperfici manda i filtri ripetuti e la campagna (TX-0018)', async () => {
+  it('useSuperfici manda i filtri ripetuti e gli anni di raccolta (TX-0018, D-01 Rev. 4)', async () => {
     let query = '';
     server.use(
       http.get('*/api/fisico/superficie-ammissibile', ({ request }) => {
@@ -26,9 +26,9 @@ describe('feature fisico, wrapper api (step3) su MSW', () => {
         return HttpResponse.json(SUPERFICI);
       }),
     );
-    const { result } = renderHook(() => useSuperfici({ intervento: ['SRB01', 'SRA29'], os: ['OS4'], campagna: 2025 }), { wrapper: wrapper() });
+    const { result } = renderHook(() => useSuperfici({ intervento: ['SRB01', 'SRA29'], os: ['OS4'], anno: ['2024', '2025'] }), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(query).toBe('?intervento=SRB01&intervento=SRA29&os=OS4&campagna=2025');
+    expect(query).toBe('?intervento=SRB01&intervento=SRA29&os=OS4&anno=2024&anno=2025');
     expect(result.current.data?.perimetro).toBe('REGIONALE');
   });
 
@@ -98,11 +98,11 @@ describe('feature fisico, wrapper api (step3) su MSW', () => {
       return new HttpResponse('a;b', { headers: { 'Content-Type': 'text/csv' } });
     };
     server.use(http.get('*/api/fisico/superficie-ammissibile/:formato', registra), http.get('*/api/fisico/output-regionale/:formato', registra), http.get('*/api/fisico/unit-amount/:formato', registra));
-    expect(await esportaSuperfici('xlsx', { intervento: ['SRB01'], campagna: 2025 })).toBeInstanceOf(Blob);
+    expect(await esportaSuperfici('xlsx', { intervento: ['SRB01'], anno: ['2025'] })).toBeInstanceOf(Blob);
     expect(await esportaOutputRegionale('xlsx', { intervento: ['SRD01'], os: ['OS4'] })).toBeInstanceOf(Blob);
     expect(await esportaUnitAmount('csv', { intervento: ['SRD01'] })).toBeInstanceOf(Blob);
     expect(richieste).toEqual([
-      '/api/fisico/superficie-ammissibile/xlsx?intervento=SRB01&campagna=2025 XMLHttpRequest',
+      '/api/fisico/superficie-ammissibile/xlsx?intervento=SRB01&anno=2025 XMLHttpRequest',
       '/api/fisico/output-regionale/xlsx?intervento=SRD01&os=OS4 XMLHttpRequest',
       '/api/fisico/unit-amount/csv?intervento=SRD01 XMLHttpRequest',
     ]);
