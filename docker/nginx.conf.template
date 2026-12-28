@@ -61,6 +61,10 @@ server {
         proxy_set_header X-Forwarded-Proto $csr_fwd_proto;
         # Mai quello ricevuto: l'host controllato e' Host. Il proxy davanti deve passare l'host pubblico in Host.
         proxy_set_header X-Forwarded-Host $http_host;
+        # La porta sta gia' in Host: ricevuta dal client finirebbe nel redirect OIDC.
+        proxy_set_header X-Forwarded-Port "";
+        proxy_set_header X-Forwarded-Prefix "";
+        proxy_set_header Forwarded "";
         # Il backend usa solo traceparent. La lettura di tracestate e baggage ha due falle nell'OpenTelemetry di Quarkus
         # (CVE-2026-118259, CVE-2026-45292): non gli arrivano. Togliere quando Quarkus porta la 1.67.0.
         proxy_set_header tracestate "";
