@@ -169,3 +169,9 @@ non numerica e' un 400 DATO_NON_VALIDO col nome del parametro.
 - **Tabelle medio-grandi (R12)**: intestazione ferma scorrendo, riquadro alto quanto la finestra, 25 righe per pagina,
   prima colonna ferma nelle tabelle larghe.
 - **Ciambelle (R05, R06)**: importo e percentuale nelle etichette, totale al centro.
+
+## Revisione del 28/12/2026: nessun filtro per anno di raccolta (scelta A4 dell'utente del 28/12/2026)
+
+Fonte: richiesta R5 della mail di Deloitte e della Regione del 14/12/2026 ("prevedere un filtro in tutte le sezioni che permetta di selezionare l'anno di campagna della singola domanda"); risposta di Deloitte e della Regione del 28/12/2026 alla domanda 6a della nostra mail del 15/12/2026: il filtro "vale per tutti gli ambiti".
+
+Le righe di Unit Amount (TX-0030) sono per esercizio finanziario, non per domanda: il filtro per anno di raccolta degli altri ambiti non si applica. Il pannello lo dice in una nota.

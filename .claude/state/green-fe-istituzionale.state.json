@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "istituzionale",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -23,26 +23,28 @@
       "status": "done",
       "gates": {
         "wireframe_verifica-smp-non-sigc": {
-          "approved_hash": "sha256:04475639930796897596104807ebe00b1f9673ca326e11d68fdef79e9c13d677",
+          "approved_hash": "sha256:83819795fcee529baad7f51991f319f3ea7a721e22120305c1559eef21f0b7d3",
           "baseline_ref": "./wireframes/istituzionale/verifica-smp-non-sigc",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-28T16:18:45Z",
+          "time_to_approve_s": 257,
           "deviations_reviewed": [
             "V-01 (review step9 FULL della card a tabella, 31/10/2026; decisione D1 dell utente: testo nuovo solo nel codice, nessun rework 3): ai lettori di schermo il trattino delle domande pagate della colonna non SIGC dice \"dato non confrontabile: la verifica non SIGC conta solo le domande saldate al 100%\" invece di \"dato non previsto nella verifica non SIGC\" del wireframe (falso: TX-0016 ha domandeSaldate)",
             "X-01 (stessa review; decisione D2 dell utente: testo nuovo solo nel codice): la parte SIGC della nota sotto la tabella dice \"SIGC: pagate e spesa dal 16/10/aaaa-1 al 15/10/aaaa; ricevute e finanziate, domande dell anno aaaa-1.\" invece di \"SIGC: dal 16/10/aaaa-1 al 15/10/aaaa, domande dell anno aaaa-1.\"",
             "A-01/X-02 (stessa review, conseguenza di D1-D2 senza rework): il residuo WCAG della sezione Tabella a confronto del doc dice \"quattro card per riga sotto i 1300 px circa\"; la fascia vera e da circa 1376 px (correzione nel resoconto review/card-istituzionale-2026-10-31, il doc del wireframe resta invariato)",
             "Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte), approvate dall'utente sulle bozze di analisi-2026-11-04/wireframe-bozze (LEGGIMI.md); stessa resa del tema dei wireframe precedenti",
             "Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte), approvate dall'utente sulle bozze di analisi-2026-11-04/wireframe-bozze (LEGGIMI.md); stessa resa del tema dei wireframe precedenti",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
           ]
         },
         "wireframe_verifica-smp-sigc": {
-          "approved_hash": "sha256:3a04c74e4018de30d958110877d5b4648158147a730adf56da38f59cf3e04840",
+          "approved_hash": "sha256:6dd4a13034e15e26b0dfbee247c24557d7c7a908500b5270e775c8193ad8c15a",
           "baseline_ref": "./wireframes/istituzionale/verifica-smp-sigc",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-28T16:18:45Z",
+          "time_to_approve_s": 257,
           "deviations_reviewed": [
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
           ]
         },
         "wireframe_intervento": {
@@ -56,108 +58,75 @@
           ]
         }
       },
-      "completed_at": "2026-12-28T13:44:54Z",
+      "completed_at": "2026-12-28T18:39:29Z",
       "artifacts": [
         "./plan/istituzionale/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:48:06Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:59Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:53:04Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:53:08Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:53:13Z",
       "artifacts": [
         "./src/pages",
         "./plan/istituzionale/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:53:17Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T14:01:09Z",
       "artifacts": [
         "./plan/istituzionale/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T14:03:32Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],

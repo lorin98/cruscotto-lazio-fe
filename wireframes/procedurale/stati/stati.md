@@ -70,8 +70,8 @@ come chip (wireframe dell'elenco approvato).
 
 | pagina | parametro | fonte (operationId.parametro) | multiplo | obbligatorio |
 |---|---|---|---|---|
-| /procedurale/stati-sostegno | intervento, os, og, op, stato | TX-0027.intervento, .os, .og, .op, .stato | si' | no |
-| /procedurale/stati-pagamento | intervento, os, og, op, stato | TX-0028.intervento, .os, .og, .op, .stato | si' | no |
+| /procedurale/stati-sostegno | intervento, os, og, op, anno, stato | TX-0027.intervento, .os, .og, .op, .anno, .stato | si' | no |
+| /procedurale/stati-pagamento | intervento, os, og, op, anno, stato | TX-0028.intervento, .os, .og, .op, .anno, .stato | si' | no |
 
 Con il filtro per stato area programmazione le domande non rilasciate (che non hanno quello stato) contano solo se il filtro
 chiede le domande senza stato (D-04 Rev. 4): la pagina lo dice nella nota del KPI di cui non rilasciate.
@@ -164,3 +164,12 @@ dall'utente il 24/12/2026.
 - **P3 (solo risposta).** Una domanda puo' essere stampata ma non rilasciata: nel SIAN "stampata" viene prima di "firmata" e
   "rilasciata", quindi le domande stampate sono fra le non rilasciate (come quelle in compilazione), che restano fuori
   dall'elenco operativo. Nessuna modifica.
+
+## Revisione del 28/12/2026: filtro per anno di raccolta (scelte A1 e A2 dell'utente del 28/12/2026)
+
+Fonte: richiesta R5 della mail di Deloitte e della Regione del 14/12/2026 ("prevedere un filtro in tutte le sezioni che permetta di selezionare l'anno di campagna della singola domanda"); risposta di Deloitte e della Regione del 28/12/2026 alla domanda 6a della nostra mail del 15/12/2026: il filtro "vale per tutti gli ambiti".
+
+- Il filtro "Anno di raccolta" del pannello (vedi il flusso panoramica) vale anche per TX-0027 e TX-0028 e per i loro file.
+- Le domande non rilasciate non hanno l'anno: con un anno scelto restano fuori. Il KPI "Di cui non rilasciate" vale 0 e sotto il
+  valore dice "con il filtro Anno di raccolta non si contano: non hanno l'anno"; nel grafico e nella tabella la loro parte e' 0.
+  E' la stessa regola del filtro per stato area programmazione (D-04 Rev. 4), che le conta solo se chiede le domande senza stato.

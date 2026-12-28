@@ -1065,10 +1065,10 @@
         "Card della Home (home.html, decisione dell'utente del 26/10/2026; tabella a confronto dal rework 2 del 31/10/2026): numeri in una tabella con intestazioni di riga (domande ricevute, finanziate, pagate, spesa pubblica erogata) e di colonna (Non SIGC, SIGC) dentro un gruppo con nome (\"L'istituzionale in cifre\"), trattino della riga senza dato detto ai lettori di schermo, motivi delle assenze sotto la tabella con riga e colonna; numero animato letto solo nel valore finale e fermo con prefers-reduced-motion; barra della spesa sul valore finanziato nascosta ai lettori di schermo, percentuale nel testo; totale di un dato motivato assente in una riga detto 'non disponibile' col motivo, mai una somma parziale; errore detto in una frase senza fermare la Home."
       ],
       "approval": {
-        "approved_hash": "sha256:04475639930796897596104807ebe00b1f9673ca326e11d68fdef79e9c13d677",
+        "approved_hash": "sha256:83819795fcee529baad7f51991f319f3ea7a721e22120305c1559eef21f0b7d3",
         "baseline_ref": "./wireframes/istituzionale/verifica-smp-non-sigc",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },
@@ -1089,10 +1089,10 @@
         "Residuo manuale: ordine di lettura (filtri, titolo, esercizio, riferimenti, grafico, tabella), comprensibilita' delle note sulle definizioni, testi lunghi delle assenze nelle celle, contrasto della resa finale; axe rinviato allo step8"
       ],
       "approval": {
-        "approved_hash": "sha256:3a04c74e4018de30d958110877d5b4648158147a730adf56da38f59cf3e04840",
+        "approved_hash": "sha256:6dd4a13034e15e26b0dfbee247c24557d7c7a908500b5270e775c8193ad8c15a",
         "baseline_ref": "./wireframes/istituzionale/verifica-smp-sigc",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },

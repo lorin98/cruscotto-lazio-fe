@@ -59,8 +59,9 @@
           "multi": true
         },
         {
-          "name": "campagna",
-          "source": "TX-0018.campagna"
+          "name": "anno",
+          "source": "TX-0018.anno",
+          "multi": true
         },
         {
           "name": "sigc",
@@ -250,7 +251,7 @@
   "fields": [
     {
       "route": "/fisico/superfici",
-      "name": "campagna",
+      "name": "anni",
       "provenance": "spec",
       "source_ref": "openapi-fisico.json#/components/schemas/SuperficieAmmissibile"
     },
@@ -751,6 +752,12 @@
       "name": "tipo dell'intervento nella testata (pill SIGC / NO SIGC, F5): interventi[].perimetro di TX-0060",
       "provenance": "spec",
       "source_ref": "openapi-elenco-operativo.json#/components/schemas/ValoriFiltriElenco"
+    },
+    {
+      "route": "/fisico/superfici",
+      "name": "filtri: anni[] di TX-0060 (Anno di raccolta)",
+      "provenance": "spec",
+      "source_ref": "openapi-elenco-operativo.json#/components/schemas/ValoriFiltriElenco"
     }
   ],
   "flows": [
@@ -773,10 +780,10 @@
         "Link 'Apri il dettaglio dell'intervento' nel drawer (30/10/2026): e' un link vero (cambia route), col focus sul titolo del dettaglio dopo il cambio di route; il drawer resta un dialogo con nome e il focus torna all'innesco se si chiude senza navigare"
       ],
       "approval": {
-        "approved_hash": "sha256:adc3cd69c141049281bf7f9f49a7027ae9cb67b9adda3cfd71053cc2212ec5db",
+        "approved_hash": "sha256:ba0f872bf026d191b146afcb3796bdb5abde2b0631cc7ae538032db3322ff743",
         "baseline_ref": "./wireframes/fisico/superfici",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },
@@ -794,10 +801,10 @@
         "Residuo manuale: tabella larga a 320 px (scorrimento della sola tabella, 1.4.10), unita' di misura leggibile accanto ai valori, ordine di lettura, contrasto della resa finale; axe deferito a step8"
       ],
       "approval": {
-        "approved_hash": "sha256:e070c121442ee83eb91045076c1a5739e10f714e97df5ee7ad160354aeed0c43",
+        "approved_hash": "sha256:b9ed87723aeeb8f456343d851ba5a18a91adf68373a83a1d3b885a366c283a16",
         "baseline_ref": "./wireframes/fisico/output-regionale",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },
@@ -815,10 +822,10 @@
         "Residuo manuale: tabella di nove colonne a 320 px (1.4.10); ripetizione di 'non disponibile (fonte non attiva)' in tre colonne per riga; contrasto della resa finale; axe deferito a step8"
       ],
       "approval": {
-        "approved_hash": "sha256:a55975764e3a33d49bffa6230ffadcba6e4c66f08ad1bd09ae6527bf8c38862a",
+        "approved_hash": "sha256:169a6c6f2f5ee1e635d43c12bfc8ffc0399ee4be0de04b6e2a4a9e6f534659bd",
         "baseline_ref": "./wireframes/fisico/unit-amount",
-        "approved_at": "2026-11-01T09:50:39Z",
-        "time_to_approve_s": 354,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },

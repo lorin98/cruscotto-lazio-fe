@@ -64,6 +64,11 @@
           "multi": true
         },
         {
+          "name": "anno",
+          "source": "TX-0026.anno",
+          "multi": true
+        },
+        {
           "name": "stato",
           "source": "TX-0026.stato",
           "multi": true
@@ -76,7 +81,7 @@
       "links": [
         {
           "id": "elenco-ammesse-panoramica",
-          "trigger": "Apri nell'elenco del KPI Domande ammesse: voceProgrammazione=AMMESSA (solo se il filtro per stato area programmazione e' vuoto o comprende AMMESSA) con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco del KPI Domande ammesse: voceProgrammazione=AMMESSA (solo se il filtro per stato area programmazione e' vuoto o comprende AMMESSA) con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -86,12 +91,13 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
           "id": "elenco-con-atto-panoramica",
-          "trigger": "Apri nell'elenco del KPI Con atto di concessione (solo con la fonte attiva): concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco del KPI Con atto di concessione (solo con la fonte attiva): concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -103,12 +109,13 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
           "id": "elenco-area-programmazione-panoramica",
-          "trigger": "Apri nell'elenco su una voce della tabella equivalente di Domande per stato area programmazione: voceProgrammazione = chiave della voce (codice dell'altro stato, SENZA_STATO per le domande senza stato) con i filtri correnti intervento, os, og, op Porta il filtro SIGC della pagina (sigc, per intervento come nell'elenco: D-12 Rev.; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco su una voce della tabella equivalente di Domande per stato area programmazione: voceProgrammazione = chiave della voce (codice dell'altro stato, SENZA_STATO per le domande senza stato) con i filtri correnti intervento, os, og, op Porta il filtro SIGC della pagina (sigc, per intervento come nell'elenco: D-12 Rev.; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -118,7 +125,8 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
@@ -131,6 +139,7 @@
             "os",
             "og",
             "op",
+            "anno",
             "stato"
           ]
         },
@@ -144,6 +153,7 @@
             "os",
             "og",
             "op",
+            "anno",
             "stato"
           ]
         },
@@ -155,6 +165,7 @@
             "codice"
           ],
           "query": [
+            "anno",
             "stato"
           ]
         }
@@ -192,6 +203,11 @@
       "flow": "panoramica",
       "url_params": [
         {
+          "name": "anno",
+          "source": "TX-0026.anno",
+          "multi": true
+        },
+        {
           "name": "stato",
           "source": "TX-0026.stato",
           "multi": true
@@ -205,23 +221,25 @@
           "path_params": [],
           "query": [
             "intervento",
+            "anno",
             "stato"
           ]
         },
         {
           "id": "elenco-ammesse-intervento",
-          "trigger": "Apri nell'elenco del KPI Domande ammesse dell'intervento: voceProgrammazione=AMMESSA (solo se il filtro per stato e' vuoto o comprende AMMESSA), intervento=:codice",
+          "trigger": "Apri nell'elenco del KPI Domande ammesse dell'intervento: voceProgrammazione=AMMESSA (solo se il filtro per stato e' vuoto o comprende AMMESSA), intervento=:codice Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
           "id": "elenco-con-atto-intervento",
-          "trigger": "Apri nell'elenco del KPI Con atto di concessione dell'intervento (solo con la fonte attiva): concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, intervento=:codice",
+          "trigger": "Apri nell'elenco del KPI Con atto di concessione dell'intervento (solo con la fonte attiva): concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, intervento=:codice Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -229,42 +247,46 @@
             "concessione",
             "tipo",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
           "id": "elenco-stato-sostegno-intervento",
-          "trigger": "Clic su una barra (o Apri nell'elenco nella tabella equivalente) di Domande di sostegno per stato dell'intervento: statoSostegno = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento=:codice; apre la parte rilasciata (domande meno di cui non rilasciate)",
+          "trigger": "Clic su una barra (o Apri nell'elenco nella tabella equivalente) di Domande di sostegno per stato dell'intervento: statoSostegno = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento=:codice; apre la parte rilasciata (domande meno di cui non rilasciate) Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "statoSostegno",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
           "id": "elenco-stato-pagamento-intervento",
-          "trigger": "Clic su una barra (o Apri nell'elenco nella tabella equivalente) di Domande di pagamento per stato dell'intervento: statoPagamento = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento=:codice; apre la parte rilasciata",
+          "trigger": "Clic su una barra (o Apri nell'elenco nella tabella equivalente) di Domande di pagamento per stato dell'intervento: statoPagamento = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento=:codice; apre la parte rilasciata Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "statoPagamento",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
           "id": "elenco-area-programmazione-intervento",
-          "trigger": "Clic su una barra (o Apri nell'elenco nella tabella equivalente) di Domande per stato area programmazione dell'intervento: voceProgrammazione = chiave della voce, intervento=:codice",
+          "trigger": "Clic su una barra (o Apri nell'elenco nella tabella equivalente) di Domande per stato area programmazione dell'intervento: voceProgrammazione = chiave della voce, intervento=:codice Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         }
       ]
@@ -313,6 +335,11 @@
           "multi": true
         },
         {
+          "name": "anno",
+          "source": "TX-0027.anno",
+          "multi": true
+        },
+        {
           "name": "stato",
           "source": "TX-0027.stato",
           "multi": true
@@ -325,7 +352,7 @@
       "links": [
         {
           "id": "elenco-stato-sostegno",
-          "trigger": "Apri nell'elenco su una voce della tabella equivalente di Domande di sostegno per stato: statoSostegno = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op; apre la parte rilasciata (domande meno di cui non rilasciate) Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco su una voce della tabella equivalente di Domande di sostegno per stato: statoSostegno = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op; apre la parte rilasciata (domande meno di cui non rilasciate) Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -336,19 +363,21 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
           "id": "elenco-stato-sostegno-riga",
-          "trigger": "Apri nell'elenco su una voce dell'anteprima di un intervento (drawer della riga): statoSostegno = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento della riga; apre la parte rilasciata",
+          "trigger": "Apri nell'elenco su una voce dell'anteprima di un intervento (drawer della riga): statoSostegno = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento della riga; apre la parte rilasciata Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "statoSostegno",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
@@ -359,6 +388,7 @@
             "codice"
           ],
           "query": [
+            "anno",
             "stato"
           ]
         }
@@ -408,6 +438,11 @@
           "multi": true
         },
         {
+          "name": "anno",
+          "source": "TX-0028.anno",
+          "multi": true
+        },
+        {
           "name": "stato",
           "source": "TX-0028.stato",
           "multi": true
@@ -420,7 +455,7 @@
       "links": [
         {
           "id": "elenco-stato-pagamento",
-          "trigger": "Apri nell'elenco su una voce della tabella equivalente di Domande di pagamento per stato: statoPagamento = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op; apre la parte rilasciata (domande meno di cui non rilasciate) Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco su una voce della tabella equivalente di Domande di pagamento per stato: statoPagamento = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op; apre la parte rilasciata (domande meno di cui non rilasciate) Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -431,19 +466,21 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
           "id": "elenco-stato-pagamento-riga",
-          "trigger": "Apri nell'elenco su una voce dell'anteprima di un intervento (drawer della riga): statoPagamento = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento della riga; apre la parte rilasciata",
+          "trigger": "Apri nell'elenco su una voce dell'anteprima di un intervento (drawer della riga): statoPagamento = voce o codice dell'altro stato, voceProgrammazione = valori del filtro stato, intervento della riga; apre la parte rilasciata Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "statoPagamento",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
@@ -454,6 +491,7 @@
             "codice"
           ],
           "query": [
+            "anno",
             "stato"
           ]
         }
@@ -503,6 +541,11 @@
           "multi": true
         },
         {
+          "name": "anno",
+          "source": "TX-0026.anno",
+          "multi": true
+        },
+        {
           "name": "stato",
           "source": "TX-0026.stato",
           "multi": true
@@ -515,7 +558,7 @@
       "links": [
         {
           "id": "elenco-ammesse",
-          "trigger": "Apri nell'elenco del KPI Domande ammesse: voceProgrammazione=AMMESSA (solo se il filtro per stato e' vuoto o comprende AMMESSA) con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco del KPI Domande ammesse: voceProgrammazione=AMMESSA (solo se il filtro per stato e' vuoto o comprende AMMESSA) con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -525,12 +568,13 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
           "id": "elenco-con-atto",
-          "trigger": "Apri nell'elenco del KPI Con atto di concessione (solo con la fonte attiva): concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026).",
+          "trigger": "Apri nell'elenco del KPI Con atto di concessione (solo con la fonte attiva): concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, con i filtri correnti intervento, os, og, op Porta il filtro SIGC come la lettura della card (criteriNoSigc): sigc=false si', sigc=true no (la card e' non pertinente e conta senza filtro; review step9 J-06, 01/11/2026). Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -542,23 +586,25 @@
             "os",
             "og",
             "op",
-            "sigc"
+            "sigc",
+            "anno"
           ]
         },
         {
           "id": "elenco-ammesse-riga",
-          "trigger": "Apri nell'elenco nella cella Domande ammesse di una riga (o nel drawer): voceProgrammazione=AMMESSA, intervento della riga",
+          "trigger": "Apri nell'elenco nella cella Domande ammesse di una riga (o nel drawer): voceProgrammazione=AMMESSA, intervento della riga Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
           "id": "elenco-con-atto-riga",
-          "trigger": "Apri nell'elenco nella cella Con atto di concessione di una riga (o nel drawer), solo con la fonte attiva: concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, intervento della riga",
+          "trigger": "Apri nell'elenco nella cella Con atto di concessione di una riga (o nel drawer), solo con la fonte attiva: concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, intervento della riga Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -566,7 +612,8 @@
             "concessione",
             "tipo",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
@@ -577,6 +624,7 @@
             "codice"
           ],
           "query": [
+            "anno",
             "stato"
           ]
         }
@@ -626,6 +674,11 @@
           "multi": true
         },
         {
+          "name": "anno",
+          "source": "TX-0029.anno",
+          "multi": true
+        },
+        {
           "name": "stato",
           "source": "TX-0029.stato",
           "multi": true
@@ -638,18 +691,19 @@
       "links": [
         {
           "id": "elenco-ammesse-riepilogo",
-          "trigger": "Apri nell'elenco nella cella Domande ammesse di una riga (vista Tabella) o nel drawer: voceProgrammazione=AMMESSA (solo se il filtro per stato e' vuoto o comprende AMMESSA), intervento della riga",
+          "trigger": "Apri nell'elenco nella cella Domande ammesse di una riga (vista Tabella) o nel drawer: voceProgrammazione=AMMESSA (solo se il filtro per stato e' vuoto o comprende AMMESSA), intervento della riga Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
           "query": [
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
           "id": "elenco-con-atto-riepilogo",
-          "trigger": "Apri nell'elenco nella cella Con atto di concessione di una riga (vista Tabella) o nel drawer, solo con la fonte attiva: concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, intervento della riga",
+          "trigger": "Apri nell'elenco nella cella Con atto di concessione di una riga (vista Tabella) o nel drawer, solo con la fonte attiva: concessione=true, tipo=SOSTEGNO, voceProgrammazione = valori del filtro stato, intervento della riga Porta l'anno di raccolta della pagina (anno, revisioni del 28/12/2026).",
           "target_feature": "elenco-operativo",
           "target": "/elenco-operativo/domande",
           "path_params": [],
@@ -657,7 +711,8 @@
             "concessione",
             "tipo",
             "voceProgrammazione",
-            "intervento"
+            "intervento",
+            "anno"
           ]
         },
         {
@@ -668,6 +723,7 @@
             "codice"
           ],
           "query": [
+            "anno",
             "stato"
           ]
         }
@@ -1210,6 +1266,24 @@
       "name": "elenco[].fonteComparto",
       "provenance": "spec",
       "source_ref": "openapi-procedurale.json#/components/schemas/DeterminaDellaDomanda"
+    },
+    {
+      "route": "/procedurale",
+      "name": "filtri: anniRaccolta[]",
+      "provenance": "spec",
+      "source_ref": "openapi-procedurale.json#/components/schemas/FiltriProcedurali"
+    },
+    {
+      "route": "/procedurale/stati-sostegno",
+      "name": "motivoNonRilasciate",
+      "provenance": "spec",
+      "source_ref": "openapi-procedurale.json#/components/schemas/StatiDomande"
+    },
+    {
+      "route": "/procedurale/stati-pagamento",
+      "name": "motivoNonRilasciate",
+      "provenance": "spec",
+      "source_ref": "openapi-procedurale.json#/components/schemas/StatiDomande"
     }
   ],
   "flows": [
@@ -1231,10 +1305,10 @@
         "Card della Home (home.html, decisione dell'utente del 26/10/2026): numeri in una lista di definizioni dentro un gruppo con nome ('Il procedurale in cifre'); numero animato letto solo nel valore finale e fermo con prefers-reduced-motion; barra degli interventi attivati nascosta ai lettori di schermo, 'n su m' e percentuale nel testo; contributo assente detto col motivo, mai 0; errore di una lettura detto in una frase senza fermare la Home."
       ],
       "approval": {
-        "approved_hash": "sha256:282b12d4f34881aa96ac2db8d956d9eb45ff753c0dca3d318ad241f8a7271593",
+        "approved_hash": "sha256:887524d94fd57f346170552c28c676f18857270298e66357096bb67b0b742d69",
         "baseline_ref": "./wireframes/procedurale/panoramica",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },
@@ -1254,10 +1328,10 @@
         "Residuo manuale: leggibilita' della tabella larga (11 voci piu' altri stati) a 320 px con lo scorrimento orizzontale della sola tabella (WCAG 1.4.10), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:7df1c416411ac74fde44164faeae9b1fdb0e2dbb399a8ea55a56c69c51f3f576",
+        "approved_hash": "sha256:5161e984dbd1d513a041926303a0aa609aebe8dd47c3b18a81e65b133c3c7b95",
         "baseline_ref": "./wireframes/procedurale/stati",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-28T16:18:45Z",
+        "time_to_approve_s": 257,
         "rework_rounds": 0
       }
     },

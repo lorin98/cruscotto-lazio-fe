@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "fisico",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -23,29 +23,33 @@
       "status": "done",
       "gates": {
         "wireframe_superfici": {
-          "approved_hash": "sha256:adc3cd69c141049281bf7f9f49a7027ae9cb67b9adda3cfd71053cc2212ec5db",
+          "approved_hash": "sha256:ba0f872bf026d191b146afcb3796bdb5abde2b0631cc7ae538032db3322ff743",
           "baseline_ref": "./wireframes/fisico/superfici",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-28T16:18:45Z",
+          "time_to_approve_s": 257,
           "deviations_reviewed": [
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
           ]
         },
         "wireframe_output-regionale": {
-          "approved_hash": "sha256:e070c121442ee83eb91045076c1a5739e10f714e97df5ee7ad160354aeed0c43",
+          "approved_hash": "sha256:b9ed87723aeeb8f456343d851ba5a18a91adf68373a83a1d3b885a366c283a16",
           "baseline_ref": "./wireframes/fisico/output-regionale",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-28T16:18:45Z",
+          "time_to_approve_s": 257,
           "deviations_reviewed": [
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
           ]
         },
         "wireframe_unit-amount": {
-          "approved_hash": "sha256:a55975764e3a33d49bffa6230ffadcba6e4c66f08ad1bd09ae6527bf8c38862a",
+          "approved_hash": "sha256:169a6c6f2f5ee1e635d43c12bfc8ffc0399ee4be0de04b6e2a4a9e6f534659bd",
           "baseline_ref": "./wireframes/fisico/unit-amount",
-          "approved_at": "2026-11-01T09:50:39Z",
-          "time_to_approve_s": 354,
-          "deviations_reviewed": []
+          "approved_at": "2026-12-28T16:18:45Z",
+          "time_to_approve_s": 257,
+          "deviations_reviewed": [
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
+          ]
         },
         "wireframe_intervento": {
           "approved_hash": "sha256:3a82800617a2553050444b114be9a22a9c066147f270c3970c231bd86a78ab25",
@@ -57,108 +61,75 @@
           ]
         }
       },
-      "completed_at": "2026-12-28T13:44:56Z",
+      "completed_at": "2026-12-28T18:39:20Z",
       "artifacts": [
         "./plan/fisico/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:48:03Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:34Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:39Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:43Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:48Z",
       "artifacts": [
         "./src/pages",
         "./plan/fisico/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:52Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:59:47Z",
       "artifacts": [
         "./plan/fisico/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T14:03:30Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],

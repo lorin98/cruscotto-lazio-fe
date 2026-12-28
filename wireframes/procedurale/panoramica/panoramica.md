@@ -112,10 +112,10 @@ determina corrente), interventi attivati e perimetro ufficiale (non sono insiemi
 
 | pagina | parametro | fonte (operationId.parametro) | multiplo | obbligatorio |
 |---|---|---|---|---|
-| /procedurale | intervento, os, og, op, stato | TX-0026.intervento, TX-0026.os, TX-0026.og, TX-0026.op, TX-0026.stato (gli stessi parametri di TX-0027, TX-0028, TX-0029) | si' | no |
-| /procedurale/interventi/:codice | stato | TX-0026.stato (l'intervento e' il segmento :codice, mandato come intervento=:codice; lo stato va anche a TX-0027, TX-0028, TX-0029, TX-0031, TX-0032) | si' | no |
+| /procedurale | intervento, os, og, op, anno, stato | TX-0026.intervento, TX-0026.os, TX-0026.og, TX-0026.op, TX-0026.anno, TX-0026.stato (gli stessi parametri di TX-0027, TX-0028, TX-0029) | si' | no |
+| /procedurale/interventi/:codice | anno, stato | TX-0026.anno, TX-0026.stato (l'intervento e' il segmento :codice, mandato come intervento=:codice; anno e stato vanno anche a TX-0027, TX-0028, TX-0029, TX-0031, TX-0032) | si' | no |
 
-Il pannello dei filtri (TX-0024: interventi senza AT001, OS, OG, OP; TX-0025: dieci voci di RF025, stati osservati, senza stato)
+Il pannello dei filtri (TX-0024: interventi senza AT001, OS, OG, OP, anni di raccolta; TX-0025: dieci voci di RF025, stati osservati, senza stato)
 si apre da ogni pagina; la panoramica lo ospita nel wireframe. Bottone "Applica i filtri" (nessun conteggio dal vivo: il
 contratto non ha un conteggio dei risultati, come nel finanziario). TX-0024 porta anche ultimiDatiSincronizzati, la pill
 "Dati al" di ogni pagina: una lettura per pagina, fuori dal tetto delle letture e dall'audit (D-01 Rev. 2 del backend).
@@ -267,3 +267,18 @@ dall'utente il 24/12/2026.
   attiva"), mai uno 0.
 - **P6.** "NO SIGC" scritto sempre cosi' nei testi visibili, anche nei valori del perimetro dell'intervento (mai NO_SIGC ne'
   "non SIGC").
+
+## Revisione del 28/12/2026: filtro per anno di raccolta (scelte A1 e A2 dell'utente del 28/12/2026)
+
+Fonte: richiesta R5 della mail di Deloitte e della Regione del 14/12/2026 ("prevedere un filtro in tutte le sezioni che permetta di selezionare l'anno di campagna della singola domanda"); risposta di Deloitte e della Regione del 28/12/2026 alla domanda 6a della nostra mail del 15/12/2026: il filtro "vale per tutti gli ambiti".
+
+- Il pannello dei filtri del procedurale ha il gruppo "Anno di raccolta", lo stesso del finanziario: valori a scelta multipla
+  dagli anni presenti (TX-0024, `anniRaccolta`), parametro `anno` nell'indirizzo, chip "Anno di raccolta: aaaa".
+- Regola dell'anno, come nel finanziario e nell'elenco operativo: la campagna della domanda; per la domanda di sostegno NO
+  SIGC l'anno di rilascio; per la domanda di pagamento senza anno quello della sua domanda di sostegno.
+- Vale per tutte le pagine dei report del procedurale (panoramica, stati, ammesse, riepilogo, sottofasi del dettaglio), per i
+  file CSV e XLSX (intestazione dei filtri) e per i link "Apri nell'elenco", che portano `anno` nell'elenco operativo. Non
+  vale per le determine di una domanda, che si leggono per codice a barre.
+- Le domande non rilasciate (DOMANDANONRILASCIATA) non hanno l'anno: con un anno scelto restano fuori (A2). Le pagine degli
+  stati lo dicono nel KPI "Di cui non rilasciate".
+- La card della Home resta senza filtri.

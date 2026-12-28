@@ -353,3 +353,9 @@ descritta sopra; letture, somme, motivi, grant, stati e perimetro restano quelli
 ## Revisioni del 24/12/2026
 
 P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.
+
+## Revisione del 28/12/2026: restano gli anni propri (scelta A5 dell'utente del 28/12/2026)
+
+Fonte: richiesta R5 della mail di Deloitte e della Regione del 14/12/2026 ("prevedere un filtro in tutte le sezioni che permetta di selezionare l'anno di campagna della singola domanda"); risposta di Deloitte e della Regione del 28/12/2026 alla domanda 6a della nostra mail del 15/12/2026: il filtro "vale per tutti gli ambiti".
+
+La verifica SMP NO SIGC (TX-0016) e' per anno del monitoraggio: resta l'anno scelto nella pagina, non si aggiunge l'anno di raccolta. Il pannello lo dice in una nota.

@@ -142,7 +142,7 @@ toglie e il drawer torna com'era.
 | /fisico/superfici | og | TX-0018.og | si | no |
 | /fisico/superfici | op | TX-0018.op | si | no |
 | /fisico/superfici | azione | TX-0018.azione | si | no |
-| /fisico/superfici | campagna | TX-0018.campagna | no (un solo anno: ripetuto = 400) | no (assente = tutte le campagne) |
+| /fisico/superfici | anno | TX-0018.anno | si | no (assente = tutte le campagne) |
 
 Il pannello applica i filtri con "Applica i filtri" (come il finanziario: e' un report, non un'interrogazione).
 
@@ -156,13 +156,13 @@ valori regionali per tutti i profili con csr.tx-0018.read (nessuno ha un perimet
 | Obiettivo generale | `obiettiviGenerali[]` (testo della gerarchia) | og |
 | Obiettivo di policy | `obiettiviPolicy[]` (testo della gerarchia) | op |
 | Azione portante | `azioniPortanti[]` (chiave e descrizione); gruppo disabilitato con la spiegazione se `legameAzioniDisponibile` e' falso | azione |
-| Campagna | campagne della risposta di TX-0018 (`righe[].campagne[].anno`), una sola o "Tutte le campagne" | campagna |
+| Anno di raccolta | `anni[]` di TX-0060, a scelta multipla; nessuno scelto = tutte le campagne | anno |
 
 La descrizione dell'intervento nell'anteprima viene dalle stesse voci. Senza il grant csr.tx-0060.read o con TX-0060 in
 errore (stato "valori dei filtri non disponibili"): Intervento propone i codici delle righe della risposta senza
 descrizione, obiettivi e azione portante non hanno voci, i filtri gia' nell'indirizzo restano chip rimovibili e il report si
-legge comunque. Campagna: aperta la pagina con una campagna nell'indirizzo, la risposta ha solo quella campagna e il gruppo
-propone quella e "Tutte le campagne".
+legge comunque. Anno di raccolta: le voci vengono da TX-0060 e non dalla risposta, quindi restano tutte anche con anni gia'
+scelti nell'indirizzo.
 
 ## Card della Home (decisione dell'utente del 26/10/2026, OP-FIS-10)
 
@@ -291,3 +291,18 @@ descrizione), numeri chiave nel corpo, "Entra in Fisico" nel piede.
 ## Revisioni del 24/12/2026
 
 P13 della revisione interna del procedurale del 22/12/2026: nei testi si scrive sempre "NO SIGC" (prima "non SIGC"). Solo sostituzione del testo: nomi dei flussi, indirizzi e struttura della pagina non cambiano.
+
+## Revisione del 28/12/2026: "Campagna" diventa "Anno di raccolta" (scelta A3 dell'utente del 28/12/2026)
+
+Fonte: richiesta R5 della mail di Deloitte e della Regione del 14/12/2026 ("prevedere un filtro in tutte le sezioni che permetta di selezionare l'anno di campagna della singola domanda"); risposta di Deloitte e della Regione del 28/12/2026 alla domanda 6a della nostra mail del 15/12/2026: il filtro "vale per tutti gli ambiti".
+
+- Il filtro "Campagna" a un solo anno (`campagna`, ripetuto = 400) diventa "Anno di raccolta" a scelta multipla, con il parametro
+  `anno` come nel finanziario, nell'elenco operativo e nel procedurale. Voci da TX-0060 (`anni[]`).
+- La regola resta la campagna della domanda (per l'ASR2-20 quella del file, D-01 Rev. 2 del backend).
+- Le superfici di campagne diverse non si sommano: con piu' anni scelti KPI, barre per intervento e verifica incrociata sono
+  dell'anno piu' recente fra quelli scelti (detto nel titolo), come oggi senza filtro.
+- Serie "Superficie DS e DP per campagna": senza filtro tutte le campagne, con piu' anni gli anni scelti, con un solo anno non
+  si disegna ("Scegli piu' anni o togli il filtro Anno di raccolta per vedere la serie"). Clic su un punto: filtro Anno di
+  raccolta su quell'anno.
+- Un indirizzo salvato con `campagna=` apre la pagina senza filtro per anno (il parametro non e' piu' nel contratto).
+- Il dettaglio dell'intervento del fisico non ha filtri nell'indirizzo e non cambia.
