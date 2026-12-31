@@ -65,7 +65,7 @@ describe("RA004: link alle determine della domanda nell'area Procedurale (OP-EO-
     const link = within(pannello).getByRole('link', { name: LINK });
     expect(link.getAttribute('href')).toBe('/procedurale/determine/54230000001');
     expect(tabella.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(link.parentElement?.textContent).toBe(`${LINK}: la determina attuale e quella da cui la domanda prende lo stato area programmazione e il comparto.`);
+    expect(link.parentElement?.textContent).toBe(`${LINK}: la determina attuale è quella da cui la domanda prende lo stato area programmazione e il comparto.`);
     await userEvent.click(link);
     await waitFor(() => expect(router.state.location.pathname).toBe('/procedurale/determine/54230000001'));
     expect(screen.getByText('altra pagina')).toBeTruthy();

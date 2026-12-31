@@ -90,7 +90,7 @@ export function TabellaDetermine({
           <Link to={determineDellaDomanda} state={statoDetermine}>
             {"Apri le determine della domanda nell'area Procedurale"}
           </Link>
-          {': la determina attuale e quella da cui la domanda prende lo stato area programmazione e il comparto.'}
+          {': la determina attuale è quella da cui la domanda prende lo stato area programmazione e il comparto.'}
         </p>
       )}
     </>
