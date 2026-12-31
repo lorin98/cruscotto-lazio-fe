@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "elenco-operativo",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -39,14 +39,15 @@
           ]
         },
         "wireframe_dettaglio-domanda": {
-          "approved_hash": "sha256:9c4b5e7201a3ee3ba3a25939f8d76cbfa6a98ba427b1ff64ee32adf9cf0b1af0",
+          "approved_hash": "sha256:d542be0cc3c6588060590a82e6f89f69445857f73b2c1072349d44dde16812da",
           "baseline_ref": "./wireframes/elenco-operativo/dettaglio-domanda",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-31T09:35:03Z",
+          "time_to_approve_s": 39,
           "deviations_reviewed": [
             "Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte), approvate dall'utente sulle bozze di analisi-2026-11-04/wireframe-bozze (LEGGIMI.md); stessa resa del tema dei wireframe precedenti",
             "Revisioni del finanziario della mail di Deloitte / Regione Lazio del 14/12/2026, giro A (R4 riserva al 5% e al 2% con date, percentuali e box del 2%; R3 Protocollo elenco nei pagamenti e nella scheda della domanda), approvate dall utente il 15/12/2026 sulle bozze di analisi-2026-12-14/revisioni-finanziario/wireframe-bozze",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Correzioni del Word delle evidenze dopo la verifica indipendente, approvazione del 31/12/2026 09:35:03Z (tta 39, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md): A5 motivi solo su top-up e trascinamenti, A4 testi della scheda Determine come P8; lint wireframe-v2 pass"
           ]
         },
         "wireframe_pagamenti": {
@@ -63,108 +64,75 @@
           ]
         }
       },
-      "completed_at": "2026-12-28T13:44:54Z",
+      "completed_at": "2026-12-31T09:35:58Z",
       "artifacts": [
         "./plan/elenco-operativo/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:47:59Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:10Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:15Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:19Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:23Z",
       "artifacts": [
         "./src/pages",
         "./plan/elenco-operativo/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T13:52:28Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
-      "completed_at": "2026-12-28T19:57:34Z",
+      "status": "in_progress",
+      "completed_at": "2026-12-31T09:28:03Z",
       "artifacts": [
         "./plan/elenco-operativo/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T20:03:52Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],

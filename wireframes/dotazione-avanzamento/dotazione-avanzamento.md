@@ -149,7 +149,8 @@ TOP-UP"; "Trascinamenti ... devono andare ad aggiungersi come importi all'impegn
   PSP, colonna BILANCIO); al centro il totale delle risorse (dotazione + top-up), la scomposizione sotto la ciambella, sopra
   la legenda (31/12/2026: nel foro non ci sta). Senza top-up resta
   a due parti; senza la fonte la nota "Top-up: fonte non attiva (Allegato V del PSP)".
-- **Dotazione, impegnato e pagamenti per intervento**: barra della dotazione con il segmento tratteggiato del top-up;
+- **Dotazione, impegnato e pagamenti per intervento** (serie a tinta unita; dal 31/12/2026 i motivi solo su top-up e
+  trascinamenti): barra della dotazione con il segmento tratteggiato del top-up;
   impegnato e pagamenti con il "di cui top-up" evidenziato dallo stesso tratteggio; impegnato anche col "di cui
   trascinamenti PSR 2014-2020". Tabella equivalente con le colonne nuove.
 - Filtro anno: dotazione, quote e top-up "non dipende dall'anno"; impegnato e pagamenti degli anni scelti; di cui
