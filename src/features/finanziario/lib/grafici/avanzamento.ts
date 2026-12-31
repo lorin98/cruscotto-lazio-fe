@@ -307,7 +307,8 @@ export const TOP_UP = 'Top-up (Allegato V del PSP)';
 /**
  * Ciambella a tre parti (quota FEASR, quota non FEASR, top-up tratteggiato) col totale delle risorse al centro (revisioni del
  * 24/12/2026, D-18, wireframe dotazione): solo con le tre parti valorizzate e non negative. Al centro il totale delle risorse
- * del contratto (totaleRisorse; in sua assenza la somma delle parti) e sotto "dotazione X + top-up Y" (review step9, J9).
+ * del contratto (totaleRisorse; in sua assenza la somma delle parti); "dotazione X + top-up Y" (review step9, J9) sotto la
+ * ciambella, sopra la legenda (31/12/2026: nel foro non ci stava).
  */
 function ciambellaConTopUp(parti: [number, number, number], tabella: TabellaEquivalente, d: DistribuzioneDotazioneLike): DatiGrafico {
   const [feasr, nonFeasr, topUp] = parti;
@@ -321,13 +322,26 @@ function ciambellaConTopUp(parti: [number, number, number], tabella: TabellaEqui
       [TOP_UP, topUp, COLORI.attenzione, TRATTEGGIO],
     ] as const
   ).map(([nome, v, colore, decal]) => ({ value: v, name: nome, itemStyle: { color: colore, ...(decal ? { decal } : {}) }, etichetta: `${importoBreve(v)} (${quota(v)})`, dettaglio: `${nome}: ${importoBreve(v)} (${quota(v)})` }));
-  const centro = `Totale risorse\n${importoBreve(totale)}\ndotazione ${importoBreve(dotazione)} + top-up ${importoBreve(topUp)}`;
+  // al centro solo il totale (due righe, come la ciambella a due parti); la scomposizione sotto la ciambella, sopra la
+  // legenda: nel foro non ci sta e l'anello la copriva (revisione del Word delle evidenze, 31/12/2026)
+  const centro = ['Totale risorse', importoBreve(totale)];
+  const scomposizione = `dotazione ${importoBreve(dotazione)} + top-up ${importoBreve(topUp)}`;
   return {
     opzioni: {
       aria: { ...aria(`Risorse tra quota FEASR, quota non FEASR e top-up: totale ${importoBreve(totale)} (dotazione ${importoBreve(dotazione)} e top-up ${importoBreve(topUp)}); ${dati.map((x) => `${x.name} ${x.etichetta}`).join(', ')}.`), decal: { show: true } },
       tooltip: { trigger: 'item', formatter: tooltipDettaglio },
       legend: { bottom: 0 },
-      graphic: { type: 'text', left: 'center', top: '37%', silent: true, style: { text: centro, align: 'center', fill: COLORI.testo, fontSize: 13, fontWeight: 600, lineHeight: 18 } },
+      graphic: [
+        // il centro della ciambella e' al 45% dell'altezza, come in forme.ts
+        // due testi di una riga centrati sullo stesso asse (x = 0, align center): un testo su due righe posizionato con
+        // left 'center' terrebbe le righe allineate a sinistra
+        {
+          type: 'group', left: 'center', top: '39%', silent: true,
+          children: centro.map((riga, i) => ({ type: 'text' as const, x: 0, y: i * 19, style: { text: riga, align: 'center' as const, fill: COLORI.testo, fontSize: 14, fontWeight: 600 } })),
+        },
+        // a meta' fra il fondo della ciambella e la legenda
+        { type: 'text', left: 'center', bottom: 30, silent: true, style: { text: scomposizione, align: 'center', fill: COLORI.testo, fontSize: 12 } },
+      ],
       series: [{ type: 'pie', name: 'Risorse', radius: ['52%', '78%'], center: ['50%', '45%'], itemStyle: { borderColor: COLORI.superficie, borderWidth: 3 }, label: { formatter: etichettaDato }, data: dati }],
     },
     tabella,

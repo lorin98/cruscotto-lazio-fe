@@ -1796,11 +1796,19 @@ describe('quote, top-up senza fonte e filtro anno nelle barre (J9, J11, J12)', (
   const nonAttiva: ImportoLike = { valore: null, motivo: 'FONTE_NON_ATTIVA', fonte: 'TOP_UP' };
   const riga = { codiceIntervento: 'SRA01', dotazione: imp(100), impegnato: imp(80), pagato: imp(50), dotazioneTopUp: imp(20), impegnatoTopUp: imp(0), impegnatoTrascinamenti: imp(0), pagatoTopUp: imp(0) };
 
-  it('J9: al centro il totale delle risorse del contratto e "dotazione + top-up"; il top-up tratteggiato', () => {
+  it('J9: al centro il totale delle risorse del contratto, "dotazione + top-up" sotto la ciambella (31/12: nel foro non ci stava); il top-up tratteggiato', () => {
     const g = graficoQuotaFeasr({ dotazioneSpesaPubblica: imp(100), quotaFeasr: imp(40), quotaNonFeasr: imp(60), importoTopUp: imp(25), totaleRisorse: imp(125) });
-    const centro = JSON.stringify(g.opzioni?.graphic);
-    expect(centro).toContain('Totale risorse');
-    expect(centro).toMatch(/dotazione .* \+ top-up /);
+    type Testo = { type: string; x?: number; y?: number; bottom?: number; style: { text: string; align?: string } };
+    const [centro, sotto] = g.opzioni?.graphic as [{ type: string; top: string; children: Testo[] }, Testo];
+    // al centro due righe sole, centrate sullo stesso asse: il totale e il suo importo
+    expect(centro.type).toBe('group');
+    expect(centro.top).toBe('39%');
+    expect(centro.children.map((t) => t.style.text)).toEqual(['Totale risorse', expect.stringMatching(/€/)]);
+    expect(centro.children.every((t) => t.x === 0 && t.style.align === 'center')).toBe(true);
+    expect(JSON.stringify(centro)).not.toMatch(/top-up/);
+    // la scomposizione fuori dal foro, fra la ciambella e la legenda
+    expect(sotto.bottom).toBeGreaterThan(0);
+    expect(sotto.style.text).toMatch(/^dotazione .* \+ top-up /);
     const dati = (g.opzioni?.series as { data: { name: string; itemStyle?: { decal?: unknown } }[] }[])[0].data;
     expect(dati.find((d) => d.name === 'Top-up (Allegato V del PSP)')?.itemStyle?.decal).toBeTruthy();
     expect(dati.find((d) => d.name === 'Quota FEASR')?.itemStyle?.decal).toBeUndefined();
