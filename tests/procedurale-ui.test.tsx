@@ -90,7 +90,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     expect(within(pannello).queryByText(/azione portante/i)).toBeNull();
     expect(within(pannello).getByRole('checkbox', { name: 'Revocata (stato osservato fuori catalogo)' })).toBeTruthy();
-    expect(within(pannello).getByRole('checkbox', { name: 'Senza stato area programmazione (nessuna determina aperta)' })).toBeTruthy();
+    expect(within(pannello).getByRole('checkbox', { name: 'Senza stato area programmazione (nessuna determina valida)' })).toBeTruthy();
     // la nota del wireframe approvato il 30/10/2026: i filtri dei report, non le determine (si cercano per codice a barre)
     expect(
       within(pannello).getByText(
@@ -114,7 +114,7 @@ describe('PaginaProcedurale e PannelloFiltriProcedurale (impaginazione e filtri 
     const pannello = await screen.findByRole('dialog', { name: 'Filtri dei report procedurali' });
     expect(within(pannello).queryByRole('checkbox', { name: /^Revocatà/ })).toBeNull();
     expect(within(pannello).getByRole('checkbox', { name: 'Revocata (stato osservato fuori catalogo)' })).toBeTruthy();
-    expect(within(pannello).getByRole('checkbox', { name: 'Senza stato area programmazione (nessuna determina aperta)' })).toBeTruthy();
+    expect(within(pannello).getByRole('checkbox', { name: 'Senza stato area programmazione (nessuna determina valida)' })).toBeTruthy();
     expect(within(pannello).getAllByRole('checkbox', { name: /^(Presentata|Ammessa|Rettificata\/sostituita)$/ })).toHaveLength(3);
     expect(within(pannello).getByText(nota)).toBeTruthy();
     unmount();

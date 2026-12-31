@@ -12,7 +12,7 @@ import type { AltroStato, Distribuzione, RigaStati, Stati, TipoDomanda, VoceStat
 /** La chiave della voce delle domande senza stato area programmazione (TX-0025, voceProgrammazione dell'elenco). */
 export const SENZA_STATO = 'SENZA_STATO';
 /** La voce senza stato nelle distribuzioni dell'area programmazione (la risposta porta il solo numero). */
-const TESTO_SENZA_STATO = 'Senza stato area programmazione (nessuna determina aperta)';
+const TESTO_SENZA_STATO = 'Senza stato area programmazione (nessuna determina valida)';
 
 /** Una voce di una distribuzione, come la rendono grafici, tabelle e drawer. */
 export interface VoceDistribuzione {
@@ -131,7 +131,7 @@ export function notaSenzaStato(voci: readonly VoceDistribuzione[]): string | und
   const senza = voci.find((v) => v.chiave === SENZA_STATO)?.domande ?? 0;
   if (senza <= 0) return undefined;
   const una = senza === 1;
-  return `${plurale(senza, 'domanda', 'domande')} senza stato area programmazione (nessuna determina aperta): ${una ? 'non disegnata, è' : 'non disegnate, sono'} nella vista Tabella e nei file.`;
+  return `${plurale(senza, 'domanda', 'domande')} senza stato area programmazione (nessuna determina valida): ${una ? 'non disegnata, è' : 'non disegnate, sono'} nella vista Tabella e nei file.`;
 }
 
 /**

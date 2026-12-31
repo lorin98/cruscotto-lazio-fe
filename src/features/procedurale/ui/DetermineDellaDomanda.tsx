@@ -213,7 +213,9 @@ function Contenuto({ d }: { d: Determine }) {
     <>
       <Kpis d={d} />
       <section aria-labelledby="t-determine-valide">
-        <h2 id="t-determine-valide">Determine valide, dalla più recente</h2>
+        <h2 id="t-determine-valide" className="ui-titolo-sezione">
+          Determine valide, dalla più recente
+        </h2>
         <p className="small">{SPIEGAZIONE_TIPOLOGIA}</p>
         <Griglia>
           {d.elenco.map((det) => (

@@ -64,7 +64,7 @@ export const NOTA_DIFFERENZA =
   "Differenza tra richiesto e ammesso (RF019): la somma, domanda per domanda, delle sole ammesse che hanno i due importi; può essere diversa da richiesto meno ammesso dei totali.";
 
 /** Regole delle domande ammesse e degli importi (D-03 Rev. 1-5). */
-export const NOTA_AMMESSE = `Domanda ammessa = domanda corrente di qualunque tipo con stato area programmazione Ammessa. Importo richiesto e contributo ammesso: della determina corrente, altrimenti della domanda negli scarichi SIAN; un importo non valorizzato non entra nella somma. ${NOTA_DIFFERENZA}`;
+export const NOTA_AMMESSE = `Domanda ammessa = domanda corrente di qualunque tipo con stato area programmazione Ammessa. Importo richiesto e contributo ammesso: della determina attuale, altrimenti della domanda negli scarichi SIAN; un importo non valorizzato non entra nella somma. ${NOTA_DIFFERENZA}`;
 
 /** I file CSV e XLSX sono l'export dell'intero report della card o della tabella (scelta 7 approvata). */
 export const NOTA_FILE = 'I file CSV e XLSX contengono tutto il report coi filtri della pagina (tutte le righe e tutte le colonne), non solo quelle trovate dalla ricerca o scelte con Colonne.';

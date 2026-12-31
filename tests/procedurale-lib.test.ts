@@ -241,7 +241,7 @@ describe('procedurale: criteri nell indirizzo (RF024: intervento, OS, OG, OP e s
     expect([etichettaStatoArea(catalogo), etichettaStatoArea(osservato), etichettaStatoArea(senza)]).toEqual([
       'Presentata',
       'Revocata (stato osservato fuori catalogo)',
-      'Senza stato area programmazione (nessuna determina aperta)',
+      'Senza stato area programmazione (nessuna determina valida)',
     ]);
     expect([testoStato('AMMESSA', STATI_AREA.valori), testoStato('BOH', STATI_AREA.valori)]).toEqual(['Ammessa', 'BOH']);
     expect([statoAmmette({}, 'AMMESSA'), statoAmmette({ stato: ['ammessa'] }, 'AMMESSA'), statoAmmette({ stato: ['REVOCATA'] }, 'AMMESSA')]).toEqual([true, true, false]);
@@ -412,7 +412,7 @@ describe('procedurale: distribuzioni per stato (SC-PC_STATI_SOSTEGNO, SC-PC_STAT
       ['Rettificata/sostituita', 0],
       // note del 09/12/2026 (P1): "(fuori catalogo)", piu' corta, per stare nell'etichetta del grafico
       ['Revocata (fuori catalogo)', 1],
-      ['Senza stato area programmazione (nessuna determina aperta)', 3],
+      ['Senza stato area programmazione (nessuna determina valida)', 3],
     ]);
     expect(voci.at(-1)?.chiave).toBe(SENZA_STATO);
     expect(vociDellArea(undefined)).toEqual([]);

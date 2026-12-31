@@ -145,7 +145,7 @@ export function graficoArea(voci: readonly VoceDistribuzione[], titolo: string, 
   const disegnate = voci.flatMap((v) => (v.domande === null || v.chiave === SENZA_STATO ? [] : [{ etichetta: v.etichetta, chiave: v.chiave, valore: v.domande }]));
   if (!disegnate.some((v) => v.valore > 0)) {
     const senza = voci.find((v) => v.chiave === SENZA_STATO)?.domande ?? 0;
-    const motivo = senza > 0 ? `${senza === 1 ? "l'unica domanda è senza" : `tutte le ${formatNumber(senza)} domande sono senza`} stato area programmazione (nessuna determina aperta)` : 'nessuna domanda per stato area programmazione';
+    const motivo = senza > 0 ? `${senza === 1 ? "l'unica domanda è senza" : `tutte le ${formatNumber(senza)} domande sono senza`} stato area programmazione (nessuna determina valida)` : 'nessuna domanda per stato area programmazione';
     return nonDisegnabile(motivo, tabella, []);
   }
   const descrizione = `${titolo}: barre orizzontali per ${plurale(disegnate.length, 'stato', 'stati')}: ${disegnate.map((v) => `${v.etichetta} ${formatNumber(v.valore)}`).join(', ')}.`;

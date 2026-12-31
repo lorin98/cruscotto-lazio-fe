@@ -114,7 +114,7 @@ export function testoStato(chiave: string, valori: readonly StatoArea[] | undefi
 /** Una voce di TX-0025 come nel pannello: la descrizione, con l'origine detta per gli stati osservati e senza stato. */
 export function etichettaStatoArea(v: StatoArea): string {
   if (v.origine === 'OSSERVATO') return `${maiuscolaIniziale(v.descrizione)} (stato osservato fuori catalogo)`;
-  if (v.origine === 'SENZA_STATO') return `${maiuscolaIniziale(v.descrizione)} (nessuna determina aperta)`;
+  if (v.origine === 'SENZA_STATO') return `${maiuscolaIniziale(v.descrizione)} (nessuna determina valida)`;
   return maiuscolaIniziale(v.descrizione);
 }
 

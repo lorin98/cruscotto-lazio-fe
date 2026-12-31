@@ -69,26 +69,26 @@ describe('F2: la voce di menu della riserva dice l ambito SIGC', () => {
 });
 
 describe('P1: grafico dello stato area programmazione', () => {
-  const voci = [voce('PRESENTATA', 'Presentata', 1987), voce('AMMESSA', 'Ammessa', 341), voce(SENZA_STATO, 'Senza stato area programmazione (nessuna determina aperta)', 64968)];
+  const voci = [voce('PRESENTATA', 'Presentata', 1987), voce('AMMESSA', 'Ammessa', 341), voce(SENZA_STATO, 'Senza stato area programmazione (nessuna determina valida)', 64968)];
 
   it('le domande senza stato non sono una barra ma restano nella tabella; il numero a fine barra', () => {
     const g = graficoArea(voci, 'Domande per stato area programmazione', 67296);
     const serie = (g.opzioni as { series: { data: { codice: string }[]; label: { show: boolean } }[] }).series[0];
     expect(serie.data.map((d) => d.codice)).toEqual(['PRESENTATA', 'AMMESSA']);
     expect(serie.label.show).toBe(true);
-    expect(g.tabella.righe.map((r) => r[0])).toEqual(['Presentata', 'Ammessa', 'Senza stato area programmazione (nessuna determina aperta)', 'Totale']);
+    expect(g.tabella.righe.map((r) => r[0])).toEqual(['Presentata', 'Ammessa', 'Senza stato area programmazione (nessuna determina valida)', 'Totale']);
   });
 
   it('la riga sotto il grafico: solo con domande senza stato, al singolare e al plurale', () => {
-    expect(notaSenzaStato(voci)).toBe('64.968 domande senza stato area programmazione (nessuna determina aperta): non disegnate, sono nella vista Tabella e nei file.');
-    expect(notaSenzaStato([voce(SENZA_STATO, 'x', 1)])).toBe('1 domanda senza stato area programmazione (nessuna determina aperta): non disegnata, è nella vista Tabella e nei file.');
+    expect(notaSenzaStato(voci)).toBe('64.968 domande senza stato area programmazione (nessuna determina valida): non disegnate, sono nella vista Tabella e nei file.');
+    expect(notaSenzaStato([voce(SENZA_STATO, 'x', 1)])).toBe('1 domanda senza stato area programmazione (nessuna determina valida): non disegnata, è nella vista Tabella e nei file.');
     expect([notaSenzaStato([voce(SENZA_STATO, 'x', 0)]), notaSenzaStato(voci.slice(0, 2))]).toEqual([undefined, undefined]);
   });
 
   it('etichette su al piu due righe, a capo fra le parole, il resto coi puntini', () => {
     expect(aDueRighe('Presentata')).toBe('Presentata');
     expect(aDueRighe('Ammissibile ma non finanziabile')).toBe('Ammissibile ma non finanziabile');
-    expect(aDueRighe('Senza stato area programmazione (nessuna determina aperta)')).toBe('Senza stato area programmazione\n(nessuna determina aperta)');
+    expect(aDueRighe('Senza stato area programmazione (nessuna determina valida)')).toBe('Senza stato area programmazione\n(nessuna determina valida)');
     const lunga = aDueRighe('Una descrizione di stato molto lunga che non sta in due righe di trentadue caratteri ciascuna');
     expect(lunga.split('\n')).toHaveLength(2);
     expect(lunga.endsWith('…')).toBe(true);
@@ -98,7 +98,7 @@ describe('P1: grafico dello stato area programmazione', () => {
     server.use(...lettureProcedurale().handlers);
     renderPagina(PaginaPanoramicaProcedurale, '/procedurale');
     const card = await trovaCard('Domande per stato area programmazione');
-    expect(within(card).getByText(/^\d+ domand[ae] senza stato area programmazione \(nessuna determina aperta\): non/)).toBeTruthy();
+    expect(within(card).getByText(/^\d+ domand[ae] senza stato area programmazione \(nessuna determina valida\): non/)).toBeTruthy();
   });
 });
 
@@ -229,7 +229,7 @@ describe('P6: niente sottofasi di ammissibilita', () => {
 });
 
 describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
-  const area = (domande: number) => [...['PRESENTATA', 'AMMESSA'].map((c) => voce(c, c, 0)), voce(SENZA_STATO, 'Senza stato area programmazione (nessuna determina aperta)', domande)];
+  const area = (domande: number) => [...['PRESENTATA', 'AMMESSA'].map((c) => voce(c, c, 0)), voce(SENZA_STATO, 'Senza stato area programmazione (nessuna determina valida)', domande)];
 
   it('J1: la rotta del dettaglio intervento senza i grant e le azioni delle sottofasi', () => {
     const r = ROTTE.routes.find((x) => x.path === '/procedurale/interventi/:codice');
@@ -243,19 +243,19 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
   it('J6: con le sole domande senza stato nessun grafico di barre a zero, il motivo col numero', () => {
     const tutte = graficoArea(area(64968), 'Area', 64968);
     expect(tutte.opzioni).toBeNull();
-    expect(tutte.motivoAssenza).toBe('tutte le 64.968 domande sono senza stato area programmazione (nessuna determina aperta)');
-    expect(graficoArea(area(1), 'Area', 1).motivoAssenza).toBe("l'unica domanda è senza stato area programmazione (nessuna determina aperta)");
+    expect(tutte.motivoAssenza).toBe('tutte le 64.968 domande sono senza stato area programmazione (nessuna determina valida)');
+    expect(graficoArea(area(1), 'Area', 1).motivoAssenza).toBe("l'unica domanda è senza stato area programmazione (nessuna determina valida)");
     expect(graficoArea(area(0), 'Area', 0).motivoAssenza).toBe('nessuna domanda per stato area programmazione');
-    expect(tabellaDelGrafico(tutte)).toContain('Senza stato area programmazione (nessuna determina aperta)');
+    expect(tabellaDelGrafico(tutte)).toContain('Senza stato area programmazione (nessuna determina valida)');
   });
 
   it('J6: la riga sotto il grafico solo nella vista Grafico', async () => {
     server.use(...lettureProcedurale().handlers);
     renderPagina(PaginaPanoramicaProcedurale, '/procedurale');
     const card = await trovaCard('Domande per stato area programmazione');
-    expect(within(card).queryByText(/senza stato area programmazione \(nessuna determina aperta\): non disegnat/)).not.toBeNull();
+    expect(within(card).queryByText(/senza stato area programmazione \(nessuna determina valida\): non disegnat/)).not.toBeNull();
     await userEvent.click(within(card).getByRole('button', { name: 'Tabella' }));
-    expect(within(card).queryByText(/senza stato area programmazione \(nessuna determina aperta\): non disegnat/)).toBeNull();
+    expect(within(card).queryByText(/senza stato area programmazione \(nessuna determina valida\): non disegnat/)).toBeNull();
   });
 
   it('J12, J14, J22: asse del kit con l a capo, tacche intere, parola troppo lunga troncata', () => {
@@ -271,7 +271,7 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
 
   it('J23: uno stato osservato senza descrizione tiene il codice com e', () => {
     const d = { voci: [], altriStati: [{ codice: 'AMM01', descrizione: null, domande: 2, domandeNonRilasciate: 0 }], senzaStato: 0, totale: 2, domandeNonRilasciate: 0 };
-    expect(vociDellArea(d as never).map((v) => v.etichetta)).toEqual(['AMM01 (fuori catalogo)', 'Senza stato area programmazione (nessuna determina aperta)']);
+    expect(vociDellArea(d as never).map((v) => v.etichetta)).toEqual(['AMM01 (fuori catalogo)', 'Senza stato area programmazione (nessuna determina valida)']);
   });
 
   it('J24: un solo stato fuori catalogo al singolare anche con piu domande', () => {
@@ -344,5 +344,14 @@ describe('Review step9 del 10/12/2026, passata 1: correzioni', () => {
     const drawer = await screen.findByRole('dialog', { name: new RegExp(String(CON_DET?.codiceABarre)) });
     expect(testo(drawer.textContent)).toContain('G1 del 10/02/2025');
     expect(within(drawer).queryByRole('link', { name: 'Determine della domanda' })).toBeNull();
+  });
+});
+
+describe('pagina Determine: titolo della sezione in scala (31/12/2026)', () => {
+  it('il titolo "Determine valide, dalla più recente" ha la classe dei titoli di sezione', async () => {
+    const { readFileSync } = await import('node:fs');
+    const sorgente = readFileSync('src/features/procedurale/ui/DetermineDellaDomanda.tsx', 'utf8');
+    expect(sorgente).toMatch(/<h2 id="t-determine-valide" className="ui-titolo-sezione">\s*Determine valide, dalla più recente\s*<\/h2>/);
+    expect(readFileSync('src/shared/ui/tema.css', 'utf8')).toMatch(/\.ui-titolo-sezione \{[^}]*font-size: 1\.35rem/);
   });
 });
