@@ -1722,10 +1722,10 @@
         "Il link alle determine dice nel testo dove porta, area compresa ('nell'area Procedurale'): scopo chiaro dal solo testo (WCAG 2.4.4), cambio di area annunciato prima del clic"
       ],
       "approval": {
-        "approved_hash": "sha256:d542be0cc3c6588060590a82e6f89f69445857f73b2c1072349d44dde16812da",
+        "approved_hash": "sha256:1a8a63904dd4b6f139697e2dda263f1ba01d990a9aa6455e111557335a6acf54",
         "baseline_ref": "./wireframes/elenco-operativo/dettaglio-domanda",
-        "approved_at": "2026-12-31T09:35:03Z",
-        "time_to_approve_s": 39,
+        "approved_at": "2026-12-31T10:18:42Z",
+        "time_to_approve_s": 134,
         "rework_rounds": 0
       }
     },

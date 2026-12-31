@@ -39,15 +39,16 @@
           ]
         },
         "wireframe_dettaglio-domanda": {
-          "approved_hash": "sha256:d542be0cc3c6588060590a82e6f89f69445857f73b2c1072349d44dde16812da",
+          "approved_hash": "sha256:1a8a63904dd4b6f139697e2dda263f1ba01d990a9aa6455e111557335a6acf54",
           "baseline_ref": "./wireframes/elenco-operativo/dettaglio-domanda",
-          "approved_at": "2026-12-31T09:35:03Z",
-          "time_to_approve_s": 39,
+          "approved_at": "2026-12-31T10:18:42Z",
+          "time_to_approve_s": 134,
           "deviations_reviewed": [
             "Revisioni del 04/11/2026 (secondo feedback di Leonardo/Deloitte), approvate dall'utente sulle bozze di analisi-2026-11-04/wireframe-bozze (LEGGIMI.md); stessa resa del tema dei wireframe precedenti",
             "Revisioni del finanziario della mail di Deloitte / Regione Lazio del 14/12/2026, giro A (R4 riserva al 5% e al 2% con date, percentuali e box del 2%; R3 Protocollo elenco nei pagamenti e nella scheda della domanda), approvate dall utente il 15/12/2026 sulle bozze di analisi-2026-12-14/revisioni-finanziario/wireframe-bozze",
             "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
-            "Correzioni del Word delle evidenze dopo la verifica indipendente, approvazione del 31/12/2026 09:35:03Z (tta 39, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md): A5 motivi solo su top-up e trascinamenti, A4 testi della scheda Determine come P8; lint wireframe-v2 pass"
+            "Correzioni del Word delle evidenze dopo la verifica indipendente, approvazione del 31/12/2026 09:35:03Z (tta 39, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md): A5 motivi solo su top-up e trascinamenti, A4 testi della scheda Determine come P8; lint wireframe-v2 pass",
+            "Refuso nella frase della scheda Determine (A4: e -> e'), approvazione del 31/12/2026 10:18:42Z (tta 134, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md); lint wireframe-v2 pass"
           ]
         },
         "wireframe_pagamenti": {
@@ -64,14 +65,14 @@
           ]
         }
       },
-      "completed_at": "2026-12-31T09:35:58Z",
+      "completed_at": "2026-12-31T10:19:08Z",
       "artifacts": [
         "./plan/elenco-operativo/uiplan.json"
       ]
     },
     "step2-codegen": {
       "status": "in_progress",
-      "completed_at": "2026-12-28T13:47:59Z",
+      "completed_at": "2026-12-31T09:44:32Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
@@ -80,7 +81,7 @@
     },
     "step3-api": {
       "status": "in_progress",
-      "completed_at": "2026-12-28T13:52:10Z",
+      "completed_at": "2026-12-31T09:47:22Z",
       "artifacts": [
         "./src/features"
       ],
@@ -88,7 +89,7 @@
     },
     "step4-lib": {
       "status": "in_progress",
-      "completed_at": "2026-12-28T13:52:15Z",
+      "completed_at": "2026-12-31T09:47:25Z",
       "artifacts": [
         "./src/shared/lib"
       ],
@@ -96,7 +97,7 @@
     },
     "step5-ui": {
       "status": "in_progress",
-      "completed_at": "2026-12-28T13:52:19Z",
+      "completed_at": "2026-12-31T09:47:28Z",
       "artifacts": [
         "./src/features"
       ],
@@ -104,7 +105,7 @@
     },
     "step6-page": {
       "status": "in_progress",
-      "completed_at": "2026-12-28T13:52:23Z",
+      "completed_at": "2026-12-31T09:47:31Z",
       "artifacts": [
         "./src/pages",
         "./plan/elenco-operativo/route-manifest.json"
@@ -113,7 +114,7 @@
     },
     "step7-test": {
       "status": "in_progress",
-      "completed_at": "2026-12-28T13:52:28Z",
+      "completed_at": "2026-12-31T09:47:34Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
@@ -123,7 +124,7 @@
     },
     "step8-gate": {
       "status": "in_progress",
-      "completed_at": "2026-12-31T09:28:03Z",
+      "completed_at": "2026-12-31T09:50:10Z",
       "artifacts": [
         "./plan/elenco-operativo/fe-gate-report.json"
       ],
