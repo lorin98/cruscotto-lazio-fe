@@ -1771,10 +1771,10 @@ describe('top-up della dotazione (D-18)', () => {
       ['di cui top-up (pagamenti)', 'pagato', 4],
     ]);
     expect(serie[1].itemStyle?.decal).toBeTruthy();
-    expect(serie[1].itemStyle?.decal).not.toBe('none');
+    expect(serie[1].itemStyle?.decal).not.toEqual({ symbol: 'none' });
     expect(serie[4].itemStyle?.decal).not.toEqual(serie[3].itemStyle?.decal);
     // A5 (31/12/2026): dotazione, impegnato e pagamenti a tinta unita, il motivo solo su top-up e trascinamenti
-    expect([serie[0], serie[2], serie[5]].map((s) => s.itemStyle?.decal)).toEqual(['none', 'none', 'none']);
+    expect([serie[0], serie[2], serie[5]].map((s) => s.itemStyle?.decal)).toEqual([{ symbol: 'none' }, { symbol: 'none' }, { symbol: 'none' }]);
     expect([serie[1], serie[3], serie[4], serie[6]].every((s) => typeof s.itemStyle?.decal === 'object')).toBe(true);
     // J10: le colonne della tabella equivalente nell'ordine del wireframe dotazione
     expect(dati.tabella.colonne).toEqual([
@@ -1819,8 +1819,8 @@ describe('quote, top-up senza fonte e filtro anno nelle barre (J9, J11, J12)', (
     const dati = (g.opzioni?.series as { data: { name: string; itemStyle?: { decal?: unknown } }[] }[])[0].data;
     expect(dati.find((d) => d.name === 'Top-up (Allegato V del PSP)')?.itemStyle?.decal).toBeTruthy();
     // le quote a tinta unita: 'none' toglie il motivo automatico (A5, 31/12/2026)
-    expect(dati.find((d) => d.name === 'Quota FEASR')?.itemStyle?.decal).toBe('none');
-    expect(dati.find((d) => d.name === 'Quota non FEASR')?.itemStyle?.decal).toBe('none');
+    expect(dati.find((d) => d.name === 'Quota FEASR')?.itemStyle?.decal).toEqual({ symbol: 'none' });
+    expect(dati.find((d) => d.name === 'Quota non FEASR')?.itemStyle?.decal).toEqual({ symbol: 'none' });
   });
 
   it("J11: senza la fonte del top-up la voce fra gli omessi, nella descrizione e nella nota; la nota dell'eccedenza la dice", () => {

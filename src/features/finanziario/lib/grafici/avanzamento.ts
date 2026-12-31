@@ -29,7 +29,7 @@ import type { AvanzamentoPagamentiLike, DistribuzioneDotazioneLike, ResiduoSuImp
 import { assenzaImporto, cellaImporto, valoreDi } from '../importi';
 import { PERIMETRO_ADA } from '../perimetro';
 import { ripartizioneImpegnato } from '../rapporti';
-import { MOTIVO_ADA_RAPPORTO, TRATTEGGIO } from './spesa';
+import { MOTIVO_ADA_RAPPORTO, SENZA_MOTIVO, TRATTEGGIO } from './spesa';
 
 type Voce = [string, ImportoLike | null | undefined];
 
@@ -320,9 +320,9 @@ function ciambellaConTopUp(parti: [number, number, number], tabella: TabellaEqui
   const quota = (v: number) => formatPercentuale(percentuale(v, totale));
   const dati = (
     [
-      // quote a tinta unita ('none' toglie il motivo automatico di aria.decal): il tratteggio distingue solo il top-up (A5)
-      ['Quota FEASR', feasr, COLORI.primario, 'none'],
-      ['Quota non FEASR', nonFeasr, COLORI.positivo, 'none'],
+      // quote a tinta unita (SENZA_MOTIVO toglie il motivo automatico di aria.decal): il tratteggio distingue solo il top-up (A5)
+      ['Quota FEASR', feasr, COLORI.primario, SENZA_MOTIVO],
+      ['Quota non FEASR', nonFeasr, COLORI.positivo, SENZA_MOTIVO],
       [TOP_UP, topUp, COLORI.attenzione, TRATTEGGIO],
     ] as const
   ).map(([nome, v, colore, decal]) => ({ value: v, name: nome, itemStyle: { color: colore, ...(decal ? { decal } : {}) }, etichetta: `${importoBreve(v)} (${quota(v)})`, dettaglio: `${nome}: ${importoBreve(v)} (${quota(v)})` }));
