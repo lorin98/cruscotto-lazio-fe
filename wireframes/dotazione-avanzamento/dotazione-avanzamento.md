@@ -146,7 +146,8 @@ TOP-UP"; "Trascinamenti ... devono andare ad aggiungersi come importi all'impegn
 ### Dotazione e spesa
 
 - **Quota FEASR, non FEASR e top-up**: ciambella a tre parti quando gli interventi selezionati hanno top-up (Allegato V del
-  PSP, colonna BILANCIO); al centro il totale delle risorse (dotazione + top-up), sotto la scomposizione. Senza top-up resta
+  PSP, colonna BILANCIO); al centro il totale delle risorse (dotazione + top-up), la scomposizione sotto la ciambella, sopra
+  la legenda (31/12/2026: nel foro non ci sta). Senza top-up resta
   a due parti; senza la fonte la nota "Top-up: fonte non attiva (Allegato V del PSP)".
 - **Dotazione, impegnato e pagamenti per intervento**: barra della dotazione con il segmento tratteggiato del top-up;
   impegnato e pagamenti con il "di cui top-up" evidenziato dallo stesso tratteggio; impegnato anche col "di cui
