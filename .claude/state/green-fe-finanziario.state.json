@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "finanziario",
-  "current_step": 2,
+  "current_step": 9,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -114,69 +114,102 @@
       ]
     },
     "step2-codegen": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:34:20Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:20:01Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {}
+      "gates": {
+        "codegen_compiles": "pass",
+        "orval_types": "pass",
+        "csrf_static": "pass"
+      }
     },
     "step3-api": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:36:43Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:22:12Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {}
+      "gates": {
+        "api_wrappers_compile": "pass",
+        "querykey_from_factory": "pass"
+      }
     },
     "step4-lib": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:36:46Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:22:15Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {}
+      "gates": {
+        "lib_pure_compile": "pass",
+        "lib_zero_react": "pass"
+      }
     },
     "step5-ui": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:36:51Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:22:18Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {}
+      "gates": {
+        "ui_components_compile": "pass",
+        "ui_a11y_axe": "pass"
+      }
     },
     "step6-page": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:36:54Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:22:21Z",
       "artifacts": [
         "./src/pages",
         "./route-manifest.json"
       ],
-      "gates": {}
+      "gates": {
+        "pages_compile": "pass",
+        "route_manifest_valid": "pass"
+      }
     },
     "step7-test": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:36:57Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:22:24Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {}
+      "gates": {
+        "tests_generated": "pass",
+        "msw_fail_closed": "pass"
+      }
     },
     "step8-gate": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:38:11Z",
+      "status": "done",
+      "completed_at": "2026-12-31T11:32:21Z",
       "artifacts": [
         "./fe-gate-report.json"
       ],
-      "gates": {}
+      "gates": {
+        "lint": "pass",
+        "typecheck": "pass",
+        "test": "pass",
+        "a11y": "pass",
+        "build": "pass",
+        "fsd_import": "pass",
+        "orval_types": "pass",
+        "security": "pass",
+        "authz": "pass",
+        "wireframe_approved": "pass",
+        "req_coverage_ui": "pass"
+      }
     },
     "step9-review": {
-      "status": "in_progress",
-      "completed_at": "2026-12-31T10:43:29Z",
-      "gates": {}
+      "status": "done",
+      "completed_at": "2026-12-31T11:37:56Z",
+      "gates": {
+        "review": "pass"
+      }
     }
   },
   "open_blockers": [],

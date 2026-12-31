@@ -136,7 +136,7 @@
     },
     "step8-gate": {
       "status": "done",
-      "completed_at": "2026-12-31T10:43:06Z",
+      "completed_at": "2026-12-31T11:37:05Z",
       "artifacts": [
         "./plan/istituzionale/fe-gate-report.json"
       ],
@@ -156,7 +156,7 @@
     },
     "step9-review": {
       "status": "done",
-      "completed_at": "2026-12-31T10:43:35Z",
+      "completed_at": "2026-12-31T11:38:08Z",
       "gates": {
         "review": "pass"
       }
