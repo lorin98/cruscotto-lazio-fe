@@ -160,7 +160,10 @@ export function graficoSankey(impegni: ResiduoSuImpegniLike, pagamenti: Avanzame
   const dotazione = valoreDi(dotazioneFlusso(impegni, residuo)) ?? centesimi(collegamenti.filter((c) => c.source === 'Dotazione').reduce((a, c) => a + c.value, 0));
   const nomi = [...new Set(collegamenti.flatMap((c) => [c.source, c.target]))];
   const entrata = (n: string) => centesimi(collegamenti.filter((c) => c.target === n).reduce((a, c) => a + c.value, 0));
-  const valoreNodo = (n: string) => (n === 'Dotazione' ? dotazione : entrata(n));
+  const uscita = (n: string) => centesimi(collegamenti.filter((c) => c.source === n).reduce((a, c) => a + c.value, 0));
+  // un nodo da cui il flusso parte soltanto ("Oltre la dotazione") vale quanto esce: la somma delle entrate darebbe 0
+  // (verifica indipendente del Word delle evidenze, 31/12/2026: l'etichetta diceva 0,00 EUR con un'eccedenza di 20,3 M EUR)
+  const valoreNodo = (n: string) => (n === 'Dotazione' ? dotazione : collegamenti.some((c) => c.target === n) ? entrata(n) : uscita(n));
   // la parte stimata dell'impegnato nel tooltip del suo nodo (un solo nodo dal 04/11/2026)
   const stimato = valoreDi(impegni.impegnatoStimato);
   const diCuiStimato = (n: string) => (n === IMPEGNATO && stimato != null && stimato > 0 ? `, di cui stimato ${importoBreve(stimato)}` : '');
@@ -317,8 +320,9 @@ function ciambellaConTopUp(parti: [number, number, number], tabella: TabellaEqui
   const quota = (v: number) => formatPercentuale(percentuale(v, totale));
   const dati = (
     [
-      ['Quota FEASR', feasr, COLORI.primario, undefined],
-      ['Quota non FEASR', nonFeasr, COLORI.positivo, undefined],
+      // quote a tinta unita ('none' toglie il motivo automatico di aria.decal): il tratteggio distingue solo il top-up (A5)
+      ['Quota FEASR', feasr, COLORI.primario, 'none'],
+      ['Quota non FEASR', nonFeasr, COLORI.positivo, 'none'],
       [TOP_UP, topUp, COLORI.attenzione, TRATTEGGIO],
     ] as const
   ).map(([nome, v, colore, decal]) => ({ value: v, name: nome, itemStyle: { color: colore, ...(decal ? { decal } : {}) }, etichetta: `${importoBreve(v)} (${quota(v)})`, dettaglio: `${nome}: ${importoBreve(v)} (${quota(v)})` }));

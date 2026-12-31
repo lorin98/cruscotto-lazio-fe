@@ -418,7 +418,9 @@ function conVociD18(dati: DatiGrafico, righe: readonly RigaDotazionePagato[], no
     const quote = punti.map((x) => (x == null || x.codice === undefined ? seg.parti.map(() => 0) : quoteDelPunto(x.value, perCodice.get(x.codice), seg)));
     // la parte dei segmenti esce dalla barra (impegnato e pagamenti la comprendono; la dotazione no: il top-up sta sopra)
     const base = punti.map((x, i) => (x == null || seg.sopra ? x : { ...x, value: centesimi(x.value - quote[i].reduce((a, q) => a + q, 0)) }));
-    nuove.push({ ...s, stack: seg.stack, data: base as BarSeriesOption['data'] });
+    // le serie di base a tinta unita ('none' toglie il motivo automatico di aria.decal): tratteggio e puntinato distinguono
+    // solo top-up e trascinamenti (A5, wireframe approvato il 31/12/2026)
+    nuove.push({ ...s, stack: seg.stack, data: base as BarSeriesOption['data'], itemStyle: { ...(s.itemStyle as object), decal: 'none' } });
     seg.parti.forEach((parte, j) => {
       if (quote.every((q) => q[j] <= 0)) return;
       const data = punti.map((x, i) => (x == null || quote[i][j] <= 0 ? null : { value: quote[i][j], name: x.name, codice: x.codice, dettaglio: `${String(x.name)}, ${parte.nome}: ${importoBreve(quote[i][j])}` }));

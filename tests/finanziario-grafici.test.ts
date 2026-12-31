@@ -839,6 +839,9 @@ describe('graficoSankey', () => {
       { source: 'Dotazione', target: 'Impegnato', value: 100_000_000 },
       { source: 'Oltre la dotazione', target: 'Impegnato', value: 20_000_000 },
     ]);
+    // l'etichetta del nodo da cui il flusso parte soltanto dice quanto esce, non 0 (verifica del Word, 31/12/2026)
+    const nodi = (g.opzioni?.series as { data: { name: string; etichetta: string }[] }[])[0].data;
+    expect(n(nodi.find((x) => x.name === 'Oltre la dotazione')?.etichetta ?? '')).toBe('Oltre la dotazione 20,0 M€');
     expect(n(g.tabella.righe[3][1])).toBe('-20.000.000,00 €');
     // un da impegnare negativo con l'impegnato sotto la dotazione (dati incoerenti) resta non disegnabile
     controllaNonDisegnabile(graficoSankey({ ...impegni, dotazioneResidua: imp(-20_000_000) }, pagamenti), "sono presenti valori negativi in quanto l'importo impegnato risulta superiore alla dotazione spesa pubblica");
@@ -1768,7 +1771,11 @@ describe('top-up della dotazione (D-18)', () => {
       ['di cui top-up (pagamenti)', 'pagato', 4],
     ]);
     expect(serie[1].itemStyle?.decal).toBeTruthy();
+    expect(serie[1].itemStyle?.decal).not.toBe('none');
     expect(serie[4].itemStyle?.decal).not.toEqual(serie[3].itemStyle?.decal);
+    // A5 (31/12/2026): dotazione, impegnato e pagamenti a tinta unita, il motivo solo su top-up e trascinamenti
+    expect([serie[0], serie[2], serie[5]].map((s) => s.itemStyle?.decal)).toEqual(['none', 'none', 'none']);
+    expect([serie[1], serie[3], serie[4], serie[6]].every((s) => typeof s.itemStyle?.decal === 'object')).toBe(true);
     // J10: le colonne della tabella equivalente nell'ordine del wireframe dotazione
     expect(dati.tabella.colonne).toEqual([
       'Intervento',
@@ -1811,7 +1818,9 @@ describe('quote, top-up senza fonte e filtro anno nelle barre (J9, J11, J12)', (
     expect(sotto.style.text).toMatch(/^dotazione .* \+ top-up /);
     const dati = (g.opzioni?.series as { data: { name: string; itemStyle?: { decal?: unknown } }[] }[])[0].data;
     expect(dati.find((d) => d.name === 'Top-up (Allegato V del PSP)')?.itemStyle?.decal).toBeTruthy();
-    expect(dati.find((d) => d.name === 'Quota FEASR')?.itemStyle?.decal).toBeUndefined();
+    // le quote a tinta unita: 'none' toglie il motivo automatico (A5, 31/12/2026)
+    expect(dati.find((d) => d.name === 'Quota FEASR')?.itemStyle?.decal).toBe('none');
+    expect(dati.find((d) => d.name === 'Quota non FEASR')?.itemStyle?.decal).toBe('none');
   });
 
   it("J11: senza la fonte del top-up la voce fra gli omessi, nella descrizione e nella nota; la nota dell'eccedenza la dice", () => {
