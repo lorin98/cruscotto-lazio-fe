@@ -171,6 +171,8 @@ html:has(.ui-filtri) { scroll-padding-top: calc(var(--ui-altezza-barra-filtri, 3
 .ui-card__testa { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem .75rem; margin-bottom: .75rem; }
 .ui-card__testa > div:first-child { flex: 1 1 240px; min-width: 0; }
 .ui-card__testa h2, .ui-card__testa h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+/* 31/12/2026: titolo di una sezione della pagina, piu' piccolo del titolo della pagina (h1 a 1.85rem) */
+.ui-titolo-sezione { margin: 1.5rem 0 .5rem; font-size: 1.35rem; font-weight: 700; }
 .ui-card__testa p { margin: .15rem 0 0; font-size: .85rem; color: var(--ui-attenuato); }
 .ui-card__strumenti { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-left: auto; }
 .ui-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ui-sfondo); }
@@ -234,7 +236,7 @@ html:has(.ui-filtri) { scroll-padding-top: calc(var(--ui-altezza-barra-filtri, 3
 
 /* ---------------------------------------------------------------- tabelle */
 .ui-strumenti { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem; }
-.ui-strumenti input[type='search'] { min-width: 240px; padding: .4rem .9rem; border: 1px solid var(--ui-bordo); border-radius: 999px; font-size: .9rem; }
+.ui-strumenti input[type='search'] { min-width: min(100%, 26rem); padding: .4rem .9rem; border: 1px solid var(--ui-bordo); border-radius: 999px; font-size: .9rem; }
 .ui-colonne { position: relative; margin-left: auto; }
 .ui-colonne > summary { list-style: none; cursor: pointer; }
 .ui-colonne > summary::-webkit-details-marker { display: none; }
