@@ -922,7 +922,7 @@ describe('ripartizioneImpegnato: una sola regola per box, RF006, nota e flusso (
     expect(n(nota(110_000_000, 0) ?? '')).toBe(n(notaTopUpNellImpegnato(10_000_000)));
     expect(n(nota(120_000_000, -20_000_000) ?? '')).toMatch(/^L'impegnato supera la dotazione di 20,0 M€ \(\+20,0 %\)/);
     expect(n(nota(130_000_000, -20_000_000) ?? '')).toMatch(/^L'impegnato senza top-up supera la dotazione di 20,0 M€ \(\+20,0 %\).*\. L'impegnato comprende 10,0 M€ di top-up/);
-    expect(n(notaTopUpNellImpegnato(10_000_000))).toBe("L'impegnato comprende 10,0 M€ di top-up (Allegato V del PSP), fuori dalla dotazione: la dotazione residua si calcola senza");
+    expect(n(notaTopUpNellImpegnato(10_000_000))).toBe("L'impegnato comprende 10,0 M€ di top-up, fuori dalla dotazione: la dotazione residua si calcola senza il top-up");
   });
 });
 

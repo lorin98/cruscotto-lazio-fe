@@ -54,10 +54,10 @@ export function oltreLaDotazione(valore: ImportoLike | null | undefined, dotazio
  */
 export function notaOltreLaDotazione(soggetto: string, oltre: { importo: number; percentuale: number }, topUp?: ImportoLike | null): string {
   const t = valoreDi(topUp);
-  const base = `${soggetto} supera la dotazione di ${importoBreve(oltre.importo)} (+${percentualeUnDecimale(oltre.percentuale)}): l'eccedenza è coperta da top-up e risorse regionali`;
+  const base = `${soggetto} supera la dotazione di ${importoBreve(oltre.importo)} (+${percentualeUnDecimale(oltre.percentuale)}): l'eccedenza può essere coperta da top-up e risorse regionali`;
   // senza la fonte del top-up lo dice (wireframe avanzamento; review step9, J11); tace solo senza il grant di TX-0003
   if (t == null) return topUp?.motivo === 'FONTE_NON_ATTIVA' ? `${base}; top-up: fonte non attiva` : base;
-  return `${base}; top-up degli interventi selezionati ${importoBreve(t)}`;
+  return `${base}; dotazione top-up degli interventi selezionati ${importoBreve(t)}`;
 }
 
 /** La dotazione di TX-0004 (stanziato + da stanziare: il da stanziare e' dotazione - stanziato), se entrambi valorizzati (J22). */
@@ -138,7 +138,7 @@ export function notaImpegnatoSullaDotazione(i: ResiduoSuImpegniLike, topUpSelezi
 
 /** La nota del top-up compreso nell'impegnato: non consuma la dotazione, il residuo si calcola senza (J18). */
 export function notaTopUpNellImpegnato(topUp: number): string {
-  return `L'impegnato comprende ${importoBreve(topUp)} di top-up (Allegato V del PSP), fuori dalla dotazione: la dotazione residua si calcola senza`;
+  return `L'impegnato comprende ${importoBreve(topUp)} di top-up, fuori dalla dotazione: la dotazione residua si calcola senza il top-up`;
 }
 
 /**

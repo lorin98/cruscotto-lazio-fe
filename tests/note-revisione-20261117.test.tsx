@@ -100,8 +100,8 @@ describe('punto 4: grafici con una parte negativa', () => {
     renderPagina(PaginaAvanzamento, '/finanziario/avanzamento');
     // dalle revisioni del 24/12/2026 (punto 15 della riunione del 18/12) RF004 e RF006 non dicono piu' "grafico non
     // disponibile": barra impilata dotazione + oltre la dotazione, con la nota dell'eccedenza
-    await waitFor(async () => expect((await trovaCard('Importo stanziato rispetto alla dotazione (RF004)')).textContent).toMatch(/Lo stanziato supera la dotazione di .*: l'eccedenza è coperta da top-up e risorse regionali/));
-    expect((await trovaCard('Importo impegnato rispetto alla dotazione (RF006)')).textContent).toMatch(/L'impegnato supera la dotazione di .*: l'eccedenza è coperta da top-up e risorse regionali/);
+    await waitFor(async () => expect((await trovaCard('Importo stanziato rispetto alla dotazione (RF004)')).textContent).toMatch(/Lo stanziato supera la dotazione di .*: l'eccedenza può essere coperta da top-up e risorse regionali/));
+    expect((await trovaCard('Importo impegnato rispetto alla dotazione (RF006)')).textContent).toMatch(/L'impegnato supera la dotazione di .*: l'eccedenza può essere coperta da top-up e risorse regionali/);
     expect(within(await trovaCard('Importo stanziato rispetto alla dotazione (RF004)')).queryByText(STANZIATO_OLTRE)).toBeNull();
     // anche il flusso: la dotazione tutta impegnata e il nodo "Oltre la dotazione" in ingresso all'impegnato
     expect(within(await trovaCard('Distribuzione dotazione spesa pubblica')).queryByText(IMPEGNATO)).toBeNull();

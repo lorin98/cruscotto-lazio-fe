@@ -2182,7 +2182,7 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
       rispondi('/api/finanziario/distribuzione-dotazione', { ...F.DISTRIBUZIONE, importoTopUp: euro(30_000), totaleRisorse: euro(130_000) }),
     );
     renderConQuery(<AvanzamentoReport filtri={{}} />);
-    await waitFor(() => expect(testo(card('Importo impegnato rispetto alla dotazione (RF006)').textContent)).toMatch(/l'eccedenza è coperta da top-up e risorse regionali; top-up degli interventi selezionati/));
+    await waitFor(() => expect(testo(card('Importo impegnato rispetto alla dotazione (RF006)').textContent)).toMatch(/l'eccedenza può essere coperta da top-up e risorse regionali; dotazione top-up degli interventi selezionati/));
   });
 
   const RF006 = 'Importo impegnato rispetto alla dotazione (RF006)';
@@ -2226,7 +2226,7 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
       ['Dotazione (100%)', 100_000],
       ['Oltre la dotazione', 25_000],
     ]);
-    expect(testo(card(RF006).textContent)).toMatch(/L'impegnato supera la dotazione di .* \(\+25,0 ?%\): l'eccedenza è coperta da top-up e risorse regionali/);
+    expect(testo(card(RF006).textContent)).toMatch(/L'impegnato supera la dotazione di .* \(\+25,0 ?%\): l'eccedenza può essere coperta da top-up e risorse regionali/);
     // J26: la linea della dotazione segnata
     expect(JSON.stringify((ultimeOpzioni(graficoDi(RF006)).series as { markLine?: unknown }[])[0].markLine)).toContain('100000');
   });
@@ -2242,7 +2242,7 @@ describe('AvanzamentoReport: rapporti, oltre la dotazione e filtro anno', () => 
       ['Importo impegnato senza top-up', 100_000],
       ['Dotazione residua', 100_000],
     ]);
-    const nota = /L'impegnato comprende .* di top-up \(Allegato V del PSP\), fuori dalla dotazione: la dotazione residua si calcola senza/;
+    const nota = /L'impegnato comprende .* di top-up, fuori dalla dotazione: la dotazione residua si calcola senza il top-up/;
     expect(testo(card(RF006).textContent)).toMatch(nota);
     expect(testo(card(RF006).textContent)).not.toMatch(/supera la dotazione/);
     await waitFor(() => expect(testo(card('Distribuzione dotazione spesa pubblica').textContent)).toMatch(nota));
