@@ -190,11 +190,17 @@ export const GRIGLIA_CON_ETICHETTE: GridComponentOption = { outerBoundsMode: 'sa
  * Scorrimento delle barre quando le categorie sono piu' di MAX_BARRE_VISIBILI (barre verticali, asse x) o di
  * MAX_BARRE_ORIZZONTALI (barre orizzontali, asse y): se ne mostrano tante quante la soglia.
  */
+/** Il cursore dello zoom delle barre verticali, sopra la legenda in fondo; la griglia lascia sotto le etichette lo spazio per entrambi. */
+export const CURSORE_IN_BASSO = { bottom: 46, height: 16, spazioSotto: 78 } as const;
+
 export function zoomSeMolti(n: number, asse: 'x' | 'y' = 'x'): { dataZoom?: DataZoomComponentOption[] } {
   const massimo = asse === 'x' ? MAX_BARRE_VISIBILI : MAX_BARRE_ORIZZONTALI;
   if (n <= massimo) return {};
   const finestra = { [asse === 'x' ? 'xAxisIndex' : 'yAxisIndex']: 0, startValue: 0, endValue: massimo - 1 };
-  return { dataZoom: [{ type: 'inside', ...finestra }, { type: 'slider', ...finestra }] };
+  // barre verticali: il cursore sopra la legenda (in ECharts 6 entrambi stanno in fondo e il cursore la copriva: verifica del
+  // Word delle evidenze, 31/12/2026); quelle orizzontali tengono il cursore a destra
+  const cursore = asse === 'x' ? { bottom: CURSORE_IN_BASSO.bottom, height: CURSORE_IN_BASSO.height } : {};
+  return { dataZoom: [{ type: 'inside', ...finestra }, { type: 'slider', ...finestra, ...cursore }] };
 }
 
 // ---------------------------------------------------------------- dato di una serie e callback

@@ -47,6 +47,7 @@ import {
   valoreEttari,
   valoreInNumero,
   zoomSeMolti,
+  CURSORE_IN_BASSO,
 } from '../src/shared/lib';
 import type { DatiGrafico, Parte, PassoCascata, SerieRaggruppata, TabellaEquivalente, TestiBarre, VoceRaggruppata } from '../src/shared/lib';
 
@@ -188,8 +189,22 @@ describe('zoomSeMolti', () => {
   });
   it('oltre: zoom interno e cursore sulla prima finestra di MAX_BARRE_VISIBILI categorie', () => {
     const finestra = { xAxisIndex: 0, startValue: 0, endValue: MAX_BARRE_VISIBILI - 1 };
-    expect(zoomSeMolti(MAX_BARRE_VISIBILI + 1)).toEqual({ dataZoom: [{ type: 'inside', ...finestra }, { type: 'slider', ...finestra }] });
+    // il cursore delle barre verticali sopra la legenda, che in ECharts 6 sta in fondo (verifica del Word, 31/12/2026)
+    const cursore = { bottom: CURSORE_IN_BASSO.bottom, height: CURSORE_IN_BASSO.height };
+    expect(zoomSeMolti(MAX_BARRE_VISIBILI + 1)).toEqual({ dataZoom: [{ type: 'inside', ...finestra }, { type: 'slider', ...finestra, ...cursore }] });
     expect(zoomSeMolti(100).dataZoom?.map((z) => z.type)).toEqual(['inside', 'slider']);
+    // le barre orizzontali tengono il cursore a destra: nessuna posizione in basso
+    expect(zoomSeMolti(100, 'y').dataZoom?.[1]).not.toHaveProperty('bottom');
+  });
+  it('barre verticali col cursore: la griglia (etichette comprese) finisce sopra cursore e legenda, che non si toccano', () => {
+    expect(CURSORE_IN_BASSO.bottom).toBeGreaterThanOrEqual(40);
+    expect(CURSORE_IN_BASSO.spazioSotto).toBeGreaterThan(CURSORE_IN_BASSO.bottom + CURSORE_IN_BASSO.height);
+    const voci = Array.from({ length: MAX_BARRE_VISIBILI + 3 }, (_, i) => ({ categoria: `SRA${String(i).padStart(2, '0')}`, codice: `SRA${i}`, valori: [i + 1], celle: [String(i + 1)] }));
+    const g = barreRaggruppate(voci, [{ nome: 'Richiesto', soggetto: 'richiesto' }], { caption: 'c', colonne: ['Intervento', 'Richiesto'], titolo: 't', vuoto: 'v', unita: ['intervento', 'interventi'] });
+    expect((g.opzioni?.grid as { bottom?: number }).bottom).toBe(CURSORE_IN_BASSO.spazioSotto);
+    // senza cursore la griglia resta quella di ECharts
+    const poche = barreRaggruppate(voci.slice(0, 3), [{ nome: 'Richiesto', soggetto: 'richiesto' }], { caption: 'c', colonne: ['Intervento', 'Richiesto'], titolo: 't', vuoto: 'v', unita: ['intervento', 'interventi'] });
+    expect(poche.opzioni?.grid).toBeUndefined();
   });
 });
 

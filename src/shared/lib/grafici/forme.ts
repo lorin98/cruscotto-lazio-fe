@@ -7,6 +7,7 @@ import { COLORI } from './colori';
 import { nonDisegnabile } from './contratto';
 import type { DatiGrafico, TabellaEquivalente } from './contratto';
 import {
+  CURSORE_IN_BASSO,
   GRIGLIA_CON_ETICHETTE,
   aria,
   asseCategorieOrizzontale,
@@ -138,7 +139,10 @@ function assiBarre(categorie: string[], misura: MisuraBarre, orizzontale: boolea
   const valori = asseValori(misura, minimo);
   if (orizzontale) return { ...zoomSeMolti(categorie.length, 'y'), grid: GRIGLIA_CON_ETICHETTE, xAxis: valori, yAxis: asseCategorieOrizzontale(categorie) };
   // barre verticali: tutte le etichette (R02), inclinate oltre 8, al piu' 140 px (il testo intero nel suggerimento)
-  return { ...zoomSeMolti(categorie.length), xAxis: { type: 'category', data: categorie, axisLabel: { interval: 0, hideOverlap: false, rotate: categorie.length > 8 ? 45 : 0, width: 140, overflow: 'truncate' } }, yAxis: valori };
+  const zoom = zoomSeMolti(categorie.length);
+  // col cursore la griglia (etichette comprese) finisce sopra il cursore e la legenda
+  const griglia = zoom.dataZoom ? { grid: { ...GRIGLIA_CON_ETICHETTE, bottom: CURSORE_IN_BASSO.spazioSotto } } : {};
+  return { ...zoom, ...griglia, xAxis: { type: 'category', data: categorie, axisLabel: { interval: 0, hideOverlap: false, rotate: categorie.length > 8 ? 45 : 0, width: 140, overflow: 'truncate' } }, yAxis: valori };
 }
 
 function datiBarre(voci: readonly VoceRaggruppata[], definizioni: readonly SerieRaggruppata[], omessi: string[], misura: MisuraBarre) {
