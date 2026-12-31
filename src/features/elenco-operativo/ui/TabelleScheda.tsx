@@ -14,7 +14,7 @@ import type { ColonnaStatica } from '../../../shared/ui';
 import type { AnomaliaDellaDomanda, DeterminaDellaDomandaElenco, DomandaCollegata, PagamentoElenco, RecuperoDellaDomanda } from '../api';
 import { percorsoDettaglio } from '../lib/collegamenti';
 import type { StatoScheda } from '../lib/collegamenti';
-import { cellaImporto, etichettaEsito, etichettaTipo, testoProgrammazione, testoResponsabile, testoTipologiaFinanziamento } from '../lib/formato';
+import { cellaImporto, cellaImportoDetermina, etichettaEsito, etichettaTipo, testoProgrammazione, testoResponsabile, testoTipologiaFinanziamento } from '../lib/formato';
 
 // le liste della scheda non hanno un identificativo unico garantito: la posizione e' stabile (una lettura sola)
 const perPosizione = (_: unknown, k: number) => String(k);
@@ -55,12 +55,12 @@ const COLONNE_DETERMINE: readonly ColonnaStatica<DeterminaDellaDomandaElenco>[] 
   { chiave: 'data', titolo: 'Data', resa: (t) => formatDate(t.data) },
   { chiave: 'stato', titolo: 'Stato area programmazione', resa: (t) => t.statoProgrammazione ?? 'senza stato' },
   { chiave: 'responsabile', titolo: 'Responsabile del procedimento', resa: (t) => testoResponsabile(t.responsabile) },
-  { chiave: 'richiesto', titolo: 'Contributo richiesto', resa: (t) => cellaImporto(t.contributoRichiesto), numerica: true },
-  { chiave: 'ammesso', titolo: 'Contributo ammesso', resa: (t) => cellaImporto(t.contributoAmmesso), numerica: true },
-  { chiave: 'differenza', titolo: 'Differenza', resa: (t) => cellaImporto(t.deltaRichiestoAmmesso), numerica: true },
+  { chiave: 'richiesto', titolo: 'Contributo richiesto', resa: (t) => cellaImportoDetermina(t.contributoRichiesto), numerica: true },
+  { chiave: 'ammesso', titolo: 'Contributo ammesso', resa: (t) => cellaImportoDetermina(t.contributoAmmesso), numerica: true },
+  { chiave: 'differenza', titolo: 'Differenza', resa: (t) => cellaImportoDetermina(t.deltaRichiestoAmmesso), numerica: true },
   // revisione interna del procedurale del 22/12/2026 (P12): le due spese visibili di partenza, in fondo
-  { chiave: 'spesa', titolo: 'Spesa imponibile', resa: (t) => cellaImporto(t.spesaImponibile), numerica: true },
-  { chiave: 'spesaAmmessa', titolo: 'Spesa imponibile ammessa', resa: (t) => cellaImporto(t.spesaImponibileAmmessa), numerica: true },
+  { chiave: 'spesa', titolo: 'Spesa imponibile', resa: (t) => cellaImportoDetermina(t.spesaImponibile), numerica: true },
+  { chiave: 'spesaAmmessa', titolo: 'Spesa imponibile ammessa', resa: (t) => cellaImportoDetermina(t.spesaImponibileAmmessa), numerica: true },
   { chiave: 'ada', titolo: 'ADA', resa: (t) => t.ada ?? 'non indicata', nascosta: true },
   { chiave: 'provincia', titolo: 'Provincia', resa: (t) => t.provincia ?? 'non indicata', nascosta: true },
   { chiave: 'comparto', titolo: 'Comparto', resa: (t) => t.comparto ?? 'non indicato', nascosta: true },

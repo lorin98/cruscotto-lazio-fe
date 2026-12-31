@@ -80,3 +80,15 @@ describe('elenco operativo, scheda Determine col link alle determine del procedu
     await expectNoA11yViolations(vuota.container);
   });
 });
+
+describe('scheda Determine: importi assenti come nella pagina Determine del procedurale (31/12/2026)', () => {
+  it('un importo che la determina non riporta si dice "non indicato nella determina"; gli importi presenti restano in euro', () => {
+    const base = (DETTAGLIO.determine ?? [])[0];
+    const senza = { valore: null, motivo: 'NON_VALORIZZATO' } as unknown as DeterminaDellaDomandaElenco['contributoAmmesso'];
+    apri([{ ...base, contributoAmmesso: senza, deltaRichiestoAmmesso: senza, spesaImponibileAmmessa: senza }], '/procedurale/determine/54230000001');
+    const riga = within(screen.getByRole('table', { name: /^Determine valide della domanda/ })).getAllByRole('row')[1];
+    expect(within(riga).getAllByText('non indicato nella determina')).toHaveLength(3);
+    expect(riga.textContent).not.toContain('non valorizzato');
+    expect(riga.textContent).toContain('10.000,00');
+  });
+});

@@ -12,6 +12,18 @@ export function cellaImporto(importo: ImportoLike | null | undefined): string {
   return descriviImporto(importo).testo;
 }
 
+/** L'assenza di un campo della determina, come nella pagina Determine del procedurale (31/12/2026). */
+export const NON_INDICATO_NELLA_DETERMINA = 'non indicato nella determina';
+
+/**
+ * Cella di un importo di una determina nella scheda (31/12/2026): l'importo, oppure "non indicato nella determina" quando la
+ * determina non lo riporta, come nella pagina Determine del procedurale; un altro motivo d'assenza resta quello di cellaImporto.
+ */
+export function cellaImportoDetermina(importo: ImportoLike | null | undefined): string {
+  if (importo?.valore == null && (importo?.motivo == null || importo.motivo === 'NON_VALORIZZATO')) return NON_INDICATO_NELLA_DETERMINA;
+  return cellaImporto(importo);
+}
+
 /** Importo con la nota dell'assenza, per la scheda e l'anteprima: "non valorizzato (il dato non è presente nella fonte)". */
 export function importoConNota(importo: ImportoLike | null | undefined): string {
   return testoConNota(descriviImporto(importo));
@@ -201,7 +213,7 @@ export function cellaDetermina(d: { determinaCodice?: string | null }, valore: s
 export function cellaResponsabile(d: { determinaCodice?: string | null; responsabileProcedimento?: DatoSenzaFonte<string> | null }): string {
   if (d.responsabileProcedimento?.motivo === 'NON_ESPOSTO') return 'non esposto';
   if (!d.determinaCodice) return NESSUNA_DETERMINA;
-  return d.responsabileProcedimento?.valore ?? 'non indicato nella determina';
+  return d.responsabileProcedimento?.valore ?? NON_INDICATO_NELLA_DETERMINA;
 }
 
 /**
@@ -211,7 +223,7 @@ export function cellaResponsabile(d: { determinaCodice?: string | null; responsa
 export function testoResponsabile(r: DatoSenzaFonte<string> | null | undefined): string {
   if (r?.valore) return r.valore;
   if (r?.motivo === 'NON_ESPOSTO') return "riservato ai profili dell'area procedurale";
-  return 'non indicato nella determina';
+  return NON_INDICATO_NELLA_DETERMINA;
 }
 
 /**
