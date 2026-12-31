@@ -235,10 +235,11 @@
         <label class="ui-opzione" for="f-a2"><input type="checkbox" id="f-a2" name="anno" checked> 2024</label>
         <label class="ui-opzione" for="f-a3"><input type="checkbox" id="f-a3" name="anno" checked> 2025</label>
         <label class="ui-opzione" for="f-a4"><input type="checkbox" id="f-a4" name="anno"> 2026</label>
-        <p class="form-text">Campagna della domanda, come negli altri ambiti (per l'ASR2-20 la campagna del file). Gli anni di TX-0060 dell'elenco operativo (anni). Nessun anno scelto = tutte le campagne.</p>
+        <p class="form-text">Campagna della domanda, come negli altri ambiti (per l'ASR2-20 la campagna del file). Gli anni presenti nei valori dei filtri dell'elenco operativo (TX-0060). Nessun anno scelto = tutte le campagne.</p>
       </details>
-      <p class="form-text">Voci di Intervento, obiettivi e azioni portanti da TX-0060 dell'elenco operativo (valori regionali: nessun profilo con csr.tx-0018.read ha un perimetro ADA); voci di Anno di raccolta dagli anni di TX-0060. Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). Con piu' anni scelti KPI, barre per intervento e verifica incrociata sono dell'anno piu' recente fra quelli scelti (le superfici di campagne diverse non si sommano) e la serie per campagna mostra gli anni scelti. I filtri restano nell'indirizzo della pagina.</p>
+      <p class="form-text">Voci di Intervento, obiettivi e azioni portanti dai valori dei filtri dell'elenco operativo (TX-0060, valori regionali); voci di Anno di raccolta dagli anni degli stessi valori. Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). Con piu' anni scelti gli indicatori, le barre per intervento e la verifica incrociata sono dell'anno piu' recente fra quelli scelti (le superfici di campagne diverse non si sommano) e la serie per campagna mostra gli anni scelti. I filtri restano nell'indirizzo della pagina.</p>
       <button class="btn" type="button">Azzera</button> <button class="btn btn-primary" type="button">Applica i filtri</button>
+      <p class="wf-note">31/12/2026 (seconda verifica indipendente del Word delle evidenze): i due testi del pannello non nominano piu' il permesso (csr.tx-0018.read) ne' i campi della risposta (anni); "KPI" diventa "indicatori".</p>
     </aside>
     <h2>Stato: valori dei filtri non disponibili</h2>
     <div class="ui-vuoto" role="status">Valori dei filtri non disponibili (TX-0060 in errore o senza il grant csr.tx-0060.read): Intervento propone i codici delle righe della risposta, senza descrizione; obiettivi e azione portante non hanno voci. I filtri gia' nell'indirizzo restano chip rimovibili e il report si legge comunque.</div>

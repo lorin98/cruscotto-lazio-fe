@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "fisico",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -23,13 +23,14 @@
       "status": "done",
       "gates": {
         "wireframe_superfici": {
-          "approved_hash": "sha256:ba0f872bf026d191b146afcb3796bdb5abde2b0631cc7ae538032db3322ff743",
+          "approved_hash": "sha256:334b9d81ee3c23d43c9c6abb5344b6b7aa4dbd4839341b063d6a4a30972af97b",
           "baseline_ref": "./wireframes/fisico/superfici",
-          "approved_at": "2026-12-28T16:18:45Z",
-          "time_to_approve_s": 257,
+          "approved_at": "2026-12-31T11:08:27Z",
+          "time_to_approve_s": 45,
           "deviations_reviewed": [
             "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
-            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256",
+            "Testi dell app dalla seconda verifica indipendente del Word (31/12/2026), approvazione del 31/12/2026 11:08:27Z (tta 45, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md); lint wireframe-v2 pass"
           ]
         },
         "wireframe_output-regionale": {
@@ -61,108 +62,75 @@
           ]
         }
       },
-      "completed_at": "2026-12-28T18:39:20Z",
+      "completed_at": "2026-12-31T11:09:23Z",
       "artifacts": [
         "./plan/fisico/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T19:28:08Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T19:35:18Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T19:35:23Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T19:35:27Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T19:35:32Z",
       "artifacts": [
         "./src/pages",
         "./plan/fisico/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-28T19:35:36Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T10:41:54Z",
       "artifacts": [
         "./plan/fisico/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T10:43:34Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],

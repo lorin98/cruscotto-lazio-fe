@@ -780,10 +780,10 @@
         "Link 'Apri il dettaglio dell'intervento' nel drawer (30/10/2026): e' un link vero (cambia route), col focus sul titolo del dettaglio dopo il cambio di route; il drawer resta un dialogo con nome e il focus torna all'innesco se si chiude senza navigare"
       ],
       "approval": {
-        "approved_hash": "sha256:ba0f872bf026d191b146afcb3796bdb5abde2b0631cc7ae538032db3322ff743",
+        "approved_hash": "sha256:334b9d81ee3c23d43c9c6abb5344b6b7aa4dbd4839341b063d6a4a30972af97b",
         "baseline_ref": "./wireframes/fisico/superfici",
-        "approved_at": "2026-12-28T16:18:45Z",
-        "time_to_approve_s": 257,
+        "approved_at": "2026-12-31T11:08:27Z",
+        "time_to_approve_s": 45,
         "rework_rounds": 0
       }
     },

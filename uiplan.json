@@ -1672,10 +1672,10 @@
         "Download per formato (PNG, CSV, XLSX): un pulsante per formato con la sigla visibile e il nome accessibile completo che la contiene (WCAG 2.5.3); durante la preparazione aria-disabled, il focus resta sul pulsante attivato (WCAG 2.4.3); esito in role=status, errore in role=alert col motivo. Deviazione rivista V-07."
       ],
       "approval": {
-        "approved_hash": "sha256:cf15d83dcf5cf1aebe9d735c0ca2f4fdb14f5a384ad29ddee2dab806eb9f7483",
+        "approved_hash": "sha256:79da873f169c3f5793154aad77745eaf2d7886f295ca2bc19cd2a7fb7001e308",
         "baseline_ref": "./wireframes/dotazione-avanzamento",
-        "approved_at": "2026-12-31T09:35:03Z",
-        "time_to_approve_s": 39,
+        "approved_at": "2026-12-31T11:08:27Z",
+        "time_to_approve_s": 45,
         "rework_rounds": 0
       }
     },

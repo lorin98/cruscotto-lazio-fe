@@ -164,7 +164,7 @@ TOP-UP"; "Trascinamenti ... devono andare ad aggiungersi come importi all'impegn
 - **Impegnato o stanziato oltre la dotazione** (punto 15): niente piu' "grafico non disponibile". Nel Sankey un nodo in
   ingresso "Oltre la dotazione" accanto alla dotazione, tutta impegnata; RF006 e RF004 diventano una barra impilata
   dotazione (100%) + oltre la dotazione (importo e percentuale, colore di avviso). Nota: "L'impegnato supera la dotazione di
-  n,n M euro (+nn,n%): l'eccedenza e' coperta da top-up e risorse regionali; top-up degli interventi selezionati n,n M euro"
+  n,n M euro (+nn,n%): l'eccedenza puo' essere coperta da top-up e risorse regionali; dotazione top-up degli interventi selezionati n,n M euro"
   (TX-0003; senza il suo grant la nota non nomina il top-up).
 - Box dell'impegnato con "di cui trascinamenti".
 - **Filtro anno**: "Pagato sull'impegnato" e la ciambella RF005 restano; Sankey, RF004, RF006, RF007 e gli altri tre rapporti
@@ -176,7 +176,7 @@ TOP-UP"; "Trascinamenti ... devono andare ad aggiungersi come importi all'impegn
 - Residuo sugli impegni senza la parte top-up, che ha una dotazione sua: in TX-0006 e nel riepilogo il residuo e' la
   dotazione meno l'impegnato senza top-up (con la fonte della tipologia di finanziamento attiva).
 - Ciambella RF006 con un top-up nell'impegnato: le due parti sono "Importo impegnato senza top-up" e "Dotazione residua";
-  nota "L'impegnato comprende nn,n M€ di top-up, fuori dalla dotazione: la dotazione residua si calcola senza". La tabella
+  nota "L'impegnato comprende nn,n M€ di top-up, fuori dalla dotazione: la dotazione residua si calcola senza il top-up". La tabella
   equivalente aggiunge "di cui top-up (fuori dalla dotazione)" e "Importo impegnato senza top-up".
 - Sankey: il top-up entra nell'impegnato dal nodo "Oltre la dotazione".
 - Senza top-up la pagina non cambia.

@@ -1305,10 +1305,10 @@
         "Card della Home (home.html, decisione dell'utente del 26/10/2026): numeri in una lista di definizioni dentro un gruppo con nome ('Il procedurale in cifre'); numero animato letto solo nel valore finale e fermo con prefers-reduced-motion; barra degli interventi attivati nascosta ai lettori di schermo, 'n su m' e percentuale nel testo; contributo assente detto col motivo, mai 0; errore di una lettura detto in una frase senza fermare la Home."
       ],
       "approval": {
-        "approved_hash": "sha256:887524d94fd57f346170552c28c676f18857270298e66357096bb67b0b742d69",
+        "approved_hash": "sha256:f2e7ec93d35c678de10e706fe317265491411c8a382031395cb1975560c92fb5",
         "baseline_ref": "./wireframes/procedurale/panoramica",
-        "approved_at": "2026-12-28T16:18:45Z",
-        "time_to_approve_s": 257,
+        "approved_at": "2026-12-31T11:08:27Z",
+        "time_to_approve_s": 45,
         "rework_rounds": 0
       }
     },
@@ -1349,10 +1349,10 @@
         "Residuo manuale: dimensione dei bersagli dei link 'Apri nell'elenco' nelle celle (WCAG 2.5.8, minimo 24 px), contrasto della resa finale; axe deferito al gate di step8."
       ],
       "approval": {
-        "approved_hash": "sha256:6bcb0d7ed80005f5ae4bad99764b511f7f3b2010fb9e8c2eafaa20ba36ff2bc7",
+        "approved_hash": "sha256:4267abf289aea34fe876deef907674e60816944ff2412fac3225743b0338abe6",
         "baseline_ref": "./wireframes/procedurale/ammesse",
-        "approved_at": "2026-12-24T09:39:25Z",
-        "time_to_approve_s": 37,
+        "approved_at": "2026-12-31T11:08:27Z",
+        "time_to_approve_s": 45,
         "rework_rounds": 0
       }
     },
@@ -1393,10 +1393,10 @@
         "Residuo manuale: ordine di lettura di testata, riquadri e tabella; comprensibilita' di 'stato area programmazione', 'comparto' e del messaggio 'fra quelle che puoi consultare'; contrasto della resa finale"
       ],
       "approval": {
-        "approved_hash": "sha256:d3f3a40463f90dd315d34362b997116a9f013496bed25ca38ad5863ba76ad492",
+        "approved_hash": "sha256:83881af61dc6bc2c1fa366724cc249856b7bd2c710bf9914db03479732680ae5",
         "baseline_ref": "./wireframes/procedurale/determine",
-        "approved_at": "2026-12-24T15:43:45Z",
-        "time_to_approve_s": 23,
+        "approved_at": "2026-12-31T11:08:27Z",
+        "time_to_approve_s": 45,
         "rework_rounds": 0
       }
     }

@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugin": "green-fe",
   "slice": "procedurale",
-  "current_step": 9,
+  "current_step": 2,
   "status": "in_progress",
   "steps": {
     "step0-config": {
@@ -23,14 +23,15 @@
       "status": "done",
       "gates": {
         "wireframe_panoramica": {
-          "approved_hash": "sha256:887524d94fd57f346170552c28c676f18857270298e66357096bb67b0b742d69",
+          "approved_hash": "sha256:f2e7ec93d35c678de10e706fe317265491411c8a382031395cb1975560c92fb5",
           "baseline_ref": "./wireframes/procedurale/panoramica",
-          "approved_at": "2026-12-28T16:18:45Z",
-          "time_to_approve_s": 257,
+          "approved_at": "2026-12-31T11:08:27Z",
+          "time_to_approve_s": 45,
           "deviations_reviewed": [
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
             "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
-            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256"
+            "Filtro anno in tutti gli ambiti, approvazione del 28/12/2026 16:18:45Z (tta 257, lavori/revisioni-cruscotto/2026-12-28-filtro-anno-tutti-gli-ambiti/APPROVAZIONE.md): bozze in wireframe-bozze/ con lint wireframe-v2 pass e impronte di bozze-anno-presentate.sha256",
+            "Testi dell app dalla seconda verifica indipendente del Word (31/12/2026), approvazione del 31/12/2026 11:08:27Z (tta 45, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md); lint wireframe-v2 pass"
           ]
         },
         "wireframe_stati": {
@@ -46,14 +47,15 @@
           ]
         },
         "wireframe_ammesse": {
-          "approved_hash": "sha256:6bcb0d7ed80005f5ae4bad99764b511f7f3b2010fb9e8c2eafaa20ba36ff2bc7",
+          "approved_hash": "sha256:4267abf289aea34fe876deef907674e60816944ff2412fac3225743b0338abe6",
           "baseline_ref": "./wireframes/procedurale/ammesse",
-          "approved_at": "2026-12-24T09:39:25Z",
-          "time_to_approve_s": 37,
+          "approved_at": "2026-12-31T11:08:27Z",
+          "time_to_approve_s": 45,
           "deviations_reviewed": [
             "Scelte di disegno approvate dall'utente il 22/10/2026: dettaglio procedurale dell'intervento con scheda Sottofasi; due pagine per gli stati di sostegno e di pagamento; card stato area programmazione da TX-0029; clic su una barra = filtro in pagina, Apri nell'elenco (n rilasciate) azione esplicita; di cui non rilasciate di In compilazione senza fonte = non disponibile; CSV/XLSX di una card = intero report; Unit Amount senza importo pagato = nota unica sopra la tabella",
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
-            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256"
+            "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
+            "Testi dell app dalla seconda verifica indipendente del Word (31/12/2026), approvazione del 31/12/2026 11:08:27Z (tta 45, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md); lint wireframe-v2 pass"
           ]
         },
         "wireframe_riepilogo": {
@@ -68,119 +70,87 @@
           ]
         },
         "wireframe_determine": {
-          "approved_hash": "sha256:d3f3a40463f90dd315d34362b997116a9f013496bed25ca38ad5863ba76ad492",
+          "approved_hash": "sha256:83881af61dc6bc2c1fa366724cc249856b7bd2c710bf9914db03479732680ae5",
           "baseline_ref": "./wireframes/procedurale/determine",
-          "approved_at": "2026-12-24T15:43:45Z",
-          "time_to_approve_s": 23,
+          "approved_at": "2026-12-31T11:08:27Z",
+          "time_to_approve_s": 45,
           "deviations_reviewed": [
             "Note del 09/12/2026 sull ambito procedurale (grafico dello stato area programmazione leggibile, niente Altri stati, differenza tra richiesto e ammesso RF019, colonne della determina e comparto nell elenco, sottofasi tolte) e fix del finanziario del 10/12/2026 (riga AT001 solo senza filtri, menu SIGC: Riserva di efficacia), approvate dall utente il 10/12/2026 sulle bozze di analisi-2026-12-10/note-procedurale/wireframe-bozze",
             "Revisioni della riunione del 18/12/2026 (mail di Francesco, Deloitte) e della revisione interna del procedurale del 22/12, piano del 24/12/2026 (filoni proc, dati, fin, elenco, raccomandazioni D1-D8), approvate dall utente in un unica approvazione; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze, impronte in bozze-1812.sha256",
-            "Terza approvazione del 24/12/2026 15:43:45Z (tta 23, APPROVAZIONE-2412-C.md): correzioni della review step9 FE passata 1 secondo le decisioni D1-D4 dell utente delle 14:37:17Z; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-3"
+            "Terza approvazione del 24/12/2026 15:43:45Z (tta 23, APPROVAZIONE-2412-C.md): correzioni della review step9 FE passata 1 secondo le decisioni D1-D4 dell utente delle 14:37:17Z; bozze in lavori/revisioni-cruscotto/2026-12-24-revisioni-riunione-18-12/wireframe-bozze-3",
+            "Testi dell app dalla seconda verifica indipendente del Word (31/12/2026), approvazione del 31/12/2026 11:08:27Z (tta 45, lavori/revisioni-cruscotto/2026-12-31-correzioni-word-evidenze/APPROVAZIONE.md); lint wireframe-v2 pass"
           ]
         }
       },
-      "completed_at": "2026-12-28T18:39:10Z",
+      "completed_at": "2026-12-31T11:09:40Z",
       "artifacts": [
         "./plan/procedurale/uiplan.json"
       ]
     },
     "step2-codegen": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T09:44:36Z",
       "artifacts": [
         "./specs/.spec-lock.json",
         "./src/shared/api/generated"
       ],
-      "gates": {
-        "codegen_compiles": "pass",
-        "orval_types": "pass",
-        "csrf_static": "pass"
-      }
+      "gates": {}
     },
     "step3-api": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T09:47:38Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "api_wrappers_compile": "pass",
-        "querykey_from_factory": "pass"
-      }
+      "gates": {}
     },
     "step4-lib": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T09:47:41Z",
       "artifacts": [
         "./src/shared/lib"
       ],
-      "gates": {
-        "lib_pure_compile": "pass",
-        "lib_zero_react": "pass"
-      }
+      "gates": {}
     },
     "step5-ui": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T09:47:44Z",
       "artifacts": [
         "./src/features"
       ],
-      "gates": {
-        "ui_components_compile": "pass",
-        "ui_a11y_axe": "pass"
-      }
+      "gates": {}
     },
     "step6-page": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T09:47:47Z",
       "artifacts": [
         "./src/pages",
         "./plan/procedurale/route-manifest.json"
       ],
-      "gates": {
-        "pages_compile": "pass",
-        "route_manifest_valid": "pass"
-      }
+      "gates": {}
     },
     "step7-test": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T09:47:50Z",
       "artifacts": [
         "./src/shared/test",
         "./src/shared/api/mock",
         "./src/shared/testing/axe.ts"
       ],
-      "gates": {
-        "tests_generated": "pass",
-        "msw_fail_closed": "pass"
-      }
+      "gates": {}
     },
     "step8-gate": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T10:40:41Z",
       "artifacts": [
         "./plan/procedurale/fe-gate-report.json"
       ],
-      "gates": {
-        "lint": "pass",
-        "typecheck": "pass",
-        "test": "pass",
-        "a11y": "pass",
-        "build": "pass",
-        "fsd_import": "pass",
-        "orval_types": "pass",
-        "security": "pass",
-        "authz": "pass",
-        "wireframe_approved": "pass",
-        "req_coverage_ui": "pass"
-      }
+      "gates": {}
     },
     "step9-review": {
-      "status": "done",
+      "status": "in_progress",
       "completed_at": "2026-12-31T10:43:32Z",
-      "gates": {
-        "review": "pass"
-      }
+      "gates": {}
     }
   },
   "open_blockers": [],
