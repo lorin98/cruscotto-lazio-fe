@@ -245,7 +245,7 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
     apri('/elenco-operativo/domande/PAGAMENTO/54230000001');
     await screen.findByRole('heading', { level: 1, name: 'COOPERATIVA VERDI' });
     await userEvent.click(screen.getByRole('tab', { name: 'Determine (1)' }));
-    const tabella = await screen.findByRole('table', { name: /^Determine della domanda/ });
+    const tabella = await screen.findByRole('table', { name: /^Determine valide della domanda/ });
     expect(within(tabella).getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
       'Determina',
       'Data',
@@ -266,7 +266,7 @@ describe('RA004: schede Determine e Pagamenti con le colonne del wireframe appro
       'Comparto',
     ]);
     await userEvent.click(within(pannello).getByRole('checkbox', { name: 'ADA' }));
-    expect(within(screen.getByRole('table', { name: /^Determine della domanda/ })).getByRole('columnheader', { name: 'ADA' })).toBeTruthy();
+    expect(within(screen.getByRole('table', { name: /^Determine valide della domanda/ })).getByRole('columnheader', { name: 'ADA' })).toBeTruthy();
   });
 });
 

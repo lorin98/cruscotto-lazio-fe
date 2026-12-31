@@ -270,7 +270,7 @@ describe('RA004: scheda completa della domanda (TX-0058)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'COOPERATIVA VERDI' })).toBeTruthy();
     expect((await screen.findByRole('region', { name: 'Pagato' })).textContent).toContain("quota sull'ammesso: 62,5 %");
     await userEvent.click(screen.getByRole('tab', { name: 'Determine (1)' }));
-    const tabella = await screen.findByRole('table', { name: /^Determine della domanda \(righe aperte/ });
+    const tabella = await screen.findByRole('table', { name: /^Determine valide della domanda, dalla più recente/ });
     expect(within(tabella).getByText("riservato ai profili dell'area procedurale")).toBeTruthy();
     await userEvent.click(screen.getByRole('tab', { name: 'Anomalie (0)' }));
     expect(await screen.findByText('Nessuna anomalia presente per questa domanda.')).toBeTruthy();

@@ -84,13 +84,13 @@ export function TabellaDetermine({
 }) {
   return (
     <>
-      <Tabella caption="Determine della domanda (righe aperte, dalla più recente)" colonne={COLONNE_DETERMINE} righe={determine} vuoto="Nessuna determina per questa domanda." />
+      <Tabella caption="Determine valide della domanda, dalla più recente" colonne={COLONNE_DETERMINE} righe={determine} vuoto="Nessuna determina per questa domanda." />
       {determineDellaDomanda && (
         <p className="mt-3 mb-0">
           <Link to={determineDellaDomanda} state={statoDetermine}>
             {"Apri le determine della domanda nell'area Procedurale"}
           </Link>
-          {': la determina corrente e quella da cui vengono stato area programmazione e comparto.'}
+          {': la determina attuale e quella da cui la domanda prende lo stato area programmazione e il comparto.'}
         </p>
       )}
     </>

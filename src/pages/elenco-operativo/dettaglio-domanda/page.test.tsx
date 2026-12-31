@@ -61,11 +61,11 @@ describe("RA004: link alle determine della domanda nell'area Procedurale (OP-EO-
     servi(CON_DETERMINE);
     const { router } = renderPagina(Pagina, ROUTE, SCHEDA);
     const pannello = await apriDetermine();
-    const tabella = within(pannello).getByRole('table', { name: /^Determine della domanda/ });
+    const tabella = within(pannello).getByRole('table', { name: /^Determine valide della domanda/ });
     const link = within(pannello).getByRole('link', { name: LINK });
     expect(link.getAttribute('href')).toBe('/procedurale/determine/54230000001');
     expect(tabella.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(link.parentElement?.textContent).toBe(`${LINK}: la determina corrente e quella da cui vengono stato area programmazione e comparto.`);
+    expect(link.parentElement?.textContent).toBe(`${LINK}: la determina attuale e quella da cui la domanda prende lo stato area programmazione e il comparto.`);
     await userEvent.click(link);
     await waitFor(() => expect(router.state.location.pathname).toBe('/procedurale/determine/54230000001'));
     expect(screen.getByText('altra pagina')).toBeTruthy();
@@ -91,7 +91,7 @@ describe("RA004: link alle determine della domanda nell'area Procedurale (OP-EO-
     servi(ELENCO);
     renderPagina(Pagina, ROUTE, SCHEDA);
     const pannello = await apriDetermine();
-    expect(within(pannello).getByRole('table', { name: /^Determine della domanda/ })).toBeTruthy();
+    expect(within(pannello).getByRole('table', { name: /^Determine valide della domanda/ })).toBeTruthy();
     expect(within(pannello).queryByRole('link', { name: LINK })).toBeNull();
     expect(screen.queryByText(/area Procedurale/)).toBeNull();
   });
@@ -154,7 +154,7 @@ describe('RA004: scheda iniziale dallo state della navigazione (link scheda-di-p
     const h1 = await screen.findByRole('heading', { level: 1, name: 'COOPERATIVA VERDI' });
     expect(selezionate()).toEqual(['Determine (1)']);
     const pannello = screen.getByRole('tabpanel', { name: 'Determine (1)' });
-    expect(within(pannello).getByRole('table', { name: /^Determine della domanda/ })).toBeTruthy();
+    expect(within(pannello).getByRole('table', { name: /^Determine valide della domanda/ })).toBeTruthy();
     expect(router.state.location.pathname + router.state.location.search).toBe(SCHEDA);
     expect(document.activeElement).toBe(h1);
     await expectNoA11yViolations(container);

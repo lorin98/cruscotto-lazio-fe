@@ -33,12 +33,12 @@ function apri(determine: DeterminaDellaDomandaElenco[], determineDellaDomanda: s
 describe('elenco operativo, scheda Determine col link alle determine del procedurale (OP-EO-07)', () => {
   it('sotto la tabella il link col testo del wireframe porta alle determine della domanda, col tipo della scheda nello state', async () => {
     const { router } = apri(DETTAGLIO.determine ?? [], '/procedurale/determine/54230000001', { tipoDellaScheda: 'PAGAMENTO' });
-    const tabella = screen.getByRole('table', { name: /^Determine della domanda/ });
+    const tabella = screen.getByRole('table', { name: /^Determine valide della domanda/ });
     const link = screen.getByRole('link', { name: LINK });
     expect(link.getAttribute('href')).toBe('/procedurale/determine/54230000001');
     // il link sta dopo la tabella, con la frase del wireframe
     expect(tabella.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(link.parentElement?.textContent).toBe(`${LINK}: la determina corrente e quella da cui vengono stato area programmazione e comparto.`);
+    expect(link.parentElement?.textContent).toBe(`${LINK}: la determina attuale e quella da cui la domanda prende lo stato area programmazione e il comparto.`);
     await userEvent.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: 'Determine della domanda 54230000001' })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/procedurale/determine/54230000001');
@@ -67,7 +67,7 @@ describe('elenco operativo, scheda Determine col link alle determine del procedu
 
   it('senza indirizzo (senza il grant di TX-0020) la scheda resta com era, senza link', () => {
     apri(DETTAGLIO.determine ?? [], null);
-    expect(screen.getByRole('table', { name: /^Determine della domanda/ })).toBeTruthy();
+    expect(screen.getByRole('table', { name: /^Determine valide della domanda/ })).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByText(/area Procedurale/)).toBeNull();
   });
