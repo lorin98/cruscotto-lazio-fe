@@ -14,9 +14,9 @@ import { conAnni } from '../lib/criteri';
 import type { Criteri } from '../lib/criteri';
 
 const NOTA =
-  "Voci di Intervento, obiettivi e azioni portanti da TX-0060 dell'elenco operativo (valori regionali: nessun profilo con csr.tx-0018.read ha un perimetro ADA); voci di Anno di raccolta dagli anni di TX-0060. Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). Con più anni scelti KPI, barre per intervento e verifica incrociata sono dell'anno più recente fra quelli scelti (le superfici di campagne diverse non si sommano) e la serie per campagna mostra gli anni scelti. I filtri restano nell'indirizzo della pagina.";
+  "Voci di Intervento, obiettivi e azioni portanti dai valori dei filtri dell'elenco operativo (TX-0060, valori regionali); voci di Anno di raccolta dagli anni degli stessi valori. Voci dello stesso filtro in alternativa (O); filtri diversi insieme (E). Con più anni scelti gli indicatori, le barre per intervento e la verifica incrociata sono dell'anno più recente fra quelli scelti (le superfici di campagne diverse non si sommano) e la serie per campagna mostra gli anni scelti. I filtri restano nell'indirizzo della pagina.";
 
-const NOTA_ANNO = "Campagna della domanda, come negli altri ambiti (per l'ASR2-20 la campagna del file). Gli anni di TX-0060 dell'elenco operativo (anni). Nessun anno scelto = tutte le campagne.";
+const NOTA_ANNO = "Campagna della domanda, come negli altri ambiti (per l'ASR2-20 la campagna del file). Gli anni presenti nei valori dei filtri dell'elenco operativo (TX-0060). Nessun anno scelto = tutte le campagne.";
 
 interface PropsPannello {
   aperto: boolean;

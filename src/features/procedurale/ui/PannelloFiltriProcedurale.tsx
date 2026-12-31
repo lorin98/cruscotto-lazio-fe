@@ -25,7 +25,7 @@ const NOTA =
   "I filtri restano nell'indirizzo della pagina e valgono per tutte le pagine dei report del procedurale; le determine di una domanda si cercano per codice a barre, senza filtri. Voci da TX-0024 e TX-0025 (dati di programma, regionali).";
 const TITOLO_STATO = 'Stato domanda area programmazione';
 const NOTA_ANNO =
-  "Campagna della domanda (per le domande di sostegno NO SIGC l'anno di rilascio; per una domanda di pagamento senza anno quello della sua domanda di sostegno). Gli anni presenti nei dati (TX-0024, anniRaccolta). Con un anno scelto le domande non rilasciate, che non hanno l'anno, restano fuori.";
+  "Campagna della domanda (per le domande di sostegno NO SIGC l'anno di rilascio; per una domanda di pagamento senza anno quello della sua domanda di sostegno). Gli anni presenti nei dati (TX-0024). Con un anno scelto le domande non rilasciate, che non hanno l'anno, restano fuori.";
 
 interface PropsStato {
   statiArea: StatoQuery<ValoriStatiArea> | null;
